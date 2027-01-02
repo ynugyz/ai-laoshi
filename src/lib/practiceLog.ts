@@ -84,7 +84,7 @@ export function gradeAttempt(ws:WorkspaceState,id:string,opts:AttemptInput):Work
   if(pt&&problem&&numeric&&verdict!==null){
     const raw=opts.raw??input;
     updated=recordResponse(updated,pt,problem,problem.kind==='multi'?raw.split('|'):[raw],verdict,{
-      id:ev.id,timestamp:t,hintUsed:mask!==0,lectureOpen:!!opts.lectureOpen,source:'练习'
+      id:ev.id,timestamp:t,hintUsed:mask!==0,lectureOpen:!!opts.lectureOpen||!!(mask&AID.source),source:'练习'
     });
     const due=nodeView(updated.log,n,{exam:updated.exam}).due
     if(due)updated=enqueue(updated,pt.meta.id+'#'+n,dayKey(due),t)

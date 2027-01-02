@@ -1080,6 +1080,12 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
     scrollAskToBottom(true);
   }, [pendingInPortal, qaPending?.streamText, scrollAskToBottom]);
   const openStepSource = () => {
+    const topic=document.querySelector<HTMLElement>('[data-drill] [data-knowledge]')
+    if(topic){
+      topic.querySelector<HTMLButtonElement>('[data-knowledge-toggle][aria-expanded=false]')?.click()
+      requestAnimationFrame(()=>revealLesson(topic))
+      return
+    }
     const span = currentSection?.spans[0];
     if (!span) return;
     const chunk = chunks.find((c) => c.docId === span.docId && c.end > span.start);
@@ -1586,8 +1592,8 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
   const mobileStep = coachDesk?.band === 'one';
   const stepTools = coachStep && (!askOpen || portalAsk) && (
     <div className="coach-step-tools" data-coach-step-tools>
-      <button type="button" className="btn-link" data-coach-source onClick={openStepSource}>
-        看原文
+      <button type="button" className="btn-link" data-coach-source onClick={mobileStep&&ws.study?.pack?.ptpack?()=>setDrawer('left'):openStepSource}>
+        {ws.study?.pack?.ptpack?(mobileStep?'目录':'本节知识点'):'看原文'}
       </button>
       {coachDesk?.active && coachDesk.band === 'one' && (
         <button type="button" className="btn-link" data-coach-notes onClick={coachDesk.openMobileNotes}>
@@ -1703,7 +1709,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
               <p className="qa-service t-meta" data-qa-service={available?'low':'offline'} role="status">
                 <span>{serviceNote}</span>
                 {!available&&<button type="button" className="btn-link qa-service-source"
-                  data-coach-offline-source onClick={openStepSource}>查原文</button>}
+                  data-coach-offline-source onClick={openStepSource}>{ws.study?.pack?.ptpack?'看知识点':'查原文'}</button>}
               </p>}
             {asideTurns.length === 0 && !(pendingInPortal && qaPending) ? (
               <p className="coach-ask-empty t-meta" data-coach-ask-empty>

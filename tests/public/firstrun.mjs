@@ -1,3 +1,4 @@
+import {exerciseCenter} from './center-flow.mjs'
 import {checkCoachWidth} from "./coach-width.mjs"
 import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
@@ -9,7 +10,8 @@ import assert from 'node:assert/strict'
 const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
 const root=path.resolve('dist')
 const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
-const out=path.resolve('.tmp/firstrun')
+const center=process.argv.includes('--center')
+const out=path.resolve(center?'.tmp/center':'.tmp/firstrun')
 fs.mkdirSync(out,{recursive:true})
 const base='/ai-laoshi/'
 const host=createServer((req,res)=>{
@@ -27,7 +29,8 @@ const origin='http://127.0.0.1:'+host.address().port
 const b=await chromium.launch({channel:'chrome',args:['--disable-background-networking','--disable-sync','--disable-component-update']})
 const results=[]
 try{
-for(const [width,height] of [[1440,900],[390,844]]){
+const sizes=center?[[1440,900],[1280,900],[768,900],[390,844]]:[[1440,900],[390,844]]
+for(const [width,height] of sizes){
   const mobile=width===390
   const ctx=await b.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,locale:'zh-CN',serviceWorkers:'block'})
   const metrics={width,height,errors:[],stages:[]}
@@ -52,14 +55,6 @@ for(const [width,height] of [[1440,900],[390,844]]){
     assert.ok(result.hit&&result.top>=0&&result.bottom<=height&&result.left>=0&&result.right<=width,
       selector+' '+JSON.stringify(result))
     return result
-  }
-  const formulaClosed=async()=>{
-    const entry=loc('[data-example-formula]')
-    assert.equal(await p.locator('[data-example-formula]').filter({visible:true}).count(),1)
-    assert.match(await entry.locator('summary').innerText(),/本节公式/)
-    assert.equal(await entry.evaluate(el=>el.open),false)
-    assert.equal(await entry.locator('[data-lesson-card-formula]').filter({visible:true}).count(),0)
-    return entry
   }
   const state=async(name,strict=true)=>{
     await p.waitForTimeout(280)
@@ -86,77 +81,75 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-skip-tour]')
     await click('[data-coach-step-launch="sec-1-1"]')
     await loc('[data-pack-coach]').waitFor()
+    if(center){
+      await exerciseCenter({p,width,out,metrics,raw,loc,click,state})
+      continue
+    }
     const first=await state('lecture')
     if(!mobile)await checkCoachWidth(p,out,"lecture")
     assert.ok(first.math>0)
-    const formula=await formulaClosed()
-    await formula.locator('summary').press('Enter')
-    assert.equal(await formula.evaluate(el=>el.open),true)
-    assert.ok(await formula.locator('[data-lesson-card-formula] .math-unit[data-math-state=rendered]').count()>0)
-    assert.match(await formula.locator('[data-lesson-card-where]').innerText(),/\S/)
-    await state('formula-open')
-    await formula.locator('summary').press('Enter')
-    assert.equal(await formula.evaluate(el=>el.open),false)
     assert.doesNotMatch(first.text,/第 2 \/ 2 本|工作台|回到导师|AI 会带着/)
     assert.equal(await loc('.nb-trigger').count(),0)
     assert.ok(await loc('[data-coach-progress] svg').count())
     assert.match(await loc('[data-coach-progress]').innerText(),/切换章节/)
-    assert.equal((first.text.match(/1\/4/g)??[]).length,1)
+    assert.equal(await loc('[data-knowledge-body]').count(),1)
     await reachable('.topbar .brand')
     if(mobile){
       metrics.tools={}
       for(const tool of ['source','notes','ask'])metrics.tools[tool]=await reachable('[data-coach-'+tool+']')
-      await p.keyboard.press('Alt+1')
+      await click('[data-coach-source]')
     }else assert.match(await loc('.topbar .nb-current-name').innerText(),/概率论/)
-    await loc('[data-coach-left-source] .reader-scroll').waitFor()
-    assert.equal(await loc('[data-coach-left-tab=source]').getAttribute('aria-selected'),'true')
-    assert.match(await loc('[data-coach-left-source]').innerText(),/样本空间与样本点/)
-    if(mobile){
-      await click('[data-coach-left] .drawer-close')
-      await click('[data-coach-notes]')
-    }else await click('[data-coach-left-tab=notes]')
+    await loc('[data-chapter-panel]').waitFor()
+    assert.equal(await loc('[data-chapter-panel] .reader-scroll').count(),0)
+    assert.match(await loc('[data-chapter-panel] [aria-current]').innerText(),/样本空间与事件运算/)
+    if(mobile)await click('[data-coach-left] .drawer-close')
+    assert.match(await loc('[data-knowledge-body]').innerText(),/样本空间与样本点/)
+    await click('[data-coach-notes]')
     await loc('[data-coach-notes-empty]').waitFor()
     await state('empty-notes')
     assert.equal(await loc('[data-notes-export-pdf]').count(),0)
-    if(mobile){
-      await click('[data-coach-left] .drawer-close')
-      await click('[data-coach-ask]')
-    }
+    await click('[data-study-notes] .drawer-close')
+    if(mobile)await click('[data-coach-ask]')
     const offline=await state('no-key')
     assert.match(offline.text,/不填 AI Key 也能正常做题练手/)
     assert.doesNotMatch(offline.text,/AI 会带着/)
     if(!mobile)assert.match(offline.text,/5 份资料/)
+    if(!mobile){
+      await click('[data-qa-scope]')
+      await loc('[data-study-sources]').waitFor()
+      assert.ok(await loc('[data-study-sources] .doc-title').count())
+      await click('[data-study-sources] .drawer-close')
+    }
     if(mobile)await click('[data-coach-ask-close]')
-    if(mobile)await click('[data-coach-source]')
-    else await click('[data-coach-left-tab=source]')
-    const tbl=loc('.xy-table')
+    const tbl=loc('[data-knowledge-body] .xy-table')
     await tbl.waitFor()
     await p.waitForTimeout(750)
     await tbl.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
     await state('table')
     assert.equal(await loc('[data-coach-back-notes]').count(),0)
     assert.ok(await tbl.locator('.math-unit[data-math-state=rendered]').count()>0)
-    if(mobile){await p.keyboard.press('Escape');await p.waitForTimeout(400)}
-    await click('[data-coach-next-page]')
+    await click('[data-try-example]')
+    await state('example')
+    assert.equal(await p.locator('[data-example-solution]').count(),0)
+    assert.equal(await loc('[data-knowledge-toggle]').getAttribute('aria-expanded'),'false')
+    assert.ok(await loc('[data-example-submit]').isDisabled())
+    if(!mobile)await checkCoachWidth(p,out,'example')
+    await loc('[data-example-input]').fill('我先扣掉交集，第一问是 0.4，第二问是 0.2')
+    await click('[data-example-submit]')
+    assert.equal(await p.locator('[data-example-solution] li').count(),raw.lecture.sections[0].blocks.find(b=>b.type==='example').steps.length)
     await state('steps')
-    await formulaClosed()
-    await click('[data-coach-next-page]')
+    await loc('[data-common-errors]').scrollIntoViewIfNeeded()
     const pitfalls=await state('pitfalls')
     assert.match(pitfalls.text,/做题前先问自己/)
-    assert.equal(await p.locator('[data-example-formula]').count(),0)
     const expectedErrors=raw.coach['sec-1-1'].misconceptions.length
     assert.ok(expectedErrors>=2)
     assert.equal(await p.locator('[data-common-errors] div').count(),expectedErrors)
     assert.equal(await p.locator('[data-common-errors] div p').count(),expectedErrors)
-    await click('[data-coach-next-page]')
-    await state('card')
-    assert.equal(await p.locator('[data-example-formula]').count(),0)
-    assert.doesNotMatch(await loc('[data-lesson-card]').innerText(),/第\s*[(（]?\d+[)）]?\s*空/)
+    assert.doesNotMatch(await loc('[data-example-problem]').innerText(),/第\s*[(（]?\d+[)）]?\s*空/)
     assert.equal(await p.locator('[data-drill-points]').count(),0)
     await click('[data-drill-open]')
     await loc('[data-slot-form] input').waitFor()
     await state('practice')
-    assert.equal(await p.locator('[data-example-formula]').count(),0)
     if(!mobile)await checkCoachWidth(p,out,"practice")
     assert.equal(await p.locator('[data-slot-form] input:visible[placeholder]').count(),2)
     await click('[data-drill-ink-toggle]')
@@ -191,9 +184,6 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-coach-progress]')
     await click('[data-coach-step-launch="sec-1-2"]')
     await state('combinations')
-    const next=await formulaClosed()
-    await next.locator('summary').click()
-    assert.equal(await next.evaluate(el=>el.open),true)
     assert.ok(await loc('[data-pack-coach]').locator('.math-unit[data-math-state=rendered]').count()>=2)
     await click('.topbar .brand')
     await loc(probability).waitFor()
@@ -204,22 +194,14 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await state('resume')
     await click('[data-coach-progress]')
     await click('[data-coach-step-launch="sec-1-1"]')
-    // An explicit tab choice beats the default, even after a whiteboard note.
-    if(mobile)await click('[data-coach-notes]')
-    else {
-      assert.equal(await loc('[data-coach-left-tab=source]').getAttribute('aria-selected'),'true')
-      await click('[data-coach-left-tab=notes]')
-    }
-    assert.equal(await loc('[data-coach-left-tab=notes]').getAttribute('aria-selected'),'true')
+    await click('[data-coach-notes]')
     assert.equal(await loc('[data-coach-notes-empty]').count(),0)
-    if(mobile)await click('[data-coach-left] .drawer-close')
-    else await click('[data-coach-left-tab=source]')
+    await click('[data-study-notes] .drawer-close')
     if(!await loc('[data-slot-form] input').count())await click('[data-coach-skip-to-drill]')
     if(!await loc('[data-drill-ladder-btn="1"]').count())await click('[data-drill-hint]')
     await click('[data-drill-ladder-btn="1"]')
     await state('skeleton')
-    assert.equal(await p.locator('[data-example-formula]').count(),0)
-    if(!mobile)assert.match(await loc('[data-coach-left-source]').innerText(),/1\.1 样本空间与事件运算/)
+    assert.match(await loc('[data-knowledge-toggle]').innerText(),/1\.1 样本空间与事件运算/)
     const skeleton=await loc('[data-drill-ladder="1"]').innerText()
     assert.match(skeleton,/已知什么/)
     assert.match(skeleton,/代入哪个公式/)
@@ -315,5 +297,5 @@ for(const [width,height] of [[1440,900],[390,844]]){
   await b.close();host.closeAllConnections();host.close()
   fs.writeFileSync(path.join(out,'metrics.json'),JSON.stringify(results,null,2)+'\n')
 }
-assert.equal(results.length,2)
+assert.equal(results.length,center?4:2)
 assert.ok(results.every(r=>!r.errors.length&&!r.failure))

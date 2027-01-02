@@ -238,15 +238,14 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
    await click('[data-coach-step-launch="sec-1-1"]')
    await shot('study')
    await wait(300)
-   if(await loc('[data-coach-left-tab=source]').count())await click('[data-coach-left-tab=source]')
-   else if(await loc('[data-coach-source]').count())await click('[data-coach-source]')
-   else if(await loc('[data-coach-notes]').count()){await click('[data-coach-notes]');await click('[data-coach-left-tab=source]')}
+   assert.ok(await loc('[data-knowledge-body]').count())
+   if(!mobile)assert.equal(await loc('[data-chapter-panel] .reader-scroll').count(),0)
    await shot('lecture')
    const table=loc('.xy-table-wrap .xy-table')
    await table.waitFor()
    await wait(750)
    const scrollTable=()=>table.evaluate(el=>{
-     const parent=el.closest('.reader-scroll')
+     const parent=el.closest('.qa-scroll')
      if(parent)parent.scrollTo({top:parent.scrollTop+el.getBoundingClientRect().top-parent.getBoundingClientRect().top-80,behavior:'instant'})
    })
    await scrollTable()
@@ -273,7 +272,6 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
    })
    assert.ok(row.table.narrowDelta>0&&row.table.documentWidth<=width)
    assert.ok(row.table.right<=width&&row.table.overflow==='auto'&&(row.table.clientWidth===row.table.scrollWidth||row.table.delta>0))
-   if(mobile){await p.keyboard.press('Escape');await wait(350)}
    const start=async()=>{
      for(let i=0;i<6&&!await loc('[data-slot-form] input').count();i++){
        if(await loc('[data-coach-skip-to-drill]').count())await click('[data-coach-skip-to-drill]')

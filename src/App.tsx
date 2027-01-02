@@ -1,3 +1,4 @@
+import {ChapterPanel,StudyPanel} from './components/ChapterPanel';
 import {FirstLesson} from './components/FirstLesson';
 import {usePreference} from './lib/preferences';
 import {CourseHome} from './components/CourseHome';
@@ -216,6 +217,7 @@ function Shell() {
   } = ctx;
 
   const [catalog,setCatalog]=useState(false);
+  const [studyPanel,openStudyPanel]=useState<CoachLeftTab>();
   const [help, setHelp] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const tourOpenRef = useRef(false);
@@ -273,6 +275,7 @@ function Shell() {
   useLayoutEffect(() => {
     setLeftFromCitation(false);
   }, [activeNotebookId, coachDeskActive]);
+  const packedLesson = coachDeskActive && !!ws.study?.pack?.ptpack;
   const coachDeskWide = coachDeskActive && deskLayout.band !== 'one';
   const showCoachLeft = coachDeskWide && deskLayout.showLeft;
   const showCoachRight = coachDeskWide && deskLayout.showRight;
@@ -298,6 +301,11 @@ function Shell() {
     const nonce = leftView.nonce ?? 0;
     if (explicit && nonce !== lastExplicitNonceRef.current) {
       lastExplicitNonceRef.current = nonce;
+      if(packedLesson){
+        setDrawer(null);
+        openStudyPanel('source');
+        return;
+      }
       setCoachLeftTab('source');
       setLeftFromCitation(true);
       if (deskLayout.band === 'three') {
@@ -312,7 +320,7 @@ function Shell() {
       setLeftFromCitation(false);
       setCoachLeftTab('notes');
     }
-  }, [coachDeskActive, deskLayout.band, leftView.mode, leftView.followStart, leftView.nonce, leftFromCitation]);
+  }, [coachDeskActive, packedLesson, deskLayout.band, leftView.mode, leftView.followStart, leftView.nonce, leftFromCitation, setCoachLeftTab, setDrawer]);
 
   useEffect(() => {
     let timer = 0;
@@ -338,6 +346,7 @@ function Shell() {
   }, [coachDeskActive, deskLayout.band]);
 
   const openCoachLeftTab = useCallback((tab: CoachLeftTab) => {
+    if (packedLesson) { openStudyPanel(tab); return; }
     setCoachLeftTab(tab);
     if (!coachDeskActive) return;
     if (deskLayout.band === 'three') {
@@ -348,12 +357,13 @@ function Shell() {
     } else {
       setDrawer('left');
     }
-  }, [coachDeskActive, deskLayout.band, setDrawer, setCoachLeftTab]);
+  }, [packedLesson, coachDeskActive, deskLayout.band, setDrawer, setCoachLeftTab]);
 
   const openMobileNotes = useCallback(() => {
+    if(packedLesson){openStudyPanel('notes');return}
     setCoachLeftTab('notes');
     setDrawer('left');
-  }, [setDrawer, setCoachLeftTab]);
+  }, [packedLesson, setDrawer, setCoachLeftTab]);
 
   const coachDeskController = useMemo<CoachDeskController>(() => ({
     active: coachDeskActive,
@@ -768,10 +778,10 @@ function Shell() {
             data-coach-rail="left"
             data-coach-desk-toggle="left"
             data-flash={leftRailFlash ? 'true' : undefined}
-            aria-label="展开左侧笔记栏"
+            aria-label={packedLesson?"展开章节目录":"展开左侧笔记栏"}
             aria-expanded={false}
             aria-keyshortcuts="Alt+1"
-            data-tip="展开笔记（Alt+1）"
+            data-tip={packedLesson?"展开目录（Alt+1）":"展开笔记（Alt+1）"}
             onClick={() => toggleCoachSide('left')}
           >
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -786,7 +796,8 @@ function Shell() {
             <div className={tabletCoachDrawer ? 'drawer drawer-left' : undefined}
               role={tabletCoachDrawer ? 'dialog' : undefined} aria-modal={tabletCoachDrawer || undefined}
               aria-label={tabletCoachDrawer ? '资料' : undefined}>
-              <CoachLeft
+              {packedLesson?<ChapterPanel close={tabletCoachDrawer?()=>setDrawer(null):undefined}
+                collapse={tabletCoachDrawer?undefined:()=>toggleCoachSide('left')}/>:<CoachLeft
                 key={`coach-left-${activeNotebookId}`}
                 tab={coachLeftTab}
                 onTabChange={(next) => {
@@ -796,7 +807,7 @@ function Shell() {
                 inDrawer={tabletCoachDrawer}
                 onCloseDrawer={() => setDrawer(null)}
                 onCollapse={() => toggleCoachSide('left')}
-              />
+              />}
             </div>
           </div>
         )}
@@ -913,7 +924,7 @@ function Shell() {
             aria-label={drawer === 'left' ? '资料' : '复习'}
           >
             {drawer === 'left' ? (
-              coachDeskActive ? (
+              packedLesson ? <ChapterPanel close={()=>setDrawer(null)}/> : coachDeskActive ? (
                 <CoachLeft
                   key={`drawer-coach-left-${activeNotebookId}`}
                   tab={coachLeftTab}
@@ -959,6 +970,7 @@ function Shell() {
       )}
       {paletteOpen && <CommandPalette />}
       <OrganizeDialog key={'OrganizeDialog-'+activeNotebookId}/>
+      {packedLesson&&studyPanel&&<StudyPanel key={studyPanel} notes={studyPanel==='notes'} close={()=>openStudyPanel(undefined)}/>}
       <SettingsDialog />
       <FirstLesson />
       <CoursePackDialog />

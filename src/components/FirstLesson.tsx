@@ -10,13 +10,14 @@ import {dayKey,buildDay} from '../lib/coach'
 import {isSafeReflection} from '../lib/reflect'
 import {writeView} from '../lib/view'
 import {MathText} from './MathText'
+import {Knowledge,TopicReview} from './SectionStudy'
 import {Feedback} from './Feedback'
 
 export function Welcome({finish}:{finish:()=>void}){
   return <section className="vn-welcome" data-welcome-site>
     <p className="t-meta">艾老师 · Teacher Ai</p>
     <h1>把一门课变成陪你做题的老师</h1>
-    <p>选一门课，先试一道题。答错了，写下刚才的想法，再合上讲义换题验证。</p>
+    <p>选一门课，先看知识点再做题。答错了，写下刚才的想法，再合上讲义换题验证。</p>
     <p className="t-meta">无需登录或模型 Key，学习记录保存在本机。</p>
     <div className="vn-actions"><button className="btn btn-primary" data-welcome-start onClick={finish}>开始选课</button>
       <button className="btn-link" data-welcome-skip onClick={finish}>跳过</button></div>
@@ -91,6 +92,9 @@ function TutorDialog({pt,lesson,finish}:{pt:PTPack;lesson:NonNullable<ReturnType
   finish:(action:'skip'|'lecture'|'plan',pace?:Pace)=>void}){
   const {mutateWs,ws}=useXunye()
   const {entry,retry,closed}=lesson
+  const topic=pt.lecture.sections.find(s=>s.id===entry.section)!
+  const say=pt.coach[entry.section].say
+  const [consulted,consult]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null)
   const [step,go]=useState(1)
   const [pick,choose]=useState<string[]>([])
@@ -109,7 +113,7 @@ function TutorDialog({pt,lesson,finish}:{pt:PTPack;lesson:NonNullable<ReturnType
   function record(q:Problem,values:string[],suffix:string,hint=false){
     const timestamp=Date.now()
     mutateWs(prev=>({...prev,learn:recordResponse(prev.learn,pt,q,values,passed(q,values),{
-      id:attemptId+suffix,timestamp,lectureOpen:false,hintUsed:hint,source:'导学'
+      id:attemptId+suffix,timestamp,lectureOpen:suffix==='-start'&&consulted,hintUsed:hint||(suffix==='-start'&&consulted),source:'导学'
     })}))
   }
   function notStudied(){
@@ -156,10 +160,12 @@ function TutorDialog({pt,lesson,finish}:{pt:PTPack;lesson:NonNullable<ReturnType
     <header className="vn-row"><span className="t-meta">课包带练 · {step} / 5</span>
       <button className="btn-link" data-skip-tour onClick={()=>finish('skip')}>跳过导学</button></header>
     {step===1&&<>
-      <p>{pt.meta.title}</p><h2>先别看讲义，做一道，我看从哪讲起。</h2>
+      <p>{pt.meta.title}</p><h2>先看本节知识点，再试一道题。</h2>
       <p>这是课包里预写的带练，没有真人或实时 AI 在答。无需模型 Key。</p>
+      <Knowledge section={topic} say={say}/>
       <button className="btn btn-primary" data-begin-tour onClick={()=>go(2)}>试一道题</button></>}
     {step===2&&<>
+      <TopicReview section={topic} say={say} onConsult={()=>consult(true)}/>
       <h2>你会选哪一个？</h2>
       <Answer pack={pt} q={entry} values={pick} change={choose}/>
       <div className="vn-actions"><button className="btn btn-primary" data-entry-judge disabled={!pick.length} onClick={()=>{record(entry,pick,'-start');go(passed(entry,pick)?4:3)}}>对答案</button>

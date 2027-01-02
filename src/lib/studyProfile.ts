@@ -86,6 +86,6 @@ export function hasMastery(profile:StudyProfile,sectionRef:string,pack:PTPack){
 }
 export function readingLecture(){
   if(typeof document==='undefined')return false
-  const reader=document.querySelector('[data-coach-left-source] .reader-scroll,.left-panel .reader-scroll')
+  const reader=document.querySelector('[data-drill] [data-knowledge-body],[data-coach-left-source] .reader-scroll,.left-panel .reader-scroll')
   return !!reader?.getClientRects().length&&!document.querySelector('dialog[open],.quiz-curtain')
 }

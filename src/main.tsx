@@ -11,6 +11,7 @@ import './styles/coach.css';
 import './styles/publicReady.css';
 import './styles/xunye-style.css';
 import './styles/learning.css';
+import './styles/section-study.css';
 import App from './App';
 import { TabGate } from './components/TabGate';
 

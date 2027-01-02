@@ -1,0 +1,59 @@
+.section-rail {display:flex;flex-direction:column;min-height:0;min-width:0}
+.section-rail .panel-head {justify-content:space-between}
+.section-rail nav {min-height:0;overflow:auto;padding:10px 12px 24px;overscroll-behavior:contain}
+.section-rail nav summary,.section-rail nav p {padding:12px 6px;line-height:1.55;overflow-wrap:anywhere}
+.section-rail summary {cursor:pointer;font-weight:550}
+.section-rail details+details {border-top:1px solid var(--line)}
+.section-rail details {padding-bottom:6px}
+.section-rail [data-jump] {display:block;width:100%;text-align:left;min-height:44px;padding:9px 14px;line-height:1.55;color:var(--ink-2);border-radius:var(--r-md);overflow-wrap:anywhere}
+.section-rail [data-jump]:hover {background:var(--surface-hover)}
+.section-rail [data-jump][aria-current] {background:var(--accent-soft);color:var(--accent);font-weight:550}
+.study-notes[open] {width:min(640px,96vw);height:min(720px,92dvh);display:flex;flex-direction:column;gap:14px}
+.study-notes .vn-row {flex:none}
+.study-notes .vn-row h2 {margin:0}
+.study-notes [data-coach-notes-empty] {margin:auto;text-align:center}
+.study-notes :is(.notes-page,.left-panel--embedded) {flex:1;min-height:0;min-width:0}
+.section-study,.topic-body,.topic-body>* {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.section-study {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+[data-coach=step] .section-study .coach-example {padding:18px var(--lesson-inset)}
+.topic-body,.topic-example {font-size:16px;line-height:1.75}
+.topic-body :is(p,dl),.topic-example :is(p,label) {max-inline-size:52em}
+.topic-body :is(dt,dd,p,dl,figure),.topic-example p {margin:0}
+.topic-body>[data-topic-block],.topic-reminder {margin-block:20px}
+.topic-body dt .math-unit {max-width:100%}
+.topic-body .topic-key {color:var(--ink);font-size:17px;font-weight:550}
+.topic-body :is(h3,caption),.topic-example h3 {color:var(--ink);font-weight:600;font-size:16px;margin:0 0 8px;text-align:left}
+.topic-body dt {font-weight:550}
+.topic-body dt > .topic-symbol {font-weight:400;margin-inline-start:12px}
+.topic-body dl>div+div {margin-block-start:12px}
+.topic-body dd,.topic-example li p {color:var(--ink-2)}
+.topic-body .topic-note,.topic-example .topic-note {margin-block:12px;color:var(--ink-2);white-space:pre-wrap}
+.topic-body figure {background:var(--surface-sunken);border-radius:var(--r-md);padding:12px 16px}
+.topic-body figcaption {font-weight:550}
+.topic-body .xy-table-wrap {margin:0;max-width:100%;overflow-x:auto}
+.topic-body .xy-table {font-size:14px;line-height:1.6;table-layout:auto;min-width:100%}
+.topic-body .xy-table :is(th,td) {padding:8px 12px;min-width:7em;overflow-wrap:normal}
+.topic-body .xy-table caption {padding:10px 12px 0}
+.topic-body .xy-table tr+tr td {border-top:1px solid var(--line)}
+.topic-body .math-display,.topic-example .math-display {overflow:auto;max-width:100%}
+.topic-reminder {border-top:1px solid var(--line);padding-top:16px}
+.topic-card .vn-actions {margin-bottom:0}
+.topic-review {min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding-inline:var(--lesson-inset,14px)}
+.topic-review>button {display:flex;align-items:center;width:100%;text-align:left;gap:12px;min-height:46px;font-size:14px}
+.topic-review>button :is(b,strong) {flex:none;font-weight:550}
+.topic-review>button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-2);font-size:13px}
+.topic-review>button strong {margin-left:auto;color:var(--accent)}
+.topic-example :is(form,ol,[data-example-solution]) {margin-top:16px}
+.topic-example li {margin:8px 0}
+.topic-example ol {padding-inline-start:22px}
+.topic-example textarea {display:block;width:100%;max-width:480px;margin:8px 0;min-height:72px}
+.topic-example button.btn-primary {margin-top:14px}
+.topic-example .common-errors {border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.section-study .topic-revisit summary {padding:2px calc(var(--lesson-inset) + 1px)}
+.tutor-dialog .topic-body {margin-top:16px;border-top:1px solid var(--line)}
+@media(max-width:600px){
+  .topic-body,.topic-example,.topic-example textarea {font-size:16px}
+  .topic-body .xy-table :is(th,td) {padding:7px 8px}
+  .topic-review>button {gap:8px}
+  .section-study .btn-primary {min-height:44px}
+}

@@ -1,3 +1,4 @@
+import {SectionStudy} from './SectionStudy';
 import {readingLecture} from '../lib/studyProfile';
 import {Feedback} from './Feedback';
 import {Reflection} from './Reflection';
@@ -12,7 +13,7 @@ import {buildGroundedAnswer} from '../lib/groundedAnswer';
 import {firstStep,gradeNumber,submitDrill,updatePractice,type DrillProgress} from '../lib/drill';
 import {AID, reviewInScope} from '../lib/learn';
 import {exposure,gradeAttempt,markAid,rateAttempt,practiceLabel,latestTry,questionKey,explainAttempt} from '../lib/practiceLog';
-import {CARD_HANDS_HINT,LADDER_NEXT_HINT,cardHandsHint,coachScreensFor,drillInputPlaceholder,exampleFormulaFor,exampleLastButtonLabel,hasFirstLookWidget,hasNumericAnswer,practicePromptLabel} from '../lib/coachCopy';
+import {CARD_HANDS_HINT,LADDER_NEXT_HINT,cardHandsHint,coachScreensFor,drillInputPlaceholder,exampleLastButtonLabel,hasFirstLookWidget,hasNumericAnswer,practicePromptLabel} from '../lib/coachCopy';
 import type {LessonCard} from '../lib/lessonCards';
 import {cardFor,itemsFor,trapsFor,verifiedLevel} from '#study-bank';
 import {bankLoaded} from '../lib/bank';
@@ -155,7 +156,18 @@ function LessonCardView({card,compact=false}:{card:LessonCard;compact?:boolean})
         <MathText text={card.say} />
       </p>
       {'tex' in card.core ? (
-        <CardFormulas core={card.core}/>
+        <div className="lesson-card-core" data-lesson-card-core="tex">
+          <div className="lesson-card-formulas">
+            {card.core.tex.map((formula, idx) => (
+              <div className="lesson-card-formula" key={idx} data-lesson-card-formula>
+                <MathText text={`$$${formula}$$`} />
+              </div>
+            ))}
+          </div>
+          <p className="lesson-card-where" data-lesson-card-where>
+            <MathText text={card.core.where} />
+          </p>
+        </div>
       ) : (
         <div className="lesson-card-core lesson-card-rule" data-lesson-card-core="rule">
           <p className="lesson-card-rule-text">
@@ -172,29 +184,6 @@ function LessonCardView({card,compact=false}:{card:LessonCard;compact?:boolean})
       </div>}
     </div>
   );
-}
-
-function CardFormulas({core}:{core:{tex:readonly string[];where:string}}){
-  return <div className="lesson-card-core" data-lesson-card-core="tex">
-    <div className="lesson-card-formulas">
-      {core.tex.map((formula, idx) => (
-        <div className="lesson-card-formula" key={idx} data-lesson-card-formula>
-          <MathText text={`$$${formula}$$`} />
-        </div>
-      ))}
-    </div>
-    <p className="lesson-card-where" data-lesson-card-where>
-      <MathText text={core.where} />
-    </p>
-  </div>;
-}
-
-// 例题前两屏的「本节公式」：原生 details，默认收起，换小节时由 key 重新挂载而收起。
-function ExampleFormula({core}:{core:{tex:readonly string[];where:string}}){
-  return <details className="example-formula" data-example-formula>
-    <summary>本节公式</summary>
-    <CardFormulas core={core}/>
-  </details>;
 }
 
 function CardSteps({card}:{card:LessonCard}){
@@ -365,6 +354,12 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
     next={verifyItem?()=>startItem(verifyItem):undefined} disabled={disabled} canRetry={!shown}/>:null
   const mastery=nodeId?practiceLabel(ws,nodeId,state):undefined;
   const showingPractice=Boolean(open && !redoDue);
+  const section=coach&&active&&pt?.lecture.sections.find(s=>s.id===nodeId);
+  const centerLesson=section&&pt&&<SectionStudy key={turn.id} section={section} pt={pt}
+    question={questionKey(section.id,drill.stem)} practice={showingPractice}
+    disabled={disabled||!!(redoDue&&(pending||failed))}
+    start={redoDue?startRedo:openPractice} consult={()=>{if(showingPractice&&!shown)aid(AID.source)}}
+    review={()=>{if(!shown)aid(AID.example)}} reviewRef={reviewDetails} onPhase={onScreenChange}/>;
   useEffect(()=>setReview(undefined),[showingPractice]);
   const exampleLead=useMemo(()=>{
     const firstPart=boardSections(turn.answer || normalizeBoard(drill.example))[0];
@@ -437,14 +432,13 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
 
   const currentScreen = screens[pageIndex] ?? screens[0];
   const displayStep = Math.min(pageIndex + 1, screens.length);
-  const exampleFormula = exampleFormulaFor(card, currentScreen, redoDue);
 
   useLayoutEffect(()=>{
-    if(!coach || !onScreenChange) return;
+    if(section || !coach || !onScreenChange) return;
     if(showingPractice) { onScreenChange('换你做'); return; }
     if(redoDue && currentScreen.kind==='board' && currentScreen.page===1) { onScreenChange('再做一遍'); return; }
     onScreenChange(currentScreen.title);
-  },[coach,onScreenChange,showingPractice,redoDue,currentScreen.kind,currentScreen.page,currentScreen.title,turn.id]);
+  },[section,coach,onScreenChange,showingPractice,redoDue,currentScreen.kind,currentScreen.page,currentScreen.title,turn.id]);
 
   // 同步非当前屏节点的 aria-hidden，确保读屏与键盘无法触及隐藏屏
   useLayoutEffect(()=>{
@@ -617,7 +611,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
     data-draft-scope={showingPractice?'practice':'example'}>
     {active && inkOpen && canRead && (!showingPractice || shown) &&
       <DraftDrop inkOnly draftTarget={draftTarget} disabled={disabled} working={working} onFile={photograph}/>}
-    {showingPractice ? <details className="drill-example" ref={reviewDetails} onToggle={event=>{if(event.currentTarget.open&&active)aid(AID.example)}}><summary>回看例题 · {source}</summary>{example}</details> :
+    {centerLesson || (showingPractice ? <details className="drill-example" ref={reviewDetails} onToggle={event=>{if(event.currentTarget.open&&active)aid(AID.example)}}><summary>回看例题 · {source}</summary>{example}</details> :
       coach ? <div className="drill-example coach-example" data-example data-coach-page={currentScreen.page} data-coach-redo-screen={redoDue?'true':undefined} ref={boardWrap}>
         <div className="coach-screen-head">
           <h2 className="coach-screen-title" ref={screenTitle} tabIndex={-1} data-coach-screen-title>
@@ -636,7 +630,6 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
             {currentScreen.kind === 'board' && currentScreen.page >= 2 && exampleLead && <StickyStem text={exampleLead} origin="example" />}
             <div className="drill-caption">{source}</div>
             {currentScreen.page===1&&nodeId&&pt?.coach[nodeId]&&<p data-pack-coach><MathText text={pt.coach[nodeId].say}/></p>}
-            {exampleFormula&&<ExampleFormula key={turn.id+':'+nodeId} core={exampleFormula}/>}
             {currentScreen.page===3&&!!pitfalls?.length&&<section className="common-errors" data-common-errors>
               <h3>做题前先问自己</h3>
               {pitfalls.map((m,i)=><div key={i}>
@@ -651,14 +644,14 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
           </>
         )}
       </div> :
-      <div className="drill-example" data-example><div className="drill-caption">{source}</div>{example}</div>}
+      <div className="drill-example" data-example><div className="drill-caption">{source}</div>{example}</div>)}
 
-    {!showingPractice && (!coach || currentScreen.kind==='board' || inkOpen) && sheet}
+    {!showingPractice && (section || !coach || currentScreen.kind==='board' || inkOpen) && sheet}
     {(!showingPractice || shown) && review && <div className="drill-step" role="status" data-draft-feedback ref={feedback}>
       <div className="drill-caption">AI 核对 · 仅供参考，不改本节记录</div>
       <div className="drill-review"><MathText text={review}/></div>
     </div>}
-    {active && !showingPractice && (coach ? <div className="coach-screen-actions">
+    {active && !showingPractice && !section && (coach ? <div className="coach-screen-actions">
       {currentScreen.kind === 'card' && !hasWidget && (
         <p className="coach-hands-hint lesson-card-hands" data-lesson-card-hands>{card ? cardHandsHint(card) : CARD_HANDS_HINT}</p>
       )}

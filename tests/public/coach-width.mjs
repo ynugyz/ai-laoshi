@@ -18,12 +18,13 @@ export async function checkCoachWidth(page,out,phase){
         const rect=el=>el.getBoundingClientRect()
         const content=document.querySelector('[data-coach="step"] .qa-wrap')
         const style=getComputedStyle(content)
-        const card=content.querySelector(phase==='lecture'?'.coach-example':'[data-practice]')
+        const card=content.querySelector(phase==='lecture'?'.topic-card':phase==='example'?'.topic-example':'[data-practice]')
         const edge=sel=>rect(card.querySelector(sel)).left
         const starts=phase==='lecture'?
-          [edge('.coach-screen-title'),edge('[data-pack-coach]'),edge('.qa-board-body'),rect(content.querySelector('[data-coach-next-page]')).left]:
+          [edge('.coach-screen-title'),edge('[data-pack-coach]'),edge('.topic-key'),edge('[data-try-example]')]:
+          phase==='example'?[edge('.coach-screen-title'),edge('[data-example-problem]'),edge('textarea'),edge('[data-example-submit]')]:
           [edge('.coach-screen-title'),edge('[data-drill-stem]'),edge('input'),edge('[data-drill-judge]')]
-        const inputs=Array.from(card.querySelectorAll('input'),el=>rect(el).width)
+        const inputs=Array.from(card.querySelectorAll('input,textarea'),el=>rect(el).width)
         const box=rect(card)
         const wide=Array.from(card.querySelectorAll('.math-display,.xy-table-wrap')).some(el=>rect(el).right>box.right+1)
         return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
@@ -44,8 +45,8 @@ export async function checkCoachWidth(page,out,phase){
       assert.ok(Math.abs(row.card-Math.min(960,row.room-row.padding))<=1,detail)
       assert.ok(Math.abs(row.offset)<=1&&!row.wide,detail)
       assert.ok(Math.max(...row.starts)-Math.min(...row.starts)<=2,detail)
-      if(phase==='practice'){
-        assert.equal(row.inputs.length,2)
+      if(phase!=='lecture'){
+        assert.equal(row.inputs.length,phase==='practice'?2:1)
         assert.ok(row.inputs.every(w=>w>0&&w<=480),detail)
       }
       results.push({name,...row})
@@ -59,8 +60,9 @@ export async function checkCoachWidth(page,out,phase){
   await page.waitForTimeout(350)
   if(phase==='practice'){
     const lecture=JSON.parse(fs.readFileSync(path.join(out,'widths-lecture.json')))
+    const examples=JSON.parse(fs.readFileSync(path.join(out,'widths-example.json')))
     for(const [i,row] of results.entries()){
-      const starts=[...row.starts,...lecture[i].starts]
+      const starts=[...row.starts,...lecture[i].starts,...examples[i].starts]
       assert.ok(Math.max(...starts)-Math.min(...starts)<=2,JSON.stringify({row,starts}))
     }
   }
