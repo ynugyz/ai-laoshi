@@ -16,7 +16,7 @@ const server=createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname
  if(!pathname.startsWith(base)||!['GET','HEAD'].includes(req.method))return res.writeHead(404).end()
  const file=path.resolve(root,pathname===base?'index.html':pathname.slice(base.length))
- if(!file.startsWith(root+'/')||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
  const type={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.woff':'font/woff','.svg':'image/svg+xml'}[path.extname(file)]||'application/octet-stream'
  res.writeHead(200,{'Content-Type':type,'Content-Length':fs.statSync(file).size,'Cache-Control':'no-store'})
  fs.createReadStream(file).pipe(res)

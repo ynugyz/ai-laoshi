@@ -72,3 +72,19 @@ test('闭卷取课包五道不同节的真题，有讲义依据，不足时不�
   assert.deepEqual(packQuiz(pt,ws,[],[],'local'),[])
   assert.equal(packQuiz({...pt,items:pt.items.filter(i=>i.kind==='cloze')},ws,docs,chunks,'local').length,2)
 })
+
+test('概率论 1.5 导入后同节要点、全概率与贝叶斯公式和例题保持对应',()=>{
+  const {workspace}=readCoursePack(pt)
+  const sections=workspace.study.pack.ptpack.lecture.sections
+  const section=sections.find(s=>s.id==='sec-1-5')
+  const blocks=section.blocks
+  const equations=blocks.filter(b=>b.type==='formula').flatMap(b=>b.equations.map(e=>e.latex))
+  assert.equal(blocks.filter(b=>b.type==='key_point').length,1)
+  assert.equal(equations.length,2)
+  assert.match(equations[0],/P\(D\).*\\sum/)
+  assert.match(equations[1],/P\(B_k.*\\mid D\).*\\frac/)
+  const example=blocks.find(b=>b.type==='example')
+  assert.ok(example.problem&&example.steps.length)
+  assert.equal(workspace.guide.nodes.find(n=>n.id===section.id).lesson.drill.stem,
+    pt.items.find(q=>q.section===section.id&&q.level===0).stem)
+})
