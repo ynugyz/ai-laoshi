@@ -17,7 +17,7 @@ export function useQaImages(book: string, server: ServerStatus, notify: (msg:str
   const queue = useRef<File[]>([]);
   const pending = useRef(false);
   const values = useRef<string[]>([]);
-  const available = !!server.connected && server.text?.images === true;
+  const available = !!server.connected && server.text?.images === true && !server.text.cropOnly;
   const replace = useCallback((urls:string[]) => {
     values.current = urls;
     setImages(urls);

@@ -196,22 +196,23 @@ test('整站拒绝错版、改写、重复本、越权键与缺失活动本',t=>
   }
 })
 
-test('42 个源包中 15,882 条公式字段和行内公式均可排版',()=>{
+test('42 包原有 15,882 条公式和线代考前新增 20 条均可排版',()=>{
   const files=fs.readdirSync('packs').filter(f=>f.endsWith('.ptpack.json')).sort()
   assert.deepEqual(files,packs.map(p=>p.id+'.ptpack.json').sort())
   const withoutMath=[]
-  let total=0
+  let total=0,examMath=0
   for(const file of files){
     let count=0
-    function check(value,key){
+    function check(value,key,inExam=false){
       if(typeof value==='string'){
         const segments=['math_latex','latex'].includes(key)?[{kind:'math',tex:value}]:splitMathTextSegments(value)
         for(const part of segments)if(part.kind==='math'){
           count++
+          if(inExam)examMath++
           katex.renderToString(part.tex,{throwOnError:true,strict:'ignore',trust:false,maxExpand:1000,maxSize:20})
         }
       }else if(value&&typeof value==='object'){
-        for(const [name,v] of Object.entries(value))if(!['verify','mathml'].includes(name))check(v,name)
+        for(const [name,v] of Object.entries(value))if(!['verify','mathml'].includes(name))check(v,name,inExam||name==='must_formulas')
       }
     }
     check(json('packs/'+file))
@@ -219,5 +220,7 @@ test('42 个源包中 15,882 条公式字段和行内公式均可排版',()=>{
     total+=count
   }
   assert.deepEqual(withoutMath,['fin-cn-ch08-15-macro-open.ptpack.json','py-ch05-08-containers-oop.ptpack.json'])
-  assert.equal(total,15882)
+  assert.equal(total-examMath,15882)
+  assert.equal(examMath,20)
+  assert.equal(total,15902)
 })

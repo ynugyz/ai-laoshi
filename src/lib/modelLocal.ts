@@ -2,8 +2,8 @@ import {consumeChatStream,type ChatStreamOutcome} from './chatStream.ts'
 
 // One local credential, bound to one fixed provider. Never export the token.
 export const providers={
-  deepseek:{host:'api.deepseek.com',path:'/chat/completions',model:'deepseek-v4-flash'},
-  openai:{host:'api.openai.com',path:'/v1/chat/completions',model:'gpt-4.1-mini'}
+  deepseek:{supportsVision:false,host:'api.deepseek.com',path:'/chat/completions',model:'deepseek-v4-flash'},
+  openai:{supportsVision:true,host:'api.openai.com',path:'/v1/chat/completions',model:'gpt-4.1-mini'}
 } as const
 export type ProviderId=keyof typeof providers
 const storageKey='pagetrace:local-model:v1'
@@ -26,7 +26,7 @@ export function containsCredential(text:string){
 }
 export function modelSelection(){
   const v=current()
-  if(v)return {provider:v.provider,model:v.model,recipient:providers[v.provider].host+' · '+v.model}
+  if(v)return {provider:v.provider,model:v.model,supportsVision:providers[v.provider].supportsVision,recipient:providers[v.provider].host+' · '+v.model}
 }
 export const credentialEvent='pagetrace-model-changed'
 const cancel=new Set<AbortController>()
@@ -59,14 +59,32 @@ function safePrefix(text:string,key:string){
   return text
 }
 
-export async function sendToModel(messages:readonly {role:string;content:string}[],expected:string|undefined,
+export type ModelPart={type:'text';text:string}|{type:'image_url';image_url:{url:string}}
+export type ModelMessage={role:string;content:string|ModelPart[]}
+function checkedMessages(messages:readonly ModelMessage[],vision:boolean){
+  let count=0
+  const safe=(text:string)=>{
+    if(typeof text!=='string'||containsCredential(text))throw Error('发送内容含密钥或无效')
+    return text
+  }
+  return messages.map(({role,content})=>({role:safe(role),content:typeof content==='string'?safe(content):
+    content.map(part=>{
+      if(part.type==='text')return {type:'text',text:safe(part.text)}
+      if(part.type!=='image_url'||role!=='user'||!vision||++count>1)throw Error('仅视觉模型支持单张裁剪图')
+      const url=safe(part.image_url.url)
+      if(url.length>450000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(url))
+        throw Error('请使用压缩后的 JPEG')
+      return {type:'image_url',image_url:{url}}
+    })}))
+}
+export async function sendToModel(messages:readonly ModelMessage[],expected:string|undefined,
   controller:AbortController,onDelta?:(text:string)=>void):Promise<ModelResult>{
   const c=current()
   if(!c||!window.isSecureContext)throw Error('模型未配置')
   const dest=providers[c.provider]
   if(expected!==dest.host+' · '+c.model)throw Error('接收方已变化，请重新确认')
-  const body=JSON.stringify({model:c.model,messages:messages.map(({role,content})=>({role,content})),stream:true})
-  if(body.includes(c.credential)||messages.some(m=>containsCredential(m.content)))throw Error('发送内容含密钥')
+  const body=JSON.stringify({model:c.model,messages:checkedMessages(messages,dest.supportsVision),stream:true})
+  if(body.includes(c.credential)||dest.host.includes(c.credential))throw Error('发送内容含密钥')
   cancel.add(controller)
   try {
     const response=await fetch('https://'+dest.host+dest.path,{

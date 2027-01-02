@@ -4,7 +4,7 @@
  "meta": {
   "id": "linalg-matrix",
   "title": "线性代数 · 行列式与矩阵",
-  "version": 1,
+  "version": 2,
   "license": "CC-BY-4.0",
   "authors": [
    "艾老师自编初版"
@@ -708,21 +708,27 @@
      "detect": "计算 |2A| 或 |-A| 时直接把 |A| 乘以 2 或 -1，漏掉了阶数幂次 $k^n$。",
      "ask": "把整个 n 阶方阵 A 乘上 2 时，是只把第一行乘了 2，还是全部 n 行都乘了 2？",
      "mastered_when": "计算含数乘的方阵行列式时能先核对方阵阶数，严格区分单行倍乘与整阵倍乘对行列式取值的影响。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "互换两行忘记变号，或把行倍加写成自身倍乘再加别行导致数值悄悄翻倍",
      "detect": "化上三角时做 rᵢ ↔ rⱼ 漏加负号，或用 2r₂ - r₁ 替换 r₂ 却忘记在外面补除以 2。",
      "ask": "如果你把第二行改写成 2r₂ - r₁，相当于先给第二行乘了 2 再减第一行，行列式还和原来相等吗？",
      "mastered_when": "化三角时只用 rᵢ + krⱼ 保持数值不变，需要换行或单行提公因子时同步记录符号与倍数。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "混淆排列的逆序数与方阵的阶数",
      "detect": "把决定行列式展开项正负号的排列逆序数错当成方阵的阶数。",
      "ask": "方阵的阶数说的是行数和列数，那决定展开项前面挂正号还是负号的是排列里的什么数量？",
      "mastered_when": "能准确区分方阵的行列阶数与排列中决定展开项正负号的核心统计量，不再混淆两类概念。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -736,7 +742,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 6,
+    "tier": "core-floor",
+    "must_formulas": [
+     "行倍加不变，换行变号，$|kA|=k^n|A|$"
+    ],
+    "drop_reason": "行变换是后续求逆与消元的基础。"
+   }
   },
   "sec-1-2": {
    "say": "四阶及以上行列式别硬套展开，先挑零多的那一行或那一列，用行倍加再多造几个零，然后沿它降成三阶（依据讲义 sec-1-2-key、sec-1-2-ex）。写代数余子式 Aᵢⱼ 时一定先心里默算 i+j 是奇还是偶，奇数别忘挂负号，很多人错就错在这一个正负号（依据讲义 sec-1-2-def）。再记住一个省力大招：题目让你求某行代数余子式的线性组合时，直接把系数盖到那一行上算新行列式就行；要是系数刚好和另一行一模一样，不用算，异行展开直接得零（依据讲义 sec-1-2-f1）。",
@@ -746,14 +760,18 @@
      "detect": "按行展开时各项全取正号，或单独求 A₁₂、A₂₁ 这类行列号之和为奇数的项时符号刚好相反。",
      "ask": "划去元素 $a_{ij}$ 所在的行和列得到余子式后，还应怎样根据行号与列号之和 $i + j$ 的奇偶性来判断前面取正还是取负？",
      "mastered_when": "每次写 Aᵢⱼ 前先算 i + j 奇偶并标正负号，按行展开与化三角两种算法结果完全一致。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "求某行代数余子式的线性组合时逐个硬算，或误以为改写该行元素会改变本行代数余子式",
      "detect": "遇到求 2A₃₁ + A₃₂ + 3A₃₃ + A₃₄ 时分别算出四个三阶行列式再相加，未能识别替换该行或异行展开为零的捷径。",
      "ask": "计算第 3 行对应的 $A_{3j}$ 时，第 3 行本来就被整行划掉了，你把第 3 行换成别的数会影响这些 $A_{3j}$ 的值吗？",
      "mastered_when": "能熟练运用行替换技巧求某行 $A_{ij}$ 的线性组合，并准确区分本行展开与异行展开的不同结论。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -769,7 +787,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 6,
+    "tier": "core-floor",
+    "must_formulas": [
+     "$A_{ij}=(-1)^{i+j}M_{ij}$"
+    ],
+    "drop_reason": "展开和符号是稳定拿分的短步骤。"
+   }
   },
   "sec-1-3": {
    "say": "矩阵乘法最大的坑就是把实数的老习惯带进来：AB 一般不等于 BA，两个非零矩阵相乘也能乘出零矩阵（依据讲义 sec-1-3-key、sec-1-3-def）。遇到乘积取转置或求逆，记住“穿脱鞋”顺序，先穿袜子再穿鞋，脱的时候一定先脱鞋，所以 $(AB)^T = B^T A^T$、$(AB)^{-1} = B^{-1} A^{-1}$（依据讲义 sec-1-3-f1）。解方程 AX = B 要把 A⁻¹ 乘在 B 的左边，解 XA = B 才乘在右边，千万别随手换边（依据讲义 sec-1-3-ex）。",
@@ -779,21 +805,27 @@
      "detect": "拆括号把 (AB)⁻¹ 写成 A⁻¹B⁻¹，或解 AX = B 时写成 X = BA⁻¹ 算错了乘积。",
      "ask": "把原乘积 $AB$ 与你选的逆矩阵紧挨着相乘，相邻的中间因子能先抵消成单位阵 $E$ 吗？怎样排列才能逐层消去？",
      "mastered_when": "能通过原乘积与候选逆矩阵紧挨相乘能否逐层抵消成单位阵来校验因子顺序，解 $AX = B$ 与 $XA = B$ 时严格核对消元矩阵乘在哪一侧。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "沿用实数乘法习惯，默认 AB = BA，或未确认方阵可逆就从 AB = AC 直接约去 A",
      "detect": "展开 (A + B)² 时合并写成 A² + 2AB + B²，或在未知 |A| ≠ 0 时直接从 AB = O 断定 B = O。",
      "ask": "想在矩阵等式两边乘上 $A^{-1}$ 消去方阵 $A$ 时，必须先确认 $A$ 满足什么可逆条件，这个条件对行列式 $|A|$ 有什么要求？",
      "mastered_when": "始终保留矩阵乘法先后顺序，消元前先核对矩阵是否满足可逆条件，并能举出两个本身不是 $O$ 的矩阵相乘却得到零矩阵 $O$ 的例子。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "计算 $|kA|$ 或 $|kE|$ 时漏掉方阵阶数幂次 $k^n$",
      "detect": "对 3 阶方阵算 $|2A|$ 或 $|2E|$ 时直接提出一次系数 2 而非 $2^3$。",
      "ask": "对 $n$ 阶方阵 $A$ 或单位阵 $E$ 整体乘上常数 $k$ 后再取行列式，每一行都会提一个 $k$，外面应该是 $k$ 的几次方？",
      "mastered_when": "计算含数乘的方阵行列式时能先核对方阵阶数，按整阵数乘的行列式性质正确提取标量系数并完成复合行列式化简。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -809,7 +841,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 7,
+    "tier": "core-floor",
+    "must_formulas": [
+     "$AX=B$ 且 $A$ 可逆时，$X=A^{-1}B$"
+    ],
+    "drop_reason": "后续相似变换反复用到乘序。"
+   }
   },
   "sec-1-4": {
    "say": "伴随矩阵 A* 其实就干了两件事：把每个位置的代数余子式算出来，再转置排成新矩阵，千万记住第 1 行的代数余子式要竖着写进第 1 列（依据讲义 sec-1-4-def、sec-1-4-ex）。只要记牢核心恒等式 AA* = A*A = |A|E，后面一大串公式全都不用死背：两边取行列式立刻推出 $|A^*| = |A|^{n-1}$，遇到复合式子就把 A* 换成 |A|A⁻¹ 消掉星号再算（依据讲义 sec-1-4-key、sec-1-4-f1）。",
@@ -819,14 +859,18 @@
      "detect": "算三阶伴随矩阵时把 A₃₁ 留在了第 3 行第 1 列，导致 (A*)₁₃ 填成了 A₁₃，乘回 A 后对角线外不为零。",
      "ask": "用 $A$ 的第 1 行去乘 $A^*$ 的第 1 列，要使乘积恰好凑成按第 1 行展开得到 $|A|$，$A^*$ 第 1 列里存放的应当是带符号的子式还是不带符号的？按行排还是按列排？",
      "mastered_when": "构造 $A^*$ 时严格按定义核对各位置对应的子式类型与行列下标方向，并能用 $AA^* = |A|E$ 抽查非对角元素验证。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "记混 $|A^*|$ 的幂次为 $|A|$ 或 $|A|^n$，或在化简 $|cA^{-1}|$、$|(kA)^{-1} - mA^*|$ 时漏掉阶数幂次",
      "detect": "把 4 阶矩阵的 |A*| 写成 |A|⁴，或把 |-3/2 A⁻¹| 的系数直接提一次而不是提 n 次方。",
      "ask": "对 $AA^* = |A|E$ 两边取行列式时，左边拆开有哪两个因子？右边数乘 $n$ 阶单位阵应按什么规则提出系数？",
      "mastered_when": "能现场由 $AA^* = |A|E$ 独立推出伴随矩阵行列式的正确幂次，并熟练用 $A^* = |A|A^{-1}$ 化解含伴随与数乘的复合行列式。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -843,7 +887,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 5,
+    "tier": "standard",
+    "must_formulas": [
+     "$AA^*=|A|E$，伴随阵要转置"
+    ],
+    "drop_reason": "下标转换和幂次容易混，时间紧先练普通求逆。"
+   }
   },
   "sec-1-5": {
    "say": "高阶矩阵里只要出现大片零块，先拿铅笔画十字把它切成小块，降成 2 阶或 1 阶子块来算（依据讲义 sec-1-5-key、sec-1-5-diag）。分块对角阵最好算，各块分别求逆就行；分块上三角阵求逆，右上角块别瞎猜，记着负号加左右夹乘 -A⁻¹CB⁻¹，实在忘了就设块为 X 列方程 AX + CB⁻¹ = O 十秒推出来（依据讲义 sec-1-5-f1）。碰到副对角分块阵要盯紧两点：求逆时 B⁻¹ 和 A⁻¹ 的上下位置要换过来，算行列式时别漏 $(-1)^{mn}$ 这个符号因子（依据讲义 sec-1-5-ex）。",
@@ -853,14 +905,18 @@
      "detect": "把 [[O, A], [B, O]]⁻¹ 错写成 [[O, A⁻¹], [B⁻¹, O]]，或当 mn 为奇数（如 1×3 切分）时漏写负号。",
      "ask": "拿原矩阵第一行块 (O, A) 去乘你写的逆矩阵第一列块，如果左下角放的是 B⁻¹，乘出来的是 AA⁻¹ 还是 AB⁻¹？",
      "mastered_when": "写完副对角分块逆后自觉口算块乘法校验，并按两对角块阶数乘积 mn 准确判定行列式符号。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "分块上三角阵求逆时把右上角块错写成 -C、C⁻¹ 或把 -A⁻¹CB⁻¹ 的乘序写反",
      "detect": "求 [[A, C], [O, B]]⁻¹ 时直接抄成 -C 或写成 -B⁻¹CA⁻¹，未遵守子块不可交换原则。",
      "ask": "解子块方程 AX + CB⁻¹ = O 时，为了把 X 左边的 A 消掉，A⁻¹ 应该乘在等式的左边还是右边？",
      "mastered_when": "能独立由待定块方程推出分块上三角阵逆矩阵的右上角子块，并逐块验算分块乘积等于单位矩阵。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -877,7 +933,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 4,
+    "tier": "droppable",
+    "must_formulas": [
+     "上三角块逆阵右上角 $-A^{-1}CB^{-1}$"
+    ],
+    "drop_reason": "分块尺寸、乘序和负号要同时核对，先跳过长计算。"
+   }
   },
   "sec-1-6": {
    "say": "这一节把前面所有技巧串成一条总规则“左行右列”：初等行变换就是左乘初等矩阵，初等列变换就是右乘初等矩阵（依据讲义 sec-1-6-key、sec-1-6-def）。所以把 [A | E] 拼在一起求逆时，全程只能做初等行变换，相当于左边一直同乘同一个可逆矩阵 P，把 A 变成 E 时，右边的 E 就同步变成了 A⁻¹（依据讲义 sec-1-6-diag、sec-1-6-f1）。求矩阵的秩就老老实实化到行阶梯形，主元一行比一行靠右，再数还有几行不全为零；碰到含参数矩阵，一定要把主元清干净再看参数取什么值会让一整行变零（依据讲义 sec-1-6-ex）。",
@@ -887,14 +951,18 @@
      "detect": "化简 [A | E] 时顺手调换了两列，或把对 A 做行变换错写成右乘初等矩阵 AP。",
      "ask": "用增广矩阵 $[A \\mid E]$ 求逆时，初等行变换和初等列变换分别对应在矩阵的哪一侧乘初等矩阵？若混用列变换，右侧单位阵还能同步记录吗？",
      "mastered_when": "用 $[A \\mid E]$ 求逆全程只用行变换，且能准确区分初等行变换与初等列变换各自对应的初等矩阵乘法方向。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "未完全化为行阶梯形就数非零行，或在含参矩阵求秩时漏掉使整行消零的参数临界值",
      "detect": "第二、三行主元还在同一列就直接判秩为 3，忘记继续相减消元导致漏掉降秩条件。",
      "ask": "下面一行和上面一行的第一个非零元还在同一列，这算已经排成阶梯了吗？再减一次之后最后一行剩什么？",
      "mastered_when": "严格化到行阶梯形后再统计有效独立行数，并能准确反解使矩阵降秩的参数取值。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "rank-condition",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -910,7 +978,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 8,
+    "tier": "core-floor",
+    "must_formulas": [
+     "行变换保持秩；$[A\\mid E]\\to[E\\mid A^{-1}]$"
+    ],
+    "drop_reason": "求逆和方程组都要用到消元。"
+   }
   }
  },
  "items": [
@@ -975,7 +1051,42 @@
    "hint": "先做 r₂ - 2r₁ 与 r₃ + r₁ 消掉第 1 列下方的 2 和 -1，再用新第 2 行消掉新第 3 行的第 2 个元素，最后连乘对角线。",
    "source_quote": "[sec-1-1-key] 把一行的倍数加到另一行上数值不变，借此可化为上三角直接连乘主对角线。",
    "verify": "[1 - 2*(-1), 1*(5*4 - 1*1) - 2*(2*4 - 1*(-1)) + (-1)*(2*1 - 5*(-1))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "选定主元，写出要消掉的元素与所需倍数",
+     "nudge": "先把目标元素和主元圈起来。",
+     "scaffold": "用目标行减去主元行的适当倍数，先只检查目标位置是否归零。",
+     "tag": "row-op-sign",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "检查行倍加时每个分量的负号与括号",
+     "nudge": "重算刚改的那行，减去负数时把括号写全。",
+     "scaffold": "把原行抄在上面，倍乘后的主元行写在下面，逐列相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "确认已经得到三角形，再考虑对角元的乘积",
+     "nudge": "还有主对角线下方的非零元吗？",
+     "scaffold": "从第一列向右扫，先确定三角方向，再记录交换与倍乘造成的系数。",
+     "tag": "rank-condition",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把行倍加系数直接乘到行列式上",
+     "检查行倍加时每个分量的负号与括号",
+     "把所有行操作都当成不变"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-1-v1",
@@ -1032,7 +1143,42 @@
    "hint": "沿用母题的两步消元：先用 r₁ 清第 1 列，再用新 r₂ 清第 2 列，特别留意减去负数的符号。",
    "source_quote": "[sec-1-1-table] 一行的 k 倍加到另一行，数值不变，仍为 D。",
    "verify": "[-1 + 2*2, 1*((-2)*(-1) - 5*4) - (-1)*(3*(-1) - 5*(-2)) + 2*(3*4 - (-2)*(-2))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "选定主元，写出要消掉的元素与所需倍数",
+     "nudge": "先把目标元素和主元圈起来。",
+     "scaffold": "用目标行减去主元行的适当倍数，先只检查目标位置是否归零。",
+     "tag": "row-op-sign",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "检查行倍加时每个分量的负号与括号",
+     "nudge": "重算刚改的那行，减去负数时把括号写全。",
+     "scaffold": "把原行抄在上面，倍乘后的主元行写在下面，逐列相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "确认已经得到三角形，再考虑对角元的乘积",
+     "nudge": "还有主对角线下方的非零元吗？",
+     "scaffold": "从第一列向右扫，先确定三角方向，再记录交换与倍乘造成的系数。",
+     "tag": "rank-condition",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把行倍加系数直接乘到行列式上",
+     "把所有行操作都当成不变",
+     "检查行倍加时每个分量的负号与括号"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-1-v2",
@@ -1074,7 +1220,42 @@
    "hint": "先做 r₂ - 2r₁ 和 r₃ - r₁ 把第 1 列清零，剩下右下角的二阶行列式直接用 ad - bc 列出关于 k 的方程。",
    "source_quote": "[sec-1-1-f1] 二阶行列式等于主对角线两数之积减去副对角线两数之积。",
    "verify": "4 + (3*4 + 2*(2*2 - 3*1) - 2*4)",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "选定主元，写出要消掉的元素与所需倍数",
+     "nudge": "先把目标元素和主元圈起来。",
+     "scaffold": "用目标行减去主元行的适当倍数，先只检查目标位置是否归零。",
+     "tag": "row-op-sign",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "检查行倍加时每个分量的负号与括号",
+     "nudge": "重算刚改的那行，减去负数时把括号写全。",
+     "scaffold": "把原行抄在上面，倍乘后的主元行写在下面，逐列相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "把剩下的含参条件单独写成标量方程",
+     "nudge": "先把未知量留在等号的一边。",
+     "scaffold": "保留含参项，写出题目要求的等式，解后代回原式检查。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "检查行倍加时每个分量的负号与括号",
+     "把行倍加系数直接乘到行列式上",
+     "把所有行操作都当成不变"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-1-v3",
@@ -1126,7 +1307,42 @@
    "hint": "第 (1) 空分清换行变号与单行乘数；第 (2)、(3) 空是整张 3 阶方阵乘常数，系数要带 3 次方。",
    "source_quote": "[sec-1-1-f1] $|A^T| = |A|$，$|kA| = k^n |A|$。",
    "verify": "[(-1)*(-2)*3, 2**3 * 3, (-1)**3 * ((-1)*(-2)*3)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "核对换行次数和单独一行的倍乘系数",
+     "nudge": "每换两行翻一次号，单行倍乘另记。",
+     "scaffold": "在等号外列一行账，分别记交换符号、倍数和行倍加。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "区分单行倍乘与整个方阵同时数乘",
+     "nudge": "这个因子到底从几行各提出了一次？",
+     "scaffold": "把每一行前面的公因子写出来，再数有几个相同因子。",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "合并外部倍数的阶数幂和逆阵的倒数",
+     "nudge": "给数乘因子的指数补上矩阵阶数。",
+     "scaffold": "先写行列式的数乘规则，再单独处理逆矩阵或转置。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把行倍加系数直接乘到行列式上",
+     "区分单行倍乘与整个方阵同时数乘",
+     "把所有行操作都当成不变"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-1-c1",
@@ -1262,7 +1478,42 @@
    "hint": "第 1 行后两个元素已是 0，直接展开成 2A₁₁ + A₁₂，千万先确认 A₁₂ 前面的 $(-1)^{1+2}$ 负号。",
    "source_quote": "[sec-1-2-def] 代数余子式 $A_{ij} = (-1)^{i+j} M_{ij}$，行列号之和为偶取正，为奇取负。",
    "verify": "[-(1*(2*2 - 1*1)), 2*(3*(2*2 - 1*1) - 2*(1*2)) + 1*(-(1*(2*2 - 1*1)))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "划去指定行列并保留其余元素的原来次序",
+     "nudge": "先按原下标划去一行一列。",
+     "scaffold": "在原矩阵标出目标位置，沿横竖画线，按原顺序抄剩余方阵。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "核对每个余子式前的行列下标奇偶号",
+     "nudge": "按原行号加原列号的奇偶性补符号。",
+     "scaffold": "从左上角的正号开始画棋盘，逐项核对余子式符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "按同一行的元素与代数余子式逐项配对",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "核对每个余子式前的行列下标奇偶号",
+     "直接用余子式代替代数余子式",
+     "按删行后的小矩阵重新给原下标编号"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-2-v1",
@@ -1334,7 +1585,42 @@
    "hint": "与母题完全同构：算出 A₁₁ 与带负号的 A₁₂，再计算 3A₁₁ + 2A₁₂。",
    "source_quote": "[sec-1-2-f1] |A| = ∑ aᵢₖ Aᵢₖ。",
    "verify": "[-(1*(3*2 - 1*1)), 3*(2*(3*2 - 1*1) - 1*(2*2)) + 2*(-(1*(3*2 - 1*1)))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "划去指定行列并保留其余元素的原来次序",
+     "nudge": "先按原下标划去一行一列。",
+     "scaffold": "在原矩阵标出目标位置，沿横竖画线，按原顺序抄剩余方阵。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "核对每个余子式前的行列下标奇偶号",
+     "nudge": "按原行号加原列号的奇偶性补符号。",
+     "scaffold": "从左上角的正号开始画棋盘，逐项核对余子式符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "按同一行的元素与代数余子式逐项配对",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接用余子式代替代数余子式",
+     "核对每个余子式前的行列下标奇偶号",
+     "按删行后的小矩阵重新给原下标编号"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-2-v2",
@@ -1371,7 +1657,42 @@
    "hint": "挑含零的第 2 行展开成 2A₂₁ + A₂₂ = 9，特别注意 A₂₁ 前面有一个负号。",
    "source_quote": "[sec-1-2-key] 先选零多的行或列按代数余子式降阶计算。",
    "verify": "Fraction(9 - (1*3 - 2*1) + 2*2, -2*3)",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "核对每个余子式前的行列下标奇偶号",
+     "nudge": "按原行号加原列号的奇偶性补符号。",
+     "scaffold": "从左上角的正号开始画棋盘，逐项核对余子式符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "按同一行的元素与代数余子式逐项配对",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "把剩下的含参条件单独写成标量方程",
+     "nudge": "先把未知量留在等号的一边。",
+     "scaffold": "保留含参项，写出题目要求的等式，解后代回原式检查。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接用余子式代替代数余子式",
+     "按删行后的小矩阵重新给原下标编号",
+     "按同一行的元素与代数余子式逐项配对"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-2-v3",
@@ -1416,7 +1737,42 @@
    "hint": "第 (1) 空把系数 (1, 2, 0, 1) 和第 1 行对照；第 (2) 空把第 3 行换成 (2, 1, 3, 1) 后减去第 2 行，第 3 行就只剩最后一个 1。",
    "source_quote": "[sec-1-2-f1] 求某行代数余子式的线性组合时，只需用组合系数替换该行再算新行列式。",
    "verify": "[1*(2*(3*2-0)+1*(1-0)) + 2*(-(1*(3*2-0)+1*(2-3))) + 0*(1*2-2*4-1) + 1*(-(1*1-2*(2-3))), 2*(2*(3*2-0)+1*(1-0)) + 1*(-(1*(3*2-0)+1*(2-3))) + 3*(1*2-2*4-1) + 1*(-(1*1-2*(2-3)))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查替换的这一行是否会影响它的余子式",
+     "nudge": "划掉这一行以后，新填的系数还在子式里吗？",
+     "scaffold": "把线性组合的系数写到相应行，其余行保持不动。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "按同一行的元素与代数余子式逐项配对",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "检查行倍加时每个分量的负号与括号",
+     "nudge": "重算刚改的那行，减去负数时把括号写全。",
+     "scaffold": "把原行抄在上面，倍乘后的主元行写在下面，逐列相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "按同一行的元素与代数余子式逐项配对",
+     "直接用余子式代替代数余子式",
+     "按删行后的小矩阵重新给原下标编号"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-2-c1",
@@ -1548,7 +1904,42 @@
    "hint": "先用二阶公式写出 A⁻¹，再把 A⁻¹ 放在 B 的左边算 X = A⁻¹B，算完可代回 AX 验算是否等于 B。",
    "source_quote": "[sec-1-3-f1] 二阶可逆阵求逆可直接主对角互换、副对角变号后再整体除以行列式。",
    "verify": "[2*1 + (-1)*(-1), 2*2 + (-1)*3, (-5)*1 + 3*(-1), (-5)*2 + 3*3]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "判断待消去的矩阵在未知矩阵的哪一侧",
+     "nudge": "把逆矩阵放在另一侧，还能与原阵相邻吗？",
+     "scaffold": "在等号两边同一侧补上逆矩阵，保持其余因子的次序。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "假定因子可以任意交换",
+     "左右两边各选方便的一侧消去因子",
+     "判断待消去的矩阵在未知矩阵的哪一侧"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-3-v1",
@@ -1606,7 +1997,34 @@
    "hint": "沿用母题步骤：算出 A⁻¹ = [[1, -3], [-1, 4]] 后左乘 B。",
    "source_quote": "[sec-1-3-ex] 严格保持 A⁻¹ 在左、B 在右，逐行乘逐列相加。",
    "verify": "[1*2 + (-3)*1, 1*(-1) + (-3)*2, (-1)*2 + 4*1, (-1)*(-1) + 4*2]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "判断待消去的矩阵在未知矩阵的哪一侧",
+     "nudge": "把逆矩阵放在另一侧，还能与原阵相邻吗？",
+     "scaffold": "在等号两边同一侧补上逆矩阵，保持其余因子的次序。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "判断待消去的矩阵在未知矩阵的哪一侧",
+     "假定因子可以任意交换",
+     "左右两边各选方便的一侧消去因子"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-3-v2",
@@ -1653,7 +2071,42 @@
    "hint": "先把等式两边同时取逆得到 AX，再算出 A⁻¹ 并左乘它即可求出 X。",
    "source_quote": "[sec-1-3-f1] (AB)⁻¹ = B⁻¹A⁻¹。",
    "verify": "[1*2 + Fraction(-1, 2)*(-1), 1*(-1) + Fraction(-1, 2)*1, 0*2 + Fraction(1, 2)*(-1), 0*(-1) + Fraction(1, 2)*1]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先解除最外面的逆运算再整理矩阵乘序",
+     "nudge": "先把整个括号当成一个矩阵。",
+     "scaffold": "两边取逆时检查乘积的顺序，再找紧贴未知量的可逆因子。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "判断待消去的矩阵在未知矩阵的哪一侧",
+     "nudge": "把逆矩阵放在另一侧，还能与原阵相邻吗？",
+     "scaffold": "在等号两边同一侧补上逆矩阵，保持其余因子的次序。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "假定因子可以任意交换",
+     "先用行列式检查可逆性并写出逆矩阵",
+     "左右两边各选方便的一侧消去因子"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-3-v3",
@@ -1698,7 +2151,42 @@
    "hint": "两空都不需要求具体矩阵：直接套用行列式乘积拆解，同时盯住 3 阶方阵数乘要提 2³ = 8。",
    "source_quote": "[sec-1-3-f1] |AB| = |A||B|，|A⁻¹| = 1 / |A|。",
    "verify": "[Fraction(-3, 2**3 * 2), Fraction(2**3, 2 * (-3))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "识别三角结构或乘积后分解行列式",
+     "nudge": "先把数乘、转置和乘积分开。",
+     "scaffold": "给每个因子单列一项行列式，依次处理数乘幂、转置和求逆。",
+     "tag": "det-scale-power",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "判断待消去的矩阵在未知矩阵的哪一侧",
+     "nudge": "把逆矩阵放在另一侧，还能与原阵相邻吗？",
+     "scaffold": "在等号两边同一侧补上逆矩阵，保持其余因子的次序。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "合并外部倍数的阶数幂和逆阵的倒数",
+     "nudge": "给数乘因子的指数补上矩阵阶数。",
+     "scaffold": "先写行列式的数乘规则，再单独处理逆矩阵或转置。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "假定因子可以任意交换",
+     "左右两边各选方便的一侧消去因子",
+     "判断待消去的矩阵在未知矩阵的哪一侧"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-3-c1",
@@ -1832,7 +2320,42 @@
    "hint": "先算 |A|；算 (A*)₁₃ 时一定先调换下标去算 A₃₁；最后除以 |A| 得 (A⁻¹)₁₃。",
    "source_quote": "[sec-1-4-def] 伴随矩阵 A* 的第 i 行第 j 列存放的是 Aⱼᵢ；[sec-1-4-f1] A⁻¹ = (1 / |A|) A*。",
    "verify": "[1*1*2, 2*3 - 0*1, Fraction(2*3 - 0*1, 1*1*2)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "识别三角结构或乘积后分解行列式",
+     "nudge": "先把数乘、转置和乘积分开。",
+     "scaffold": "给每个因子单列一项行列式，依次处理数乘幂、转置和求逆。",
+     "tag": "det-scale-power",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "计算伴随矩阵元素前先交换行列位置",
+     "nudge": "先交换下标再算带符号的余子式。",
+     "scaffold": "画两张下标表，从伴随阵的目标位置反查原阵的转置位置。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "核对伴随矩阵与逆矩阵之间的比例",
+     "nudge": "将伴随阵目标项整体除以原行列式。",
+     "scaffold": "先把伴随阵元素写成分子，再写原行列式作分母并约分。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把伴随矩阵当成逆矩阵",
+     "计算伴随矩阵元素前先交换行列位置",
+     "把伴随阵的行列式当成原行列式"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-4-v1",
@@ -1890,7 +2413,42 @@
    "hint": "与母题同构：|A| 直接连乘对角线，(A*)₁₃ 实际算的是 A₃₁，再除以 |A| 约分。",
    "source_quote": "[sec-1-4-key] 伴随矩阵把各元素的代数余子式转置排成方阵，行列式非零时除以 |A| 即得逆矩阵。",
    "verify": "[2*1*3, (-1)*2 - 0*1, Fraction((-1)*2 - 0*1, 2*1*3)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "识别三角结构或乘积后分解行列式",
+     "nudge": "先把数乘、转置和乘积分开。",
+     "scaffold": "给每个因子单列一项行列式，依次处理数乘幂、转置和求逆。",
+     "tag": "det-scale-power",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "计算伴随矩阵元素前先交换行列位置",
+     "nudge": "先交换下标再算带符号的余子式。",
+     "scaffold": "画两张下标表，从伴随阵的目标位置反查原阵的转置位置。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "核对伴随矩阵与逆矩阵之间的比例",
+     "nudge": "将伴随阵目标项整体除以原行列式。",
+     "scaffold": "先把伴随阵元素写成分子，再写原行列式作分母并约分。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把伴随矩阵当成逆矩阵",
+     "把伴随阵的行列式当成原行列式",
+     "计算伴随矩阵元素前先交换行列位置"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-4-v2",
@@ -1923,7 +2481,34 @@
    "hint": "先由 4 阶公式 |A*| = |A|³ 反求出 |A|，再对 4 阶行列式 |2A⁻¹| 提取 2⁴。",
    "source_quote": "[sec-1-4-f1] $|A^*| = |A|^{n-1}$。",
    "verify": "Fraction(2**4, 3)",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "区分伴随矩阵与原矩阵行列式的幂次",
+     "nudge": "两边取行列式时，单位阵前的标量被提出几次？",
+     "scaffold": "从原阵乘伴随阵得到标量单位阵，再对两边取行列式。",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "合并外部倍数的阶数幂和逆阵的倒数",
+     "nudge": "给数乘因子的指数补上矩阵阶数。",
+     "scaffold": "先写行列式的数乘规则，再单独处理逆矩阵或转置。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "合并外部倍数的阶数幂和逆阵的倒数",
+     "把伴随矩阵当成逆矩阵",
+     "把伴随阵的行列式当成原行列式"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-4-v3",
@@ -1964,7 +2549,34 @@
    "hint": "记住 (2A)⁻¹ = (1/2)A⁻¹ 且 A* = |A|A⁻¹ = 2A⁻¹，合并成单个系数乘 A⁻¹ 后再提 3 次方算行列式。",
    "source_quote": "[sec-1-4-f1] 处理含伴随矩阵的化简题时，先利用 A* = |A|A⁻¹ 消去星号。",
    "verify": "[Fraction(1, 2) - 2, (Fraction(1, 2) - 2)**3 * Fraction(1, 2)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先单独整理逆矩阵前面的数乘系数",
+     "nudge": "给数乘因子的指数补上矩阵阶数。",
+     "scaffold": "先写行列式的数乘规则，再单独处理逆矩阵或转置。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "合并外部倍数的阶数幂和逆阵的倒数",
+     "nudge": "给数乘因子的指数补上矩阵阶数。",
+     "scaffold": "先写行列式的数乘规则，再单独处理逆矩阵或转置。",
+     "tag": "det-scale-power",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把伴随矩阵当成逆矩阵",
+     "合并外部倍数的阶数幂和逆阵的倒数",
+     "把伴随阵的行列式当成原行列式"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-4-c1",
@@ -2104,7 +2716,42 @@
    "hint": "先算 A⁻¹ 与 B⁻¹，再按顺序先乘 A⁻¹C、再右乘 B⁻¹，最后别忘整体添负号。",
    "source_quote": "[sec-1-5-f1] [[A, C], [O, B]]⁻¹ = [[A⁻¹, -A⁻¹CB⁻¹], [O, B⁻¹]]。",
    "verify": "[1*1 * 1*2, -(1*1 + (-2)*2)*1, -((1*1 + (-2)*2)*Fraction(-1, 2) + (1*0 + (-2)*1)*Fraction(1, 2))]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "标出对角块和零块并核对各块尺寸",
+     "nudge": "先画分块线，单独处理可逆对角块。",
+     "scaffold": "写出同型未知逆阵，检查每一对相乘的块尺寸是否相容。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "用分块乘积的右上角为零确定左右乘序",
+     "nudge": "两个逆块互换位置后乘积还能消成零吗？",
+     "scaffold": "令右上角为未知块，把原阵和逆阵的右上角乘积写成方程。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "先用行列式检查可逆性并写出逆矩阵",
+     "把非零块分别取逆后原位填回",
+     "先忽略块尺寸，最后再调整形状"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-5-v1",
@@ -2175,7 +2822,42 @@
    "hint": "先求 A⁻¹ 与 B⁻¹，再依次算 A⁻¹C、右乘 B⁻¹ 并整体变号。",
    "source_quote": "[sec-1-5-diag] 求逆时对角块分别取逆，右上块变为 -A⁻¹CB⁻¹。",
    "verify": "[1*2 * 1*1, -(1*2 + Fraction(-1, 2)*0)*1, -((1*2 + Fraction(-1, 2)*0)*1 + (1*1 + Fraction(-1, 2)*1)*1)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "标出对角块和零块并核对各块尺寸",
+     "nudge": "先画分块线，单独处理可逆对角块。",
+     "scaffold": "写出同型未知逆阵，检查每一对相乘的块尺寸是否相容。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "用分块乘积的右上角为零确定左右乘序",
+     "nudge": "两个逆块互换位置后乘积还能消成零吗？",
+     "scaffold": "令右上角为未知块，把原阵和逆阵的右上角乘积写成方程。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把非零块分别取逆后原位填回",
+     "先用行列式检查可逆性并写出逆矩阵",
+     "先忽略块尺寸，最后再调整形状"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-5-v2",
@@ -2212,7 +2894,42 @@
    "hint": "由 X = -A⁻¹CB⁻¹ 直接反推 C = -AXB，无需先求 A⁻¹ 与 B⁻¹。",
    "source_quote": "[sec-1-5-def] 子块之间相乘仍不满足交换律，乘积顺序不可调换。",
    "verify": "-((2*(-1) + 0*0)*1 + (2*2 + 0*(-1))*1)",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "判断待消去的矩阵在未知矩阵的哪一侧",
+     "nudge": "把逆矩阵放在另一侧，还能与原阵相邻吗？",
+     "scaffold": "在等号两边同一侧补上逆矩阵，保持其余因子的次序。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "用分块乘积的右上角为零确定左右乘序",
+     "nudge": "两个逆块互换位置后乘积还能消成零吗？",
+     "scaffold": "令右上角为未知块，把原阵和逆阵的右上角乘积写成方程。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把非零块分别取逆后原位填回",
+     "先忽略块尺寸，最后再调整形状",
+     "逐个核对左矩阵的行和右矩阵的列"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-5-v3",
@@ -2258,7 +2975,42 @@
    "hint": "先算 $mn = 1 \\times 3$ 确定 $|M|$ 的符号；写 $M^{-1}$ 时把 $B^{-1}$ 放右上（前 3 行后 3 列）、$A^{-1}$ 放左下（第 4 行第 1 列），再按位置读出对应元素。",
    "source_quote": "[sec-1-5-f1] [[O, Aₘ], [Bₙ, O]]⁻¹ = [[O, Bₙ⁻¹], [Aₘ⁻¹, O]]，行列式为 $(-1)^{mn}|A_m||B_n|$。",
    "verify": "[(-1)**(1*3) * 2 * (1*2*1), Fraction(-(1*1 - 0*0), 1*2*1), Fraction(1, 2)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查副对角交换所跨行数与逆块落点",
+     "nudge": "交换两组行时要计入每一对跨组交换。",
+     "scaffold": "画出块的位置，标明两组的行数，用乘回单位阵检查逆块位置。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "标出对角块和零块并核对各块尺寸",
+     "nudge": "先画分块线，单独处理可逆对角块。",
+     "scaffold": "写出同型未知逆阵，检查每一对相乘的块尺寸是否相容。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "标出对角块和零块并核对各块尺寸",
+     "把非零块分别取逆后原位填回",
+     "先忽略块尺寸，最后再调整形状"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-5-c1",
@@ -2396,7 +3148,42 @@
    "hint": "全程只做行变换：先做 r₃ - 2r₁ 把左下清零，再倒着做 r₂ - r₃ 与 r₁ - 2r₂ 把左侧彻底变成 E。",
    "source_quote": "[sec-1-6-f1] [A | E] 经初等行变换化为 [E | A⁻¹]。",
    "verify": "[0 - 2*1, 1 - 2*(0 - (0 - 2*1)), 0 - 2*(0 - 1)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "把单位阵接到右侧并固定只做初等行变换",
+     "nudge": "先画竖线，将两块看作一个整体。",
+     "scaffold": "左边消元，右边照着做完全相同的行操作。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "从最后一个主元向上消去并同步更新右块",
+     "nudge": "向上消元时右侧每列也要跟着变。",
+     "scaffold": "先核对最后一行，再依次更新上面的行，连同竖线右侧一起算。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "在求逆增广阵上任意交换两列",
+     "只要有非零元素就把对应行都算进秩",
+     "从最后一个主元向上消去并同步更新右块"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-6-v1",
@@ -2454,7 +3241,42 @@
    "hint": "与母题完全同构：依次执行 r₃ - 3r₁、r₂ - 2r₃、r₁ + r₂，同步更新右侧 E。",
    "source_quote": "[sec-1-6-diag] 只做初等行变换把左半边化为 E，最终右半边自动变成 A⁻¹。",
    "verify": "[0 - 3*1, 1 + (0 - 2*(0 - 3*1)), 0 + (0 - 2*1)]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "把单位阵接到右侧并固定只做初等行变换",
+     "nudge": "先画竖线，将两块看作一个整体。",
+     "scaffold": "左边消元，右边照着做完全相同的行操作。",
+     "tag": "matrix-noncommute",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "从最后一个主元向上消去并同步更新右块",
+     "nudge": "向上消元时右侧每列也要跟着变。",
+     "scaffold": "先核对最后一行，再依次更新上面的行，连同竖线右侧一起算。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "从最后一个主元向上消去并同步更新右块",
+     "在求逆增广阵上任意交换两列",
+     "只要有非零元素就把对应行都算进秩"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-1-6-v2",
@@ -2491,7 +3313,42 @@
    "hint": "先做 r₂ - 2r₁ 与 r₃ - r₁，再用新第 3 行减新第 2 行（r₃ - r₂）彻底化成行阶梯形，令第 3 行末尾元素为零。",
    "source_quote": "[sec-1-6-key] 任何初等变换都不改变矩阵的秩，化为行阶梯形后非零行数就是秩。",
    "verify": "1 + (3 - 2*1)",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "选定主元，写出要消掉的元素与所需倍数",
+     "nudge": "先把目标元素和主元圈起来。",
+     "scaffold": "用目标行减去主元行的适当倍数，先只检查目标位置是否归零。",
+     "tag": "row-op-sign",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "检查阶梯形最后一个主元是否可能消失",
+     "nudge": "含参数的这一行在哪些条件下会变成零行？",
+     "scaffold": "先化到阶梯形，暂不除以含参因子，分零与非零讨论。",
+     "tag": "rank-condition",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "把剩下的含参条件单独写成标量方程",
+     "nudge": "先把未知量留在等号的一边。",
+     "scaffold": "保留含参项，写出题目要求的等式，解后代回原式检查。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "在求逆增广阵上任意交换两列",
+     "检查阶梯形最后一个主元是否可能消失",
+     "只要有非零元素就把对应行都算进秩"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-1-6-v3",
@@ -2537,7 +3394,42 @@
    "hint": "按“左行右列”先对 A 做 r₃ + 2r₁ 得 PA，再互换第 1、2 列得 B；算秩时观察 B 的第 2、3 行。",
    "source_quote": "[sec-1-6-f1] r(A) = r(PAQ)（P、Q 均可逆）。",
    "verify": "[-3 + 2*2, -4 + 2*3, 1 + 1]",
-   "rubric": null
+   "rubric": null,
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "判断左右乘初等矩阵各自对应的行列操作",
+     "nudge": "乘在右边的因子改变的是行还是列？",
+     "scaffold": "先只算左边的因子，再逐列处理右乘的初等矩阵。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "检查消元后是否出现与前面成比例的行",
+     "nudge": "含参数的这一行在哪些条件下会变成零行？",
+     "scaffold": "先化到阶梯形，暂不除以含参因子，分零与非零讨论。",
+     "tag": "rank-condition",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "在求逆增广阵上任意交换两列",
+     "只要有非零元素就把对应行都算进秩",
+     "逐个核对左矩阵的行和右矩阵的列"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-1-6-c1",

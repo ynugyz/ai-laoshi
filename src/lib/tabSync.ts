@@ -1,3 +1,4 @@
+import {mergeHomeroom} from './homeroom.ts'
 import {mergeProfiles} from './studyProfile.ts';
 import { GUIDE_NODE_LIMIT } from './guideLimits.ts';
 import type {WorkspaceState} from './types.ts';
@@ -44,6 +45,7 @@ export function mergeLearn(disk?:Learn,local?:Learn,concurrent=true):Learn|undef
     pending.set(key,{...p,mask:p.mask|(pending.get(key)?.mask??0)});
   }
   const next:Learn={...a,...b,log};
+  if(a.homeroom||b.homeroom)next.homeroom=mergeHomeroom(a.homeroom,b.homeroom);
   if(a.profile||b.profile)next.profile=mergeProfiles(a.profile,b.profile);
   if(local&&!local.exam)delete next.exam;
   if(local&&!local.scope)delete next.scope;

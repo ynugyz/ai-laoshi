@@ -4,7 +4,7 @@
  "meta": {
   "id": "linalg-ch05-eigen-quadratic",
   "title": "线性代数 · 特征值、相似对角化与二次型",
-  "version": 1,
+  "version": 2,
   "license": "CC-BY-4.0",
   "authors": [
    "艾老师自编初版"
@@ -828,28 +828,36 @@
      "detect": "写 $\\beta_2 = \\alpha_2 - k\\beta_1$ 时，把 $k$ 错算成 $[\\alpha_2, \\beta_1]/\\|\\beta_1\\|$ 或 $[\\beta_1, \\beta_1]/[\\alpha_2, \\beta_1]$。",
      "ask": "把 $\\beta_2 = \\alpha_2 - k\\beta_1$ 与 $\\beta_1$ 做内积并令它等于 0，解出来的 $k$ 的分子和分母分别是什么内积？",
      "mastered_when": "能从正交条件 $[\\alpha_2 - k\\beta_1, \\beta_1] = 0$ 独立推出投影系数，不再混淆范数与范数平方或写反分子分母。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "求正交化向量范数时遗漏扣除沿前序方向的投影分量，直接拿原向量求长",
      "detect": "题目求正交化后新向量 $\\beta_2$ 的长度平方时，直接计算原向量 $\\|\\alpha_2\\|^2$。",
      "ask": "题目要求的范数平方对应的是原向量 $\\alpha_2$，还是已经扣除沿 $\\beta_1$ 投影后得到的新向量 $\\beta_2$？",
      "mastered_when": "能先完整写出扣除投影后的新向量分量并验证垂直，再计算其长度平方。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
      "detect": "遇到仅列正交但长度不为 1 的方阵就直接套用 $A^T A = E$ 或认为它保持内积不变。",
      "ask": "若矩阵各列两两正交但每列长度都不是 1，计算 $A^T A$ 得到的是单位矩阵还是带缩放倍数的对角矩阵？",
      "mastered_when": "能准确区分“仅两两垂直”与“既两两垂直又均为单位向量”两层条件，判断正交矩阵或做保内积运算前先核实单位长度。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "把正交矩阵的行列式误判为只能等于 1，或对线性相关向量组盲目套用施密特正交化",
      "detect": "把 $|Q| = \\pm 1$ 窄化成 $|Q| = 1$，或忽略施密特正交化对原向量组线性无关的前提要求。",
      "ask": "由 $Q^T Q = E$ 两边取行列式得到 $|Q|^2 = 1$，满足这个方程的实数有几个？如果原向量组线性相关，扣投影后会出现什么退化向量？",
      "mastered_when": "能完整说明正交矩阵行列式的取值范围以及施密特正交化的适用前提与失效反例。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -863,7 +871,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 4,
+    "tier": "standard",
+    "must_formulas": [
+     "$u=v-\\frac{v^Tw}{w^Tw}w$，再单位化"
+    ],
+    "drop_reason": "投影和归一化步骤长，时间紧先保内积与求根。"
+   }
   },
   "sec-5-2": {
    "say": "特征值问题盯着一句话就行：$A\\alpha = \\lambda\\alpha$ 里 $\\alpha$ 必须是非零向量，说明 $A$ 沿着这个方向只拉伸不拐弯。算完特征值别急着往下走，拿主对角线之和（迹）对一遍特征值和，再拿行列式对一遍特征值积，错位立刻现形。碰上多项式 $f(A)$、逆矩阵 $A^{-1}$ 或伴随矩阵 $A^*$，千万别去硬乘原矩阵，直接把特征值逐个塞进对应规则里算——但记住两点：常数项 $cE$ 要加到每个特征值头上，$A^*$ 对应的规则是 $|A|/\\lambda$ 而不是 $1/\\lambda$。",
@@ -873,28 +889,36 @@
      "detect": "对一般非三角矩阵直接把主对角元当成特征值，或算二阶特征行列式时把减副对角乘积错写成加号。",
      "ask": "对于不是三角阵的方阵，直接读取主对角元得到的乘积真的等于原矩阵行列式吗？展开 $|\\lambda E - A|$ 时副对角两项前面是什么符号？",
      "mastered_when": "能规范展开特征行列式并用迹等于特征值和、行列式等于特征值积完成双重核对。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "eigen-check",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "把零向量当成特征向量，或误以为属于不同特征值的特征向量之和仍是特征向量",
      "detect": "概念判断中认可零向量可作特征向量，或认为不同特征值的特征向量线性组合后仍是特征向量。",
      "ask": "把 $A$ 分别作用到对应不同特征值 $\\lambda_1 \\neq \\lambda_2$ 的两向量之和 $\\alpha_1 + \\alpha_2$ 上，结果能写成同一个常数乘以 $\\alpha_1 + \\alpha_2$ 吗？",
      "mastered_when": "严格遵守特征向量非零的要求，并能区分同一特征值子空间封闭与不同特征值向量线性无关的差异。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "solution-structure",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
      "detect": "算 $f(A)$ 特征值时漏加常数项 $c_0$ 或只在总迹里加一次 $c_0$，或把可逆阵 $A^*$ 的特征值错写成 $1/\\lambda$ 而漏乘 $|A|$。",
      "ask": "由 $A^* = |A| A^{-1}$ 出发，当 $A$ 可逆且 $A\\alpha = \\lambda\\alpha$ 时，$A^*\\alpha$ 等于多少倍的 $\\alpha$？$c_0 E$ 作用在每个特征向量上都会贡献多少？",
      "mastered_when": "能准确映射矩阵多项式、逆矩阵与伴随矩阵的特征值，并在可逆前提下完成迹与行列式综合运算。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "eigen-check",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "混淆由 $|\\lambda E - A|$ 展开所得多项式表达式与令其等于零所得等式的专门名称",
      "detect": "题目询问不含等号的展开多项式名称时，误填为“特征方程”。",
      "ask": "带“$= 0$”构成等式时才称为方程；如果不加等号零、只看 $|\\lambda E - A|$ 展开得到的关于 $\\lambda$ 的 $n$ 次表达式，它在定义栏里叫什么？",
      "mastered_when": "能清晰区分不含等号的展开表达式名称与带等号零的方程名称，不再混用。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -910,7 +934,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 8,
+    "tier": "core-floor",
+    "must_formulas": [
+     "特征方程 $|\\lambda E-A|=0$，用迹与行列式复核"
+    ],
+    "drop_reason": "特征根是对角化与二次型的基础。"
+   }
   },
   "sec-5-3": {
    "say": "相似矩阵就像同一个线性变换在不同坐标系下的长相，所以行列式、迹、秩、特征多项式全部保持不变。但考试最爱挖的坑恰恰在反方向：这些不变量全一样，两个矩阵也未必相似！想判断方阵能不能对角化，碰到重特征值一定要动笔算 $n - r(\\lambda E - A)$，看看几何重数够不够顶上该特征值在特征多项式中的重根次数；反过来有重根也别一棒子打死，只要几何重数够数照样能对角化。用对角化算高次幂 $A^m = P\\Lambda^m P^{-1}$ 时，左右顺序和列向量顺序两头都得锁死。",
@@ -920,35 +952,45 @@
      "detect": "仅凭特征多项式相同就断定相似或可对角化，忽略检查重特征值的几何重数。",
      "ask": "若两个矩阵拥有相同的重特征值 $\\lambda$，但 $r(\\lambda E - A)$ 与 $r(\\lambda E - B)$ 不相等，它们还能通过可逆变换彼此相似吗？",
      "mastered_when": "面对重特征值时能主动计算几何重数 $n - r(\\lambda E - A)$ 并与特征多项式中的重根次数比对，不把必要不变量当成充分条件。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "eigen-check",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "把“存在重特征值”等同于“不可对角化”，或误以为非对角位置必须全为零才能对角化",
      "detect": "见到重特征值就判不可对角化，或在含参相似题里主观猜测非对角参数必须取 0。",
      "ask": "单位矩阵或数量矩阵全都是重特征值，它们不能对角化吗？决定含参矩阵能否对角化的真正方程是什么？",
      "mastered_when": "能清晰区分“互异特征值仅充分非必要”与“满几何重数充要条件”，并通过降秩条件准确解出可对角化参数。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "eigen-check",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
      "detect": "由 $P^{-1}AP = \\Lambda$ 还原高次幂时错算成 $P^{-1}\\Lambda^m P$，或调换了 $\\Lambda$ 对角元顺序却未同步调换 $P$ 的列顺序。",
      "ask": "从 $P^{-1}AP = \\Lambda$ 出发，要在左边消掉 $P^{-1}$、右边消掉 $P$，左右两侧应分别乘以哪一个矩阵？",
      "mastered_when": "能始终保持 $A^m = P\\Lambda^m P^{-1}$ 的乘法顺序并严格对齐特征向量与特征值次序。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "按重特征值降秩条件列比例方程时把行间对应分量比值写反，或误用原矩阵局部行成比例代替 $(\\lambda E - A)$ 降秩",
      "detect": "已转向检验 $r(\\lambda E - A)$，却把两非零行对应列比值写反，或未先构造 $\\lambda E - A$ 就直接拿原矩阵局部元素令成比例。",
      "ask": "把你求出的参数代回矩阵 $\\lambda E - A$，逐列检查两个非零行的对应分量比值是否完全相等，矩阵的秩真的降到目标值了吗？",
      "mastered_when": "能先完整写出 $\\lambda E - A$，再按对应列成比例列出降秩方程，并把解出的参数代回检验秩是否达标。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "rank-condition",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "混淆矩阵整体的秩与特征值在特征多项式中的重根次数术语",
      "detect": "概念填空询问与几何重数相对的“特征多项式重根次数”名称时，误填“矩阵的秩”等非对应术语。",
      "ask": "几何重数统计的是特征子空间的维数；与它成对、衡量特征值在特征多项式中作为重根出现次数的专门术语叫什么？",
      "mastered_when": "能准确区分矩阵的秩、几何重数以及特征多项式中重根次数对应的专门名称。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -964,7 +1006,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 5,
+    "tier": "standard",
+    "must_formulas": [
+     "$A=P\\Lambda P^{-1}$，重根要检验特征空间维数"
+    ],
+    "drop_reason": "重根要另算秩，可把含参题留到最后。"
+   }
   },
   "sec-5-4": {
    "say": "一看到“实对称矩阵”，先松一口气：特征值一定是实数、不同特征值的特征向量天生垂直、并且百分百能找到正交矩阵对角化。真正容易丢分的地方只有两处：第一，拿到非零特征向量后别忘了单位化，碰到重特征值子空间里的两个无关特征向量还要先做施密特正交化再单位化；第二，这些优待只发给实对称矩阵，非对称方阵就算能对角化，特征向量也未必垂直。另外，利用不同特征值向量正交与按单位特征向量外积之和重构矩阵的展开式 $A = \\sum \\lambda_i q_i q_i^T$，能省掉大量硬算。",
@@ -974,28 +1024,36 @@
      "detect": "直接把整数特征向量塞进 $Q$ 或代入 $\\lambda q q^T$ 而漏除以范数，或误以为重特征值的任意两个无关特征向量自动正交。",
      "ask": "把未单位化的特征向量 $\\alpha$ 直接放进矩阵列或外积公式时，$\\alpha^T \\alpha$ 等于 1 还是等于范数的平方？",
      "mastered_when": "构造正交矩阵与套用外积展开公式前均能完成重根子空间正交化与全部特征向量单位化。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "忘记实对称矩阵不同特征值的特征向量必正交，导致求未知分量或反求元素时列错关系式",
      "detect": "已知实对称矩阵两个不同特征值的特征向量时，未利用内积为零反求参数，反而误按成比例列方程。",
      "ask": "实对称矩阵属于两个不同特征值的特征向量，它们之间的内积必然等于多少？两个线性无关的向量能成比例吗？",
      "mastered_when": "能主动运用实对称矩阵不同特征值特征向量正交的性质快速列方程并解出未知分量。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "把实对称矩阵的谱性质错误推广到一般非对称方阵，或忽略矩阵平移对特征值的影响",
      "detect": "认为只要特征值全为实数就必可正交对角化，或在计算 $A = cE + \\dots$ 型实对称阵特征值时漏算平移常数 $c$。",
      "ask": "上三角非对称阵 $\\begin{pmatrix}1 & 1 \\\\ 0 & 2\\end{pmatrix}$ 的特征值全是实数，它的两个特征向量内积为零吗？",
      "mastered_when": "能严格界定实对称前提的适用边界，不把正交对角化性质越界套用于非对称方阵。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "混淆实对称矩阵按单位特征向量外积展开形式的专门名称与一般合同分解",
      "detect": "题目询问将 $A = Q\\Lambda Q^T$ 写成 $\\sum \\lambda_i q_i q_i^T$ 外积之和的专门名称时，误填“合同分解”等其他术语。",
      "ask": "把 $A = Q\\Lambda Q^T$ 按特征值与单位特征向量外积逐项求和写开的形式，在定义栏第三条对应的专门名称是什么？",
      "mastered_when": "能准确区分外积展开形式的专门名称与一般矩阵分解术语，不再混用。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -1012,7 +1070,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 4,
+    "tier": "droppable",
+    "must_formulas": [
+     "实对称阵 $A=Q\\Lambda Q^T$，列向量单位正交"
+    ],
+    "drop_reason": "算特征向量后还要正交化和归一化，先保特征值。"
+   }
   },
   "sec-5-5": {
    "say": "二次型其实就是披着多项式外衣的实对称矩阵 $x^T A x$。动笔第一铁律：平方项系数直接放主对角线，交叉项系数必须一人一半填到上下对称位置，绝不能整块抄进去。化标准形有两条路：配方法省事，遇到纯交叉项就先用 $x_1 = y_1 + y_2, x_2 = y_1 - y_2$ 敲出平方项，但它只保标准形中正、负平方项各自的个数，系数不是特征值；想让标准形系数恰好等于特征值，必须走正交变换 $x = Qy$。不管走哪条路，线性替换矩阵都必须可逆，不然会把二次型的秩压塌。",
@@ -1022,21 +1088,27 @@
      "detect": "把 $2a_{ij} x_i x_j$ 中的系数 $2a_{ij}$ 未除以 2 就直接填入 $a_{ij}$ 与 $a_{ji}$，导致行列式或特征值成倍出错。",
      "ask": "展开 $x^T A x$ 时，对称位置上的 $a_{12} x_1 x_2$ 与 $a_{21} x_2 x_1$ 合并后会得到几倍的 $a_{12} x_1 x_2$？",
      "mastered_when": "每次由多项式写二次型矩阵或由矩阵还原多项式时，均能准确处理交叉项系数的折半与加倍。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "配方法展开平方时漏扣产生的交叉项或平方余项，或误用不可逆线性替换",
      "detect": "对含 $x_1$ 的项配成完全平方后，漏掉后面变量间新产生的交叉项或平方项抵消，导致后续平方项系数出错。",
      "ask": "把你写出的完全平方项重新展开一遍，多出来的 $x_2^2$、$x_3^2$ 和 $x_2 x_3$ 项都从原式里准确减掉了吗？",
      "mastered_when": "能逐项核对配方余项并确保每步坐标替换矩阵可逆，独立完成含平方项与纯交叉项二次型的标准化。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
     },
     {
      "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
      "detect": "认为合同变换保持特征值不变，或把二次型的秩直接等同于正平方项个数。",
      "ask": "一般可逆线性替换产生的是 $C^T A C$ 还是 $C^{-1} A C$？当 $C$ 不是正交矩阵时，标准形系数还能保证等于特征值吗？",
      "mastered_when": "能清楚区分合同不变量（秩与正负平方项个数）和相似不变量（特征值），按题设准确选用配方法或正交变换法。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "eigen-check",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -1052,7 +1124,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 5,
+    "tier": "standard",
+    "must_formulas": [
+     "$x^TAx$ 交叉项系数为 $2a_{ij}$"
+    ],
+    "drop_reason": "多次配方易丢余项，先会写对称矩阵。"
+   }
   },
   "sec-5-6": {
    "say": "正定二次型在几何上就像开口向上的碗底，除了原点之外处处严格大于零。判别实对称矩阵正定记住两套最顺手的充要条件：给具体矩阵或含参二次型，就从左上角 1 阶算到 $n$ 阶，把全部左上角逐阶主子式 $\\Delta_k$ 都列成大于零的不等式再取交集；给特征值或平移形式 $kA + cE$，就直接盯紧最小特征值必须大于零。最要命的陷阱是拿必要条件当充分条件——主对角元全正不够，总行列式大于零也不够，甚至只看 1 阶和 3 阶漏掉 2 阶都会翻车。",
@@ -1062,28 +1142,36 @@
      "detect": "看到主对角元全正或 $|A| > 0$ 就判正定，或算高阶左上角子行列式时漏算非对角交叉项只乘主对角元。",
      "ask": "对角矩阵 $\\mathrm{diag}(-1,-1)$ 的行列式大于零，它满足正定条件吗？计算非对角阵的行列式能只乘主对角元素吗？",
      "mastered_when": "能区分正定的必要条件与充要条件，并完整计算包含交叉项的全部左上角逐阶子行列式。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
      "detect": "从二次型写矩阵时未把交叉项除以 2，或求 $\\Delta_2$ 时错取了右下角 2 阶子式而非左上角前两行两列。",
      "ask": "子行列式 $\\Delta_2$ 固定截取矩阵的哪两行和哪两列？由二次型多项式写对称矩阵时交叉项系数该怎么放？",
      "mastered_when": "能准确构造对称二次型矩阵并从左上角逐阶提取 $\\Delta_1, \\Delta_2, \\dots, \\Delta_n$ 完成正定判别。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "求正定参数范围时只解其中一阶 $\\Delta_k > 0$ 而漏取全部约束交集，或计算矩阵平移正定阈值时遗漏数乘系数",
      "detect": "只解 $\\Delta_2 > 0$ 漏解 $\\Delta_3 > 0$，或在判断 $cA + kE$ 正定时漏乘 $A$ 前面的系数 $c$。",
      "ask": "赫尔维茨判别法要求几阶左上角子行列式同时大于零？对 $cA + kE$ 而言，它的每个特征值与 $A$ 的特征值是什么关系？",
      "mastered_when": "能列出全部 $\\Delta_k > 0$ 不等式并求交集，也能利用全部特征值大于零准确求解平移矩阵正定阈值。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
     },
     {
      "wrong_idea": "混淆矩阵左上角逐阶截取子行列式 $\\Delta_k$ 的专门名称与单个主对角元素",
      "detect": "概念填空询问矩阵左上角前 $k$ 行前 $k$ 列构成的 $k$ 阶子行列式名称时，误填“主对角元素”。",
      "ask": "主对角元素只是单个对角位置上的数，而从左上角逐阶截取出的 $k$ 阶子行列式 $\\Delta_k$ 在定义栏里叫什么名称？",
      "mastered_when": "能准确说出左上角逐阶截取子行列式 $\\Delta_k$ 的专门术语，不再与主对角元素混淆。",
-     "evidence": "pending"
+     "evidence": "pending",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
     }
    ],
    "pass_criteria": {
@@ -1099,7 +1187,15 @@
     1,
     3,
     7
-   ]
+   ],
+   "exam": {
+    "weight": 4,
+    "tier": "droppable",
+    "must_formulas": [
+     "实对称阵正定当且仅当各阶顺序主子式均为正"
+    ],
+    "drop_reason": "逐阶展开再取参数交集容易耗时，长题可先跳过。"
+   }
   }
  },
  "items": [
@@ -1158,7 +1254,42 @@
     "Fraction(6, 3)",
     "(3 - 2*1)**2 + (0 - 2*1)**2 + (3 - 2*1)**2"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查投影分子的内积与分母的长度平方",
+     "nudge": "分母是投影方向与自身的内积，不开方。",
+     "scaffold": "在分数线上方写两向量的内积，下方写方向向量的自内积。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "从原向量中依次减去已知方向上的投影",
+     "nudge": "先把原向量抄下来，再减投影向量。",
+     "scaffold": "写成原向量减去投影系数乘方向向量，按分量计算。",
+     "tag": "ortho-normalize",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "核对求长度用的是减去投影后的向量",
+     "nudge": "用新向量的各分量平方求和。",
+     "scaffold": "先检验新向量和原方向的内积，再计算新向量的自内积。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "正交后长度自动为单位长度",
+     "从原向量中依次减去已知方向上的投影",
+     "把投影分母写成向量长度"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-1-v1",
@@ -1206,7 +1337,42 @@
     "Fraction(3*1 + 1*(-1) + 1*1 + 3*1, 1**2 + (-1)**2 + 1**2 + 1**2)",
     "(3 - Fraction(3, 2)*1)**2 + (1 - Fraction(3, 2)*(-1))**2 + (1 - Fraction(3, 2)*1)**2 + (3 - Fraction(3, 2)*1)**2"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查投影分子的内积与分母的长度平方",
+     "nudge": "分母是投影方向与自身的内积，不开方。",
+     "scaffold": "在分数线上方写两向量的内积，下方写方向向量的自内积。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "从原向量中依次减去已知方向上的投影",
+     "nudge": "先把原向量抄下来，再减投影向量。",
+     "scaffold": "写成原向量减去投影系数乘方向向量，按分量计算。",
+     "tag": "ortho-normalize",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "核对求长度用的是减去投影后的向量",
+     "nudge": "用新向量的各分量平方求和。",
+     "scaffold": "先检验新向量和原方向的内积，再计算新向量的自内积。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "正交后长度自动为单位长度",
+     "把投影分母写成向量长度",
+     "从原向量中依次减去已知方向上的投影"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-1-v2",
@@ -1246,7 +1412,34 @@
    "verify": [
     "2*(1**2 + 2**2 + 2**2) - (1*2 + 2*2)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查投影分子的内积与分母的长度平方",
+     "nudge": "分母是投影方向与自身的内积，不开方。",
+     "scaffold": "在分数线上方写两向量的内积，下方写方向向量的自内积。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "把剩下的含参条件单独写成标量方程",
+     "nudge": "先把未知量留在等号的一边。",
+     "scaffold": "保留含参项，写出题目要求的等式，解后代回原式检查。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把剩下的含参条件单独写成标量方程",
+     "正交后长度自动为单位长度",
+     "把投影分母写成向量长度"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-1-v3",
@@ -1290,7 +1483,34 @@
     "(2**2 + 1**2)**2",
     "2*3 + (-1)*4"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检验正交变换保留哪些量及其适用前提",
+     "nudge": "保持长度是否能限定行列式的符号？",
+     "scaffold": "先写转置乘原阵的关系，分别考虑长度和行列式。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "正交后长度自动为单位长度",
+     "检验正交变换保留哪些量及其适用前提",
+     "把投影分母写成向量长度"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-1-c1",
@@ -1338,7 +1558,34 @@
    "hint": "从定义式两边同时取行列式，并检查每一项是否遗漏了单位化或线性无关前提。",
    "source_quote": "[sec-5-1-table]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检验正交变换保留哪些量及其适用前提",
+     "nudge": "保持长度是否能限定行列式的符号？",
+     "scaffold": "先写转置乘原阵的关系，分别考虑长度和行列式。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "正交后长度自动为单位长度",
+     "把投影分母写成向量长度",
+     "检查正交基的每一列是否还需归一化"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-1-c2",
@@ -1375,7 +1622,34 @@
    "hint": "回看第 5.1 节定义栏中同时满足“两两正交”与“每个向量长度为 1”的向量组全称。",
    "source_quote": "[sec-5-1-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查每个向量与其余向量的内积以及自身长度",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "检查正交基的每一列是否还需归一化",
+     "正交后长度自动为单位长度",
+     "把投影分母写成向量长度"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-2-m0",
@@ -1419,7 +1693,34 @@
     "Fraction(8 - 6, 2)",
     "Fraction(8 + 6, 2)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "写出特征行列式并逐项检查非对角元素",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "复核特征根的和与积以及题目要求的顺序",
+     "nudge": "把根的和与迹、根的积与行列式对照。",
+     "scaffold": "先不填空，分别做一次加法和乘法检查，再按题意排序。",
+     "tag": "eigen-check",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "复核特征根的和与积以及题目要求的顺序",
+     "直接把对角元全部当成特征根",
+     "允许零向量充当特征向量"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-2-v1",
@@ -1473,7 +1774,42 @@
     "(1**2 - 2*1 + 3) + (2**2 - 2*2 + 3) + ((-3)**2 - 2*(-3) + 3)",
     "(1**2 - 2*1 + 3) * (2**2 - 2*2 + 3) * ((-3)**2 - 2*(-3) + 3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "沿同一个特征向量追踪矩阵多项式的作用",
+     "nudge": "多项式的常数项作用在向量上会消失吗？",
+     "scaffold": "先对单个特征值代入多项式，再逐一列出映射后的值。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "将映射后的根按重数求和并和目标矩阵的迹对照",
+     "nudge": "迹用求和，行列式用求积，别漏重根。",
+     "scaffold": "将原特征值与变换后的特征值排成上下两行，只读目标行。",
+     "tag": "eigen-check",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "按重数逐个合并变换后的全部特征值",
+     "nudge": "迹用求和，行列式用求积，别漏重根。",
+     "scaffold": "将原特征值与变换后的特征值排成上下两行，只读目标行。",
+     "tag": "eigen-check",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接把对角元全部当成特征根",
+     "将映射后的根按重数求和并和目标矩阵的迹对照",
+     "允许零向量充当特征向量"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-2-v2",
@@ -1513,7 +1849,34 @@
    "verify": [
     "Fraction(3*7 - (-3)*(-2), 3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将已知特征值代入特征方程并展开非对角项",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "把剩下的含参条件单独写成标量方程",
+     "nudge": "先把未知量留在等号的一边。",
+     "scaffold": "保留含参项，写出题目要求的等式，解后代回原式检查。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接把对角元全部当成特征根",
+     "允许零向量充当特征向量",
+     "把剩下的含参条件单独写成标量方程"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-2-v3",
@@ -1561,7 +1924,42 @@
     "Fraction(6, 1) + Fraction(6, 2) + Fraction(6, 3)",
     "(Fraction(6, 1) + 1) * (Fraction(6, 2) + 2) * (Fraction(6, 3) + 3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先用原特征值的乘积确定原行列式再处理伴随阵",
+     "nudge": "两边取行列式时，单位阵前的标量被提出几次？",
+     "scaffold": "从原阵乘伴随阵得到标量单位阵，再对两边取行列式。",
+     "tag": "det-scale-power",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "将映射后的根按重数求和并和目标矩阵的迹对照",
+     "nudge": "迹用求和，行列式用求积，别漏重根。",
+     "scaffold": "将原特征值与变换后的特征值排成上下两行，只读目标行。",
+     "tag": "eigen-check",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "沿同一个特征向量追踪矩阵多项式的作用",
+     "nudge": "多项式的常数项作用在向量上会消失吗？",
+     "scaffold": "先对单个特征值代入多项式，再逐一列出映射后的值。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "将映射后的根按重数求和并和目标矩阵的迹对照",
+     "直接把对角元全部当成特征根",
+     "允许零向量充当特征向量"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-2-c1",
@@ -1609,7 +2007,34 @@
    "hint": "检查各选项是否触犯特征向量非零、不同特征值不封闭或方阵可逆这三条红线。",
    "source_quote": "[sec-5-2-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "核对特征向量的非零要求和矩阵求逆前提",
+     "nudge": "零向量能区分不同特征值吗？",
+     "scaffold": "先写特征向量定义，若涉及求逆，再验证矩阵可逆。",
+     "tag": "solution-structure",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "分别检查各个命题的前提并尝试举反例",
+     "nudge": "哪些条件属于定义，哪些只是特例？",
+     "scaffold": "先用单位阵检验，再找不满足额外假设的例子。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接把对角元全部当成特征根",
+     "分别检查各个命题的前提并尝试举反例",
+     "允许零向量充当特征向量"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-2-c2",
@@ -1642,7 +2067,34 @@
    "hint": "注意题干问的是“关于 $\\lambda$ 的 $n$ 次多项式”，不是带等号的方程。",
    "source_quote": "[sec-5-2-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "区分特征行列式展开式与它的根及重数",
+     "nudge": "题目问的是带变量的式子，还是使式子为零的数？",
+     "scaffold": "圈出多项式的变量，再分别标出方程、根与重数。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "分别检查各个命题的前提并尝试举反例",
+     "nudge": "哪些条件属于定义，哪些只是特例？",
+     "scaffold": "先用单位阵检验，再找不满足额外假设的例子。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "直接把对角元全部当成特征根",
+     "允许零向量充当特征向量",
+     "分别检查各个命题的前提并尝试举反例"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-3-m0",
@@ -1690,7 +2142,42 @@
     "1*2 + 27*(-1)",
     "1*(-1) + 27*1"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "核对相似分解中基矩阵和逆矩阵的位置",
+     "nudge": "把相邻的两个分解式相乘，哪两个因子应该消去？",
+     "scaffold": "先写变换等式，把两边的因子移回去，再只对对角元取幂。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只凭特征值相同就判相似",
+     "出现重根就排除对角化",
+     "核对相似分解中基矩阵和逆矩阵的位置"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-3-v1",
@@ -1738,7 +2225,42 @@
     "54*1 + 8*(-1)",
     "54*(-1) + 8*2"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "先用行列式检查可逆性并写出逆矩阵",
+     "nudge": "先核对分母非零，再交换主对角元。",
+     "scaffold": "二阶情形先交换主对角元、给另两项变号，再整体除以行列式。",
+     "tag": "rank-condition",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "核对相似分解中基矩阵和逆矩阵的位置",
+     "nudge": "把相邻的两个分解式相乘，哪两个因子应该消去？",
+     "scaffold": "先写变换等式，把两边的因子移回去，再只对对角元取幂。",
+     "tag": "matrix-noncommute",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "核对相似分解中基矩阵和逆矩阵的位置",
+     "只凭特征值相同就判相似",
+     "出现重根就排除对角化"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-3-v2",
@@ -1782,7 +2304,42 @@
    "verify": [
     "2 * 4"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "写出特征行列式并逐项检查非对角元素",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "将重根对应的特征子空间维数和重数比较",
+     "nudge": "有重根就一定凑不够独立的特征向量吗？",
+     "scaffold": "写出特征方程中该因子的次数，再用秩算特征空间维数。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "对含参的非零行核对各分量的比例方向",
+     "nudge": "每一列都按相同方向取比例。",
+     "scaffold": "从不含参数的一列定倍数，再把它代到含参数的那一列。",
+     "tag": "rank-condition",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只凭特征值相同就判相似",
+     "将重根对应的特征子空间维数和重数比较",
+     "出现重根就排除对角化"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-3-v3",
@@ -1830,7 +2387,42 @@
     "(5 + 1 + 1) - (1 + 1)",
     "-Fraction((-8) * (-2), -4)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将映射后的根按重数求和并和目标矩阵的迹对照",
+     "nudge": "迹用求和，行列式用求积，别漏重根。",
+     "scaffold": "将原特征值与变换后的特征值排成上下两行，只读目标行。",
+     "tag": "eigen-check",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "将重根对应的特征子空间维数和重数比较",
+     "nudge": "有重根就一定凑不够独立的特征向量吗？",
+     "scaffold": "写出特征方程中该因子的次数，再用秩算特征空间维数。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "对含参的非零行核对各分量的比例方向",
+     "nudge": "每一列都按相同方向取比例。",
+     "scaffold": "从不含参数的一列定倍数，再把它代到含参数的那一列。",
+     "tag": "rank-condition",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只凭特征值相同就判相似",
+     "出现重根就排除对角化",
+     "将重根对应的特征子空间维数和重数比较"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-3-c1",
@@ -1878,7 +2470,34 @@
    "hint": "分别算出两矩阵减去二倍单位阵后的秩，比较重特征值的几何重数。",
    "source_quote": "[sec-5-3-f1]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将重根对应的特征子空间维数和重数比较",
+     "nudge": "有重根就一定凑不够独立的特征向量吗？",
+     "scaffold": "写出特征方程中该因子的次数，再用秩算特征空间维数。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "分别检查各个命题的前提并尝试举反例",
+     "nudge": "哪些条件属于定义，哪些只是特例？",
+     "scaffold": "先用单位阵检验，再找不满足额外假设的例子。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "分别检查各个命题的前提并尝试举反例",
+     "只凭特征值相同就判相似",
+     "出现重根就排除对角化"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-3-c2",
@@ -1912,7 +2531,34 @@
    "hint": "回看第 5.3 节定义栏中统计特征值在特征多项式中作为重根出现次数的专门术语。",
    "source_quote": "[sec-5-3-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "区分特征行列式展开式与它的根及重数",
+     "nudge": "题目问的是带变量的式子，还是使式子为零的数？",
+     "scaffold": "圈出多项式的变量，再分别标出方程、根与重数。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "将重根对应的特征子空间维数和重数比较",
+     "nudge": "有重根就一定凑不够独立的特征向量吗？",
+     "scaffold": "写出特征方程中该因子的次数，再用秩算特征空间维数。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只凭特征值相同就判相似",
+     "将重根对应的特征子空间维数和重数比较",
+     "出现重根就排除对角化"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-4-m0",
@@ -1956,7 +2602,34 @@
     "Fraction(3, 5)",
     "Fraction(4, 5)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "圈出每行第一个非零元并标出自由变量",
+     "nudge": "先找主元所在列，剩下的列再作参数。",
+     "scaffold": "逐行写出首个非零项对应的变量名，在列头做记号。",
+     "tag": "pivot-free-var",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "任意方阵都能正交对角化",
+     "检查正交基的每一列是否还需归一化",
+     "直接用未单位化的向量替代单位向量"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-4-v1",
@@ -2000,7 +2673,34 @@
     "-2 + (1**2 + 2**2 + 2**2)",
     "Fraction(1, 3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "用单位特征向量的外积逐项重构原矩阵",
+     "nudge": "直接拿未归一化向量作外积，系数会变化吗？",
+     "scaffold": "先除以长度，再写列向量乘自身转置，最后乘对应特征值。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "逐分量核对向量长度的平方与对应坐标",
+     "nudge": "逐项平方后再相加，别漏掉系数。",
+     "scaffold": "按题设向量的每一个分量列出平方和。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "任意方阵都能正交对角化",
+     "直接用未单位化的向量替代单位向量",
+     "逐分量核对向量长度的平方与对应坐标"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-4-v2",
@@ -2035,7 +2735,34 @@
    "verify": [
     "Fraction(1*2 + 3*4, 2)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查实对称前提和不同特征值对应的正交性",
+     "nudge": "换成普通方阵后，这一步还有依据吗？",
+     "scaffold": "先核对实对称性，再标出哪些向量对应不同特征值。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "把两向量的内积展开成对应分量的乘积之和",
+     "nudge": "将对应分量相乘，保留每一项的符号。",
+     "scaffold": "先把两向量上下对齐，再逐列做乘法。",
+     "tag": "ortho-normalize",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把两向量的内积展开成对应分量的乘积之和",
+     "任意方阵都能正交对角化",
+     "直接用未单位化的向量替代单位向量"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-4-v3",
@@ -2083,7 +2810,42 @@
     "9 * Fraction(2, 3) * Fraction(2, 3)",
     "9 * Fraction(2, 3) * Fraction(-1, 3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "用单位特征向量的外积逐项重构原矩阵",
+     "nudge": "直接拿未归一化向量作外积，系数会变化吗？",
+     "scaffold": "先除以长度，再写列向量乘自身转置，最后乘对应特征值。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "逐个核对左矩阵的行和右矩阵的列",
+     "nudge": "按目标位置取左行右列，逐项乘加。",
+     "scaffold": "标出要填的位置，用该行和该列的内积重算。",
+     "tag": "matrix-noncommute",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "任意方阵都能正交对角化",
+     "用单位特征向量的外积逐项重构原矩阵",
+     "直接用未单位化的向量替代单位向量"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-4-c1",
@@ -2131,7 +2893,34 @@
    "hint": "核对哪些性质依赖“实对称”前提，以及自动正交究竟发生在“不同特征值之间”还是“同一重特征值内部”。",
    "source_quote": "[sec-5-4-f1]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查实对称前提和不同特征值对应的正交性",
+     "nudge": "换成普通方阵后，这一步还有依据吗？",
+     "scaffold": "先核对实对称性，再标出哪些向量对应不同特征值。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "任意方阵都能正交对角化",
+     "直接用未单位化的向量替代单位向量",
+     "检查正交基的每一列是否还需归一化"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-4-c2",
@@ -2165,7 +2954,34 @@
    "hint": "回看第 5.4 节定义栏第三条中把 $A = Q\\Lambda Q^T$ 按列写成外积之和的专门名称。",
    "source_quote": "[sec-5-4-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "用单位特征向量的外积逐项重构原矩阵",
+     "nudge": "直接拿未归一化向量作外积，系数会变化吗？",
+     "scaffold": "先除以长度，再写列向量乘自身转置，最后乘对应特征值。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检查正交基的每一列是否还需归一化",
+     "nudge": "两两垂直能保证每一列长度都合格吗？",
+     "scaffold": "逐列检查长度，再对照转置乘自身的结果。",
+     "tag": "ortho-normalize",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "检查正交基的每一列是否还需归一化",
+     "任意方阵都能正交对角化",
+     "直接用未单位化的向量替代单位向量"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-5-m0",
@@ -2209,7 +3025,34 @@
     "Fraction(-4, 2)",
     "2*(3*5 - (-1)*(-1)) - (-2)*((-2)*5 - (-1)*3) + 3*((-2)*(-1) - 3*3)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将每个交叉项的系数分到两个对称位置",
+     "nudge": "同一交叉项出现两次，两处各分一半。",
+     "scaffold": "写出二次型对应的对称矩阵，再反展开核对交叉项系数。",
+     "tag": "quad-half-posdef",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "沿选定行展开行列式并复核每一项的正负号",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "沿选定行展开行列式并复核每一项的正负号",
+     "把交叉项系数全放在对称位置的每一处",
+     "默认任意可逆换元都保持特征值"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-5-v1",
@@ -2263,7 +3106,42 @@
     "-1 - 2",
     "1*(6*0 - 0*0) - 2*(2*0 - 0*(-1)) + (-1)*(2*0 - 6*(-1))"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "展开配出的平方并核对剩余各项的符号",
+     "nudge": "把配方多出来的平方项从余项中扣掉。",
+     "scaffold": "先只合并含第一个变量的项，再把新平方展开和原式相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "对剩余部分继续配方并检查替换是否可逆",
+     "nudge": "把配方多出来的平方项从余项中扣掉。",
+     "scaffold": "先只合并含第一个变量的项，再把新平方展开和原式相减。",
+     "tag": "row-op-sign",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s3",
+     "label": "检查变换属于合同还是相似以及保持的量",
+     "nudge": "可逆换元是否一定保持所有特征值？",
+     "scaffold": "分别写出转置和逆矩阵所在的位置，核对题设是否正交。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把交叉项系数全放在对称位置的每一处",
+     "对剩余部分继续配方并检查替换是否可逆",
+     "默认任意可逆换元都保持特征值"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-5-v2",
@@ -2303,7 +3181,34 @@
    "verify": [
     "9 - 5"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将每个交叉项的系数分到两个对称位置",
+     "nudge": "同一交叉项出现两次，两处各分一半。",
+     "scaffold": "写出二次型对应的对称矩阵，再反展开核对交叉项系数。",
+     "tag": "quad-half-posdef",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "写出特征行列式并逐项检查非对角元素",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把交叉项系数全放在对称位置的每一处",
+     "默认任意可逆换元都保持特征值",
+     "写出特征行列式并逐项检查非对角元素"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-5-v3",
@@ -2351,7 +3256,42 @@
     "0*(0 - 4) - 2*(0 - (-2)*2) + 2*(2*(-2) - 0)",
     "0 - 2 - 2"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将每个交叉项的系数分到两个对称位置",
+     "nudge": "同一交叉项出现两次，两处各分一半。",
+     "scaffold": "写出二次型对应的对称矩阵，再反展开核对交叉项系数。",
+     "tag": "quad-half-posdef",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "按同一行的元素与代数余子式逐项配对",
+     "nudge": "每个系数乘的是同位置的代数余子式吗？",
+     "scaffold": "先写行展开式，再代入非零元素；代数余子式已有符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s3",
+     "label": "写出特征行列式并逐项检查非对角元素",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "按同一行的元素与代数余子式逐项配对",
+     "把交叉项系数全放在对称位置的每一处",
+     "默认任意可逆换元都保持特征值"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-5-c1",
@@ -2399,7 +3339,34 @@
    "hint": "区分合同变换（一般可逆替换）与正交相似变换各自保持的不变量。",
    "source_quote": "[sec-5-5-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查变换属于合同还是相似以及保持的量",
+     "nudge": "可逆换元是否一定保持所有特征值？",
+     "scaffold": "分别写出转置和逆矩阵所在的位置，核对题设是否正交。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "区分正平方项个数与所有非零项个数",
+     "nudge": "负平方项应该计入哪个指标？",
+     "scaffold": "把平方项按正、负、零分组，再核对所问术语。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把交叉项系数全放在对称位置的每一处",
+     "区分正平方项个数与所有非零项个数",
+     "默认任意可逆换元都保持特征值"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-5-c2",
@@ -2433,7 +3400,34 @@
    "hint": "回看第 5.5 节定义栏中记作 $p$ 的不变量名称。",
    "source_quote": "[sec-5-5-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "区分正平方项个数与所有非零项个数",
+     "nudge": "负平方项应该计入哪个指标？",
+     "scaffold": "把平方项按正、负、零分组，再核对所问术语。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "检查变换属于合同还是相似以及保持的量",
+     "nudge": "可逆换元是否一定保持所有特征值？",
+     "scaffold": "分别写出转置和逆矩阵所在的位置，核对题设是否正交。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "把交叉项系数全放在对称位置的每一处",
+     "默认任意可逆换元都保持特征值",
+     "检查变换属于合同还是相似以及保持的量"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-6-m0",
@@ -2483,7 +3477,34 @@
     "3*3 - 2*2",
     "3*(3*4 - 2*2) - 2*(2*4 - 2*0)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "从左上角逐阶截取并计算顺序主子式",
+     "nudge": "先固定左上角，依次增加行列。",
+     "scaffold": "从第一行第一列起向右下方圈方阵，逐个写出行列式。",
+     "tag": "quad-half-posdef",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "展开顺序主子式时逐项核对余子式的符号",
+     "nudge": "按原行号加原列号的奇偶性补符号。",
+     "scaffold": "从左上角的正号开始画棋盘，逐项核对余子式符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只检查主对角元是否都为正",
+     "只检查最高阶行列式是否为正",
+     "展开顺序主子式时逐项核对余子式的符号"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-6-v1",
@@ -2537,7 +3558,42 @@
     "2*5 - 2*2",
     "2*(5*3 - (-2)*(-2)) - 2*(2*3 - (-2)*0)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将每个交叉项的系数分到两个对称位置",
+     "nudge": "同一交叉项出现两次，两处各分一半。",
+     "scaffold": "写出二次型对应的对称矩阵，再反展开核对交叉项系数。",
+     "tag": "quad-half-posdef",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "从左上角逐阶截取并计算顺序主子式",
+     "nudge": "先固定左上角，依次增加行列。",
+     "scaffold": "从第一行第一列起向右下方圈方阵，逐个写出行列式。",
+     "tag": "quad-half-posdef",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "展开顺序主子式时逐项核对余子式的符号",
+     "nudge": "按原行号加原列号的奇偶性补符号。",
+     "scaffold": "从左上角的正号开始画棋盘，逐项核对余子式符号。",
+     "tag": "cofactor-sign-perm",
+     "cause_type": "slip"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "从左上角逐阶截取并计算顺序主子式",
+     "只检查主对角元是否都为正",
+     "只检查最高阶行列式是否为正"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-6-v2",
@@ -2581,7 +3637,42 @@
    "verify": [
     "Fraction(2*4, 3*2 - 1*1)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "将每个交叉项的系数分到两个对称位置",
+     "nudge": "同一交叉项出现两次，两处各分一半。",
+     "scaffold": "写出二次型对应的对称矩阵，再反展开核对交叉项系数。",
+     "tag": "quad-half-posdef",
+     "cause_type": "slip"
+    },
+    {
+     "id": "s2",
+     "label": "从左上角逐阶截取并计算顺序主子式",
+     "nudge": "先固定左上角，依次增加行列。",
+     "scaffold": "从第一行第一列起向右下方圈方阵，逐个写出行列式。",
+     "tag": "quad-half-posdef",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "检查正定所需的各阶条件是否全部满足",
+     "nudge": "只检查最后一阶会漏掉哪个限制？",
+     "scaffold": "将每一阶的严格不等式写在同一列，最后取公共部分。",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只检查主对角元是否都为正",
+     "从左上角逐阶截取并计算顺序主子式",
+     "只检查最高阶行列式是否为正"
+    ],
+    "answer": 1
+   }
   },
   {
    "id": "sec-5-6-v3",
@@ -2635,7 +3726,42 @@
     "(1*1 - 4*4) * 2",
     "-2 * (1 - 4)"
    ],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "识别三角结构或乘积后分解行列式",
+     "nudge": "先把数乘、转置和乘积分开。",
+     "scaffold": "给每个因子单列一项行列式，依次处理数乘幂、转置和求逆。",
+     "tag": "det-scale-power",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "写出特征行列式并逐项检查非对角元素",
+     "nudge": "先写特征参数乘单位阵，再减去整个矩阵。",
+     "scaffold": "给非对角位置逐一加上负号，按原来的行列次序展开。",
+     "tag": "eigen-check",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s3",
+     "label": "检查矩阵变换后全部特征值的正负性",
+     "nudge": "最小特征值经过变换后还能严格为正吗？",
+     "scaffold": "把每个特征值代入变换关系，再对每一项列出正值条件。",
+     "tag": "eigen-check",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只检查主对角元是否都为正",
+     "只检查最高阶行列式是否为正",
+     "写出特征行列式并逐项检查非对角元素"
+    ],
+    "answer": 2
+   }
   },
   {
    "id": "sec-5-6-c1",
@@ -2683,7 +3809,34 @@
    "hint": "回忆讲义表格与公式块里的三个反例，检查哪一项没有漏掉任何一阶左上角主子式。",
    "source_quote": "[sec-5-6-table]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "检查正定所需的各阶条件是否全部满足",
+     "nudge": "只检查最后一阶会漏掉哪个限制？",
+     "scaffold": "将每一阶的严格不等式写在同一列，最后取公共部分。",
+     "tag": "quad-half-posdef",
+     "cause_type": "concept"
+    },
+    {
+     "id": "s2",
+     "label": "从左上角逐阶截取并计算顺序主子式",
+     "nudge": "先固定左上角，依次增加行列。",
+     "scaffold": "从第一行第一列起向右下方圈方阵，逐个写出行列式。",
+     "tag": "quad-half-posdef",
+     "cause_type": "stuck"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "从左上角逐阶截取并计算顺序主子式",
+     "只检查主对角元是否都为正",
+     "只检查最高阶行列式是否为正"
+    ],
+    "answer": 0
+   }
   },
   {
    "id": "sec-5-6-c2",
@@ -2717,7 +3870,34 @@
    "hint": "回看第 5.6 节定义栏第二条，确认矩阵左上角逐阶截取出的子行列式 $\\Delta_k$ 的专门名称。",
    "source_quote": "[sec-5-6-def]",
    "verify": [],
-   "rubric": []
+   "rubric": [],
+   "checkpoints": [
+    {
+     "id": "s1",
+     "label": "从左上角逐阶截取并计算顺序主子式",
+     "nudge": "先固定左上角，依次增加行列。",
+     "scaffold": "从第一行第一列起向右下方圈方阵，逐个写出行列式。",
+     "tag": "quad-half-posdef",
+     "cause_type": "stuck"
+    },
+    {
+     "id": "s2",
+     "label": "分别检查各个命题的前提并尝试举反例",
+     "nudge": "哪些条件属于定义，哪些只是特例？",
+     "scaffold": "先用单位阵检验，再找不满足额外假设的例子。",
+     "tag": "concept-term-boundary",
+     "cause_type": "concept"
+    }
+   ],
+   "breakthrough": {
+    "prompt": "这题破局最关键的是哪一步？",
+    "options": [
+     "只检查主对角元是否都为正",
+     "分别检查各个命题的前提并尝试举反例",
+     "只检查最高阶行列式是否为正"
+    ],
+    "answer": 1
+   }
   }
  ]
 }

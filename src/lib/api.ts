@@ -1,7 +1,8 @@
-import {modelSelection,sendToModel} from './modelLocal.ts';
+import {modelSelection,sendToModel,type ModelMessage} from './modelLocal.ts';
 import type {ChatStreamOutcome} from './chatStream.ts';
 export interface ServiceAvailability {
   images?: boolean;
+  cropOnly?: boolean;
   available: boolean;
   model?: string;
 }
@@ -47,7 +48,7 @@ export async function fetchServerStatus():Promise<ServerStatus>{
   const selection=modelSelection()
   const enabled=!!selection
   return {courseAccess:true,accessRequired:false,accessGranted:true,connected:enabled,
-    model:selection?.recipient,textAvailable:enabled,text:{available:enabled,images:false},
+    model:selection?.recipient,textAvailable:enabled,text:{available:enabled,images:!!selection?.supportsVision,cropOnly:!!selection?.supportsVision},
     audioAvailable:false,audio:{available:false}}
 }
 export const readStatus=fetchServerStatus
@@ -67,7 +68,14 @@ export interface ChatStreamRequestOptions {
 
 
 export async function requestChatStream(messages:ChatMessage[],options:ChatStreamRequestOptions):Promise<ChatStreamOutcome>{
-  if(!modelSelection() || options.images?.length)throw new ApiError(0,'not_connected')
+  const selected=modelSelection()
+  if(!selected)throw new ApiError(0,'not_connected')
+  const outgoing:ModelMessage[]=messages.slice()
+  if(options.images?.length){
+    const i=messages.map(m=>m.role).lastIndexOf('user')
+    if(!selected.supportsVision||i<0||options.images.length!==1)throw new ApiError(400,'images_not_supported')
+    outgoing[i]={role:'user',content:[{type:'text',text:messages[i].content},{type:'image_url',image_url:{url:options.images[0]}}]}
+  }
   const ctrl=new AbortController()
   const abort=()=>ctrl.abort()
   if(options.signal.aborted)return {status:'aborted',text:''}
@@ -76,7 +84,7 @@ export async function requestChatStream(messages:ChatMessage[],options:ChatStrea
   let timedOut=false
   const timer=setTimeout(()=>{timedOut=true;abort()},60000)
   try{
-    const {status,answer,model,stream}=await sendToModel(messages,options.model,ctrl,text=>{
+    const {status,answer,model,stream}=await sendToModel(outgoing,options.model,ctrl,text=>{
       partial=text
       options.onDelta?.(text)
     })

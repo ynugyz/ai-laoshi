@@ -20,6 +20,8 @@ import { applyNoteRecovery, noteRecoveryStorageKey } from './noteProvenance.ts';
 import type { InkDocV1, InkRow } from './inkCodec.ts';
 import { migrateStudyPrefs } from './studyPrefsStorage.ts';
 import { readLearn } from './learn.ts';
+import {mergeHomeroom,readHomeroom,type HomeroomState} from './homeroom.ts'
+import {cacheLedger,parseLedger,toLedger,type HomeroomLedger} from './homeroomLedger.ts'
 import {readBrowserRev,writeBrowserRev,reconcileWorkspace,revKey,mergeLearn} from './tabSync.ts';
 import {mergeProfiles,emptyProfile} from './studyProfile.ts';
 import { profileFrom,writeProfile } from './learnerProfile.ts';
@@ -756,6 +758,49 @@ export class NotebookStore {
   }
 
   // One site-wide view, derived from the same notebook transactions as progress.
+  async homeroomLedger(){
+    const db=await this.ensureReady()
+    const tx=db.transaction('nb_workspaces','readonly')
+    const rows=await reqDone(tx.objectStore('nb_workspaces').getAll() as IDBRequest<WorkspaceRecord[]>)
+    return toLedger(rows.flatMap(row=>readHomeroom(row.workspace.learn?.homeroom)??[]))
+  }
+
+  // Import facts under the same transaction as their notebook. Missing courses
+  // stay in the default notebook and participate in the same read-only scan.
+  async importHomeroom(input:HomeroomLedger){
+    const incoming=parseLedger(JSON.stringify(input))
+    const db=await this.ensureReady()
+    const stamps=await withTx(db,['nb_workspaces'],'readwrite',async tx=>{
+      const table=tx.objectStore('nb_workspaces')
+      const rows=await reqDone(table.getAll() as IDBRequest<WorkspaceRecord[]>)
+      const seen=new Set(rows.flatMap(r=>r.workspace.learn?.homeroom?.records.map(e=>e.id)??[]))
+      const target=(pack:string)=>rows.find(r=>r.workspace.study?.pack?.id===pack)??rows.find(r=>r.notebookId===this.first)
+      const changes=new Map<WorkspaceRecord,Partial<HomeroomState>>()
+      for(const e of incoming.events){
+        if(seen.has(e.id))continue
+        const dst=target(e.sectionRef.split('#')[0])
+        if(!dst)throw Error('学习本暂不可用')
+        const change=changes.get(dst)??{records:[]}
+        change.records!.push(e)
+        changes.set(dst,change)
+      }
+      const home=rows.find(r=>r.notebookId===this.first)
+      if(incoming.triage&&home)changes.set(home,{...changes.get(home),triage:incoming.triage})
+      const updates:[string,number][]=[]
+      for(const [row,patch] of changes){
+        const learn=row.workspace.learn??{v:1 as const,log:[]}
+        const homeroom=mergeHomeroom(readHomeroom(learn.homeroom),patch)
+        if(JSON.stringify(homeroom)===JSON.stringify(learn.homeroom))continue
+        const key=revKey(row.notebookId)
+        const updatedAt=Math.max(Date.now(),row.updatedAt+1,readBrowserRev(key)+1)
+        table.put({...row,updatedAt,workspace:{...row.workspace,learn:{...learn,homeroom}}})
+        updates.push([key,updatedAt])
+      }
+      return updates
+    })
+    for(const [k,t] of stamps)writeBrowserRev(k,t)
+  }
+
   async studyProfile(){
     const db=await this.ensureReady()
     const tx=db.transaction('nb_workspaces','readonly')
@@ -1391,6 +1436,7 @@ export async function overwriteSite(books:NotebookSnapshot[],active:string,apply
   restoringSite=true
   try{await getDefaultStore().addCopies(books,undefined,{active,applySettings})}
   catch(error){restoringSite=false;throw error}
+  await homeroomLedger().catch(()=>{})
 }
 
 function getDefaultStore(): NotebookStore {
@@ -1402,10 +1448,25 @@ export async function replaceNotebookSnapshot(snapshot:NotebookSnapshot, sync:un
   return getDefaultStore().replaceNotebookSnapshot(snapshot,sync,insertOnly);
 }
 
+let ledgerTicket=0
+export async function homeroomLedger(){
+  const ticket=++ledgerTicket
+  const data=await getDefaultStore().homeroomLedger()
+  if(ticket===ledgerTicket)cacheLedger(data)
+  return data
+}
+export async function importHomeroomLedger(data:HomeroomLedger){
+  if(restoringSite)throw Error('正在恢复存档')
+  await getDefaultStore().importHomeroom(data)
+  const result=await homeroomLedger()
+  window.dispatchEvent(new Event('linear-ledger'))
+  return result
+}
 let profileTicket=0;
 export const readStudyProfile=()=>getDefaultStore().studyProfile();
 export async function refreshProfile(){
   const ticket=++profileTicket;
+  void homeroomLedger().catch(()=>{});
   try {
     const profile=await getDefaultStore().learnerProfile();
     if(ticket===profileTicket)writeProfile(profile);
