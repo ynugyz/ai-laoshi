@@ -7,12 +7,12 @@
 ![艾老师 15 秒演示：答错后追问思路，再换一道验证](docs/assets/demo-15s.gif)
 
 <p align="center">
-  <a href="https://ynugyz.github.io/ai-laoshi/">
+  <a href="https://ailaoshi.org/">
     <img src="https://img.shields.io/badge/%E7%82%B9%E5%BC%80%E5%B0%B1%E8%83%BD%E7%94%A8-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-2B62D0?style=for-the-badge" alt="点开就能用 · 在线体验" height="44" />
   </a>
 </p>
 
-> 在线入口：[https://ynugyz.github.io/ai-laoshi/](https://ynugyz.github.io/ai-laoshi/) ｜ [English README](./README.en.md)
+> 在线入口：[https://ailaoshi.org/](https://ailaoshi.org/) ｜ [English README](./README.en.md)
 
 ## 它做什么
 

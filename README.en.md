@@ -7,12 +7,12 @@ Distill a course into a tutor (UI and course content are currently in Chinese). 
 ![Teacher Ai 15-second demo: it asks how you reasoned before showing the answer](docs/assets/demo-15s.gif)
 
 <p align="center">
-  <a href="https://ynugyz.github.io/ai-laoshi/">
+  <a href="https://ailaoshi.org/">
     <img src="https://img.shields.io/badge/Try%20It%20Now-Open%20in%20Browser-2B62D0?style=for-the-badge" alt="Try It Now - Open in Browser" height="44" />
   </a>
 </p>
 
-> Live demo: [https://ynugyz.github.io/ai-laoshi/](https://ynugyz.github.io/ai-laoshi/) | [中文 README](./README.md)
+> Live demo: [https://ailaoshi.org/](https://ailaoshi.org/) | [中文 README](./README.md)
 
 ## What It Does
 
