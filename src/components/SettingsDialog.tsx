@@ -8,7 +8,7 @@ import { BOOK_NOTE_LIMIT } from '../lib/guide';
 import { SETTINGS_EVENT, readSettings, updateSettings, openSettings, type Settings } from '../lib/settings';
 import { shortcutList } from '../lib/shortcuts';
 
-const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','学法','可选工具','隐私','导出我的错题统计'];
+const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','讲解习惯','可选工具','隐私','导出我的错题统计'];
 // 输入设备偏好只保留在本机。
 const penKey = accountKey('xunye:ink-pen-only');
 function readPenOnly() {
@@ -165,7 +165,7 @@ export function SettingsDialog() {
         {segment('sendMode',groups[1],[['always','每次确认'],['book','每个学习本问一次'],['direct','直接发送']])}
         <p>联网会发送问题与相关原句。换模型、发送整份资料、每本首次带笔记或发图、开始带学时仍需确认。</p>
         <p>已允许 {allowedBooks.size} 个学习本 · <button className="btn-link" data-revoke-grants
-          onClick={()=>updateSettings({sendMode:'always'})}>全部收回</button></p>
+          onClick={()=>updateSettings({sendMode:'always'})}>改回每次确认</button></p>
       </>}
       {index===2 && <>
         <h3>外观</h3>

@@ -1,4 +1,4 @@
-// 循页演示资料：全部为原创合成文本与合成数据，仅用于演示功能
+// 艾老师演示资料：全部为原创合成文本与合成数据，仅用于演示功能
 import { FIXED_SEED, mulberry32, seededShuffle } from './rng.ts';
 
 const SAMPLING_NOTE_MD = `# 筛查规则复盘笔记

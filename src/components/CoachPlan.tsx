@@ -217,7 +217,7 @@ export function CoachPlan({
             data-coach-switch="bench" title="切换到复习工具"
             onClick={() => writeView('bench')}
           >
-            切换视图
+            复习工具
           </button>
         </div>
         <h1 className="coach-title">{baseFinished ? '先学的都过完了' : '今天收工'}</h1>
@@ -328,7 +328,7 @@ export function CoachPlan({
             else writeView('bench');
           }}
         >
-          {onClose ? '返回' : '切换视图'}
+          {onClose ? '返回' : '复习工具'}
         </button>
       </div>
 
@@ -450,7 +450,7 @@ export function CoachPlan({
                   launch(computedIds, days, effectiveGoal, docFilter, resuming && resumeId ? resumeId : computedIds[0])
                 }
               >
-                {resuming ? `继续第 ${resumeIdx + 1} 步` : '直接带我冲'}
+                {resuming ? `继续第 ${resumeIdx + 1} 步` : '开始这一轮'}
               </button>
             </div>
           </div>

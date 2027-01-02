@@ -240,7 +240,7 @@ export function QuizOverlay() {
           <div className="quiz-setup">
             <h1 className="t-title">合上资料，考考自己</h1>
             {quiz.fromPack ? <p className="t-body">{packCount
-              ? `从本课选了 ${packCount} 道题，交卷后看答案和讲义原文。无需模型 key。`
+              ? `从本课挑了 ${packCount} 道题，交卷后统一看答案和对应讲义，不用填 AI Key。`
               : '这门课暂时没有可用于闭卷自测的题目。'}</p> : <>
             <p className="t-body">
               {scope === 'current' ? `依据 ${checkedCount} 份资料` : `已选 ${chosen.length} 处内容`}，提交后看答案和原句。
@@ -511,8 +511,8 @@ export function QuizOverlay() {
                       data-variant-resolved={recheckGenerated ? 'full' : 'short'}
                     >
                       {recheckGenerated
-                        ? '这处错因已解除，24 小时后再复查一次。'
-                        : '这处错因已解除。'}
+                        ? '这道错题已经过关，明天再回来巩固一次。'
+                        : '这道错题已经过关。'}
                     </p>
                   );
                 })()}

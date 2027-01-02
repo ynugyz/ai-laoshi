@@ -200,7 +200,7 @@ export function DrillInkDrawer({nodeId,open,toggle,target,stem}:{nodeId:string;o
   const blocked=()=>notebookSwitching || libraryApplying() || !mayPersist();
   function problem(){
     setFailed(true);
-    showToast('手写稿未存上，请保留此页并下载本册备份');
+    showToast('手写稿没存上，先别关页面，建议下载这个学习本的备份');
   }
   function commit(doc:InkDocV1){
     if(blocked()){showToast('正在切换学习本，请稍后再写');return false}
@@ -258,7 +258,7 @@ export function DrillInkDrawer({nodeId,open,toggle,target,stem}:{nodeId:string;o
       <PanelBoundary onError={()=>{toggle();showToast('手写工具未能加载，请联网刷新后重试')}}>
         <Suspense fallback={<p className="t-meta" role="status">正在打开演算白板…</p>}>
           <InkPad value={value} dark={theme==='dark'} draftTarget={target} stem={stem}
-            notice={failed ? '手写稿未存上，请保留此页并下载本册备份' : undefined}
+            notice={failed ? '手写稿没存上，先别关页面，建议下载这个学习本的备份' : undefined}
             onChange={commit} notify={showToast}/>
         </Suspense>
       </PanelBoundary>
@@ -727,7 +727,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
             data-drill-hint data-hint-stage="model" data-coach-stuck-hint={stuckHint?'true':undefined}
             onClick={()=>{aid(AID.hint);revealHelp('[data-model-hint]')}}>{stuckHint?'这题卡了一会儿，扶我起手':'没思路，扶我起手'}</button>
             : !advanced&&hasLadder?<button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="1" disabled={disabled}
-              onClick={()=>{aid(AID.step);update(prev=>({...prev,hint:true}));revealHelp('[data-drill-ladder="1"]')}}>看填空骨架</button>:null)}
+              onClick={()=>{aid(AID.step);update(prev=>({...prev,hint:true}));revealHelp('[data-drill-ladder="1"]')}}>看公式提示</button>:null)}
           {canShowFirstStep&&!showFirst&&(hint||(!hasLadder&&modeled))&&
             <button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="2" disabled={disabled}
               onClick={()=>{aid(AID.step);update(prev=>({...prev,first:true}));revealHelp('[data-drill-first]')}}>看第 1 步怎么列</button>}
@@ -774,7 +774,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
         <p>{question.rubric.join('　')}</p><p>本题需要复核，不按文字自动计分。</p>
       </details>}
       {active&&pt&&items.length>0&&<details className="drill-example" data-pack-practice>
-        <summary>本节变式与自测</summary>
+        <summary>本节更多练习</summary>
         <div className="drill-help">{items.map(v=>{
           const meta=pt.items.find(q=>q.id===v.id);
           return <button key={v.id} type="button" className="btn" data-pack-question={v.id}
@@ -806,13 +806,13 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
         })()}
         {result==='passed' && spec && <SubmittedSteps spec={spec} input={lastTry} result={previous}/>}
         {active&&result==='passed'&&nextItem&&<button type="button" className="btn practice-swap" data-next-variant={nextItem.level}
-          disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'基础变式':'再来一道 · '+LABELS[nextItem.level]}</button>}
+          disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'换个数再练':'再来一道 · '+LABELS[nextItem.level]}</button>}
         {revealedTraps.length>0&&<div className="drill-step" data-revealed-traps>
           <div className="drill-caption">刚才踩中的错因</div>
           {revealedTraps.map((why,i)=><p key={i}><MathText text={why}/></p>)}
         </div>}
         {sheet}
-        {question&&result==='shaky'&&<p data-attempts-left className="t-meta">已试 {tries.length} 次，剩余 0 次。对照解法，再换一道练练。</p>}
+        {question&&result==='shaky'&&<p data-attempts-left className="t-meta">{tries.length} 次都试过了，先对照解法看看卡在哪，再换一道练练。</p>}
         {question&&result==='shaky'&&active&&retryItem&&<button type="button" className="btn practice-swap" data-retry-variant
           disabled={disabled} onClick={()=>startItem(retryItem)}>再来一道 · {LABELS[retryItem.level]}</button>}
         {reflection}

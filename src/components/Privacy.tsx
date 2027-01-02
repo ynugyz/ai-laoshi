@@ -21,8 +21,8 @@ export function Privacy(){
     <p>你的模型 key 只存在你自己的设备上，只发给你选的服务商，我们看不到。</p>
     <p>我们不收集你的姓名、邮箱、学校、位置。</p>
     <h3>模型密钥</h3>
-    <p>密钥保存在当前浏览器的本地存储中。请勿在共享设备上保存。同源页面和有权限的扩展可能读取本地存储。</p>
-    <p>使用联网生成时，浏览器将问题和所选上下文直接发给模型服务商。服务商可能收费。静态托管方会接收加载页面所必需的请求。</p>
+    <p>Key 只存在当前浏览器里，请勿在公用电脑上保存（浏览器扩展或同域名下的页面有可能读到它）。</p>
+    <p>你主动向 AI 提问时，浏览器会把问题和选中的讲义片段直接发给对应的 AI 平台（按你的账号计费）。我们没有后台服务器，只有网页托管平台会收到正常的页面加载请求。</p>
     <p>{model?.recipient??'未保存密钥'}</p>
     <button className="btn" type="button" data-clear-model disabled={!model} onClick={clear}>清除模型密钥</button>
     {message&&<p role="status">{message}</p>}
@@ -52,10 +52,10 @@ export function MistakeExport(){
     catch{field.current?.select();notify('已选中，请使用系统复制快捷键。')}
   }
   return <>
-    <p>只导出当前课程带练中做过的题，含课包编号、版本、章节标题、题号、正误、耗时（毫秒）和错因序号。已提交的自述会按原文导出，包含你自己写的话。不会导出答题格原值、笔记或密钥。请先核对内容，再决定是否分享。</p>
+    <p>只导出这门课里你做过的题（包含章节、题号、对错、用时和命中的错因），以及你写下的解题想法原文。不会带出你填过的具体答案、个人笔记和 AI Key。导出后请先看一遍再决定要不要分享。</p>
     {!course&&<p>请先打开一门课程，再导出统计。</p>}
     <button className="btn btn-primary" type="button" data-stats-download disabled={!course} onClick={exportData}>导出我的错题统计</button>
-    <p>要不要提交给项目，由你决定。如愿分享，请先核对内容，再<a href="https://github.com/ynugyz/ai-laoshi/issues/new" target="_blank" rel="noopener noreferrer">到项目仓库开一个 Issue</a>（公开反馈帖），粘贴统计文本。任何人都能看到这条帖子。</p>
+    <p>如果你想帮我们把错因改准，可以先核对文件内容，再<a href="https://github.com/ynugyz/ai-laoshi/issues/new" target="_blank" rel="noopener noreferrer">到 GitHub 发一条公开反馈（Issue）</a>粘贴上去。注意公开帖子所有人都能看到，完全自愿。</p>
     {message&&<p role="status">{message}</p>}
     {text&&<>
       <textarea className="textarea" ref={field} readOnly aria-label="可复制的错题统计" data-stats-text rows={8} value={text}/>

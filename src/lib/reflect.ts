@@ -33,7 +33,7 @@ export function reflectionFor(pt:PTPack|undefined,event:TryEvent|undefined){
   const calculation=item.kind==='numeric'||item.kind==='multi'
   return {number:null,mistake:{
     ask:calculation?'算这一步时，你用了哪个数？':'你是根据题干里的哪句话判断的？',
-    mastered_when:calculation?'能说清已知量和所用公式，不看提示也能独立算对一道变式。':'能说出判断依据，并在换一道题后独立答对。',
+    mastered_when:calculation?'能说清已知条件和该用哪个公式，不看提示也能换一道题独立算对。':'能说出判断依据，并在换一道题后独立答对。',
     wrong_idea:'',detect:'',evidence:'pending' as const
   }}
 }

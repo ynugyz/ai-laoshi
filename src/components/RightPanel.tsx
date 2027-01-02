@@ -569,7 +569,7 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
                   ensureTab('qa');
                 }}
               >
-                切换视图
+                回到带练
               </button>
             ) : (
               <button
@@ -669,8 +669,8 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
               data-tip={
                 causeListenState.enabled
                   ? causeSpeaking
-                    ? '停止复盘错因短篇'
-                    : '从错因队列生成 20–90 秒定向双人短篇，播完直接换一道变式'
+                    ? '停止语音复盘'
+                    : '把错题原因整理成一段 1 分钟左右的语音讲解，听完再换一道题练'
                   : causeListenState.reason
               }
               onClick={startCauseQueue}
@@ -691,8 +691,8 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
               data-cause-lecture-failure={causeLecture.failureStage ?? ''}
             >
               <div className="review-cause-lecture-head">
-                <span className="tag tag-accent">复盘错因 · 定向双人短篇</span>
-                <span className="tag tag-sunken">本地语音播报 · 合成非真人</span>
+                <span className="tag tag-accent">语音复盘</span>
+                <span className="tag tag-sunken">本机合成语音</span>
                 {causeLecture.script && (
                   <span className="t-meta">
                     预计 <span className="mono">{Math.round(causeLecture.script.estimatedDurationSec)}</span>{' '}
@@ -758,14 +758,14 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
               {causeLecture.status === 'speaking' && (
                 <p className="t-meta">
                   正在播报第 <span className="mono">{causeLecture.activeLineIndex + 1}</span> /{' '}
-                  {causeLecture.script?.lines.length ?? 0} 句，播完自动换一道变式。
+                  {causeLecture.script?.lines.length ?? 0} 句，听完自动换一道同类题。
                 </p>
               )}
               {causeLecture.status === 'completed' && (
-                <p className="t-meta">短篇已播完，正在换一道变式…</p>
+                <p className="t-meta">讲解已播完，正在换一道同类题…</p>
               )}
               {causeLecture.status === 'variant_opened' && (
-                <p className="t-meta">短篇已播完，已换一道同原句变式。</p>
+                <p className="t-meta">讲解已播完，已换一道同类题。</p>
               )}
               {causeLecture.status === 'failed' && (
                 <div
@@ -787,8 +787,8 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
               className="t-meta review-resolved-note"
               data-review-resolved={wrongAnswerIndex.resolvedGroups.length}
             >
-              已解除当前待办 <span className="mono">{wrongAnswerIndex.resolvedGroups.length}</span>{' '}
-              项（历史错答与记录继续保留）
+              已搞定 <span className="mono">{wrongAnswerIndex.resolvedGroups.length}</span>{' '}
+              处薄弱点（历史错题记录仍保留）
             </p>
           )}
           {activeWrongGroups.length > 0 && (
@@ -858,8 +858,8 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
                         disabled={!canOriginal}
                         data-tip={
                           canOriginal
-                            ? '只听这一条错因：20–90 秒定向双人短篇，证据仅原句与必要邻句，播完换一道变式'
-                            : group.invalidReason ?? '同版原句不可定位，无法生成复盘错因短篇'
+                            ? '听这条错因的语音讲解，听完换一道同类题再练'
+                            : group.invalidReason ?? '找不到对应原文，暂时无法生成语音讲解'
                         }
                         onClick={() => {
                           if (!canOriginal) return;
@@ -875,8 +875,8 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
                         disabled={!variant.enabled}
                         data-tip={
                           variant.enabled
-                            ? '基于同一原句出变式题'
-                            : (variant.reason && studyNotice(variant.reason)) || '同版原句不可定位，变式入口已禁用'
+                            ? '按同一句原文换一道题再练'
+                            : (variant.reason && studyNotice(variant.reason)) || '找不到对应原文，暂时不能换题'
                         }
                         onClick={() => {
                           if (!variant.enabled) return;

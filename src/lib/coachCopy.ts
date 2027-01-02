@@ -1,7 +1,7 @@
 import type { Drill } from './drill.ts';
 import type { GuideNode } from './guide.ts';
 
-export const HOME_TITLE = '选一门课，开始';
+export const HOME_TITLE = '挑一门课，直接开练';
 export const HOME_SUBTITLE = '先做一道，卡在哪一步就补哪一步。';
 export const RECALL_HANDS_HINT = '写下来更好，一句就够。';
 export const CARD_HANDS_HINT = '把式子抄一遍，自己做一道。';
@@ -36,7 +36,7 @@ const CARD_AFTER_SCREEN: CoachCardScreen = {
   kind: 'card',
   page: 'card',
   title: '收成一张卡',
-  primaryLabel: '去换你做',
+  primaryLabel: '换我来做',
 };
 
 export const EXAMPLE_SCREENS: readonly CoachBoardScreen[] = [

@@ -71,8 +71,8 @@ export function BackupTab({ tabId }: { tabId: string }) {
       setPreview({ backup: verified.backup, checksumOk: true, plan });
       showToast(
         plan.conflicts.length > 0
-          ? `备份完整性校验通过；发现 ${plan.conflicts.length} 条冲突提示，将另起新学习本且不覆盖`
-          : '备份完整性校验通过；恢复将另起新学习本且不覆盖现有数据',
+          ? `备份文件核对通过；有 ${plan.conflicts.length} 条重名提示，恢复时会新建学习本，不会覆盖现有内容`
+          : '备份文件核对通过，恢复时会新建一个学习本，不会覆盖现有内容',
       );
     } catch {
       setPreview(null);
@@ -197,7 +197,7 @@ export function BackupTab({ tabId }: { tabId: string }) {
                 <h5>冲突提示</h5>
                 {preview.plan.conflicts.length === 0 ? (
                   <p className="t-small" data-backup-conflict="none">
-                    未发现同本号或同名冲突。
+                    没有重名冲突。
                   </p>
                 ) : (
                   preview.plan.conflicts.map((conflict) => (
@@ -226,8 +226,8 @@ export function BackupTab({ tabId }: { tabId: string }) {
 
           {restored && (
             <p className="backup-restored" role="status" data-backup-restored="true">
-              已恢复为新学习本《{restored.name}》（新本号 <span className="mono">{restored.id}</span>），原有学习本与真实数据均未改动。
-              {restored.conflicts.length > 0 ? ` 恢复时处理冲突提示 ${restored.conflicts.length} 条。` : ''}
+              已恢复成新学习本《{restored.name}》，原来的学习本没有被改动。
+              {restored.conflicts.length > 0 ? ` 恢复时已自动处理 ${restored.conflicts.length} 条重名提示。` : ''}
             </p>
           )}
         </section>

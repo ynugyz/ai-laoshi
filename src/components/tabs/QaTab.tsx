@@ -284,7 +284,7 @@ function LocalAnswerCard({ turn }: { turn: QaTurn }) {
           </button>
           <button type="button" className="btn btn-sm" disabled={!connected || Boolean(qaPending)}
             data-explain-turn={turn.id} onClick={() => explainTurn(turn.id)}>让 AI 讲</button>
-          {!connected && <span className="t-meta">未连接生成服务</span>}
+          {!connected && <span className="t-meta">未配置 AI Key</span>}
         </div>
       </div>
     );
@@ -489,9 +489,9 @@ function TurnContent({ turn, onEdit, marked }: { turn: QaTurn; onEdit: () => voi
   if (turn.weakMatch && turn.mode === 'local_retrieval') {
     return <div className="zero-hit" data-weak-match="true">
       <p>资料里没有直接写到</p>{askFree}
-      {turn.strictness==='free' && <p className="t-meta">未连接生成服务，以下为本地原文检索结果</p>}
+      {turn.strictness==='free' && <p className="t-meta">还没配置 AI Key，以下为本机搜到的讲义原句</p>}
       {turn.notice === 'send_cancelled' && <p data-send-cancelled="true">没有发送问题或资料。</p>}
-      {turn.notice === 'not_connected' && <p className="t-meta" data-qa-offline="true">未连接生成服务</p>}
+      {turn.notice === 'not_connected' && <p className="t-meta" data-qa-offline="true">未配置 AI Key</p>}
       {turn.hits.length > 0 && <details className="hit-more">
         <summary>可能沾边的几句</summary>
         <ol className="hit-list">{turn.hits.map(hit => <QaHitItem key={hit.index} turn={turn} hit={hit} />)}</ol>
@@ -506,7 +506,7 @@ function TurnContent({ turn, onEdit, marked }: { turn: QaTurn; onEdit: () => voi
     <>
       {turn.notice === 'not_connected' && (
         <div className="t-meta" data-qa-offline="true">
-          {turn.strictness==='free' ? '未连接生成服务，以下为本地原文检索结果' : computed ? '未连接生成服务，下面是本机计算的结果。' : turn.hits.length ? '未连接生成服务，先看原文里最相关的几句' : '未连接生成服务，本机也没找到相关原句。'}
+          {turn.strictness==='free' ? '还没配置 AI Key，以下为本机搜到的讲义原句' : computed ? '还没配置 AI Key，下面是本机计算的结果。' : turn.hits.length ? '还没配置 AI Key，先给你找讲义里最相关的几句' : '还没配置 AI Key，本机也没找到相关原句。'}
         </div>
       )}
       {computed && <DeduceConclusion turn={turn} />}
@@ -538,7 +538,7 @@ function TurnContent({ turn, onEdit, marked }: { turn: QaTurn; onEdit: () => voi
         <div>
           <button type="button" className="btn btn-sm" data-explain-turn={turn.id}
             disabled={!connected || Boolean(qaPending)} onClick={() => explainTurn(turn.id)}>让 AI 讲讲</button>
-          {!connected && <span className="t-meta">未连接生成服务</span>}
+          {!connected && <span className="t-meta">未配置 AI Key</span>}
         </div>
       ) : turn.hits.length ? (
         <LocalAnswerCard turn={turn} />
@@ -573,7 +573,7 @@ function TurnContent({ turn, onEdit, marked }: { turn: QaTurn; onEdit: () => voi
         <>
           {turn.notice === 'error' && (
             <div className="notice notice-error" data-qa-error-notice="true">
-              未连接生成服务。原句已保留，可以点“重试一次”。
+              还没配置 AI Key。原句已保留，配好后可以点“重试一次”。
             </div>
           )}
           {turn.notice === 'send_cancelled' && (
@@ -947,7 +947,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
   }
 
   const remaining = Math.min(server.sessionBudgetRemaining ?? Infinity, server.budgetRemaining ?? Infinity);
-  const serviceNote = !available ? '没填 key 也能用全部带练功能。提问时只在本机查原文。'
+  const serviceNote = !available ? '不填 AI Key 也能正常做题练手；在这里提问会先帮你搜讲义原文。'
     : remaining < 5 ? `今天还能问 AI ${Math.max(0, remaining)} 次` : null;
 
   const hasTurns = ws.qaTurns.length > 0;

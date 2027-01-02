@@ -56,7 +56,7 @@ export function TrapFeedback({hit,last,lead,hideWhy}:{hit?:Trap;last?:TryEvent;l
   }
   return <div className="trap-feedback" ref={ref} data-trap-hit={visibleHit?.kind??'check'}>
     <p role="status" className="drill-ladder-status">{lead}</p>
-    {slipped?<p>这次按笔误处理，不计入常犯错因。</p>:visibleHit?<div>
+    {slipped?<p>这次记作笔误，不算没弄懂。</p>:visibleHit?<div>
       {visibleHit.why.length===1?<p><span className="trap-guess">可能的原因</span><MathText text={visibleHit.why[0]}/></p>:<>
         <p>两种情况都会得到这个数，哪一种更像你的过程？</p>
         {visibleHit.why.map((why,i)=><button type="button" className="btn" data-trap-choice={i}

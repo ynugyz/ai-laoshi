@@ -227,7 +227,7 @@ export function CommandPalette() {
         id: 'quiz-start',
         group: '工作带',
         title: '开始闭卷自测',
-        hint: '幕布隔离 · 原文挖空',
+        hint: '遮住讲义，独立做题',
         keywords: 'quiz 自测 闭卷 答题',
         run: openQuiz,
       },
@@ -495,7 +495,7 @@ export function CommandPalette() {
         <div className="palette-list" role="listbox" aria-label="命令列表" ref={listRef}>
           {filtered.length === 0 ? (
             <div className="palette-empty t-small">
-              没有匹配项。试试「导入」「图谱」「主题」、某份资料、笔记或最近产物的名字。
+              没找到相关内容。可以搜资料名、笔记名，或者试试「导入」「深色主题」。
             </div>
           ) : (
             filtered.map((cmd, i) => (

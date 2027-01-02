@@ -29,9 +29,9 @@ export function PackList({ home, grid, onList, opened }: { home?: boolean; grid?
     catch (error) { showToast(error instanceof Error ? error.message : '没取到这门课'); }
     finally { setBusy(''); }
   }
-  if (failed) return <p role="alert">没取到课程列表。<button type="button" className="btn-link" onClick={() => retry(n => n + 1)}>重试</button></p>;
-  if (!packs) return <p>正在取课程列表…</p>;
-  if (!packs.length) return <p>还没有现成课程。</p>;
+  if (failed) return <p role="alert">课程列表没加载出来。<button type="button" className="btn-link" onClick={() => retry(n => n + 1)}>重试</button></p>;
+  if (!packs) return <p>正在加载课程…</p>;
+  if (!packs.length) return <p>暂时还没有内置课程。</p>;
   const shown=packs.filter(p=>matchesProfile(p.profile,filters))
   const controls=<CatalogFilters filters={filters} change={change} count={shown.length}/>
   if(grid)return <>{controls}<div className="home-courses" data-pack-list aria-label="现成课程">

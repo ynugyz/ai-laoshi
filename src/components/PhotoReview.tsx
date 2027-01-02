@@ -21,12 +21,12 @@ export function PhotoReview(){
     return <details key={turn.id} data-photo-card={mastery(turn)}>
       <summary>{turn.question}</summary>
       <div className="practice-actions">
-        {done ? <strong>已斩杀</strong> :
+        {done ? <strong>已掌握</strong> :
           <button type="button" className="btn btn-sm" data-photo-correct onClick={()=>change(turn.id,1)}>
             我已独立做对（{mastery(turn)}/2）
           </button>}
         {mastery(turn)>0 && <button type="button" className="btn-link" data-photo-undo onClick={()=>change(turn.id,-1)}>
-          {done?'撤销斩杀':'撤销'}
+          撤销
         </button>}
       </div>
       <TurnPhotos book={activeNotebookId} turn={turn.id} count={turn.problem.images}/>
@@ -42,7 +42,7 @@ export function PhotoReview(){
     <h3 className="right-h">图片错题 · {active.length}</h3>
     {active.map(card)}
     {archived.length>0 && <details data-photo-mastered>
-      <summary>已斩杀 · {archived.length}</summary>{archived.map(card)}
+      <summary>已掌握 · {archived.length}</summary>{archived.map(card)}
     </details>}
   </section>;
 }
@@ -61,7 +61,7 @@ export function GuideRedo(){
         独立复做（{mastery(t)}/2）
       </button>
     </div>)}
-    {finished>0 && <details><summary>已斩杀 · {finished}</summary>
+    {finished>0 && <details><summary>已掌握 · {finished}</summary>
       {turns.filter(mastered).map(t=><p key={t.id}><MathText text={t.check.question.stem}/></p>)}
     </details>}
   </section>;

@@ -101,7 +101,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
       await click('[data-coach-ask]')
     }
     const offline=await state('no-key')
-    assert.match(offline.text,/没填 key 也能用全部带练功能/)
+    assert.match(offline.text,/不填 AI Key 也能正常做题练手/)
     assert.doesNotMatch(offline.text,/AI 会带着/)
     if(!mobile)assert.match(offline.text,/5 份资料/)
     if(mobile)await click('[data-coach-ask-close]')
@@ -167,7 +167,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     assert.ok(await loc('[data-pack-coach]').locator('.math-unit[data-math-state=rendered]').count()>=2)
     await click('.topbar .brand')
     await loc(probability).waitFor()
-    assert.match((await state('home-return')).text,/选一门课，开始/)
+    assert.match((await state('home-return')).text,/挑一门课，直接开练/)
     await click(probability)
     await loc('[data-coach-progress]').waitFor()
     await state('resume')
@@ -200,7 +200,8 @@ for(const [width,height] of [[1440,900],[390,844]]){
       await loc('[data-attempts-left]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
       await state('wrong-'+n)
       assert.match(await loc('[data-reflect-ask]').innerText(),/哪个数/)
-      assert.ok((await loc('[data-attempts-left]').innerText()).includes((3-n)+' 次'))
+      const attemptsText=await loc('[data-attempts-left]').innerText()
+      assert.ok(n<3?attemptsText.includes((3-n)+' 次'):attemptsText.includes('3 次都试过了'))
     }
     assert.match(await loc('[data-retry-variant]').innerText(),/换个数/)
     await loc('[data-reflect-input]').fill('我先看了第二个条件')

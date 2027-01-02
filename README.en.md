@@ -2,7 +2,7 @@
 
 **Understood the lecture, still got the problem wrong?**
 
-Distill a course into a tutor (UI and course content are currently in Chinese). On wide desktops it uses a 3-pane layout (narrow screens collapse into drawers): lecture notes & personal notes on the left, guided practice in the middle, local lecture search or optional AI Q&A on the right.
+Turn a course into a tutor who practices with you (UI and course content are currently in Chinese). On wide desktops it uses a 3-pane layout (narrow screens collapse into drawers): lecture notes & personal notes on the left, guided practice in the middle, local lecture search or optional AI Q&A on the right.
 
 ![Teacher Ai 15-second demo: it asks how you reasoned before showing the answer](docs/assets/demo-15s.gif)
 

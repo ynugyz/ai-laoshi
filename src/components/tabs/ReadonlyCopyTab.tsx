@@ -268,12 +268,12 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
       <div className="tab-page readonly-page" data-readonly-page-root="true">
         <header className="readonly-head">
           <p className="t-meta">
-            分享副本 · 允许字段清单生成 v{READONLY_PACK_VERSION} · 先预览后导出 · 仅本地保存
+            分享副本 v{READONLY_PACK_VERSION} · 先预览后导出 · 仅保存在本机
           </p>
           <h2 className="video-title">分享副本（先预览）</h2>
           <p className="video-notice">{studyNotice(READONLY_PACK_NOTICE)}</p>
           <p className="t-small">
-            本页仅按允许字段清单显式提取：只带可公开来源（自创演示资料、已获准公开的资料）与选定产物；默认剔除自由对话、错题与自测记录、薄弱标记与闪卡复习、笔记摘录、登录信息和私人路径。未实现远端授权或撤销，不上线、不分享。
+            把可公开的讲义和复习材料打包成离线文件，发给同学也能直接打开看。你的笔记、聊天、错题记录和 AI Key 会自动去掉，文件只保存在本机，不会自动上传。
           </p>
           <p className="t-meta">
             当前学习本：《{activeNotebook.name}》 · 资料 {docs.length} 份（可公开 {eligibleSourceIds.length} 份） · 本页不联网、不上传、不分享；备份请打开“备份与恢复”。
@@ -281,7 +281,7 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
         </header>
 
         <section className="backup-block" data-readonly-section="select">
-          <h3 className="video-block-title">一、选择标题、可公开来源与选定产物</h3>
+          <h3 className="video-block-title">一、选择标题、公开讲义与附带复习材料</h3>
           <label className="readonly-field">
             <span className="t-small">分享副本标题</span>
             <input
@@ -339,10 +339,10 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
           </div>
 
           <div className="readonly-pick" data-readonly-section="artifacts">
-            <h4 className="readonly-pick-title">选定产物（仅勾选且全部引用已选公开来源的产物进入）</h4>
+            <h4 className="readonly-pick-title">附带的复习材料（只包含引用了上述公开讲义的材料）</h4>
             {candidates.artifacts.length === 0 ? (
               <p className="t-small">
-                这个学习本还没有可公开产物。可先用已勾选的公开资料新建讲义、信息图、视频分镜、交互练习、复习提纲或对照表。
+                这个学习本还没有可附带的复习材料。可先用已勾选的公开资料新建讲义、信息图、视频分镜、交互练习、复习提纲或对照表。
               </p>
             ) : (
               <div className="readonly-check-list">
@@ -412,7 +412,7 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
               {Math.max(1, Math.ceil(preview.estimatedBytes / 1024))} KB · 版本 v{READONLY_PACK_VERSION}
             </p>
             <p className="t-small">
-              允许字段清单：只读包仅写入来源、产物、证据索引与剔除说明；不包含可编辑工作区、自由对话、错题、薄弱标记、笔记、登录信息或私人路径。未实现远端授权或撤销，不上线、不分享。
+              分享副本只保留公开资料、选中的复习材料和对应出处，不会带出你的聊天、错题、笔记、AI Key 或本机路径。只保存在本地，不会自动上传。
             </p>
             {preview.blockingIssues.length > 0 && (
               <div className="backup-error" role="alert" data-readonly-blocking="true">
@@ -431,7 +431,7 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
               </div>
             )}
             <div className="readonly-excluded" data-readonly-excluded="true">
-              <h4 className="readonly-pick-title">默认剔除与脱敏统计</h4>
+              <h4 className="readonly-pick-title">已自动隐藏的私人内容</h4>
               <p className="t-small">
                 自由对话 {preview.excludedCounts.freeChat} 条 · 错题/自测/复查{' '}
                 {preview.excludedCounts.wrongPractice} 条 · 薄弱标记与闪卡复习{' '}
@@ -502,7 +502,7 @@ export function ReadonlyCopyTab({ tabId }: { tabId: string }) {
                 data-readonly-reopen="true"
                 onClick={handleReopen}
               >
-                离线重开抽查（重新解析只读 JSON 并自检）
+                检查打包文件能否正常打开
               </button>
             </div>
             <p

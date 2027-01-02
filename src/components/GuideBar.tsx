@@ -109,7 +109,7 @@ export function GuideBar({restart,onCoach}:{restart:()=>void;onCoach?:()=>void})
     returnToGuide(true);
   }
   const coachAction=guide.plan
-    ? <button type="button" className="btn-link" data-coach-enter title="切换到导师带练" disabled={busy} onClick={()=>writeView('coach')}>切换视图</button>
+    ? <button type="button" className="btn-link" data-coach-enter title="切换到导师带练" disabled={busy} onClick={()=>writeView('coach')}>回到带练</button>
     : onCoach
       ? <button type="button" className="btn-link" data-coach-replan disabled={busy} onClick={onCoach}>按考试时间重排</button>
       : null;

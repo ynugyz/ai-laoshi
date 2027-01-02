@@ -7,14 +7,14 @@
   "version": 1,
   "license": "CC-BY-4.0",
   "authors": [
-   "艾老师教研整理"
+   "艾老师自编初版"
   ],
   "contributors": [],
   "kind": "calculation",
   "course": {
    "school": "通用高校（计算机/数据科学/理工类）",
    "code": "ML-101",
-   "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+   "textbook": "按学科通行考点自编讲义",
    "assessment": "calculator_banned",
    "term": "本科通用学期"
   },

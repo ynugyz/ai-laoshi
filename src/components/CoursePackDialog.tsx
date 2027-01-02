@@ -63,7 +63,7 @@ function CourseExport({close}:{close:()=>void}){
     downloadText(filename,JSON.stringify(pack),'application/json;charset=utf-8');
     mutateWs(prev=>({...prev,study:{...prev.study,exported:{id:pack.id,rev:pack.rev}}}));
     close();
-    showToast('已请求下载课程包，请查看浏览器下载记录');
+    showToast('课程包已开始下载');
   }
   return <Frame title="导出课程包" close={close}>
     <div className="course-scroll">
@@ -95,7 +95,7 @@ function CourseExport({close}:{close:()=>void}){
             onChange={e=>change({title:e.target.value})}/></label>
           <label>昵称（选填）<input className="input" maxLength={30} value={options.author??''}
             onChange={e=>change({author:e.target.value})}/></label>
-          <label>使用权利<select className="input" value={options.rights} onChange={e=>change({rights:e.target.value as Rights})}>
+          <label>内容授权<select className="input" value={options.rights} onChange={e=>change({rights:e.target.value as Rights})}>
             {Object.entries(rightsLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
           {options.rights==='restricted' && <p className="t-meta">请先取得资料作者同意</p>}
           {options.rights==='open' && <>

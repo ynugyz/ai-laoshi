@@ -401,14 +401,13 @@ export function NotebookSwitcher() {
             ) : (
               <>
                 <p className="t-body nb-confirm-impact">
-                  将永久删除该学习本下的{' '}
+                  将永久删除这个学习本里的{' '}
                   <span className="mono">{deleteImpact.docs}</span> 份资料、
-                  <span className="mono">{deleteImpact.chunks}</span> 段切块、
                   <span className="mono">{deleteImpact.notes}</span> 篇笔记、
                   <span className="mono">{deleteImpact.excerpts}</span> 条摘录、
                   <span className="mono">{deleteImpact.cards}</span> 张闪卡、
                   <span className="mono">{deleteImpact.qaTurns}</span> 条问答与{' '}
-                  <span className="mono">{deleteImpact.artifacts}</span> 项产物。
+                  <span className="mono">{deleteImpact.artifacts}</span> 项复习材料。
                 </p>
                 <p className="t-meta">
                   {account?'只在本机的内容删除后无法恢复，至少要保留一本学习本。':'删除后不可恢复；其他学习本不受影响。默认学习本受保护，不可删除。'}

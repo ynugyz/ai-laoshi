@@ -6,7 +6,7 @@
   "imports": {
     "#study-bank": "./src/lib/bank.ts"
   },
-  "description": "循页 · 用自己的资料读懂一道题，换一道也会做",
+  "description": "艾老师 · 把一门课变成陪你做题的老师",
   "scripts": {
     "dev": "node scripts/build-ptpacks.mjs && vite",
     "typecheck": "tsc -b",

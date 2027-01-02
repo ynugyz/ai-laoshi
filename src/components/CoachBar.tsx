@@ -86,7 +86,7 @@ export function CoachBar({ coachDesk }: { coachDesk?: CoachDeskController }) {
           disabled={Boolean(qaPending)}
           onClick={() => writeView('bench')}
         >
-          切换视图
+          复习工具
         </button>
       </div>
     </div>

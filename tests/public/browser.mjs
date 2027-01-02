@@ -142,7 +142,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      const attempts=JSON.parse(body).questions.find(q=>q.itemId==='sec-1-1-m0').attempts
      assert.equal(attempts.length,1)
      assert.ok(attempts[0].reflection===text&&attempts[0].misconception===1&&attempts[0].correct===false)
-     assert.ok((await p.locator('dialog[open]').innerText()).includes('自述会按原文导出'))
+     assert.ok((await p.locator('dialog[open]').innerText()).includes('解题想法原文'))
      row.exported=true
      await click('[data-settings-close]')
      assert.equal(row.calls,0)
@@ -191,7 +191,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    await shot('reload')
    }else{
    await shot('home')
-   await p.getByRole('heading',{name:'选一门课，开始'}).waitFor()
+   await p.getByRole('heading',{name:'挑一门课，直接开练'}).waitFor()
    await click('.catalog-filters summary')
    for(const [name,good,bad] of [['学校','通用高校','不存在的学校'],['教材','自编','不存在的教材'],['目标分数','90','60'],['可用时间','6','1']]){
      const field=p.getByLabel(name,{exact:true})
@@ -308,7 +308,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    await ask('样本空间与样本点是什么意思？')
    await shot('offline')
    const text=await p.locator('body').innerText()
-   assert.ok(text.includes('未连接生成服务')&&text.includes('一次随机试验全部可能结果组成的集合叫样本空间'))
+   assert.ok(text.includes('还没配置 AI Key')&&text.includes('一次随机试验全部可能结果组成的集合叫样本空间'))
    assert.ok(await loc('[data-privacy]').count()>0)
    row.retrieval=await p.locator('body').innerText().then(t=>t.slice(-430))
    assert.equal(row.calls,0)
@@ -334,7 +334,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    await loc('[data-model-entry]').waitFor()
    await wait(700)
    await shot('reload')
-   assert.equal(await loc('[data-model-entry]').innerText(),'模型设置')
+   assert.equal(await loc('[data-model-entry]').innerText(),'AI 设置')
    assert.equal(row.calls,1)
    await click('[data-settings]')
    if(brand)await shot('settings')
@@ -365,7 +365,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    await p.reload()
    await loc('[data-model-entry]').waitFor()
    await wait(500)
-   assert.equal(await loc('[data-model-entry]').innerText(),'填入你的模型 key')
+   assert.equal(await loc('[data-model-entry]').innerText(),'连接 AI（可选）')
    await click('[data-settings]')
    await click('[data-setting="6"]')
    await shot('tools')

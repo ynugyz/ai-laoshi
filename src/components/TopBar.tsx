@@ -78,7 +78,7 @@ export function TopBar({ onHome,coach, tabs, onTabMenu, onHelp,landing }: { onHo
         <div className="top-more" ref={menuRef} onBlur={e => {
           if (e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) closeMenu();
         }}>
-          <button type="button" className="icon-btn top-btn" aria-label="更多选项" data-tip="入门教程、备份或查看连接"
+          <button type="button" className="icon-btn top-btn" aria-label="更多选项" data-tip="课程包、提问记录与备份"
             data-top-more="true" aria-expanded={menuOpen} aria-haspopup="dialog"
             onClick={() => setMenuOpen(value => !value)}>
             <IconMore size={18} />

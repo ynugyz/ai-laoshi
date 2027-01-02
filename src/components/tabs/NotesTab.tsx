@@ -573,7 +573,7 @@ export function NotesTab({ tabId, beside = false, coachLeft = false, restoreEdit
       // 提笔即写，和现有自动保存使用相同的事务、跨标签冲突保护和恢复流程。
       void saveInkWorkspace(prev, next, activeNote.id, activeNotebookId)
         .catch(() => {
-          const msg = '手写稿未存上，请保留此页并下载本册备份';
+          const msg = '手写稿没存上，先别关页面，建议下载这个学习本的备份';
           setInkSaveError(msg);
           showToast(msg);
         });
@@ -598,7 +598,7 @@ export function NotesTab({ tabId, beside = false, coachLeft = false, restoreEdit
               data-notes-export-pdf
               disabled={exportingPdf}
               aria-label="导出整本 PDF"
-              data-tip="把本册全部文字笔记与手写草稿导出为可打印 / 平板勾画 PDF"
+              data-tip="把这本里的笔记和手写稿导出成可打印的 PDF"
               onClick={() => void handleExportPdf()}
             >
               <IconDownload size={14} />
@@ -625,7 +625,7 @@ export function NotesTab({ tabId, beside = false, coachLeft = false, restoreEdit
             data-notes-export-pdf
             disabled={exportingPdf}
             aria-label="导出整本 PDF"
-            data-tip="把本册全部文字笔记与手写草稿导出为可打印 / 平板勾画 PDF"
+            data-tip="把这本里的笔记和手写稿导出成可打印的 PDF"
             onClick={() => void handleExportPdf()}
           >
             <IconDownload size={13} />

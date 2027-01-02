@@ -30,7 +30,7 @@ export function LearningSummary({compact=false}:{compact?:boolean}){
       {due.length>0?' · 今天复练 '+due.length+' 节':kinds.length?' · '+kinds.length+' 类错因':''}</summary>
     {!compact&&nodes.length>0&&<p>隔天合上提示再做对，才算拿下。</p>}
     {due.length>0&&<p>回到路线先练{nodes.filter(n=>due.includes(n.id)).map(n=>'《'+n.title+'》').join('、')}</p>}
-    {kinds.length>0&&<p>跨学习本记录，点「这条不对」可撤回以前的归因。</p>}
+    {kinds.length>0&&<p>这里汇总了所有课程的常错点，觉得判得不准可以点「这条不对」去掉。</p>}
     {kinds.map(k=>{
       const row=profile.kinds[k]!;
       return <div className="learn-kind" key={k} data-learn-kind={k}>

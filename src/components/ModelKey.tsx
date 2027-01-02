@@ -25,7 +25,7 @@ export function ModelKey(){
   }
   return <>
     <button type="button" className="btn-link top-btn" data-model-entry onClick={open}>
-      {server.connected?'模型设置':'填入你的模型 key'}
+      {server.connected?'AI 设置':'连接 AI（可选）'}
     </button>
     <dialog ref={dialog} className="public-dialog" aria-label="模型设置" onClose={()=>form.current?.reset()}>
       <form ref={form} autoComplete="off" onSubmit={e=>{
@@ -34,19 +34,19 @@ export function ModelKey(){
         try{saveConnection(selected,name,input.value);close();showToast('已保存到当前浏览器')}
         catch{report('无法保存。请检查输入、浏览器存储权限和安全连接。')}
       }}>
-        <h2 className="t-title">模型设置</h2>
-        <p>密钥保存在本机浏览器。提问时直接发给所选服务商，可能产生费用。请勿在共享设备上保存。</p>
+        <h2 className="t-title">AI 设置</h2>
+        <p>Key 只存在当前浏览器里，提问时直接发给你选的 AI 平台（按平台计费），公用电脑上请勿保存。</p>
         <p>可在设置的<button type="button" className="btn-link" onClick={()=>{close();openSettings('隐私')}}>隐私</button>页清除密钥。</p>
-        <label>服务商<select className="input" data-provider value={selected} onChange={e=>{
+        <label>AI 平台<select className="input" data-provider value={selected} onChange={e=>{
           const id=e.target.value as ProviderId
           select(id);rename(providers[id].model)
           const input=form.current?.querySelector<HTMLInputElement>('input[type=password]')
           if(input)input.value=''
         }}>
-          {Object.entries(providers).map(([id,p])=><option key={id} value={id}>{p.host}</option>)}
+          {Object.entries(providers).map(([id,p])=><option key={id} value={id}>{id==='deepseek'?'DeepSeek':'OpenAI'}（{p.host}）</option>)}
         </select></label>
         <label>模型名称<input className="input" data-model-name required value={name} onChange={e=>rename(e.target.value)} maxLength={80}/></label>
-        <label>模型 key<input className="input" data-model-secret placeholder="在此粘贴模型 key" type="password" autoComplete="off" spellCheck={false} minLength={4} required maxLength={512}/></label>
+        <label>API Key<input className="input" data-model-secret placeholder="在此粘贴 API Key" type="password" autoComplete="off" spellCheck={false} minLength={4} required maxLength={512}/></label>
         {error&&<p role="alert">{error}</p>}
         <footer className="guide-actions">
           <button className="btn" type="button" onClick={close}>取消</button>

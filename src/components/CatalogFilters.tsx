@@ -15,6 +15,6 @@ export function CatalogFilters({filters,change,count}:{filters:Filters;change:(v
       <label>可用时间<input className="input" type="number" min="0" step="0.5" inputMode="decimal" placeholder="小时" value={filters.hours??''} onChange={e=>set('hours',e.target.value)}/></label>
       <button type="button" className="btn-link" onClick={()=>change({})}>清空筛选</button>
     </div>
-    <p className="t-meta" role="status">{count?'符合条件的课程共 '+count+' 门':'暂无匹配课程，请放宽条件。'}</p>
+    <p className="t-meta" role="status">{count?'符合条件的课程共 '+count+' 门':'没找到符合条件的课程，试试清空几个条件。（目前 13 门均为通用基础章节，暂未按具体学校拆分）'}</p>
   </details>
 }

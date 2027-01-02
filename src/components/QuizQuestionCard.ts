@@ -213,9 +213,9 @@ export function QuizQuestionCard(props: QuizQuestionCardProps) {
   const variantReason = variantReady
     ? undefined
     : !props.onStartVariant
-      ? '暂未接通变式入口'
+      ? '暂时不能换同类题'
       : !originalReady
-        ? `${originalReason ?? '同版原句不可定位'}，变式入口已禁用`
+        ? `${originalReason ?? '找不到对应原文'}，暂时无法换题`
         : (props.variantCheck?.reason && studyNotice(props.variantCheck.reason)) || '这道题缺少可重新计算的条件，暂时不能换题';
   const wrongReview =
     submitted && isWrong && wrongRecord
@@ -273,7 +273,7 @@ export function QuizQuestionCard(props: QuizQuestionCardProps) {
                   type: 'button',
                   className: 'btn btn-sm',
                   'data-wrong-action': 'variant',
-                  title: variantReady ? '基于同一原句重新出变式题' : variantReason,
+                  title: variantReady ? '按同一句原文换一道题再练' : variantReason,
                   onClick: () => {
                     if (variantReady) props.onStartVariant?.(wrongRecord);
                   },

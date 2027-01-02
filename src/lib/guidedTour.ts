@@ -1,4 +1,4 @@
-// 《循页》V2.6.1 统一 30 秒懒人带逛引导（Guided Tour）纯状态机与双端文案契约（零外部依赖）
+// 艾老师 30 秒带逛引导（Guided Tour）纯状态机与双端文案契约（零外部依赖）
 
 export const GUIDED_TOUR_KEY = 'xunye:tour:v1';
 export const GUIDED_TOUR_FORCE_KEY = 'xunye:tour:force';
@@ -49,11 +49,11 @@ export const GUIDED_TOUR_STEPS: readonly TourStepSpec[] = [
     id: 'route',
     desktop: {
       title: '按考试时间定今天节奏',
-      body: '选天数和目标，列表秒重排；点任一节或蓝钮开冲。',
+      body: '选天数和目标，学习顺序会自动排好，点任意一节就能开始。',
     },
     mobile: {
       title: '选天数，直接点任意一节',
-      body: '切天数重排路线，点某节直跳，或按底栏蓝钮开冲。',
+      body: '选天数自动排路线，点任意一节或底部按钮直接开始。',
     },
     targets: () => [
       '[data-coach-card="route"] .coach-pills',
@@ -82,7 +82,7 @@ export const GUIDED_TOUR_STEPS: readonly TourStepSpec[] = [
       '[data-coach-bar]',
     ],
     prefer: ['right', 'left', 'bottom', 'top'],
-    fallbackHint: '点「直接带我冲」进入步骤屏即可体验。',
+    fallbackHint: '点「开始这一轮」进入学习即可体验。',
   },
   {
     id: 'source',
@@ -116,11 +116,11 @@ export const GUIDED_TOUR_STEPS: readonly TourStepSpec[] = [
     id: 'ask',
     desktop: {
       title: '右栏随时问，顶栏可重看',
-      body: '卡壳在右栏追问；想用闪卡点工作台，点「…」随时重逛。',
+      body: '卡壳在右栏追问；想用闪卡点复习工具，点「…」随时重看引导。',
     },
     mobile: {
-      title: '点「问一句」，顶栏随时重逛',
-      body: '卡壳点底栏「问一句」；点右上「…」随时换课或重看导览。',
+      title: '点「问一句」，顶栏随时重看',
+      body: '卡壳点底栏「问一句」；点右上「…」随时换课或重看引导。',
     },
     targets: (mobile, vw) =>
       mobile || vw < 870
