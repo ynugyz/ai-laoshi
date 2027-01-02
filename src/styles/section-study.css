@@ -1,6 +1,13 @@
-.section-rail {display:flex;flex-direction:column;min-height:0;min-width:0}
-.section-rail .panel-head {justify-content:space-between}
-.section-rail nav {min-height:0;overflow:auto;padding:10px 12px 24px;overscroll-behavior:contain}
+.section-rail {display:flex;flex:1;flex-direction:column;min-height:0;min-width:0}
+.chapter-picker {border-bottom:1px solid var(--line);flex:none}
+.chapter-picker>summary {padding:12px 16px;font-size:14px;color:var(--accent);min-height:44px}
+.chapter-picker[open] {min-height:0;flex:1;overflow:auto}
+.chapter-picker[open]+.lecture-scroll {display:none}
+.lecture-scroll {overflow:auto;min-height:0;padding:14px 16px;overscroll-behavior:contain}
+.lecture-scroll h2 {font-size:17px;font-weight:600;line-height:1.5;margin:0}
+.lecture-scroll .topic-body {font-size:15px}
+.lecture-scroll .math-unit.math-display .katex {font-size:.95em}
+.section-rail nav {min-height:0;padding:10px 12px 24px;overscroll-behavior:contain}
 .section-rail nav summary,.section-rail nav p {padding:12px 6px;line-height:1.55;overflow-wrap:anywhere}
 .section-rail summary {cursor:pointer;font-weight:550}
 .section-rail details+details {border-top:1px solid var(--line)}
@@ -11,8 +18,7 @@
 .study-notes[open] {width:min(640px,96vw);height:min(720px,92dvh);display:flex;flex-direction:column;gap:14px}
 .study-notes .vn-row {flex:none}
 .study-notes .vn-row h2 {margin:0}
-.study-notes [data-coach-notes-empty] {margin:auto;text-align:center}
-.study-notes :is(.notes-page,.left-panel--embedded) {flex:1;min-height:0;min-width:0}
+.study-notes .left-panel--embedded {flex:1;min-height:0;min-width:0}
 .section-study,.topic-body,.topic-body>* {min-width:0;max-width:100%;overflow-wrap:anywhere}
 .section-study {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 [data-coach=step] .section-study .coach-example {padding:18px var(--lesson-inset)}
@@ -37,23 +43,28 @@
 .topic-body .xy-table tr+tr td {border-top:1px solid var(--line)}
 .topic-body .math-display,.topic-example .math-display {overflow:auto;max-width:100%}
 .topic-reminder {border-top:1px solid var(--line);padding-top:16px}
-.topic-card .vn-actions {margin-bottom:0}
+.topic-example .vn-actions {margin-bottom:0}
 .topic-review {min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding-inline:var(--lesson-inset,14px)}
-.topic-review>button {display:flex;align-items:center;width:100%;text-align:left;gap:12px;min-height:46px;font-size:14px}
-.topic-review>button :is(b,strong) {flex:none;font-weight:550}
-.topic-review>button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-2);font-size:13px}
-.topic-review>button strong {margin-left:auto;color:var(--accent)}
+.topic-review h2 {margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.topic-review h2 button {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;text-align:left;font:inherit}
+.topic-review h2 strong {font-size:14px;color:var(--accent);font-weight:500}
+.topic-brief {padding-bottom:12px;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.topic-brief p {margin:0;max-inline-size:52em}
+.topic-brief h3 {font-size:14px;font-weight:500;color:var(--ink-2);margin:8px 0 0}
+.topic-equations {display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
+.topic-equations>div {max-width:100%;min-width:0}
+.topic-equations .math-unit.math-display {padding-block:4px}
+.topic-equations .katex-display>.katex {text-align:left;font-size:1.04em}
 .topic-example :is(form,ol,[data-example-solution]) {margin-top:16px}
 .topic-example li {margin:8px 0}
 .topic-example ol {padding-inline-start:22px}
 .topic-example textarea {display:block;width:100%;max-width:480px;margin:8px 0;min-height:72px}
-.topic-example button.btn-primary {margin-top:14px}
+.topic-example>button.btn-primary {margin-top:14px}
 .topic-example .common-errors {border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
 .section-study .topic-revisit summary {padding:2px calc(var(--lesson-inset) + 1px)}
-.tutor-dialog .topic-body {margin-top:16px;border-top:1px solid var(--line)}
+.tutor-dialog .topic-review {margin-block:16px}
 @media(max-width:600px){
   .topic-body,.topic-example,.topic-example textarea {font-size:16px}
   .topic-body .xy-table :is(th,td) {padding:7px 8px}
-  .topic-review>button {gap:8px}
   .section-study .btn-primary {min-height:44px}
 }

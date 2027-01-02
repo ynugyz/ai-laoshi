@@ -18,10 +18,10 @@ export async function checkCoachWidth(page,out,phase){
         const rect=el=>el.getBoundingClientRect()
         const content=document.querySelector('[data-coach="step"] .qa-wrap')
         const style=getComputedStyle(content)
-        const card=content.querySelector(phase==='lecture'?'.topic-card':phase==='example'?'.topic-example':'[data-practice]')
+        const card=content.querySelector(phase==='lecture'?'.topic-review':phase==='example'?'.topic-example':'[data-practice]')
         const edge=sel=>rect(card.querySelector(sel)).left
         const starts=phase==='lecture'?
-          [edge('.coach-screen-title'),edge('[data-pack-coach]'),edge('.topic-key'),edge('[data-try-example]')]:
+          [edge('[data-knowledge-toggle]'),edge('.topic-key'),edge('.topic-brief h3'),edge('.topic-equations')]:
           phase==='example'?[edge('.coach-screen-title'),edge('[data-example-problem]'),edge('textarea'),edge('[data-example-submit]')]:
           [edge('.coach-screen-title'),edge('[data-drill-stem]'),edge('input'),edge('[data-drill-judge]')]
         const inputs=Array.from(card.querySelectorAll('input,textarea'),el=>rect(el).width)

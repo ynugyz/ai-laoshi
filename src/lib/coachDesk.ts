@@ -52,7 +52,7 @@ export interface CoachDeskController {
   askHost: HTMLDivElement | null;
   toggleSide: (side: CoachDeskSide) => void;
   openLeftTab: (tab: CoachLeftTab) => void;
-  openMobileNotes: () => void;
+  selectSources: () => void;
 }
 
 export const DEFAULT_COACH_DESK_PREFS: CoachDeskPrefs = {

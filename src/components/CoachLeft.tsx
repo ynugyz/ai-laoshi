@@ -3,6 +3,7 @@ import { useXunye } from '../state/XunyeContext';
 import { COACH_LEFT_FLASH_EVENT, type CoachLeftTab } from '../lib/coachDesk';
 import { flushAllNoteDrafts } from '../lib/noteDraft';
 import { NotesTab, type NoteEditRestore, type NotePositionBridge } from './tabs/NotesTab';
+import { ChapterPanel } from './ChapterPanel';
 import { LeftPanel } from './LeftPanel';
 import { IconPlus } from './Icons';
 
@@ -187,7 +188,7 @@ export function CoachLeft({
   // Follow once on entry, so the reader's Back button still reaches the list.
   const openedSection = useRef<string>();
   useLayoutEffect(() => {
-    const id = tab === 'source' ? ws.guide?.at : undefined;
+    const id = !ws.study?.pack?.ptpack && tab === 'source' ? ws.guide?.at : undefined;
     if (openedSection.current === id) return;
     openedSection.current = id;
     if (!id || (leftView.mode !== 'list' && leftView.followStart === undefined)) return;
@@ -195,7 +196,7 @@ export function CoachLeft({
     if (current && (leftView.mode === 'list' || leftView.docId !== current.spans[0]?.docId)) {
       followSection(current, true);
     }
-  }, [tab, ws.guide, leftView, followSection]);
+  }, [tab, ws.guide, ws.study?.pack?.ptpack, leftView, followSection]);
 
   const switchTab = (next: CoachLeftTab) => {
     if (tab === 'notes' && next !== 'notes') {
@@ -210,9 +211,9 @@ export function CoachLeft({
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       next = tab === 'notes' ? 'source' : 'notes';
     } else if (event.key === 'Home') {
-      next = 'notes';
-    } else if (event.key === 'End') {
       next = 'source';
+    } else if (event.key === 'End') {
+      next = 'notes';
     }
     if (!next) return;
     event.preventDefault();
@@ -236,6 +237,20 @@ export function CoachLeft({
           onKeyDown={handleTabListKeyDown}
         >
           <button
+            ref={sourceTabBtnRef}
+            id="coach-left-tab-source"
+            type="button"
+            role="tab"
+            aria-selected={tab === 'source'}
+            aria-controls="coach-left-panel-source"
+            tabIndex={tab === 'source' ? 0 : -1}
+            className={`coach-left-tab${tab === 'source' ? ' is-active' : ''}`}
+            data-coach-left-tab="source"
+            onClick={() => switchTab('source')}
+          >
+            原文
+          </button>
+          <button
             ref={notesTabBtnRef}
             id="coach-left-tab-notes"
             type="button"
@@ -249,20 +264,6 @@ export function CoachLeft({
             onClick={() => switchTab('notes')}
           >
             笔记
-          </button>
-          <button
-            ref={sourceTabBtnRef}
-            id="coach-left-tab-source"
-            type="button"
-            role="tab"
-            aria-selected={tab === 'source'}
-            aria-controls="coach-left-panel-source"
-            tabIndex={tab === 'source' ? 0 : -1}
-            className={`coach-left-tab${tab === 'source' ? ' is-active' : ''}`}
-            data-coach-left-tab="source"
-            onClick={() => switchTab('source')}
-          >
-            原文
           </button>
         </div>
 
@@ -284,10 +285,10 @@ export function CoachLeft({
               type="button"
               className="panel-toggle coach-pane-toggle"
               data-coach-desk-toggle="left"
-              aria-label="收起左侧笔记栏"
+              aria-label="收起原文与笔记"
               aria-expanded={true}
               aria-keyshortcuts="Alt+1"
-              data-tip="收起笔记（Alt+1）"
+              data-tip="收起左栏（Alt+1）"
               onClick={onCollapse}
             >
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -341,7 +342,9 @@ export function CoachLeft({
           className="coach-left-body coach-left-source"
           data-coach-left-source
         >
-          <LeftPanel key={`coach-source-${activeNotebookId}`} inDrawer={inDrawer} embedded />
+          {ws.study?.pack?.ptpack
+            ? <ChapterPanel close={inDrawer ? onCloseDrawer : undefined}/>
+            : <LeftPanel key={`coach-source-${activeNotebookId}`} inDrawer={inDrawer} embedded />}
         </div>
       )}
     </aside>

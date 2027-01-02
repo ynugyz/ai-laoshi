@@ -887,7 +887,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
   const showSources = () => {
     if (leftView.mode !== 'list') backToList();
     if (coachDesk?.active) {
-      coachDesk.openLeftTab('source');
+      coachDesk.selectSources();
     } else if (viewport.width < 870) {
       setDrawer('left');
     } else {
@@ -1080,11 +1080,10 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
     scrollAskToBottom(true);
   }, [pendingInPortal, qaPending?.streamText, scrollAskToBottom]);
   const openStepSource = () => {
-    const topic=document.querySelector<HTMLElement>('[data-drill] [data-knowledge]')
-    if(topic){
-      topic.querySelector<HTMLButtonElement>('[data-knowledge-toggle][aria-expanded=false]')?.click()
-      requestAnimationFrame(()=>revealLesson(topic))
-      return
+    if(ws.study?.pack?.ptpack&&coachDesk?.active){
+      setAskOpen(false);
+      coachDesk.openLeftTab('source');
+      return;
     }
     const span = currentSection?.spans[0];
     if (!span) return;
@@ -1592,11 +1591,11 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
   const mobileStep = coachDesk?.band === 'one';
   const stepTools = coachStep && (!askOpen || portalAsk) && (
     <div className="coach-step-tools" data-coach-step-tools>
-      <button type="button" className="btn-link" data-coach-source onClick={mobileStep&&ws.study?.pack?.ptpack?()=>setDrawer('left'):openStepSource}>
-        {ws.study?.pack?.ptpack?(mobileStep?'目录':'本节知识点'):'看原文'}
+      <button type="button" className="btn-link" data-coach-source onClick={openStepSource}>
+        {mobileStep?'原文':'看原文'}
       </button>
       {coachDesk?.active && coachDesk.band === 'one' && (
-        <button type="button" className="btn-link" data-coach-notes onClick={coachDesk.openMobileNotes}>
+        <button type="button" className="btn-link" data-coach-notes onClick={()=>coachDesk.openLeftTab('notes')}>
           笔记
         </button>
       )}

@@ -53,8 +53,6 @@ export function CoachBar({ coachDesk }: { coachDesk?: CoachDeskController }) {
         <span className="coach-chapter-label">切换章节 <IconChevronDown size={16}/></span>
       </button>
       <div className="coach-bar-actions">
-        {ws.study?.pack?.ptpack && coachDesk?.active && coachDesk.band!=='one' &&
-          <button type="button" className="btn-link coach-bar-toggle" data-coach-notes onClick={coachDesk.openMobileNotes}>笔记</button>}
         {coachDesk?.active && coachDesk.band === 'two' && (
           <>
             <button
@@ -67,7 +65,7 @@ export function CoachBar({ coachDesk }: { coachDesk?: CoachDeskController }) {
               aria-keyshortcuts="Alt+1"
               onClick={() => coachDesk.toggleSide('left')}
             >
-              {ws.study?.pack?.ptpack?'目录':'笔记'}
+              原文与笔记
             </button>
             <button
               type="button"
