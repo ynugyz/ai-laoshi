@@ -98,6 +98,12 @@ export function dueRecall(h:HomeroomState,now:number){
   return Object.values(h.schedules).filter(t=>t.status!=='cleared'&&t.dueAt<=now).sort((a,b)=>a.dueAt-b.dueAt)[0]
 }
 
+// A UUID's last group can accidentally look like a phone number to the ledger filter.
+export function newHomeroomId(){
+  let id=crypto.randomUUID()
+  while(/\d{11}/.test(id))id=crypto.randomUUID()
+  return id
+}
 export function safeLedger(value:unknown){
   const text=JSON.stringify(value)
   return !!text&&!containsCredential(text)&&!/(?:sk-|ghp_|github_pat_|Bearer\s|local-model|credential|api[_-]?key|data:image|base64|@|1[3-9]\d{9}(?!\d)|\/Users\/|[\\]u00)/i.test(text.replace(/:\d{13}\b/g,':'))

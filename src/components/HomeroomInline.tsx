@@ -3,7 +3,7 @@ import {useXunye} from '../state/XunyeContext'
 import {homeroomLedger} from '../lib/db'
 import {fetchPack,loadPackIndex} from '../lib/packs'
 import {readCatalog,type Catalog} from '../lib/catalog'
-import {linearIds,mergeHomeroom,tagNames,probeVisible,relatedPair,dueRecall,itemsForTag,safeLedger,
+import {linearIds,newHomeroomId,mergeHomeroom,tagNames,probeVisible,relatedPair,dueRecall,itemsForTag,safeLedger,
   type HomeroomRecord,type HomeroomState,type Observation,type PilotItem} from '../lib/homeroom'
 import {type HomeroomLedger} from '../lib/homeroomLedger'
 import {hasHomeroomPilot,validatePack,type PTPack,type StepCheckpoint,type CanonicalErrorTag as Tag} from '../lib/ptpack'
@@ -52,11 +52,11 @@ export function usePilot(){
 }
 export type PilotState=ReturnType<typeof usePilot>
 export function observation(kind:Observation['kind'],sectionRef:string,tag?:Tag):Observation{
-  return {id:crypto.randomUUID(),kind,sectionRef,ts:Date.now(),...(tag?{tag}:{})}
+  return {id:newHomeroomId(),kind,sectionRef,ts:Date.now(),...(tag?{tag}:{})}
 }
 export function fact(ref:string,itemId:string,cp:Pick<StepCheckpoint,'cause_type'|'tag'>&{id?:string},
   outcome:HomeroomRecord['outcome']='miss'):HomeroomRecord{
-  return {id:crypto.randomUUID(),ts:Date.now(),sectionRef:ref,itemId,tag:cp.tag,causeType:cp.cause_type,
+  return {id:newHomeroomId(),ts:Date.now(),sectionRef:ref,itemId,tag:cp.tag,causeType:cp.cause_type,
     ...(cp.id?{stepId:cp.id}:{}),outcome,crutchUsed:outcome==='crutch-pass'}
 }
 export function isIosSafariNonStandalone(){

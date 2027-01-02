@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import katex from 'katex'
 import {CANONICAL_ERROR_TAGS,validatePack,hasHomeroomPilot} from '../../src/lib/ptpack.ts'
 import {splitMathTextSegments} from '../../src/lib/mathText.ts'
-import {DAY,linearIds,mergeHomeroom,initialAssist,advanceAssist,nudge,dueRecall,relatedPair,pilotMetrics} from '../../src/lib/homeroom.ts'
+import {DAY,linearIds,newHomeroomId,mergeHomeroom,initialAssist,advanceAssist,nudge,dueRecall,relatedPair,pilotMetrics} from '../../src/lib/homeroom.ts'
 import {parseLedger,mergeLedger,toLedger,LIMIT,CACHE_KEY} from '../../src/lib/homeroomLedger.ts'
 import {examTriage} from '../../src/lib/examTriage.ts'
 import {reviewCalendar} from '../../src/lib/icsExport.ts'
@@ -91,6 +91,16 @@ test('同号节隔离，跨章复发、次日重验、跨天两次独立通过�
   assert.equal(next.schedules[tag].dueAt,clean.ts+3*DAY)
   assert.equal(state(...next.records,{...clean,id:'hr_f',ts:clean.ts+3*DAY}).schedules[tag].status,'cleared')
   assert.equal(mergeLearn({v:1,log:[],homeroom:h},{v:1,log:[],homeroom:h}).homeroom.records.length,3)
+})
+test('随机编号碰到手机号形状时重新取号，保留跨章复发且不放宽外部账本校验',t=>{
+  const collision='abcdabcd-abcd-4bcd-8abc-a13900000000'
+  const fresh='abcdabcd-abcd-4bcd-8abc-a0000000000b'
+  t.mock.method(crypto,'randomUUID',()=>fresh).mock.mockImplementationOnce(()=>collision)
+  assert.throws(()=>toLedger([{records:[{...second,id:collision}]}]))
+  const id=newHomeroomId()
+  assert.equal(id,fresh)
+  const ledger=toLedger([{records:[miss,{...second,id}]}])
+  assert.equal(parseLedger(JSON.stringify(ledger)).tags[0].status,'chronic')
 })
 test('账本超量裁剪、拒收未知字段、同号不覆写、调度由事实重算',()=>{
   const many=Array.from({length:350},(_,i)=>({...miss,id:'hr_'+i,ts:now+i}))
