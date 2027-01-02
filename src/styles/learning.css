@@ -17,7 +17,8 @@
 .chapter-tree {margin-top:15px}
 .chapter-live,.chapter-future {padding:13px 0;border-top:1px solid var(--line)}
 .chapter-live [data-expand],.chapter-future {text-align:left}
-.chapter-live [data-expand] {flex:1;min-height:38px}
+.chapter-live [data-expand] {flex:1;min-height:44px}
+.chapter-live [data-expand] small {display:block;margin-top:2px}
 .chapter-future {display:flex;align-items:center;gap:6px;color:var(--ink-3)}
 .chapter-future strong,.chapter-live strong {font-weight:500}
 .chapter-future small {margin-left:auto;text-align:right}
@@ -54,7 +55,9 @@
   .book-sections {grid-template-columns:1fr}
   .book-sections button {min-height:42px}
   .chapter-future {font-size:14px}
-  .chapter-live .btn {min-height:44px}
+  .chapter-live {padding-block:10px}
+  .chapter-live [data-expand] {font-size:14px;line-height:1.55}
+  .chapter-live .btn {min-height:44px;padding-inline:14px}
   .vn-question .input,.tutor-dialog textarea {font-size:16px}
   .tutor-dialog h2 {font-size:20px}
   .vn-welcome {padding-inline:8px}

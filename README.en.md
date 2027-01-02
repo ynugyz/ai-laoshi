@@ -17,10 +17,10 @@ Turn a course into a tutor who practices with you. The UI and course content are
 ## What It Does
 
 1. **Worked examples and anchor practice.** By default each section opens with a worked-example walkthrough (Screen 3 "Ask yourself before solving" only lists self-check questions without revealing misconception names beforehand) and a formula summary card, or you can skip straight to the anchor problem (selecting the "Drill only" goal jumps straight into practice; the left notes pane stays open by default on wide desktops and peeking is tracked as an aid, while a separate Closed-Book Quiz modal locks out the notes). Cloze items match predefined equivalent phrasings, and numeric items accept fractions, decimals, and percentages.
-2. **Get asked how you thought without spoiler leaks.** Within 3 attempts, instead of dumping the full solution or spoiler-heavy trap explanations while retries remain (and single-choice items with only one solution step do not expose the "Show step 1" hint during retries), the tutor opens a reflection prompt ("How did you think through this?"): matching any of the 614 traps triggers a targeted follow-up from the pack, unmatched misses trigger a general prompt, and submitted reflections are echoed and saved locally.
+2. **Get asked how you thought without spoiler leaks.** Within 3 attempts, instead of dumping the full solution or spoiler-heavy trap explanations while retries remain (and single-choice items with only one solution step do not expose the "Show step 1" hint during retries), the tutor opens a reflection prompt ("How did you think through this?"): matching any of the 908 traps triggers a targeted follow-up from the pack, unmatched misses trigger a general prompt, and submitted reflections are echoed and saved locally.
 3. **Clear completion tracking and variant verification.** Solving the anchor problem independently marks the section passed (exhausting 3 tries marks it "shaky today", and solving with hints or after viewing the solution marks it as assisted rather than independently mastered). Once you pass or run out of tries, the full solution and any traps you hit are revealed together, with a "Verify with a fresh variant" button to test transfer.
 
-This repository open-sources the classroom (the web app and course-pack toolchain under MIT) alongside 13 starter course packs (CC-BY-4.0). Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
+This repository open-sources the classroom (the web app and course-pack toolchain under MIT) alongside 18 starter course packs (CC-BY-4.0). Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
 
 ## Getting started
 
@@ -32,9 +32,9 @@ Use Settings → Quizzes and backup to save all notebooks. Restoring replaces lo
 
 ## Honest Boundaries
 
-- **The packs cover selected topics.** The repo ships 12 courses across 13 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1 & 2), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 71 sections and 426 items in total — not always Chapter 1, and far from complete courses.
+- **The packs cover selected topics.** The repo ships 12 courses across 18 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1–3), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 95 sections and 572 items in total — not always Chapter 1, and far from complete courses.
 - **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
-- **The misconceptions are not backed by real student data yet.** All 163 misconceptions (and 614 traps) across the 13 packs were drafted by AI in batches and are marked `pending`. They need real learner feedback to be revised or dropped.
+- **The misconceptions are not backed by real student data yet.** All 251 misconceptions (and 908 traps) across the 18 packs were drafted by AI in batches and are marked `pending`. They need real learner feedback to be revised or dropped.
 - **Limited device/browser testing.** So far the app has only been tested in desktop and mobile-emulated Chrome; physical phones and Safari have not been systematically tested.
 - **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant practice all run locally in the browser. Bringing an API key is optional and unlocks free-form AI Q&A on the right plus an optional "ask one more follow-up" button after reflection (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
 - This static site does not collect personal data. Suggestions and question reports open GitHub. Issues you submit are public. School and major are optional. Never include names, student IDs, contact details or keys.
@@ -98,7 +98,7 @@ npm run verify
 
 ```text
 .
-├── packs/                 # Source ai-laoshi-pack v2 JSON files (13 course packs)
+├── packs/                 # Source ai-laoshi-pack v2 JSON files (18 course packs)
 │   └── prob-ch01-events-probability.ptpack.json  # plus 12 other course packs
 ├── public/packs/          # Generated static packs (.ai-laoshi.json) and index.json
 ├── scripts/
@@ -120,6 +120,6 @@ npm run verify
 
 ## License
 
-- **Course packs:** All 13 course packs (across 12 courses) under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
+- **Course packs:** All 18 course packs (across 12 courses) under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
 - **Community course pack policy:** Packs submitted to this repository must use a redistribution-friendly license (`MIT`, `CC-BY-4.0`, `CC0-1.0`, or `Apache-2.0`). Syllabus sources with `NC` or `SA` restrictions are not accepted.
 - **Application source code:** MIT, see [LICENSE](./LICENSE) in the repository root.

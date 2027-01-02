@@ -7,41 +7,56 @@
       "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=630508ea938b7cc2960ef14b",
       "chapters": [
         {
-          "title": "用行列式看面积和体积",
+          "title": "排列与行列式符号",
           "core": true,
           "refs": [
             "linalg-matrix#sec-1-1",
+            "linalg-ch12-perm-cramer#sec-1-1",
             "linalg-matrix#sec-1-2"
           ]
         },
         {
-          "title": "用矩阵记录与求解方程",
+          "title": "用矩阵求解方程",
           "core": true,
           "refs": [
             "linalg-matrix#sec-1-3",
             "linalg-matrix#sec-1-4",
+            "linalg-ch12-perm-cramer#sec-1-2",
             "linalg-matrix#sec-1-5"
           ]
         },
         {
-          "title": "消元后还剩多少独立条件",
+          "title": "从消元判断解的个数",
           "core": true,
           "refs": [
-            "linalg-matrix#sec-1-6"
+            "linalg-matrix#sec-1-6",
+            "linalg-ch34-systems-vectors#sec-2-1",
+            "linalg-ch34-systems-vectors#sec-2-2"
           ]
         },
         {
-          "title": "用一组向量表达另一组",
+          "title": "用向量写出通解",
           "core": true,
-          "refs": []
+          "refs": [
+            "linalg-ch34-systems-vectors#sec-2-4",
+            "linalg-ch34-systems-vectors#sec-2-5",
+            "linalg-ch34-systems-vectors#sec-2-3"
+          ]
         },
         {
-          "title": "换个坐标看矩阵与平方项",
+          "title": "从特征值到二次型",
           "core": true,
-          "refs": []
+          "refs": [
+            "linalg-ch05-eigen-quadratic#sec-5-1",
+            "linalg-ch05-eigen-quadratic#sec-5-2",
+            "linalg-ch05-eigen-quadratic#sec-5-3",
+            "linalg-ch05-eigen-quadratic#sec-5-4",
+            "linalg-ch05-eigen-quadratic#sec-5-5",
+            "linalg-ch05-eigen-quadratic#sec-5-6"
+          ]
         },
         {
-          "title": "在不同基底之间描述变换",
+          "title": "换基后如何描述变换",
           "core": false,
           "refs": []
         }
@@ -79,7 +94,14 @@
         {
           "title": "多个变量如何一起变化",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch03-multivar#sec-3-1",
+            "prob-ch03-multivar#sec-3-2",
+            "prob-ch03-multivar#sec-3-3",
+            "prob-ch03-multivar#sec-3-4",
+            "prob-ch03-multivar#sec-3-5",
+            "prob-ch03-multivar#sec-3-6"
+          ]
         },
         {
           "title": "从均值到共同波动",
@@ -150,7 +172,7 @@
       "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=62cdab46938b7cc2960eedb1",
       "chapters": [
         {
-          "title": "研究函数靠近一点的表现",
+          "title": "看函数趋向哪里",
           "core": true,
           "refs": [
             "calc-limits#sec-1-1",
@@ -163,7 +185,13 @@
         {
           "title": "从局部变化求导",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch02-derivatives#sec-2-1",
+            "calc-ch02-derivatives#sec-2-2",
+            "calc-ch02-derivatives#sec-2-3",
+            "calc-ch02-derivatives#sec-2-4",
+            "calc-ch02-derivatives#sec-2-5"
+          ]
         },
         {
           "title": "用导数找趋势和极值",
@@ -371,11 +399,24 @@
       "title": "核心优先",
       "refs": [
         "linalg-matrix#sec-1-1",
+        "linalg-ch12-perm-cramer#sec-1-1",
         "linalg-matrix#sec-1-2",
         "linalg-matrix#sec-1-3",
         "linalg-matrix#sec-1-4",
+        "linalg-ch12-perm-cramer#sec-1-2",
         "linalg-matrix#sec-1-5",
         "linalg-matrix#sec-1-6",
+        "linalg-ch34-systems-vectors#sec-2-1",
+        "linalg-ch34-systems-vectors#sec-2-2",
+        "linalg-ch34-systems-vectors#sec-2-4",
+        "linalg-ch34-systems-vectors#sec-2-5",
+        "linalg-ch34-systems-vectors#sec-2-3",
+        "linalg-ch05-eigen-quadratic#sec-5-1",
+        "linalg-ch05-eigen-quadratic#sec-5-2",
+        "linalg-ch05-eigen-quadratic#sec-5-3",
+        "linalg-ch05-eigen-quadratic#sec-5-4",
+        "linalg-ch05-eigen-quadratic#sec-5-5",
+        "linalg-ch05-eigen-quadratic#sec-5-6",
         "prob-ch01-events-probability#sec-1-1",
         "prob-ch01-events-probability#sec-1-2",
         "prob-ch01-events-probability#sec-1-3",
@@ -387,11 +428,22 @@
         "prob-rv#sec-2-4",
         "prob-rv#sec-2-5",
         "prob-rv#sec-2-6",
+        "prob-ch03-multivar#sec-3-1",
+        "prob-ch03-multivar#sec-3-2",
+        "prob-ch03-multivar#sec-3-3",
+        "prob-ch03-multivar#sec-3-4",
+        "prob-ch03-multivar#sec-3-5",
+        "prob-ch03-multivar#sec-3-6",
         "calc-limits#sec-1-1",
         "calc-limits#sec-1-2",
         "calc-limits#sec-1-3",
         "calc-limits#sec-1-4",
-        "calc-limits#sec-1-5"
+        "calc-limits#sec-1-5",
+        "calc-ch02-derivatives#sec-2-1",
+        "calc-ch02-derivatives#sec-2-2",
+        "calc-ch02-derivatives#sec-2-3",
+        "calc-ch02-derivatives#sec-2-4",
+        "calc-ch02-derivatives#sec-2-5"
       ]
     }
   ],
@@ -402,6 +454,11 @@
     "acct-journal#sec-1-4": "1.4 编制会计分录",
     "acct-journal#sec-1-5": "1.5 过账与试算平衡",
     "acct-journal#sec-1-6": "1.6 错账的查找与更正",
+    "calc-ch02-derivatives#sec-2-1": "2.1 导数的概念与可导性",
+    "calc-ch02-derivatives#sec-2-2": "2.2 基本求导公式与四则运算法则",
+    "calc-ch02-derivatives#sec-2-3": "2.3 复合函数求导与反函数求导",
+    "calc-ch02-derivatives#sec-2-4": "2.4 高阶导数、隐函数与对数求导法",
+    "calc-ch02-derivatives#sec-2-5": "2.5 函数的微分与线性近似",
     "calc-limits#sec-1-1": "1.1 函数与极限",
     "calc-limits#sec-1-2": "1.2 极限的四则运算与夹逼准则",
     "calc-limits#sec-1-3": "1.3 两个重要极限",
@@ -423,6 +480,19 @@
     "fin-tvm#sec-1-3": "1.3 普通年金与预付年金",
     "fin-tvm#sec-1-4": "1.4 永续年金与固定增长永续年金",
     "fin-tvm#sec-1-5": "1.5 等额本息与贷款摊销",
+    "linalg-ch05-eigen-quadratic#sec-5-1": "5.1 向量内积、正交化构造与正交矩阵",
+    "linalg-ch05-eigen-quadratic#sec-5-2": "5.2 方阵的特征值、特征向量与多项式谱性质",
+    "linalg-ch05-eigen-quadratic#sec-5-3": "5.3 相似变换与方阵可对角化的判别边界",
+    "linalg-ch05-eigen-quadratic#sec-5-4": "5.4 实对称矩阵的谱性质与正交对角化",
+    "linalg-ch05-eigen-quadratic#sec-5-5": "5.5 二次型矩阵、合同变换与标准形化简",
+    "linalg-ch05-eigen-quadratic#sec-5-6": "5.6 正定二次型与实对称正定矩阵判别",
+    "linalg-ch12-perm-cramer#sec-1-1": "1.1 全排列、逆序数、对换与行列式项符号",
+    "linalg-ch12-perm-cramer#sec-1-2": "1.2 克拉默法则、适用边界与齐次非零解判别",
+    "linalg-ch34-systems-vectors#sec-2-1": "2.1 线性方程组的解的判定与高斯消元",
+    "linalg-ch34-systems-vectors#sec-2-2": "2.2 齐次线性方程组与基础解系",
+    "linalg-ch34-systems-vectors#sec-2-3": "2.3 非齐次线性方程组的通解结构",
+    "linalg-ch34-systems-vectors#sec-2-4": "2.4 向量组的线性表示与线性相关性",
+    "linalg-ch34-systems-vectors#sec-2-5": "2.5 极大线性无关组、向量组的秩与子空间基维数",
     "linalg-matrix#sec-1-1": "1.1 行列式的定义与基本性质",
     "linalg-matrix#sec-1-2": "1.2 行列式按行（列）展开定理",
     "linalg-matrix#sec-1-3": "1.3 矩阵乘法、转置与可逆矩阵",
@@ -461,6 +531,12 @@
     "prob-ch01-events-probability#sec-1-3": "1.3 条件概率与乘法公式",
     "prob-ch01-events-probability#sec-1-4": "1.4 事件独立性",
     "prob-ch01-events-probability#sec-1-5": "1.5 全概率与贝叶斯公式",
+    "prob-ch03-multivar#sec-3-1": "3.1 二维随机变量与联合分布函数",
+    "prob-ch03-multivar#sec-3-2": "3.2 二维连续型随机变量与联合概率密度",
+    "prob-ch03-multivar#sec-3-3": "3.3 边缘分布",
+    "prob-ch03-multivar#sec-3-4": "3.4 条件分布",
+    "prob-ch03-multivar#sec-3-5": "3.5 随机变量的独立性",
+    "prob-ch03-multivar#sec-3-6": "3.6 两个随机变量函数的分布",
     "prob-rv#sec-2-1": "2.1 离散型随机变量与分布律",
     "prob-rv#sec-2-2": "2.2 二项分布与泊松分布",
     "prob-rv#sec-2-3": "2.3 分布函数及其性质",

@@ -1,0 +1,2723 @@
+{
+ "format": "ai-laoshi-pack",
+ "version": 2,
+ "meta": {
+  "id": "linalg-ch05-eigen-quadratic",
+  "title": "线性代数 · 特征值、相似对角化与二次型",
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "authors": [
+   "艾老师自编初版"
+  ],
+  "contributors": [],
+  "kind": "calculation",
+  "course": {
+   "school": "通用高校（理工/经管类）",
+   "code": "LINALG-105",
+   "textbook": "按学科通行考点自编讲义",
+   "assessment": "calculator_banned",
+   "term": "本科通用学期"
+  },
+  "audience": {
+   "target_score": "85-95",
+   "hours": 10
+  },
+  "syllabus": {
+   "source": "自编，按线性代数特征值、相似矩阵与二次型通行核心考点独立编写",
+   "url": "",
+   "license": "CC-BY-4.0",
+   "items": [
+    {
+     "id": "linalg-5-s1",
+     "title": "向量内积、长度、施密特正交化与正交矩阵性质"
+    },
+    {
+     "id": "linalg-5-s2",
+     "title": "方阵特征值与特征向量、迹与行列式及矩阵多项式谱性质"
+    },
+    {
+     "id": "linalg-5-s3",
+     "title": "相似矩阵不变量、可对角化充要条件与重特征值边界"
+    },
+    {
+     "id": "linalg-5-s4",
+     "title": "实对称矩阵特征性质与正交对角化构造"
+    },
+    {
+     "id": "linalg-5-s5",
+     "title": "二次型对称矩阵表示、合同变换、配方法与正交化标准形"
+    },
+    {
+     "id": "linalg-5-s6",
+     "title": "正定二次型与实对称正定矩阵判别准则及反例边界"
+    }
+   ]
+  }
+ },
+ "lecture": {
+  "sections": [
+   {
+    "id": "sec-5-1",
+    "title": "5.1 向量内积、正交化构造与正交矩阵",
+    "syllabus_ref": "linalg-5-s1",
+    "blocks": [
+     {
+      "type": "chapter_header",
+      "id": "ch-05",
+      "chapter": "第五章",
+      "title": "特征值、相似对角化与二次型",
+      "toc_collapsible": true,
+      "toc_default_open": false,
+      "toc": [
+       {
+        "section": "5.1",
+        "anchor": "sec-5-1",
+        "title": "向量内积、正交化构造与正交矩阵"
+       },
+       {
+        "section": "5.2",
+        "anchor": "sec-5-2",
+        "title": "方阵的特征值、特征向量与多项式谱性质"
+       },
+       {
+        "section": "5.3",
+        "anchor": "sec-5-3",
+        "title": "相似变换与方阵可对角化的判别边界"
+       },
+       {
+        "section": "5.4",
+        "anchor": "sec-5-4",
+        "title": "实对称矩阵的谱性质与正交对角化"
+       },
+       {
+        "section": "5.5",
+        "anchor": "sec-5-5",
+        "title": "二次型矩阵、合同变换与标准形化简"
+       },
+       {
+        "section": "5.6",
+        "anchor": "sec-5-6",
+        "title": "正定二次型与实对称正定矩阵判别"
+       }
+      ]
+     },
+     {
+      "type": "section_header",
+      "id": "sec-5-1",
+      "section": "5.1",
+      "title": "向量内积、正交化构造与正交矩阵"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-1-key",
+      "section": "5.1",
+      "text": "内积赋予实向量空间长度与夹角；施密特正交化逐个扣除已有正交方向上的投影再单位化，正交矩阵则是列向量构成标准正交基的保长实方阵。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-1-def",
+      "section": "5.1",
+      "terms": [
+       {
+        "term": "向量内积与范数",
+        "symbol": "$[\\alpha, \\beta] = \\alpha^T \\beta, \\; \\|\\alpha\\| = \\sqrt{[\\alpha, \\alpha]}$",
+        "gloss": "两个同维实列向量对应分量相乘之和称为内积；向量与自身内积的算术平方根称为长度（范数），长度为 1 的向量称为单位向量。"
+       },
+       {
+        "term": "正交向量组与标准正交组",
+        "symbol": "$[\\alpha_i, \\alpha_j] = 0 \\; (i \\neq j)$",
+        "gloss": "两两内积为零的非零向量组称为正交向量组，正交向量组必线性无关；若每个向量长度再均为 1，则称为标准正交向量组。"
+       },
+       {
+        "term": "正交矩阵",
+        "symbol": "$Q^T Q = E \\iff Q^{-1} = Q^T$",
+        "gloss": "满足转置等于逆的实方阵称为正交矩阵，其充要条件是列向量组（或行向量组）构成标准正交向量组。"
+       }
+      ],
+      "note": "正交矩阵的行列式只能取 1 或 -1，且正交变换保持向量内积与长度不变：$[Qx, Qy] = [x, y]$，$\\|Qx\\| = \\|x\\|$。"
+     },
+     {
+      "type": "diagram",
+      "id": "sec-5-1-diag",
+      "section": "5.1",
+      "caption": "施密特正交化几何投影示意：从 $\\alpha_2$ 中减去沿 $\\beta_1$ 方向的投影分量，剩余分量 $\\beta_2$ 垂直于 $\\beta_1$。",
+      "svg_alt": "二维平面中从原点出发的两条向量 α1(=β1) 与 α2，α2 向 β1 作垂线得到投影向量 kβ1，连接投影终点与 α2 顶点的垂线段平移到原点即为正交向量 β2。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-1-table",
+      "section": "5.1",
+      "caption": "正交矩阵核心性质与常见边界对照",
+      "headers": [
+       "性质项",
+       "成立结论",
+       "边界说明与反例"
+      ],
+      "rows": [
+       [
+        "逆与转置",
+        "$Q^{-1} = Q^T$",
+        "仅对实方阵且列标准正交成立"
+       ],
+       [
+        "行列式",
+        "$|Q| = 1$ 或 $-1$",
+        "反射阵 $\\mathrm{diag}(1,-1)$ 行列式为 $-1$，并非恒等于 1"
+       ],
+       [
+        "保内积保长",
+        "$[Qx, Qy] = [x, y]$，$\\|Qx\\| = \\|x\\|$",
+        "仅列正交但未单位化时长度会成倍缩放"
+       ],
+       [
+        "群封闭性",
+        "$Q_1 Q_2$ 与 $Q^T$ 仍为正交矩阵",
+        "两正交矩阵之和一般不再正交（如 $E + E = 2E$）"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-1-f1",
+      "section": "5.1",
+      "name": "施密特正交化与单位化公式",
+      "equations": [
+       {
+        "latex": "\\beta_1 = \\alpha_1, \\quad \\beta_2 = \\alpha_2 - \\frac{[\\alpha_2, \\beta_1]}{[\\beta_1, \\beta_1]}\\beta_1, \\quad \\beta_k = \\alpha_k - \\sum_{i=1}^{k-1}\\frac{[\\alpha_k, \\beta_i]}{[\\beta_i, \\beta_i]}\\beta_i",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>β</mi><mn>1</mn></msub><mo>=</mo><msub><mi>α</mi><mn>1</mn></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>β</mi><mn>2</mn></msub><mo>=</mo><msub><mi>α</mi><mn>2</mn></msub><mo>−</mo><mfrac><mrow><mo stretchy=\"false\">[</mo><msub><mi>α</mi><mn>2</mn></msub><mo>,</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">]</mo></mrow><mrow><mo stretchy=\"false\">[</mo><msub><mi>β</mi><mn>1</mn></msub><mo>,</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">]</mo></mrow></mfrac><msub><mi>β</mi><mn>1</mn></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>β</mi><mi>k</mi></msub><mo>=</mo><msub><mi>α</mi><mi>k</mi></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><mo stretchy=\"false\">[</mo><msub><mi>α</mi><mi>k</mi></msub><mo>,</mo><msub><mi>β</mi><mi>i</mi></msub><mo stretchy=\"false\">]</mo></mrow><mrow><mo stretchy=\"false\">[</mo><msub><mi>β</mi><mi>i</mi></msub><mo>,</mo><msub><mi>β</mi><mi>i</mi></msub><mo stretchy=\"false\">]</mo></mrow></mfrac><msub><mi>β</mi><mi>i</mi></msub></mrow></math>"
+       },
+       {
+        "latex": "e_i = \\frac{\\beta_i}{\\|\\beta_i\\|} \\quad (i = 1, 2, \\dots, r)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>β</mi><mi>i</mi></msub><mrow><mo>∥</mo><msub><mi>β</mi><mi>i</mi></msub><mo>∥</mo></mrow></mfrac><mspace width=\"1em\"/><mo stretchy=\"false\">(</mo><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>r</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "每一步从新向量中减去它在前序正交基方向上的投影，分母为内积（范数平方而非范数开方），最后逐个除以自身长度完成单位化。适用条件与边界：输入向量组必须线性无关，且构成正交矩阵须满足方阵与列均单位化。典型失效反例：若输入线性相关向量 $\\alpha_1=(1,2)^T, \\alpha_2=(2,4)^T$，扣投影后 $\\beta_2=0$ 无法单位化；又如方阵 $\\mathrm{diag}(2,2)$ 列两两正交但未单位化，$A^TA=4E\\neq E$ 不是正交矩阵。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-1-ex",
+      "section": "5.1",
+      "title": "例 5.1　二元线性无关向量组的施密特标准正交化",
+      "problem": "将线性无关向量组 $\\alpha_1 = (1, 0, 1)^T$，$\\alpha_2 = (2, 1, 0)^T$ 经施密特过程化为标准正交向量组。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "取 $\\beta_1 = \\alpha_1$ 并计算内积 $[\\alpha_2, \\beta_1]$ 与 $[\\beta_1, \\beta_1]$",
+        "math_latex": "[\\beta_1, \\beta_1] = 1^2 + 0^2 + 1^2 = 2, \\quad [\\alpha_2, \\beta_1] = 2 \\times 1 + 1 \\times 0 + 0 \\times 1 = 2",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">[</mo><msub><mi>β</mi><mn>1</mn></msub><mo>,</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">]</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width=\"1em\"/><mo stretchy=\"false\">[</mo><msub><mi>α</mi><mn>2</mn></msub><mo>,</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">]</mo><mo>=</mo><mn>2</mn></mrow></math>",
+        "reason": "先求出投影系数的分子与分母，分母取范数平方。"
+       },
+       {
+        "step": 2,
+        "action": "扣除投影得到正交向量 $\\beta_2$",
+        "math_latex": "\\beta_2 = \\alpha_2 - \\frac{2}{2}\\beta_1 = (2, 1, 0)^T - (1, 0, 1)^T = (1, 1, -1)^T",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>β</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "验算内积 $[\\beta_1, \\beta_2] = 1 + 0 - 1 = 0$，确已正交。"
+       },
+       {
+        "step": 3,
+        "action": "分别除以各自范数完成单位化",
+        "math_latex": "e_1 = \\frac{1}{\\sqrt{2}}(1, 0, 1)^T, \\quad e_2 = \\frac{1}{\\sqrt{3}}(1, 1, -1)^T",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>3</mn></msqrt></mfrac><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "正交化只保证垂直，再除以范数才得到标准正交向量组。"
+       }
+      ],
+      "result": "标准正交向量组为 $e_1 = \\frac{1}{\\sqrt{2}}(1, 0, 1)^T$，$e_2 = \\frac{1}{\\sqrt{3}}(1, 1, -1)^T$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-2",
+    "title": "5.2 方阵的特征值、特征向量与多项式谱性质",
+    "syllabus_ref": "linalg-5-s2",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-2",
+      "section": "5.2",
+      "title": "方阵的特征值、特征向量与多项式谱性质"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-2-key",
+      "section": "5.2",
+      "text": "特征向量是方阵作用下方向保持不变的非零向量，特征值则是伸缩倍率；迹等于特征值之和、行列式等于特征值之积，矩阵多项式的特征值只需把矩阵直接换成标量特征值。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-2-def",
+      "section": "5.2",
+      "terms": [
+       {
+        "term": "特征值与特征向量",
+        "symbol": "$A\\alpha = \\lambda \\alpha \\; (\\alpha \\neq 0)$",
+        "gloss": "对 $n$ 阶方阵 $A$，若存在数 $\\lambda$ 与非零列向量 $\\alpha$ 使 $A\\alpha = \\lambda\\alpha$，则称 $\\lambda$ 为特征值，$\\alpha$ 为属于 $\\lambda$ 的特征向量。"
+       },
+       {
+        "term": "特征多项式与特征方程",
+        "symbol": "$f(\\lambda) = |\\lambda E - A|, \\; |\\lambda E - A| = 0$",
+        "gloss": "行列式 $|\\lambda E - A|$ 展开所得的 $n$ 次多项式称为特征多项式，令其等于零所得的方程称为特征方程。"
+       },
+       {
+        "term": "矩阵的迹",
+        "symbol": "$\\mathrm{tr}(A) = \\sum_{i=1}^{n} a_{ii}$",
+        "gloss": "方阵主对角线上所有元素之和，恒等于全部 $n$ 个特征值（按代数重数计）之和。"
+       }
+      ],
+      "note": "特征向量必须是齐次线性方程组 $(\\lambda E - A)x = 0$ 的非零解，零向量绝不是特征向量。属于不同特征值的特征向量必线性无关。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-2-table",
+      "section": "5.2",
+      "caption": "常见衍生矩阵与原方阵特征值 $\\lambda$ 的对应关系",
+      "headers": [
+       "衍生矩阵",
+       "对应特征值",
+       "适用前提"
+      ],
+      "rows": [
+       [
+        "$kA$（常数倍）",
+        "$k\\lambda$",
+        "任意方阵"
+       ],
+       [
+        "$A^m$（正整数次幂）",
+        "$\\lambda^m$",
+        "任意方阵"
+       ],
+       [
+        "$f(A) = c_m A^m + \\dots + c_1 A + c_0 E$",
+        "$f(\\lambda) = c_m \\lambda^m + \\dots + c_1 \\lambda + c_0$",
+        "常数项 $c_0 E$ 不可漏写"
+       ],
+       [
+        "$A^{-1}$",
+        "$\\lambda^{-1}$",
+        "$A$ 可逆（即所有 $\\lambda \\neq 0$）"
+       ],
+       [
+        "$A^*$（伴随矩阵）",
+        "$|A| / \\lambda$",
+        "$A$ 可逆（利用 $A^* = |A|A^{-1}$）"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-2-f1",
+      "section": "5.2",
+      "name": "特征值与迹、行列式恒等式及多项式映射法则",
+      "equations": [
+       {
+        "latex": "\\sum_{i=1}^{n} \\lambda_i = \\mathrm{tr}(A), \\quad \\prod_{i=1}^{n} \\lambda_i = |A|",
+        "mathml": "<math display=\"block\"><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mi>tr</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mo>|</mo><mi>A</mi><mo>|</mo></mrow></math>"
+       },
+       {
+        "latex": "A\\alpha = \\lambda\\alpha \\implies f(A)\\alpha = f(\\lambda)\\alpha, \\quad A^*\\alpha = \\frac{|A|}{\\lambda}\\alpha \\; (|A| \\neq 0)",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mi>α</mi><mo>=</mo><mi>λ</mi><mi>α</mi><mo>⇒</mo><mi>f</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mi>α</mi><mo>=</mo><mi>f</mi><mo stretchy=\"false\">(</mo><mi>λ</mi><mo stretchy=\"false\">)</mo><mi>α</mi><mo>,</mo><mspace width=\"1em\"/><msup><mi>A</mi><mo>*</mo></msup><mi>α</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi>A</mi><mo>|</mo></mrow><mi>λ</mi></mfrac><mi>α</mi></mrow></math>"
+       }
+      ],
+      "meaning": "求完特征值后可立刻用迹与行列式双校验；求矩阵多项式或伴随矩阵的迹与行列式时，先逐个算出衍生特征值再求和或连乘。适用条件与边界：特征向量必须非零；求 $A^{-1}$ 或用 $|A|/\\lambda$ 求 $A^*$ 特征值要求方阵可逆（不含零特征值）。典型失效反例：对 $\\mathrm{diag}(1,2)$，属于不同特征值的特征向量 $(1,0)^T$ 与 $(0,1)^T$ 之和 $(1,1)^T$ 经矩阵作用得 $(1,2)^T$，与 $(1,1)^T$ 不共线，故不再是特征向量。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-2-ex",
+      "section": "5.2",
+      "title": "例 5.2　二阶方阵特征值、特征向量及多项式行列式计算",
+      "problem": "已知 $A = \\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix}$，求 $A$ 的特征值、特征向量及 $|A^2 + E|$。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "展开特征方程 $|\\lambda E - A| = 0$ 求解特征值",
+        "math_latex": "|\\lambda E - A| = (\\lambda - 3)(\\lambda - 4) - 2 = \\lambda^2 - 7\\lambda + 10 = (\\lambda - 2)(\\lambda - 5) = 0",
+        "mathml": "<math display=\"block\"><mrow><mo>|</mo><mi>λ</mi><mi>E</mi><mo>−</mo><mi>A</mi><mo>|</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>λ</mi><mo>−</mo><mn>2</mn><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mi>λ</mi><mo>−</mo><mn>5</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>",
+        "reason": "得 $\\lambda_1 = 2, \\lambda_2 = 5$；验算和为 $7 = \\mathrm{tr}(A)$、积为 $10 = |A|$。"
+       },
+       {
+        "step": 2,
+        "action": "分别解齐次方程组 $(\\lambda E - A)x = 0$ 求特征向量",
+        "math_latex": "\\lambda_1 = 2: \\alpha_1 = k_1(1, -1)^T; \\quad \\lambda_2 = 5: \\alpha_2 = k_2(1, 2)^T \\; (k_1, k_2 \\neq 0)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>α</mi><mn>2</mn></msub><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "非零标量倍数才是合法特征向量，必须排除 $k_i = 0$。"
+       },
+       {
+        "step": 3,
+        "action": "由多项式映射计算 $|A^2 + E|$",
+        "math_latex": "|A^2 + E| = (2^2 + 1)(5^2 + 1) = 5 \\times 26 = 130",
+        "mathml": "<math display=\"block\"><mrow><mo>|</mo><msup><mi>A</mi><mn>2</mn></msup><mo>+</mo><mi>E</mi><mo>|</mo><mo>=</mo><mn>5</mn><mo>×</mo><mn>26</mn><mo>=</mo><mn>130</mn></mrow></math>",
+        "reason": "$A^2 + E$ 的特征值为 $\\lambda_i^2 + 1$，全部连乘即得行列式。"
+       }
+      ],
+      "result": "特征值为 $2, 5$，对应特征向量为 $k_1(1,-1)^T$ 与 $k_2(1,2)^T$（$k_i \\neq 0$），且 $|A^2 + E| = 130$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-3",
+    "title": "5.3 相似变换与方阵可对角化的判别边界",
+    "syllabus_ref": "linalg-5-s3",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-3",
+      "section": "5.3",
+      "title": "相似变换与方阵可对角化的判别边界"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-3-key",
+      "section": "5.3",
+      "text": "相似矩阵共享秩、迹、行列式与特征多项式，但仅靠这些不变量不足以推出相似；能否对角化的生死线在于每个重特征值的几何重数是否等于其代数重数。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-3-def",
+      "section": "5.3",
+      "terms": [
+       {
+        "term": "相似矩阵",
+        "symbol": "$P^{-1}AP = B \\; (|P| \\neq 0)$",
+        "gloss": "若存在可逆矩阵 $P$ 使得 $P^{-1}AP = B$，则称 $A$ 与 $B$ 相似，记作 $A \\sim B$。"
+       },
+       {
+        "term": "可相似对角化",
+        "symbol": "$P^{-1}AP = \\Lambda = \\mathrm{diag}(\\lambda_1, \\dots, \\lambda_n)$",
+        "gloss": "方阵 $A$ 相似于某对角矩阵，等价于 $A$ 拥有 $n$ 个线性无关的特征向量。"
+       },
+       {
+        "term": "代数重数与几何重数",
+        "symbol": "$k_i \\ge n - r(\\lambda_i E - A)$",
+        "gloss": "特征值 $\\lambda_i$ 在特征多项式中的重根次数称为代数重数；齐次方程组 $(\\lambda_i E - A)x = 0$ 的基础解系向量个数称为几何重数。"
+       }
+      ],
+      "note": "对任意特征值恒有 $1 \\le \\text{几何重数} \\le \\text{代数重数}$。当方阵有 $n$ 个互不相同的特征值时必然可对角化，但该条件只是充分条件而非必要条件（如单位阵 $E$ 含重根仍已是对角阵）。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-3-table",
+      "section": "5.3",
+      "caption": "相似不变量与可对角化判别速查",
+      "headers": [
+       "检验项目",
+       "相似必要条件",
+       "是否充分"
+      ],
+      "rows": [
+       [
+        "行列式、迹、秩",
+        "$|A|=|B|, \\mathrm{tr}(A)=\\mathrm{tr}(B), r(A)=r(B)$",
+        "仅必要，不充分"
+       ],
+       [
+        "特征多项式与特征值",
+        "$|\\lambda E - A| = |\\lambda E - B|$",
+        "仅必要，不充分"
+       ],
+       [
+        "所有重特征值满几何重数",
+        "在复数域上（或特征值全为实数的实方阵在实数域上），对每个 $k_i$ 重根均有 $n - r(\\lambda_i E - A) = k_i$",
+        "可对角化的充分必要条件"
+       ],
+       [
+        "存在 $n$ 个互异特征值",
+        "在所考虑数域内每个特征值代数重数均为 1",
+        "可对角化的充分非必要条件"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-3-f1",
+      "section": "5.3",
+      "name": "可对角化秩判据与矩阵高次幂公式",
+      "equations": [
+       {
+        "latex": "A \\sim \\Lambda \\iff \\forall \\lambda_i, \\; n - r(\\lambda_i E - A) = k_i",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>∼</mo><mi>Λ</mi><mo>⇔</mo><mo>∀</mo><msub><mi>λ</mi><mi>i</mi></msub><mo>,</mo><mspace width=\"0.5em\"/><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy=\"false\">(</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo>−</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msub><mi>k</mi><mi>i</mi></msub></mrow></math>"
+       },
+       {
+        "latex": "P^{-1}AP = \\Lambda \\implies A = P\\Lambda P^{-1}, \\quad A^m = P\\Lambda^m P^{-1}",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>A</mi><mi>P</mi><mo>=</mo><mi>Λ</mi><mo>⇒</mo><mi>A</mi><mo>=</mo><mi>P</mi><mi>Λ</mi><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width=\"1em\"/><msup><mi>A</mi><mi>m</mi></msup><mo>=</mo><mi>P</mi><msup><mi>Λ</mi><mi>m</mi></msup><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+       }
+      ],
+      "meaning": "由 $P^{-1}AP = \\Lambda$ 还原 $A$ 时必须左乘 $P$、右乘 $P^{-1}$，且 $P$ 的第 $j$ 列特征向量须与 $\\Lambda$ 的第 $j$ 个特征值严格对齐。适用条件与边界：该充要条件在复数域上（或全部特征值均落在所考虑数域内的方阵）成立；在实数域内讨论实方阵可对角化还须先确保全部特征值为实数（如旋转阵 $\\begin{pmatrix}0 & -1 \\\\ 1 & 0\\end{pmatrix}$ 无实特征值，不可实对角化），且高次幂公式仅对可对角化方阵生效。典型失效反例：若当块 $J = \\begin{pmatrix}2 & 1 \\\\ 0 & 2\\end{pmatrix}$ 与 $2E$ 拥有完全相同的特征值 $(2,2)$、迹 $4$ 与行列式 $4$，但 $r(2E - J) = 1$ 致几何重数 $2-1=1 < 2$，故 $J$ 不可对角化且与 $2E$ 不相似。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-3-ex",
+      "section": "5.3",
+      "title": "例 5.3　利用相似对角化计算矩阵高次幂",
+      "problem": "已知 $A = \\begin{pmatrix} 5 & -3 \\\\ 2 & 0 \\end{pmatrix}$，特征值 $\\lambda_1 = 2, \\lambda_2 = 3$ 对应特征向量 $\\alpha_1 = (1, 1)^T, \\alpha_2 = (3, 2)^T$，求 $A^3$。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "按特征值顺序组装过渡矩阵 $P$ 并求逆 $P^{-1}$",
+        "math_latex": "P = \\begin{pmatrix} 1 & 3 \\\\ 1 & 2 \\end{pmatrix}, \\quad |P| = -1, \\quad P^{-1} = \\begin{pmatrix} -2 & 3 \\\\ 1 & -1 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mi>P</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "第 1 列放 $\\lambda_1=2$ 的特征向量，第 2 列放 $\\lambda_2=3$ 的特征向量。"
+       },
+       {
+        "step": 2,
+        "action": "写出 $\\Lambda^3$ 并按 $A^3 = P\\Lambda^3 P^{-1}$ 依次相乘",
+        "math_latex": "A^3 = \\begin{pmatrix} 1 & 3 \\\\ 1 & 2 \\end{pmatrix}\\begin{pmatrix} 8 & 0 \\\\ 0 & 27 \\end{pmatrix}\\begin{pmatrix} -2 & 3 \\\\ 1 & -1 \\end{pmatrix} = \\begin{pmatrix} 8 & 81 \\\\ 8 & 54 \\end{pmatrix}\\begin{pmatrix} -2 & 3 \\\\ 1 & -1 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>A</mi><mn>3</mn></msup><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>8</mn></mtd><mtd><mn>81</mn></mtd></mtr><mtr><mtd><mn>8</mn></mtd><mtd><mn>54</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "保持 $P$ 在左、$P^{-1}$ 在右，先乘前两项相当于将 $P$ 各列乘以对应特征值的三次方。"
+       },
+       {
+        "step": 3,
+        "action": "完成最后一步矩阵乘法",
+        "math_latex": "A^3 = \\begin{pmatrix} 65 & -57 \\\\ 38 & -30 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>A</mi><mn>3</mn></msup><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>65</mn></mtd><mtd><mrow><mo>−</mo><mn>57</mn></mrow></mtd></mtr><mtr><mtd><mn>38</mn></mtd><mtd><mrow><mo>−</mo><mn>30</mn></mrow></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "验算迹 $65 - 30 = 35 = 2^3 + 3^3$，与特征值立方和一致。"
+       }
+      ],
+      "result": "计算得 $A^3 = \\begin{pmatrix} 65 & -57 \\\\ 38 & -30 \\end{pmatrix}$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-4",
+    "title": "5.4 实对称矩阵的谱性质与正交对角化",
+    "syllabus_ref": "linalg-5-s4",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-4",
+      "section": "5.4",
+      "title": "实对称矩阵的谱性质与正交对角化"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-4-key",
+      "section": "5.4",
+      "text": "实对称矩阵自带三大优待：特征值全为实数、不同特征值的特征向量必正交、必然可用正交矩阵对角化；只需在重特征值子空间内部做施密特正交化，再将全部特征向量单位化即可拼出正交阵。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-4-def",
+      "section": "5.4",
+      "terms": [
+       {
+        "term": "实对称矩阵",
+        "symbol": "$A^T = A \\; (a_{ij} \\in \\mathbb{R})$",
+        "gloss": "元素全为实数且关于主对角线对称的方阵。"
+       },
+       {
+        "term": "正交相似对角化",
+        "symbol": "$Q^T A Q = Q^{-1} A Q = \\Lambda$",
+        "gloss": "存在实正交矩阵 $Q$ 使 $Q^T A Q$ 化为对角矩阵，实对称矩阵总能做到，且正交阵同时实现相似与合同。"
+       },
+       {
+        "term": "实对称谱分解",
+        "symbol": "$A = \\sum_{i=1}^{n} \\lambda_i q_i q_i^T$",
+        "gloss": "将 $A = Q\\Lambda Q^T$ 按列展开，等于各特征值乘以对应单位特征向量外积 $q_i q_i^T$ 之和。"
+       }
+      ],
+      "note": "实对称矩阵不同特征值对应的特征向量自动正交，无需再做正交化；但同一重特征值对应的多个线性无关特征向量不一定自动正交，必须在该特征子空间内做施密特正交化，且最后全部向量都要单位化。"
+     },
+     {
+      "type": "diagram",
+      "id": "sec-5-4-diag",
+      "section": "5.4",
+      "caption": "实对称矩阵正交对角化四步流程：求特征值 → 求各特征子空间基 → 仅对重根子空间施密特正交化 → 全部单位化组装 $Q$。",
+      "svg_alt": "四步横向流程图：步骤一解特征方程得实特征值；步骤二解齐次方程组得各子空间基础解系；步骤三判定若代数重数大于 1 则内部施密特正交化，若为单根则直接进入下一步；步骤四逐个除以范数单位化后按特征值顺序拼成正交矩阵 Q。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-4-f1",
+      "section": "5.4",
+      "name": "实对称矩阵正交对角化与秩性质",
+      "equations": [
+       {
+        "latex": "A^T = A \\implies \\exists Q \\; (Q^T Q = E), \\quad Q^T A Q = \\mathrm{diag}(\\lambda_1, \\dots, \\lambda_n)",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>A</mi><mi>T</mi></msup><mo>=</mo><mi>A</mi><mo>⇒</mo><mo>∃</mo><mi>Q</mi><mo>,</mo><mspace width=\"0.5em\"/><msup><mi>Q</mi><mi>T</mi></msup><mi>A</mi><mi>Q</mi><mo>=</mo><mi>diag</mi><mo stretchy=\"false\">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>λ</mi><mi>n</mi></msub><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "A = Q\\Lambda Q^T = \\sum_{i=1}^{n} \\lambda_i q_i q_i^T, \\quad r(A) = \\#\\{i : \\lambda_i \\neq 0\\}",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>=</mo><mi>Q</mi><mi>Λ</mi><msup><mi>Q</mi><mi>T</mi></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>q</mi><mi>i</mi></msub><msubsup><mi>q</mi><mi>i</mi><mi>T</mi></msubsup><mo>,</mo><mspace width=\"1em\"/><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo>#</mo><mo stretchy=\"false\">{</mo><mi>i</mi><mo>:</mo><msub><mi>λ</mi><mi>i</mi></msub><mo>≠</mo><mn>0</mn><mo stretchy=\"false\">}</mo></mrow></math>"
+       }
+      ],
+      "meaning": "由实对称矩阵的单位特征向量拼成 $Q$，即可同时把 $A$ 化为特征值对角阵并反过来用谱分解重构 $A$，且非零特征值个数（计重数）直接等于矩阵的秩。适用条件与边界：正交特征向量与必然实正交对角化严格依赖实对称前提 $A^T = A$。典型失效反例：非对称矩阵 $B = \\begin{pmatrix}1 & 1 \\\\ 0 & 2\\end{pmatrix}$ 虽可对角化，但特征向量 $(1,0)^T$ 与 $(1,1)^T$ 内积为 $1 \\neq 0$ 不正交；旋转阵 $\\begin{pmatrix}0 & -1 \\\\ 1 & 0\\end{pmatrix}$ 甚至无实特征值。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-4-ex",
+      "section": "5.4",
+      "title": "例 5.4　二阶实对称矩阵的正交对角化",
+      "problem": "对实对称矩阵 $A = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}$ 求正交矩阵 $Q$ 使 $Q^T A Q = \\Lambda$。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "解特征方程求特征值",
+        "math_latex": "|\\lambda E - A| = (\\lambda - 5)(\\lambda - 2) - 4 = \\lambda^2 - 7\\lambda + 6 = (\\lambda - 1)(\\lambda - 6) = 0",
+        "mathml": "<math display=\"block\"><mrow><mo>|</mo><mi>λ</mi><mi>E</mi><mo>−</mo><mi>A</mi><mo>|</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>λ</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mi>λ</mi><mo>−</mo><mn>6</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>",
+        "reason": "得两个互异实特征值 $\\lambda_1 = 1, \\lambda_2 = 6$。"
+       },
+       {
+        "step": 2,
+        "action": "求各特征值对应的特征向量并核对正交性",
+        "math_latex": "\\lambda_1 = 1: \\alpha_1 = (1, -2)^T; \\quad \\lambda_2 = 6: \\alpha_2 = (2, 1)^T",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>2</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>α</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "实对称矩阵不同特征值的特征向量自动满足 $[\\alpha_1, \\alpha_2] = 2 - 2 = 0$。"
+       },
+       {
+        "step": 3,
+        "action": "单位化并组装正交矩阵 $Q$",
+        "math_latex": "Q = \\frac{1}{\\sqrt{5}}\\begin{pmatrix} 1 & 2 \\\\ -2 & 1 \\end{pmatrix}, \\quad Q^T A Q = \\begin{pmatrix} 1 & 0 \\\\ 0 & 6 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mi>Q</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>5</mn></msqrt></mfrac><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><msup><mi>Q</mi><mi>T</mi></msup><mi>A</mi><mi>Q</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>6</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "两向量范数均为 $\\sqrt{5}$，单位化后排成列向量即得正交矩阵 $Q$。"
+       }
+      ],
+      "result": "取 $Q = \\frac{1}{\\sqrt{5}}\\begin{pmatrix} 1 & 2 \\\\ -2 & 1 \\end{pmatrix}$，满足 $Q^T A Q = \\mathrm{diag}(1, 6)$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-5",
+    "title": "5.5 二次型矩阵、合同变换与标准形化简",
+    "syllabus_ref": "linalg-5-s5",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-5",
+      "section": "5.5",
+      "title": "二次型矩阵、合同变换与标准形化简"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-5-key",
+      "section": "5.5",
+      "text": "实二次型与实对称矩阵一一对应（交叉项系数须对半平分）；可逆线性替换产生合同变换，不同标准形的系数可以变，但正惯性指数与负惯性指数恒定不变。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-5-def",
+      "section": "5.5",
+      "terms": [
+       {
+        "term": "二次型与二次型矩阵",
+        "symbol": "$f(x) = x^T A x \\; (A^T = A)$",
+        "gloss": "$n$ 个变量的二次齐次多项式称为二次型；把平方项系数放主对角线、交叉项系数对半平分放对称位置，唯一确定实对称矩阵 $A$，称 $r(A)$ 为二次型的秩。"
+       },
+       {
+        "term": "合同矩阵",
+        "symbol": "$C^T A C = B \\; (|C| \\neq 0)$",
+        "gloss": "经可逆线性替换 $x = Cy$ 后，二次型矩阵由 $A$ 变为 $B = C^T A C$，称 $A$ 与 $B$ 合同。"
+       },
+       {
+        "term": "标准形与惯性指数",
+        "symbol": "$f = d_1 y_1^2 + \\dots + d_r y_r^2$",
+        "gloss": "只含平方项不含交叉项的二次型称为标准形；其中正平方项个数称为正惯性指数 $p$，负平方项个数称为负惯性指数 $q$，满足 $p + q = r(A)$。"
+       }
+      ],
+      "note": "惯性定理表明：无论用配方法还是正交变换法，只要所作线性替换 $x = Cy$ 可逆，化出的标准形中正惯性指数 $p$ 与负惯性指数 $q$ 必然完全相同。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-5-table",
+      "section": "5.5",
+      "caption": "配方法与正交变换法化标准形对比",
+      "headers": [
+       "方法",
+       "变换矩阵要求",
+       "标准形系数含义",
+       "典型适用场景"
+      ],
+      "rows": [
+       [
+        "配方法（拉格朗日法）",
+        "一般可逆阵 $C$（$|C|\\neq 0$）",
+        "仅保正负号个数 $(p, q)$，不一定是特征值",
+        "快速判秩、求惯性指数与化任意标准形"
+       ],
+       [
+        "正交变换法",
+        "正交阵 $Q$（$Q^T Q = E$）",
+        "严格等于矩阵 $A$ 的全部特征值 $\\lambda_i$",
+        "题目明确要求用正交变换或反求特征值"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-5-f1",
+      "section": "5.5",
+      "name": "合同变换、纯交叉项替换与正交标准形",
+      "equations": [
+       {
+        "latex": "x = Cy \\implies x^T A x = y^T (C^T A C) y \\quad (|C| \\neq 0)",
+        "mathml": "<math display=\"block\"><mrow><mi>x</mi><mo>=</mo><mi>C</mi><mi>y</mi><mo>⇒</mo><msup><mi>x</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mo>=</mo><msup><mi>y</mi><mi>T</mi></msup><mo stretchy=\"false\">(</mo><msup><mi>C</mi><mi>T</mi></msup><mi>A</mi><mi>C</mi><mo stretchy=\"false\">)</mo><mi>y</mi></mrow></math>"
+       },
+       {
+        "latex": "x_1 = y_1 + y_2, \\; x_2 = y_1 - y_2 \\implies 2x_1 x_2 = 2y_1^2 - 2y_2^2",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>,</mo><mspace width=\"0.5em\"/><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo>⇒</mo><mn>2</mn><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><msubsup><mi>y</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><msubsup><mi>y</mi><mn>2</mn><mn>2</mn></msubsup></mrow></math>"
+       },
+       {
+        "latex": "x = Qy \\; (Q^T Q = E) \\implies f(x) = \\lambda_1 y_1^2 + \\lambda_2 y_2^2 + \\dots + \\lambda_n y_n^2",
+        "mathml": "<math display=\"block\"><mrow><mi>x</mi><mo>=</mo><mi>Q</mi><mi>y</mi><mo>⇒</mo><mi>f</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msubsup><mi>y</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><msubsup><mi>y</mi><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>λ</mi><mi>n</mi></msub><msubsup><mi>y</mi><mi>n</mi><mn>2</mn></msubsup></mrow></math>"
+       }
+      ],
+      "meaning": "配方法遇到有平方项时逐变量配方，不含平方项时先用平方差替换造出平方项；正交变换则直接把标准形系数锁定为特征值。适用条件与边界：线性替换矩阵 $C$ 必须可逆（$|C| \\neq 0$），且一般合同变换只保惯性指数而不保特征值。典型失效反例：不可逆替换 $x_1=y_1, x_2=y_1$ 会把秩为 2 的 $x_1^2+x_2^2$ 压成秩为 1 的 $2y_1^2$；而可逆替换 $x_1=y_1, x_2=\\frac{1}{2}y_2$ 把 $x_1^2+4x_2^2$ 化成 $y_1^2+y_2^2$，特征值由 $(1,4)$ 变为 $(1,1)$，说明合同不保特征值。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-5-ex",
+      "section": "5.5",
+      "title": "例 5.5　配方法化三元二次型为标准形并读出惯性指数",
+      "problem": "用配方法化二次型 $f(x_1, x_2, x_3) = x_1^2 + 2x_2^2 + 2x_3^2 + 2x_1 x_2 - 2x_1 x_3 + 2x_2 x_3$ 为标准形，并写出正负惯性指数。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "汇集所有含 $x_1$ 的项配成完全平方",
+        "math_latex": "f = (x_1 + x_2 - x_3)^2 + x_2^2 + x_3^2 + 4x_2 x_3",
+        "mathml": "<math display=\"block\"><mrow><mi>f</mi><mo>=</mo><mo stretchy=\"false\">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub><msup><mo stretchy=\"false\">)</mo><mn>2</mn></msup><mo>+</mo><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>x</mi><mn>3</mn><mn>2</mn></msubsup><mo>+</mo><mn>4</mn><msub><mi>x</mi><mn>2</mn></msub><msub><mi>x</mi><mn>3</mn></msub></mrow></math>",
+        "reason": "展开 $(x_1+x_2-x_3)^2$ 多出 $x_2^2+x_3^2-2x_2x_3$，从原式扣除后余项出现 $+4x_2x_3$。"
+       },
+       {
+        "step": 2,
+        "action": "对剩余含 $x_2$ 的项继续配方",
+        "math_latex": "f = (x_1 + x_2 - x_3)^2 + (x_2 + 2x_3)^2 - 3x_3^2",
+        "mathml": "<math display=\"block\"><mrow><mi>f</mi><mo>=</mo><mo stretchy=\"false\">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub><msup><mo stretchy=\"false\">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy=\"false\">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><msup><mo stretchy=\"false\">)</mo><mn>2</mn></msup><mo>−</mo><mn>3</mn><msubsup><mi>x</mi><mn>3</mn><mn>2</mn></msubsup></mrow></math>",
+        "reason": "$x_2^2 + 4x_2x_3 = (x_2 + 2x_3)^2 - 4x_3^2$，与原有 $+x_3^2$ 合并得 $-3x_3^2$。"
+       },
+       {
+        "step": 3,
+        "action": "作可逆上三角坐标替换并读出惯性指数",
+        "math_latex": "y_1 = x_1 + x_2 - x_3, \\; y_2 = x_2 + 2x_3, \\; y_3 = x_3 \\implies f = y_1^2 + y_2^2 - 3y_3^2",
+        "mathml": "<math display=\"block\"><mrow><mi>f</mi><mo>=</mo><msubsup><mi>y</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>y</mi><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>3</mn><msubsup><mi>y</mi><mn>3</mn><mn>2</mn></msubsup></mrow></math>",
+        "reason": "替换矩阵主对角元全为 1（行列式为 1 非零），故替换可逆，读得 $p=2, q=1$。"
+       }
+      ],
+      "result": "标准形为 $f = y_1^2 + y_2^2 - 3y_3^2$，正惯性指数 $p = 2$，负惯性指数 $q = 1$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-6",
+    "title": "5.6 正定二次型与实对称正定矩阵判别",
+    "syllabus_ref": "linalg-5-s6",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-6",
+      "section": "5.6",
+      "title": "正定二次型与实对称正定矩阵判别"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-6-key",
+      "section": "5.6",
+      "text": "正定二次型对一切非零向量严格取正；判定实对称矩阵正定最常用两把标尺——全部特征值大于零，或左上角各阶顺序主子式全部大于零，切忌只看主对角元或总行列式。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-6-def",
+      "section": "5.6",
+      "terms": [
+       {
+        "term": "正定二次型与正定矩阵",
+        "symbol": "$f(x) = x^T A x > 0 \\; (\\forall x \\neq 0)$",
+        "gloss": "若对任意非零实列向量 $x$ 均有 $x^T A x > 0$，则称二次型 $f$ 正定，其对应的实对称矩阵 $A$ 称为正定矩阵。"
+       },
+       {
+        "term": "顺序主子式",
+        "symbol": "$\\Delta_k = \\det(A_{1..k, 1..k}) \\; (k = 1, \\dots, n)$",
+        "gloss": "取实对称矩阵 $A$ 左上角前 $k$ 行与前 $k$ 列构成的 $k$ 阶子行列式，依次记为 $\\Delta_1, \\Delta_2, \\dots, \\Delta_n$。"
+       }
+      ],
+      "note": "正定矩阵必然满足必要条件：全部主对角元素 $a_{ii} > 0$ 且行列式 $|A| > 0$，但满足这些必要条件远远不足以推出正定。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-6-table",
+      "section": "5.6",
+      "caption": "实对称矩阵正定充要条件与典型伪判据反例",
+      "headers": [
+       "判别条件",
+       "逻辑地位",
+       "反例或备注"
+      ],
+      "rows": [
+       [
+        "全部特征值 $\\lambda_i > 0$",
+        "充要条件",
+        "已知特征值或平移 $A+kE$ 时最快捷"
+       ],
+       [
+        "正惯性指数 $p = n$",
+        "充要条件",
+        "等价于与单位矩阵 $E$ 合同（$A = C^T C$）"
+       ],
+       [
+        "全部顺序主子式 $\\Delta_1, \\dots, \\Delta_n > 0$",
+        "充要条件（赫尔维茨判别法）",
+        "含未知参数求范围时须对所有阶取交集"
+       ],
+       [
+        "主对角元全正 $a_{ii} > 0$",
+        "仅必要，非充分",
+        "反例 $\\begin{pmatrix}1 & 2 \\\\ 2 & 1\\end{pmatrix}$ 满足 $a_{ii}=1>0$，但 $\\Delta_2 = -3 < 0$ 不定"
+       ],
+       [
+        "总行列式 $|A| > 0$",
+        "仅必要，非充分",
+        "反例 $\\mathrm{diag}(-1,-1)$ 满足 $|A|=1>0$，但实为负定矩阵"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-6-f1",
+      "section": "5.6",
+      "name": "实对称矩阵正定等价判别链（赫尔维茨判别法）",
+      "equations": [
+       {
+        "latex": "A \\text{ 正定} \\iff \\forall i,\\; \\lambda_i > 0 \\iff p = n \\iff \\Delta_1 > 0, \\Delta_2 > 0, \\dots, \\Delta_n > 0",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mspace width=\"0.3em\"/><mtext>正定</mtext><mo>⇔</mo><mo>∀</mo><mi>i</mi><mo>,</mo><mspace width=\"0.3em\"/><msub><mi>λ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn><mo>⇔</mo><mi>p</mi><mo>=</mo><mi>n</mi><mo>⇔</mo><msub><mi>Δ</mi><mn>1</mn></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><msub><mi>Δ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Δ</mi><mi>n</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></math>"
+       },
+       {
+        "latex": "A \\text{ 正定} \\iff \\exists \\text{ 可逆 } C, \\quad A = C^T C",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mspace width=\"0.3em\"/><mtext>正定</mtext><mo>⇔</mo><mo>∃</mo><mtext>可逆</mtext><mspace width=\"0.2em\"/><mi>C</mi><mo>,</mo><mspace width=\"0.5em\"/><mi>A</mi><mo>=</mo><msup><mi>C</mi><mi>T</mi></msup><mi>C</mi></mrow></math>"
+       }
+      ],
+      "meaning": "顺序主子式判别法无需解高次特征方程，只需连算左上角 1 阶到 $n$ 阶行列式并令其全部严格大于零；若给定特征值则直接看最小特征值是否大于零。适用条件与边界：顺序主子式判别法要求矩阵为实对称矩阵（$A^T = A$），且必须检验从 1 阶到 $n$ 阶的每一阶顺序主子式。典型失效反例：矩阵 $\\mathrm{diag}(1, -1, -1)$ 满足 $\\Delta_1 = 1 > 0$ 且 $\\Delta_3 = 1 > 0$，却因漏检 $\\Delta_2 = -1 < 0$ 而误判正定。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-6-ex",
+      "section": "5.6",
+      "title": "例 5.6　用顺序主子式确定含参二次型正定的参数范围",
+      "problem": "求参数 $t$ 的取值范围，使二次型 $f(x_1, x_2, x_3) = t x_1^2 + 2x_2^2 + 3x_3^2 + 2x_1 x_2 + 2x_2 x_3$ 正定。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "将交叉项系数对半平分写出实对称矩阵 $A$",
+        "math_latex": "A = \\begin{pmatrix} t & 1 & 0 \\\\ 1 & 2 & 1 \\\\ 0 & 1 & 3 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mi>t</mi></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "先保证二次型矩阵对称且交叉项系数折半。"
+       },
+       {
+        "step": 2,
+        "action": "依次计算 1 阶、2 阶、3 阶顺序主子式并令其大于零",
+        "math_latex": "\\Delta_1 = t > 0, \\quad \\Delta_2 = 2t - 1 > 0, \\quad \\Delta_3 = t(6 - 1) - 1(3 - 0) = 5t - 3 > 0",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>Δ</mi><mn>1</mn></msub><mo>=</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>Δ</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><mi>t</mi><mo>−</mo><mn>1</mn><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>Δ</mi><mn>3</mn></msub><mo>=</mo><mn>5</mn><mi>t</mi><mo>−</mo><mn>3</mn><mo>&gt;</mo><mn>0</mn></mrow></math>",
+        "reason": "按赫尔维茨判别法，三个顺序主子式必须同时严格大于零。"
+       },
+       {
+        "step": 3,
+        "action": "对三条不等式取交集得最终范围",
+        "math_latex": "t > 0, \\; t > \\frac{1}{2}, \\; t > \\frac{3}{5} \\implies t > \\frac{3}{5}",
+        "mathml": "<math display=\"block\"><mrow><mi>t</mi><mo>&gt;</mo><mfrac><mn>3</mn><mn>5</mn></mfrac></mrow></math>",
+        "reason": "$\\frac{3}{5}$ 大于 $\\frac{1}{2}$ 与 $0$，三者交集为 $t > \\frac{3}{5}$。"
+       }
+      ],
+      "result": "当且仅当 $t > \\frac{3}{5}$ 时，该二次型正定。"
+     }
+    ]
+   }
+  ]
+ },
+ "coach": {
+  "sec-5-1": {
+   "say": "这一节先分清两层要求：仅两两内积为零是一层，在此基础上再把每个向量长度都归一到 1 是更严格的一层。做施密特正交化时，投影系数分母取的是向量与自身的内积，动笔前须先核对原向量组是否满足适用前提，防止出现退化向量。遇到正交矩阵与保内积保长问题时，务必同时检查列向量的垂直性与单位长度条件，并用定义式 $Q^T Q = E$ 推导其逆与行列式特征。",
+   "misconceptions": [
+    {
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "detect": "写 $\\beta_2 = \\alpha_2 - k\\beta_1$ 时，把 $k$ 错算成 $[\\alpha_2, \\beta_1]/\\|\\beta_1\\|$ 或 $[\\beta_1, \\beta_1]/[\\alpha_2, \\beta_1]$。",
+     "ask": "把 $\\beta_2 = \\alpha_2 - k\\beta_1$ 与 $\\beta_1$ 做内积并令它等于 0，解出来的 $k$ 的分子和分母分别是什么内积？",
+     "mastered_when": "能从正交条件 $[\\alpha_2 - k\\beta_1, \\beta_1] = 0$ 独立推出投影系数，不再混淆范数与范数平方或写反分子分母。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "求正交化向量范数时遗漏扣除沿前序方向的投影分量，直接拿原向量求长",
+     "detect": "题目求正交化后新向量 $\\beta_2$ 的长度平方时，直接计算原向量 $\\|\\alpha_2\\|^2$。",
+     "ask": "题目要求的范数平方对应的是原向量 $\\alpha_2$，还是已经扣除沿 $\\beta_1$ 投影后得到的新向量 $\\beta_2$？",
+     "mastered_when": "能先完整写出扣除投影后的新向量分量并验证垂直，再计算其长度平方。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
+     "detect": "遇到仅列正交但长度不为 1 的方阵就直接套用 $A^T A = E$ 或认为它保持内积不变。",
+     "ask": "若矩阵各列两两正交但每列长度都不是 1，计算 $A^T A$ 得到的是单位矩阵还是带缩放倍数的对角矩阵？",
+     "mastered_when": "能准确区分“仅两两垂直”与“既两两垂直又均为单位向量”两层条件，判断正交矩阵或做保内积运算前先核实单位长度。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "把正交矩阵的行列式误判为只能等于 1，或对线性相关向量组盲目套用施密特正交化",
+     "detect": "把 $|Q| = \\pm 1$ 窄化成 $|Q| = 1$，或忽略施密特正交化对原向量组线性无关的前提要求。",
+     "ask": "由 $Q^T Q = E$ 两边取行列式得到 $|Q|^2 = 1$，满足这个方程的实数有几个？如果原向量组线性相关，扣投影后会出现什么退化向量？",
+     "mastered_when": "能完整说明正交矩阵行列式的取值范围以及施密特正交化的适用前提与失效反例。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-2": {
+   "say": "特征值问题盯着一句话就行：$A\\alpha = \\lambda\\alpha$ 里 $\\alpha$ 必须是非零向量，说明 $A$ 沿着这个方向只拉伸不拐弯。算完特征值别急着往下走，拿主对角线之和（迹）对一遍特征值和，再拿行列式对一遍特征值积，错位立刻现形。碰上多项式 $f(A)$、逆矩阵 $A^{-1}$ 或伴随矩阵 $A^*$，千万别去硬乘原矩阵，直接把特征值逐个塞进对应规则里算——但记住两点：常数项 $cE$ 要加到每个特征值头上，$A^*$ 对应的规则是 $|A|/\\lambda$ 而不是 $1/\\lambda$。",
+   "misconceptions": [
+    {
+     "wrong_idea": "展开特征行列式 $|\\lambda E - A|$ 时忽略非对角元素或符号出错，未用迹与行列式双校验特征值",
+     "detect": "对一般非三角矩阵直接把主对角元当成特征值，或算二阶特征行列式时把减副对角乘积错写成加号。",
+     "ask": "对于不是三角阵的方阵，直接读取主对角元得到的乘积真的等于原矩阵行列式吗？展开 $|\\lambda E - A|$ 时副对角两项前面是什么符号？",
+     "mastered_when": "能规范展开特征行列式并用迹等于特征值和、行列式等于特征值积完成双重核对。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "把零向量当成特征向量，或误以为属于不同特征值的特征向量之和仍是特征向量",
+     "detect": "概念判断中认可零向量可作特征向量，或认为不同特征值的特征向量线性组合后仍是特征向量。",
+     "ask": "把 $A$ 分别作用到对应不同特征值 $\\lambda_1 \\neq \\lambda_2$ 的两向量之和 $\\alpha_1 + \\alpha_2$ 上，结果能写成同一个常数乘以 $\\alpha_1 + \\alpha_2$ 吗？",
+     "mastered_when": "严格遵守特征向量非零的要求，并能区分同一特征值子空间封闭与不同特征值向量线性无关的差异。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "detect": "算 $f(A)$ 特征值时漏加常数项 $c_0$ 或只在总迹里加一次 $c_0$，或把可逆阵 $A^*$ 的特征值错写成 $1/\\lambda$ 而漏乘 $|A|$。",
+     "ask": "由 $A^* = |A| A^{-1}$ 出发，当 $A$ 可逆且 $A\\alpha = \\lambda\\alpha$ 时，$A^*\\alpha$ 等于多少倍的 $\\alpha$？$c_0 E$ 作用在每个特征向量上都会贡献多少？",
+     "mastered_when": "能准确映射矩阵多项式、逆矩阵与伴随矩阵的特征值，并在可逆前提下完成迹与行列式综合运算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆由 $|\\lambda E - A|$ 展开所得多项式表达式与令其等于零所得等式的专门名称",
+     "detect": "题目询问不含等号的展开多项式名称时，误填为“特征方程”。",
+     "ask": "带“$= 0$”构成等式时才称为方程；如果不加等号零、只看 $|\\lambda E - A|$ 展开得到的关于 $\\lambda$ 的 $n$ 次表达式，它在定义栏里叫什么？",
+     "mastered_when": "能清晰区分不含等号的展开表达式名称与带等号零的方程名称，不再混用。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-5-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-3": {
+   "say": "相似矩阵就像同一个线性变换在不同坐标系下的长相，所以行列式、迹、秩、特征多项式全部保持不变。但考试最爱挖的坑恰恰在反方向：这些不变量全一样，两个矩阵也未必相似！想判断方阵能不能对角化，碰到重特征值一定要动笔算 $n - r(\\lambda E - A)$，看看几何重数够不够顶上该特征值在特征多项式中的重根次数；反过来有重根也别一棒子打死，只要几何重数够数照样能对角化。用对角化算高次幂 $A^m = P\\Lambda^m P^{-1}$ 时，左右顺序和列向量顺序两头都得锁死。",
+   "misconceptions": [
+    {
+     "wrong_idea": "误以为特征值、迹与行列式都相同的两个方阵必然相似，忽略重特征值对应的几何重数检查",
+     "detect": "仅凭特征多项式相同就断定相似或可对角化，忽略检查重特征值的几何重数。",
+     "ask": "若两个矩阵拥有相同的重特征值 $\\lambda$，但 $r(\\lambda E - A)$ 与 $r(\\lambda E - B)$ 不相等，它们还能通过可逆变换彼此相似吗？",
+     "mastered_when": "面对重特征值时能主动计算几何重数 $n - r(\\lambda E - A)$ 并与特征多项式中的重根次数比对，不把必要不变量当成充分条件。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "把“存在重特征值”等同于“不可对角化”，或误以为非对角位置必须全为零才能对角化",
+     "detect": "见到重特征值就判不可对角化，或在含参相似题里主观猜测非对角参数必须取 0。",
+     "ask": "单位矩阵或数量矩阵全都是重特征值，它们不能对角化吗？决定含参矩阵能否对角化的真正方程是什么？",
+     "mastered_when": "能清晰区分“互异特征值仅充分非必要”与“满几何重数充要条件”，并通过降秩条件准确解出可对角化参数。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
+     "detect": "由 $P^{-1}AP = \\Lambda$ 还原高次幂时错算成 $P^{-1}\\Lambda^m P$，或调换了 $\\Lambda$ 对角元顺序却未同步调换 $P$ 的列顺序。",
+     "ask": "从 $P^{-1}AP = \\Lambda$ 出发，要在左边消掉 $P^{-1}$、右边消掉 $P$，左右两侧应分别乘以哪一个矩阵？",
+     "mastered_when": "能始终保持 $A^m = P\\Lambda^m P^{-1}$ 的乘法顺序并严格对齐特征向量与特征值次序。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "按重特征值降秩条件列比例方程时把行间对应分量比值写反，或误用原矩阵局部行成比例代替 $(\\lambda E - A)$ 降秩",
+     "detect": "已转向检验 $r(\\lambda E - A)$，却把两非零行对应列比值写反，或未先构造 $\\lambda E - A$ 就直接拿原矩阵局部元素令成比例。",
+     "ask": "把你求出的参数代回矩阵 $\\lambda E - A$，逐列检查两个非零行的对应分量比值是否完全相等，矩阵的秩真的降到目标值了吗？",
+     "mastered_when": "能先完整写出 $\\lambda E - A$，再按对应列成比例列出降秩方程，并把解出的参数代回检验秩是否达标。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆矩阵整体的秩与特征值在特征多项式中的重根次数术语",
+     "detect": "概念填空询问与几何重数相对的“特征多项式重根次数”名称时，误填“矩阵的秩”等非对应术语。",
+     "ask": "几何重数统计的是特征子空间的维数；与它成对、衡量特征值在特征多项式中作为重根出现次数的专门术语叫什么？",
+     "mastered_when": "能准确区分矩阵的秩、几何重数以及特征多项式中重根次数对应的专门名称。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-5-2"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-4": {
+   "say": "一看到“实对称矩阵”，先松一口气：特征值一定是实数、不同特征值的特征向量天生垂直、并且百分百能找到正交矩阵对角化。真正容易丢分的地方只有两处：第一，拿到非零特征向量后别忘了单位化，碰到重特征值子空间里的两个无关特征向量还要先做施密特正交化再单位化；第二，这些优待只发给实对称矩阵，非对称方阵就算能对角化，特征向量也未必垂直。另外，利用不同特征值向量正交与按单位特征向量外积之和重构矩阵的展开式 $A = \\sum \\lambda_i q_i q_i^T$，能省掉大量硬算。",
+   "misconceptions": [
+    {
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "detect": "直接把整数特征向量塞进 $Q$ 或代入 $\\lambda q q^T$ 而漏除以范数，或误以为重特征值的任意两个无关特征向量自动正交。",
+     "ask": "把未单位化的特征向量 $\\alpha$ 直接放进矩阵列或外积公式时，$\\alpha^T \\alpha$ 等于 1 还是等于范数的平方？",
+     "mastered_when": "构造正交矩阵与套用外积展开公式前均能完成重根子空间正交化与全部特征向量单位化。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "忘记实对称矩阵不同特征值的特征向量必正交，导致求未知分量或反求元素时列错关系式",
+     "detect": "已知实对称矩阵两个不同特征值的特征向量时，未利用内积为零反求参数，反而误按成比例列方程。",
+     "ask": "实对称矩阵属于两个不同特征值的特征向量，它们之间的内积必然等于多少？两个线性无关的向量能成比例吗？",
+     "mastered_when": "能主动运用实对称矩阵不同特征值特征向量正交的性质快速列方程并解出未知分量。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "把实对称矩阵的谱性质错误推广到一般非对称方阵，或忽略矩阵平移对特征值的影响",
+     "detect": "认为只要特征值全为实数就必可正交对角化，或在计算 $A = cE + \\dots$ 型实对称阵特征值时漏算平移常数 $c$。",
+     "ask": "上三角非对称阵 $\\begin{pmatrix}1 & 1 \\\\ 0 & 2\\end{pmatrix}$ 的特征值全是实数，它的两个特征向量内积为零吗？",
+     "mastered_when": "能严格界定实对称前提的适用边界，不把正交对角化性质越界套用于非对称方阵。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆实对称矩阵按单位特征向量外积展开形式的专门名称与一般合同分解",
+     "detect": "题目询问将 $A = Q\\Lambda Q^T$ 写成 $\\sum \\lambda_i q_i q_i^T$ 外积之和的专门名称时，误填“合同分解”等其他术语。",
+     "ask": "把 $A = Q\\Lambda Q^T$ 按特征值与单位特征向量外积逐项求和写开的形式，在定义栏第三条对应的专门名称是什么？",
+     "mastered_when": "能准确区分外积展开形式的专门名称与一般矩阵分解术语，不再混用。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-5-1",
+    "sec-5-3"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-5": {
+   "say": "二次型其实就是披着多项式外衣的实对称矩阵 $x^T A x$。动笔第一铁律：平方项系数直接放主对角线，交叉项系数必须一人一半填到上下对称位置，绝不能整块抄进去。化标准形有两条路：配方法省事，遇到纯交叉项就先用 $x_1 = y_1 + y_2, x_2 = y_1 - y_2$ 敲出平方项，但它只保标准形中正、负平方项各自的个数，系数不是特征值；想让标准形系数恰好等于特征值，必须走正交变换 $x = Qy$。不管走哪条路，线性替换矩阵都必须可逆，不然会把二次型的秩压塌。",
+   "misconceptions": [
+    {
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "detect": "把 $2a_{ij} x_i x_j$ 中的系数 $2a_{ij}$ 未除以 2 就直接填入 $a_{ij}$ 与 $a_{ji}$，导致行列式或特征值成倍出错。",
+     "ask": "展开 $x^T A x$ 时，对称位置上的 $a_{12} x_1 x_2$ 与 $a_{21} x_2 x_1$ 合并后会得到几倍的 $a_{12} x_1 x_2$？",
+     "mastered_when": "每次由多项式写二次型矩阵或由矩阵还原多项式时，均能准确处理交叉项系数的折半与加倍。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "配方法展开平方时漏扣产生的交叉项或平方余项，或误用不可逆线性替换",
+     "detect": "对含 $x_1$ 的项配成完全平方后，漏掉后面变量间新产生的交叉项或平方项抵消，导致后续平方项系数出错。",
+     "ask": "把你写出的完全平方项重新展开一遍，多出来的 $x_2^2$、$x_3^2$ 和 $x_2 x_3$ 项都从原式里准确减掉了吗？",
+     "mastered_when": "能逐项核对配方余项并确保每步坐标替换矩阵可逆，独立完成含平方项与纯交叉项二次型的标准化。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
+     "detect": "认为合同变换保持特征值不变，或把二次型的秩直接等同于正平方项个数。",
+     "ask": "一般可逆线性替换产生的是 $C^T A C$ 还是 $C^{-1} A C$？当 $C$ 不是正交矩阵时，标准形系数还能保证等于特征值吗？",
+     "mastered_when": "能清楚区分合同不变量（秩与正负平方项个数）和相似不变量（特征值），按题设准确选用配方法或正交变换法。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-5-4"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-6": {
+   "say": "正定二次型在几何上就像开口向上的碗底，除了原点之外处处严格大于零。判别实对称矩阵正定记住两套最顺手的充要条件：给具体矩阵或含参二次型，就从左上角 1 阶算到 $n$ 阶，把全部左上角逐阶主子式 $\\Delta_k$ 都列成大于零的不等式再取交集；给特征值或平移形式 $kA + cE$，就直接盯紧最小特征值必须大于零。最要命的陷阱是拿必要条件当充分条件——主对角元全正不够，总行列式大于零也不够，甚至只看 1 阶和 3 阶漏掉 2 阶都会翻车。",
+   "misconceptions": [
+    {
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "detect": "看到主对角元全正或 $|A| > 0$ 就判正定，或算高阶左上角子行列式时漏算非对角交叉项只乘主对角元。",
+     "ask": "对角矩阵 $\\mathrm{diag}(-1,-1)$ 的行列式大于零，它满足正定条件吗？计算非对角阵的行列式能只乘主对角元素吗？",
+     "mastered_when": "能区分正定的必要条件与充要条件，并完整计算包含交叉项的全部左上角逐阶子行列式。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "detect": "从二次型写矩阵时未把交叉项除以 2，或求 $\\Delta_2$ 时错取了右下角 2 阶子式而非左上角前两行两列。",
+     "ask": "子行列式 $\\Delta_2$ 固定截取矩阵的哪两行和哪两列？由二次型多项式写对称矩阵时交叉项系数该怎么放？",
+     "mastered_when": "能准确构造对称二次型矩阵并从左上角逐阶提取 $\\Delta_1, \\Delta_2, \\dots, \\Delta_n$ 完成正定判别。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "求正定参数范围时只解其中一阶 $\\Delta_k > 0$ 而漏取全部约束交集，或计算矩阵平移正定阈值时遗漏数乘系数",
+     "detect": "只解 $\\Delta_2 > 0$ 漏解 $\\Delta_3 > 0$，或在判断 $cA + kE$ 正定时漏乘 $A$ 前面的系数 $c$。",
+     "ask": "赫尔维茨判别法要求几阶左上角子行列式同时大于零？对 $cA + kE$ 而言，它的每个特征值与 $A$ 的特征值是什么关系？",
+     "mastered_when": "能列出全部 $\\Delta_k > 0$ 不等式并求交集，也能利用全部特征值大于零准确求解平移矩阵正定阈值。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆矩阵左上角逐阶截取子行列式 $\\Delta_k$ 的专门名称与单个主对角元素",
+     "detect": "概念填空询问矩阵左上角前 $k$ 行前 $k$ 列构成的 $k$ 阶子行列式名称时，误填“主对角元素”。",
+     "ask": "主对角元素只是单个对角位置上的数，而从左上角逐阶截取出的 $k$ 阶子行列式 $\\Delta_k$ 在定义栏里叫什么名称？",
+     "mastered_when": "能准确说出左上角逐阶截取子行列式 $\\Delta_k$ 的专门术语，不再与主对角元素混淆。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-5-5"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "sec-5-1-m0",
+   "section": "sec-5-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知线性无关向量 $\\alpha_1 = (1, 1, 1)^T$，$\\alpha_2 = (3, 0, 3)^T$。按施密特正交化过程取 $\\beta_1 = \\alpha_1$，$\\beta_2 = \\alpha_2 - k\\beta_1$，依次求：(1) 投影系数 $k$；(2) 正交向量 $\\beta_2$ 的范数平方 $\\|\\beta_2\\|^2$。",
+   "options": null,
+   "params": {
+    "dot12": 6,
+    "dot11": 3
+   },
+   "answers": [
+    "2",
+    "6"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：计算内积 $[\\alpha_2, \\beta_1] = 3 + 0 + 3 = 6$，$[\\beta_1, \\beta_1] = 1 + 1 + 1 = 3$，得 $k = 6 / 3 = 2$。",
+     "why": "施密特投影系数等于 $[\\alpha_2, \\beta_1] / [\\beta_1, \\beta_1]$，分母为范数平方。"
+    },
+    {
+     "step": "写出正交向量：$\\beta_2 = (3, 0, 3)^T - 2(1, 1, 1)^T = (1, -2, 1)^T$。",
+     "why": "验算内积 $[\\beta_1, \\beta_2] = 1 - 2 + 1 = 0$，满足正交条件。"
+    },
+    {
+     "step": "求第 (2) 空：$\\|\\beta_2\\|^2 = 1^2 + (-2)^2 + 1^2 = 6$。",
+     "why": "向量范数平方等于各分量平方和（依据讲义 sec-5-1-def、sec-5-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1/2",
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "why": "将你算出的投影系数代入 $\\beta_2 = \\alpha_2 - k\\beta_1$ 后，与 $\\beta_1$ 做内积并不为零；请回到正交条件 $[\\alpha_2 - k\\beta_1, \\beta_1] = 0$，重新核对两个内积及比值顺序后再计算。",
+     "slot": 1
+    },
+    {
+     "value": "18",
+     "wrong_idea": "求正交化向量范数时遗漏扣除沿前序方向的投影分量，直接拿原向量求长",
+     "why": "所填数值与扣除投影后的新向量 $\\beta_2$ 不符；请先写出 $\\beta_2 = \\alpha_2 - k\\beta_1$ 的各分量并验证 $[\\beta_1, \\beta_2] = 0$，再求范数平方。",
+     "slot": 2
+    },
+    {
+     "value": "51/4",
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "why": "第 (2) 空所用投影系数有误，请先修正第 (1) 空并确认 $[\\beta_1, \\beta_2] = 0$ 后再重新计算范数平方。",
+     "slot": 2
+    }
+   ],
+   "hint": "先算两个内积求投影系数，再算出扣除投影后的新向量分量并求各分量平方和。",
+   "source_quote": "[sec-5-1-f1] 每一步从新向量中减去它在前序正交基方向上的投影，分母为内积（范数平方而非范数开方）。",
+   "verify": [
+    "Fraction(6, 3)",
+    "(3 - 2*1)**2 + (0 - 2*1)**2 + (3 - 2*1)**2"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知四维线性无关向量 $\\alpha_1 = (1, -1, 1, 1)^T$，$\\alpha_2 = (3, 1, 1, 3)^T$。按施密特正交化取 $\\beta_1 = \\alpha_1$，$\\beta_2 = \\alpha_2 - k\\beta_1$，依次求：(1) 投影系数 $k$（化为最简分数）；(2) $\\|\\beta_2\\|^2$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "3/2",
+    "11"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：$[\\alpha_2, \\beta_1] = 3 - 1 + 1 + 3 = 6$，$[\\beta_1, \\beta_1] = 1 + 1 + 1 + 1 = 4$，故 $k = 6/4 = 3/2$。",
+     "why": "按施密特公式取分子 $[\\alpha_2, \\beta_1]$、分母 $[\\beta_1, \\beta_1]$ 并约分。"
+    },
+    {
+     "step": "算正交向量：$\\beta_2 = (3, 1, 1, 3)^T - \\frac{3}{2}(1, -1, 1, 1)^T = (3/2, 5/2, -1/2, 3/2)^T$。",
+     "why": "逐分量减去投影后可检验内积 $(3 - 5 - 1 + 3)/2 = 0$。"
+    },
+    {
+     "step": "求第 (2) 空：$\\|\\beta_2\\|^2 = (9 + 25 + 1 + 9) / 4 = 44 / 4 = 11$。",
+     "why": "将四个分量平方相加即可化为整数（依据讲义 sec-5-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2/3",
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "why": "按所填系数构造 $\\beta_2 = \\alpha_2 - k\\beta_1$ 并与 $\\beta_1$ 做内积检验，结果不为零；请重新分别计算两个四维内积并核对投影系数的定义式。",
+     "slot": 1
+    },
+    {
+     "value": "20",
+     "wrong_idea": "求正交化向量范数时遗漏扣除沿前序方向的投影分量，直接拿原向量求长",
+     "why": "所填数值与正交化后新向量 $\\beta_2$ 的长度平方不符；请先完整算出 $\\beta_2$ 的四个分量并检验正交，再求平方和。",
+     "slot": 2
+    }
+   ],
+   "hint": "沿用母题步骤：先算四维内积求最简分数投影系数，再扣除投影求各分量平方和。",
+   "source_quote": "[sec-5-1-f1]",
+   "verify": [
+    "Fraction(3*1 + 1*(-1) + 1*1 + 3*1, 1**2 + (-1)**2 + 1**2 + 1**2)",
+    "(3 - Fraction(3, 2)*1)**2 + (1 - Fraction(3, 2)*(-1))**2 + (1 - Fraction(3, 2)*1)**2 + (3 - Fraction(3, 2)*1)**2"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v2",
+   "section": "sec-5-1",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知向量 $\\alpha_1 = (1, 2, 2)^T$，$\\alpha_2 = (t, 1, 2)^T$。对它们做施密特正交化 $\\beta_2 = \\alpha_2 - k\\alpha_1$ 时，测得投影系数 $k = 2$，反求参数 $t$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "12"
+   ],
+   "solution": [
+    {
+     "step": "计算内积 $[\\alpha_1, \\alpha_1] = 1^2 + 2^2 + 2^2 = 9$，$[\\alpha_2, \\alpha_1] = t + 2 + 4 = t + 6$。",
+     "why": "分母是范数平方 9 而不是范数开方 3。"
+    },
+    {
+     "step": "由投影系数公式列方程 $(t + 6) / 9 = 2$，解得 $t = 12$。",
+     "why": "移项解一元一次方程即得参数 $t$（依据讲义 sec-5-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0",
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "why": "列方程时把分母错写成了范数开方而不是范数平方，请核对投影系数分母后再解方程。"
+    },
+    {
+     "value": "-3/2",
+     "wrong_idea": "施密特正交化计算投影系数时把分母写成范数开方或把分子分母颠倒",
+     "why": "列方程时把投影系数的分子与分母颠倒了，请按正确的内积比值重新列出关于参数的方程。"
+    }
+   ],
+   "hint": "先算出 $\\alpha_1$ 与自身的内积，再代入投影系数等式解一元一次方程。",
+   "source_quote": "[sec-5-1-f1]",
+   "verify": [
+    "2*(1**2 + 2**2 + 2**2) - (1*2 + 2*2)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v3",
+   "section": "sec-5-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知二阶方阵 $A = \\begin{pmatrix} 2 & -1 \\\\ 1 & 2 \\end{pmatrix}$ 各列两两正交，令 $Q = \\frac{1}{\\sqrt{5}} A$ 为正交矩阵；另给定向量 $x = (2, -1)^T$，$y = (3, 4)^T$。依次求：(1) 行列式 $|A^T A|$；(2) 内积 $[Qx, Qy]$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "25",
+    "2"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：$A$ 两列正交且每列范数平方均为 $2^2 + 1^2 = 5$，故 $A^T A = 5E$，从而 $|A^T A| = 5^2 = 25$。",
+     "why": "$A$ 未单位化，不是正交矩阵，2 阶数乘单位阵的行列式需取 2 次方。"
+    },
+    {
+     "step": "求第 (2) 空：因 $Q$ 是正交矩阵保持内积不变，故 $[Qx, Qy] = [x, y] = 2 \\times 3 + (-1) \\times 4 = 2$。",
+     "why": "正交矩阵满足 $Q^T Q = E$，直接用原向量内积计算即可（依据讲义 sec-5-1-def、sec-5-1-table）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1",
+     "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
+     "why": "把仅列正交但未单位化的矩阵误当成了正交矩阵，从而直接认为 $A^T A$ 是单位矩阵；请先算每列长度平方再求行列式。",
+     "slot": 1
+    },
+    {
+     "value": "10",
+     "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
+     "why": "第 (2) 空的结果与正交变换保持内积不变的性质不符；请分清参与变换的是单位化后的正交矩阵 $Q$ 还是原矩阵 $A$，再重新计算 $[Qx, Qy]$。",
+     "slot": 2
+    }
+   ],
+   "hint": "第 (1) 空先算出 $A^T A$ 是几倍单位阵再取二阶行列式；第 (2) 空直接套用正交变换保内积性质。",
+   "source_quote": "[sec-5-1-def]",
+   "verify": [
+    "(2**2 + 1**2)**2",
+    "2*3 + (-1)*4"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-c1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "下列关于实正交矩阵与施密特正交化的说法中，正确的是哪一项？",
+   "options": [
+    "只要方阵各列向量两两正交，就一定是正交矩阵",
+    "正交矩阵的逆矩阵等于其转置矩阵，且行列式只能为 1 或 -1",
+    "正交矩阵的行列式恒等于 1",
+    "任意两个线性相关的非零向量经施密特正交化后总能得到两个长度为 1 且互相垂直的向量"
+   ],
+   "params": {},
+   "answers": [
+    "正交矩阵的逆矩阵等于其转置矩阵，且行列式只能为 1 或 -1"
+   ],
+   "solution": [
+    {
+     "step": "由正交矩阵定义 $Q^T Q = E$ 直接推出 $Q^{-1} = Q^T$，两边取行列式得 $|Q|^2 = 1$，故 $|Q| = \\pm 1$。",
+     "why": "列向量既要两两正交又必须均为单位向量，且施密特正交化要求原向量组线性无关（依据讲义 sec-5-1-def、sec-5-1-table）。"
+    },
+    {
+     "step": "其余三项分别遗漏了单位化条件、反射阵负行列式情形与线性无关前提，故正确选项为第二项。",
+     "why": "逐条对照边界条件与典型反例即可排除干扰项。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
+     "why": "仅列向量两两垂直还缺少长度约束，例如把单位矩阵整体放大两倍后列仍垂直但不再满足定义，请核对正交矩阵对列向量长度与垂直性的完整要求。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "把正交矩阵的行列式误判为只能等于 1，或对线性相关向量组盲目套用施密特正交化",
+     "why": "平方等于一的实数并不只有一个，请回看表格中的反射阵反例重新判断。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "把正交矩阵的行列式误判为只能等于 1，或对线性相关向量组盲目套用施密特正交化",
+     "why": "若两个向量共线相关，扣除投影后会退化为零向量而无法单位化，请核对施密特正交化的适用前提。"
+    }
+   ],
+   "hint": "从定义式两边同时取行列式，并检查每一项是否遗漏了单位化或线性无关前提。",
+   "source_quote": "[sec-5-1-table]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-c2",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "两两内积为零且每个向量长度均为 1 的实向量组称为____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "标准正交向量组",
+    "标准正交组",
+    "规范正交向量组",
+    "规范正交组",
+    "单位正交向量组"
+   ],
+   "solution": [
+    {
+     "step": "既两两正交又逐个单位化的向量组称为标准正交向量组。",
+     "why": "施密特过程分两步先正交化再单位化，最终目标正是得到该类向量组（依据讲义 sec-5-1-def）。"
+    },
+    {
+     "step": "由 $n$ 个 $n$ 维此类向量排成列所构成的方阵即为正交矩阵。",
+     "why": "两两内积为零且自内积为 1 直接等价于 $Q^T Q = E$。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "正交向量组",
+     "wrong_idea": "正交化只做减投影却忘记把各向量单位化，或误以为列向量两两正交的方阵就是正交矩阵",
+     "why": "所填名称仅体现了两两内积为零的条件，尚未覆盖每个向量长度均为 1 的要求，请回看第 5.1 节定义栏核对完整术语。"
+    }
+   ],
+   "hint": "回看第 5.1 节定义栏中同时满足“两两正交”与“每个向量长度为 1”的向量组全称。",
+   "source_quote": "[sec-5-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-m0",
+   "section": "sec-5-2",
+   "level": 0,
+   "kind": "multi",
+   "stem": "求二阶方阵 $A = \\begin{pmatrix} 5 & 4 \\\\ 2 & 3 \\end{pmatrix}$ 的两个特征值，按从小到大顺序依次填写：(1) 较小特征值 $\\lambda_1$；(2) 较大特征值 $\\lambda_2$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "1",
+    "7"
+   ],
+   "solution": [
+    {
+     "step": "列特征方程：$|\\lambda E - A| = (\\lambda - 5)(\\lambda - 3) - 4 \\times 2 = \\lambda^2 - 8\\lambda + 7 = 0$。",
+     "why": "二阶特征行列式展开须减去副对角两元素之积。"
+    },
+    {
+     "step": "因式分解得 $(\\lambda - 1)(\\lambda - 7) = 0$，故 $\\lambda_1 = 1, \\lambda_2 = 7$。",
+     "why": "用迹 $1 + 7 = 8 = 5 + 3$ 与行列式 $1 \\times 7 = 7 = 15 - 8$ 双校验无误（依据讲义 sec-5-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "3",
+     "wrong_idea": "展开特征行列式 $|\\lambda E - A|$ 时忽略非对角元素或符号出错，未用迹与行列式双校验特征值",
+     "why": "直接把非三角矩阵的主对角元素当成了特征值，漏掉了非对角元素乘积；请完整展开二阶特征行列式再因式分解。",
+     "slot": 1
+    },
+    {
+     "value": "5",
+     "wrong_idea": "展开特征行列式 $|\\lambda E - A|$ 时忽略非对角元素或符号出错，未用迹与行列式双校验特征值",
+     "why": "忽略了非对角元素对展开式常数项的贡献，请用行列式等于特征值之积做一下校验。",
+     "slot": 2
+    }
+   ],
+   "hint": "写出 $|\\lambda E - A| = 0$ 并减去副对角乘积，解出后用迹与行列式校验。",
+   "source_quote": "[sec-5-2-f1]",
+   "verify": [
+    "Fraction(8 - 6, 2)",
+    "Fraction(8 + 6, 2)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-v1",
+   "section": "sec-5-2",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知 3 阶方阵 $A$ 的三个特征值分别为 $1, 2, -3$，令矩阵多项式 $B = A^2 - 2A + 3E$。依次求：(1) $\\mathrm{tr}(B)$；(2) 行列式 $|B|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "23",
+    "108"
+   ],
+   "solution": [
+    {
+     "step": "逐个映射特征值 $f(\\lambda) = \\lambda^2 - 2\\lambda + 3$：分别得 $1 - 2 + 3 = 2$，$4 - 4 + 3 = 3$，$9 + 6 + 3 = 18$。",
+     "why": "常数项 $3E$ 对每个特征值均贡献 $+3$。"
+    },
+    {
+     "step": "求第 (1) 空：$\\mathrm{tr}(B) = 2 + 3 + 18 = 23$。",
+     "why": "矩阵的迹等于其全部特征值之和。"
+    },
+    {
+     "step": "求第 (2) 空：$|B| = 2 \\times 3 \\times 18 = 108$。",
+     "why": "矩阵的行列式等于其全部特征值之积（依据讲义 sec-5-2-table、sec-5-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "14",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "第 (1) 空结果与矩阵多项式 $B = A^2 - 2A + 3E$ 的完整特征值之和不符；请先逐个写出 $A$ 的三个特征值经多项式映射后的对应值，留意常数项 $3E$ 的作用后再重新求和。",
+     "slot": 1
+    },
+    {
+     "value": "17",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "第 (1) 空对常数项 $3E$ 在 3 阶矩阵迹中的贡献处理有误；请分别计算 $B$ 的全部三个特征值再相加核对。",
+     "slot": 1
+    },
+    {
+     "value": "0",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "漏算常数项 $3E$ 会导致中间某个特征值退化为零，请补全多项式常数项后重算全部特征值乘积。",
+     "slot": 2
+    }
+   ],
+   "hint": "先把 $1, 2, -3$ 逐个代入多项式 $\\lambda^2 - 2\\lambda + 3$，再分别求和与连乘。",
+   "source_quote": "[sec-5-2-table]",
+   "verify": [
+    "(1**2 - 2*1 + 3) + (2**2 - 2*2 + 3) + ((-3)**2 - 2*(-3) + 3)",
+    "(1**2 - 2*1 + 3) * (2**2 - 2*2 + 3) * ((-3)**2 - 2*(-3) + 3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-v2",
+   "section": "sec-5-2",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三阶方阵 $A = \\begin{pmatrix} 1 & 2 & 0 \\\\ 0 & a & 3 \\\\ 0 & 2 & 4 \\end{pmatrix}$ 有一个特征值为 $\\lambda = 7$，反求参数 $a$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5"
+   ],
+   "solution": [
+    {
+     "step": "将 $\\lambda = 7$ 代入特征方程 $|7E - A| = 0$，按第 1 列展开得 $(7 - 1)\\begin{vmatrix} 7 - a & -3 \\\\ -2 & 3 \\end{vmatrix} = 0$。",
+     "why": "第 1 列仅首位非零，展开后直接降为右下角二阶行列式。"
+    },
+    {
+     "step": "展开右下角二阶行列式得 $3(7 - a) - (-3)(-2) = 21 - 3a - 6 = 15 - 3a = 0$，解得 $a = 5$。",
+     "why": "因首因子 $6 \\neq 0$，令二阶行列式为零即唯一确定 $a$（依据讲义 sec-5-2-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "7",
+     "wrong_idea": "展开特征行列式 $|\\lambda E - A|$ 时忽略非对角元素或符号出错，未用迹与行列式双校验特征值",
+     "why": "直接令主对角元等于特征值而忽略了右下块里的非对角元素，请完整展开右下角二阶行列式。"
+    },
+    {
+     "value": "9",
+     "wrong_idea": "展开特征行列式 $|\\lambda E - A|$ 时忽略非对角元素或符号出错，未用迹与行列式双校验特征值",
+     "why": "展开二阶行列式时把减去副对角乘积错算成了相加，请核对两负号相乘后再相减的符号。"
+    }
+   ],
+   "hint": "令 $|7E - A| = 0$ 并沿第 1 列展开，小心右下角二阶行列式里副对角两负数的乘积符号。",
+   "source_quote": "[sec-5-2-def]",
+   "verify": [
+    "Fraction(3*7 - (-3)*(-2), 3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-v3",
+   "section": "sec-5-2",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知 3 阶可逆方阵 $A$ 的三个特征值为 $1, 2, 3$，$A^*$ 为其伴随矩阵。依次求：(1) $\\mathrm{tr}(A^*)$；(2) 行列式 $|A^* + A|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "11",
+    "175"
+   ],
+   "solution": [
+    {
+     "step": "先算 $|A| = 1 \\times 2 \\times 3 = 6$，由 $A^* = |A|A^{-1}$ 得 $A^*$ 的特征值为 $6/1 = 6, 6/2 = 3, 6/3 = 2$。",
+     "why": "可逆阵伴随矩阵的特征值等于 $|A|/\\lambda$，而非 $1/\\lambda$。"
+    },
+    {
+     "step": "求第 (1) 空：$\\mathrm{tr}(A^*) = 6 + 3 + 2 = 11$。",
+     "why": "伴随矩阵的迹等于其全部特征值之和。"
+    },
+    {
+     "step": "求第 (2) 空：$A^* + A$ 对应特征值为 $6+1=7, 3+2=5, 2+3=5$，故 $|A^* + A| = 7 \\times 5 \\times 5 = 175$。",
+     "why": "$A^*$ 与 $A$ 共享同一组特征向量，对应特征值可直接相加再连乘（依据讲义 sec-5-2-table、sec-5-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "11/6",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "第 (1) 空算出的不是伴随矩阵 $A^*$ 的迹；请回到 $A^*$ 与 $A^{-1}$ 之间的矩阵恒等式，重新逐个求出 $A^*$ 的三个特征值后再求和。",
+     "slot": 1
+    },
+    {
+     "value": "50/3",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "第 (2) 空所用伴随矩阵特征值有误，请先回到 $A^*$ 与 $A^{-1}$ 的关系式重求 $A^*$ 的三个特征值，再与原特征值逐一相加后求乘积。",
+     "slot": 2
+    }
+   ],
+   "hint": "先由特征值乘积算出 $|A|$，再用 $|A|/\\lambda$ 逐个写出 $A^*$ 的特征值。",
+   "source_quote": "[sec-5-2-f1]",
+   "verify": [
+    "Fraction(6, 1) + Fraction(6, 2) + Fraction(6, 3)",
+    "(Fraction(6, 1) + 1) * (Fraction(6, 2) + 2) * (Fraction(6, 3) + 3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-c1",
+   "section": "sec-5-2",
+   "level": 1,
+   "kind": "single",
+   "stem": "下列关于方阵特征值与特征向量的命题中，必然成立的是哪一项？",
+   "options": [
+    "零向量是任意方阵对应于任意特征值的特征向量",
+    "属于同一方阵两个不同特征值的特征向量之和仍是特征向量",
+    "即使方阵存在特征值 0，其逆矩阵的特征值仍可用倒数公式写出",
+    "属于同一方阵互不相同特征值的特征向量必然线性无关"
+   ],
+   "params": {},
+   "answers": [
+    "属于同一方阵互不相同特征值的特征向量必然线性无关"
+   ],
+   "solution": [
+    {
+     "step": "特征向量按定义必须为非零向量，且属于互不相同特征值的特征向量必然线性无关。",
+     "why": "不同特征值对应的特征向量相加后伸缩倍率不一致，不能合并成单一特征向量。"
+    },
+    {
+     "step": "当矩阵含有零特征值时其行列式为零而不可逆，不存在逆矩阵，故第四项正确。",
+     "why": "逐项对照定义与可逆前提即可完成判定（依据讲义 sec-5-2-def、sec-5-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "把零向量当成特征向量，或误以为属于不同特征值的特征向量之和仍是特征向量",
+     "why": "零向量会使定义等式对所有标量恒成立而无法确定方向，因此定义明确排除了零向量，请重新核对定义条件。"
+    },
+    {
+     "value": "B",
+     "wrong_idea": "把零向量当成特征向量，或误以为属于不同特征值的特征向量之和仍是特征向量",
+     "why": "两个方向被拉伸了不同倍数，合向量不再与原方向共线，请回看讲义中的二阶对角阵反例。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "求矩阵多项式、逆矩阵或伴随矩阵的特征值时误套对应规则（如漏算常数项 kE 或把伴随矩阵特征值误当成 1/λ）",
+     "why": "存在零特征值意味着方阵行列式为零而不可逆，倒数映射失去适用前提，请检查各选项中必然成立的性质。"
+    }
+   ],
+   "hint": "检查各选项是否触犯特征向量非零、不同特征值不封闭或方阵可逆这三条红线。",
+   "source_quote": "[sec-5-2-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-2-c2",
+   "section": "sec-5-2",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "求方阵 $A$ 的特征值时，由行列式 $|\\lambda E - A|$ 展开得到的关于 $\\lambda$ 的 $n$ 次多项式称为矩阵 $A$ 的____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "特征多项式"
+   ],
+   "solution": [
+    {
+     "step": "行列式 $|\\lambda E - A|$ 展开后的多项式称为矩阵 $A$ 的特征多项式。",
+     "why": "令其等于零构成等式后才称为特征方程（依据讲义 sec-5-2-def）。"
+    },
+    {
+     "step": "相似矩阵拥有完全相同的该多项式。",
+     "why": "它是判断矩阵相似的重要必要不变量。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "特征方程",
+     "wrong_idea": "混淆由 $|\\lambda E - A|$ 展开所得多项式表达式与令其等于零所得等式的专门名称",
+     "why": "加上等于零成为等式才叫方程，题干问的是不含等号的表达式本身，请回看第 5.2 节定义栏。"
+    }
+   ],
+   "hint": "注意题干问的是“关于 $\\lambda$ 的 $n$ 次多项式”，不是带等号的方程。",
+   "source_quote": "[sec-5-2-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-m0",
+   "section": "sec-5-3",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知二阶方阵 $A = \\begin{pmatrix} -1 & 2 \\\\ -4 & 5 \\end{pmatrix}$ 满足 $P^{-1}AP = \\Lambda = \\mathrm{diag}(1, 3)$，其中过渡矩阵 $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$。利用相似对角化计算 $A^3$，依次填写：(1) 第 1 行第 1 列元素 $(A^3)_{11}$；(2) 第 1 行第 2 列元素 $(A^3)_{12}$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-25",
+    "26"
+   ],
+   "solution": [
+    {
+     "step": "先求逆矩阵：$|P| = 1\\times 2 - 1\\times 1 = 1$，故 $P^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$。",
+     "why": "二阶方阵行列式为 1，主对角互换、副对角变号即得逆矩阵。"
+    },
+    {
+     "step": "按 $A^3 = P\\Lambda^3 P^{-1}$ 计算：$P\\Lambda^3 = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & 27 \\end{pmatrix} = \\begin{pmatrix} 1 & 27 \\\\ 1 & 54 \\end{pmatrix}$。",
+     "why": "保持 $P$ 在左、$P^{-1}$ 在右，且特征值顺序与 $P$ 列顺序严格一致。"
+    },
+    {
+     "step": "右乘 $P^{-1}$ 得第一行：$(A^3)_{11} = 1\\times 2 + 27\\times(-1) = -25$，$(A^3)_{12} = 1\\times(-1) + 27\\times 1 = 26$。",
+     "why": "顺便验算 $(A^3)_{22} = 53$，迹 $-25 + 53 = 28 = 1^3 + 3^3$ 无误（依据讲义 sec-5-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "53",
+     "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
+     "why": "把对角矩阵里的两个特征值顺序写反了，导致与过渡矩阵各列错位，请核对两列分别对应哪个特征值。",
+     "slot": 1
+    },
+    {
+     "value": "-52",
+     "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
+     "why": "把 $P$ 与 $P^{-1}$ 的左右位置写反成了 $P^{-1}\\Lambda^3 P$，请从 $P^{-1}AP = \\Lambda$ 正确反解出 $A$ 后再乘方。",
+     "slot": 2
+    }
+   ],
+   "hint": "由 $P^{-1}AP = \\Lambda$ 先确认 $A^3 = P\\Lambda^3 P^{-1}$ 的左右顺序，再求 $P^{-1}$ 按行乘列。",
+   "source_quote": "[sec-5-3-f1]",
+   "verify": [
+    "1*2 + 27*(-1)",
+    "1*(-1) + 27*1"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-v1",
+   "section": "sec-5-3",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知二阶方阵 $A = \\begin{pmatrix} 4 & -2 \\\\ 1 & 1 \\end{pmatrix}$ 满足 $P^{-1}AP = \\mathrm{diag}(3, 2)$，其中 $P = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$。利用相似对角化计算 $A^3$，依次填写：(1) $(A^3)_{11}$；(2) $(A^3)_{12}$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "46",
+    "-38"
+   ],
+   "solution": [
+    {
+     "step": "算逆矩阵：$|P| = 2 - 1 = 1$，故 $P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$。",
+     "why": "套用二阶求逆公式快速写出 $P^{-1}$。"
+    },
+    {
+     "step": "先算 $P\\Lambda^3 = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}\\begin{pmatrix} 27 & 0 \\\\ 0 & 8 \\end{pmatrix} = \\begin{pmatrix} 54 & 8 \\\\ 27 & 8 \\end{pmatrix}$。",
+     "why": "第 1 列乘 $3^3 = 27$，第 2 列乘 $2^3 = 8$。"
+    },
+    {
+     "step": "右乘 $P^{-1}$ 得第一行：$(A^3)_{11} = 54\\times 1 + 8\\times(-1) = 46$，$(A^3)_{12} = 54\\times(-1) + 8\\times 2 = -38$。",
+     "why": "验算迹 $46 + (-11) = 35 = 27 + 8$，完全吻合（依据讲义 sec-5-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-11",
+     "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
+     "why": "把对角阵中的 3 与 2 对调导致列与特征值错位，请对齐两列特征向量与对应特征值后重算。",
+     "slot": 1
+    },
+    {
+     "value": "19",
+     "wrong_idea": "用 PΛP⁻¹ 算矩阵高次幂时把 P 与 P⁻¹ 左右写反，或未对齐特征向量列顺序与特征值顺序",
+     "why": "把 $P$ 与 $P^{-1}$ 左右乘反成了 $P^{-1}\\Lambda^3 P$，请恢复 $P$ 在左、$P^{-1}$ 在右的顺序重新计算。",
+     "slot": 2
+    }
+   ],
+   "hint": "沿用母题结构：先求 $P^{-1}$，再用 $P\\Lambda^3 P^{-1}$ 计算第一行两个元素。",
+   "source_quote": "[sec-5-3-f1]",
+   "verify": [
+    "54*1 + 8*(-1)",
+    "54*(-1) + 8*2"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-v2",
+   "section": "sec-5-3",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三阶方阵 $A = \\begin{pmatrix} 2 & 2 & a \\\\ 0 & 2 & 0 \\\\ 0 & 1 & 6 \\end{pmatrix}$ 可相似对角化，反求参数 $a$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "8"
+   ],
+   "solution": [
+    {
+     "step": "展开特征方程得 $|\\lambda E - A| = (\\lambda - 2)^2(\\lambda - 6) = 0$，二重特征值为 $\\lambda = 2$。",
+     "why": "第 1 列仅首位非零，立即读出全部特征值 $2, 2, 6$。"
+    },
+    {
+     "step": "列出 $2E - A = \\begin{pmatrix} 0 & -2 & -a \\\\ 0 & 0 & 0 \\\\ 0 & -1 & -4 \\end{pmatrix}$，可对角化要求几何重数 $3 - r(2E - A) = 2$，即 $r(2E - A) = 1$。",
+     "why": "二重特征值必须拥有 2 个线性无关的特征向量。"
+    },
+    {
+     "step": "使第 1 行 $(-2, -a)$ 与第 3 行 $(-1, -4)$ 成比例，得 $(-a)/(-4) = (-2)/(-1) = 2$，解得 $a = 8$。",
+     "why": "两非零行成比例当且仅当矩阵秩降为 1（依据讲义 sec-5-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0",
+     "wrong_idea": "把“存在重特征值”等同于“不可对角化”，或误以为非对角位置必须全为零才能对角化",
+     "why": "主观认为非对角位置取零即可对角化，其实此时 $2E - A$ 的秩为 2、几何重数不够；请通过令 $r(2E - A) = 1$ 列比例方程。"
+    },
+    {
+     "value": "2",
+     "wrong_idea": "按重特征值降秩条件列比例方程时把行间对应分量比值写反，或误用原矩阵局部行成比例代替 $(\\lambda E - A)$ 降秩",
+     "why": "将你填的参数代回 $2E - A$ 后，两非零行对应分量并不成比例，矩阵秩仍为 2；请重新核对第 1 行与第 3 行对应列的分量比值再求解。"
+    }
+   ],
+   "hint": "先找出重特征值 $\\lambda = 2$，再让矩阵 $2E - A$ 的秩恰好降为 1（两非零行成比例）。",
+   "source_quote": "[sec-5-3-f1]",
+   "verify": [
+    "2 * 4"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-v3",
+   "section": "sec-5-3",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知三阶方阵 $A = \\begin{pmatrix} 5 & 8 & 0 \\\\ 0 & 1 & 0 \\\\ 2 & b & 1 \\end{pmatrix}$ 与对角矩阵 $B = \\begin{pmatrix} a & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}$ 相似。依次求：(1) 参数 $a$；(2) 参数 $b$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5",
+    "4"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：相似矩阵迹相等，故 $5 + 1 + 1 = a + 1 + 1$，得 $a = 5$。",
+     "why": "直接用迹不变量即可一步锁定 $a$，且检验特征值均为 $5, 1, 1$。"
+    },
+    {
+     "step": "写出 $E - A = \\begin{pmatrix} -4 & -8 & 0 \\\\ 0 & 0 & 0 \\\\ -2 & -b & 0 \\end{pmatrix}$。",
+     "why": "$A$ 相似于对角阵 $B$，要求二重特征值 $\\lambda = 1$ 的几何重数为 2，即 $r(E - A) = r(E - B) = 1$。"
+    },
+    {
+     "step": "求第 (2) 空：令第 1 行 $(-4, -8, 0)$ 与第 3 行 $(-2, -b, 0)$ 成比例，得 $b = 4$。",
+     "why": "满足 $r(E - A) = 1$ 即可保证 $A$ 与 $B$ 真正相似（依据讲义 sec-5-3-table、sec-5-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0",
+     "wrong_idea": "把“存在重特征值”等同于“不可对角化”，或误以为非对角位置必须全为零才能对角化",
+     "why": "主观设 $b = 0$ 会让 $E - A$ 的秩变成 2，破坏可对角化条件；请由 $r(E - A) = 1$ 列方程求解。",
+     "slot": 2
+    },
+    {
+     "value": "16/5",
+     "wrong_idea": "按重特征值降秩条件列比例方程时把行间对应分量比值写反，或误用原矩阵局部行成比例代替 $(\\lambda E - A)$ 降秩",
+     "why": "未先用重特征值构造 $E - A$，直接把原矩阵 $A$ 第 1 行与第 3 行的前两列 $(5, 8)$ 与 $(2, b)$ 令成比例导致偏离；请先完整写出 $E - A$ 再按降秩条件列方程。",
+     "slot": 2
+    }
+   ],
+   "hint": "第 (1) 空用相似矩阵迹相等求 $a$；第 (2) 空利用二重根 $\\lambda = 1$ 满足 $r(E - A) = 1$ 求 $b$。",
+   "source_quote": "[sec-5-3-table]",
+   "verify": [
+    "(5 + 1 + 1) - (1 + 1)",
+    "-Fraction((-8) * (-2), -4)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-c1",
+   "section": "sec-5-3",
+   "level": 1,
+   "kind": "single",
+   "stem": "已知二阶方阵 $A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ 与 $B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ 具有相同的特征值、迹与行列式，下列判断正确的是哪一项？",
+   "options": [
+    "两矩阵不相似，因为 $A$ 对应重特征值 2 的线性无关特征向量只有 1 个",
+    "两矩阵相似，因为它们的特征多项式完全相同",
+    "只要方阵存在重特征值，就必然不能对角化",
+    "$A$ 与 $B$ 均可以对角化，但所用的可逆过渡矩阵不同"
+   ],
+   "params": {},
+   "answers": [
+    "两矩阵不相似，因为 $A$ 对应重特征值 2 的线性无关特征向量只有 1 个"
+   ],
+   "solution": [
+    {
+     "step": "计算 $2E - A = \\begin{pmatrix} 0 & -1 \\\\ 0 & 0 \\end{pmatrix}$，其秩为 1，故几何重数 $2 - 1 = 1 < 2$。",
+     "why": "代数重数为 2 而几何重数仅为 1，因此 $A$ 不可对角化，不可能相似于对角阵 $B$。"
+    },
+    {
+     "step": "而 $B = 2E$ 本身含重特征值却已是对角阵，故第一项正确，其余三项均错误。",
+     "why": "该反例清晰划出了相似必要条件与充要条件的边界（依据讲义 sec-5-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "B",
+     "wrong_idea": "误以为特征值、迹与行列式都相同的两个方阵必然相似，忽略重特征值对应的几何重数检查",
+     "why": "特征多项式相同只是相似的必要条件而非充分条件，碰到重特征值必须进一步核对几何重数是否一致。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "把“存在重特征值”等同于“不可对角化”，或误以为非对角位置必须全为零才能对角化",
+     "why": "题干里的第二个矩阵本身就有二重特征值却已经是对角阵，说明存在重特征值未必不能对角化。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "误以为特征值、迹与行列式都相同的两个方阵必然相似，忽略重特征值对应的几何重数检查",
+     "why": "并非两个矩阵都能化为对角形，请分别检验两矩阵在二重特征值处的几何重数是否满足可对角化条件。"
+    }
+   ],
+   "hint": "分别算出两矩阵减去二倍单位阵后的秩，比较重特征值的几何重数。",
+   "source_quote": "[sec-5-3-f1]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-3-c2",
+   "section": "sec-5-3",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "在复数域上（或对特征值全为实数的实方阵而言），$n$ 阶方阵 $A$ 可相似对角化的充分必要条件是，对每个重特征值 $\\lambda_i$，其几何重数 $n - r(\\lambda_i E - A)$ 均等于该特征值的____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "代数重数",
+    "代数重根数"
+   ],
+   "solution": [
+    {
+     "step": "在复数域上（或全部特征值落在所考虑数域内时），方阵可对角化当且仅当每个特征值的几何重数都等于其代数重数。",
+     "why": "这样各特征子空间拼起来恰好凑足 $n$ 个线性无关的特征向量（依据讲义 sec-5-3-def）。"
+    },
+    {
+     "step": "若任一特征值的几何重数严格小于代数重数，则方阵不可对角化。",
+     "why": "几何重数永远不超过代数重数。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "矩阵的秩",
+     "wrong_idea": "混淆矩阵整体的秩与特征值在特征多项式中的重根次数术语",
+     "why": "矩阵的秩是整个方阵的属性，而不是特征值在特征多项式中作为重根出现的次数名称，请回看第 5.3 节定义栏。"
+    }
+   ],
+   "hint": "回看第 5.3 节定义栏中统计特征值在特征多项式中作为重根出现次数的专门术语。",
+   "source_quote": "[sec-5-3-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-m0",
+   "section": "sec-5-4",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知二阶实对称矩阵 $A = \\begin{pmatrix} 6 & -12 \\\\ -12 & -1 \\end{pmatrix}$ 的两个特征值为 $\\lambda_1 = -10$ 与 $\\lambda_2 = 15$。求属于 $\\lambda_1 = -10$ 且第一分量为正的单位特征向量 $q_1 = (u, v)^T$，依次填写最简分数：(1) $u$；(2) $v$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "3/5",
+    "4/5"
+   ],
+   "solution": [
+    {
+     "step": "解齐次方程组 $(-10E - A)x = \\begin{pmatrix} -16 & 12 \\\\ 12 & -9 \\end{pmatrix}x = 0$，化简为 $4x_1 - 3x_2 = 0$。",
+     "why": "两行成比例，立即读出一个整系数特征向量 $\\alpha_1 = (3, 4)^T$。"
+    },
+    {
+     "step": "计算范数 $\\|\\alpha_1\\| = \\sqrt{3^2 + 4^2} = 5$，单位化得 $q_1 = (3/5, 4/5)^T$。",
+     "why": "要求单位特征向量且首分量为正，必须除以范数 5（依据讲义 sec-5-4-def、sec-5-4-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "3",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "所填分量构成的向量长度不等于 1，不符合题干对单位特征向量的要求；请重新核对 $(-10E - A)x = 0$ 的解并按单位化规则整理后再填第 1 分量。",
+     "slot": 1
+    },
+    {
+     "value": "4",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "所填第 2 分量与单位特征向量的长度约束不符；请结合完整特征向量重新归一化后再填写。",
+     "slot": 2
+    }
+   ],
+   "hint": "先解 $(-10E - A)x = 0$ 得出整系数特征向量，再除以它的范数完成单位化。",
+   "source_quote": "[sec-5-4-ex]",
+   "verify": [
+    "Fraction(3, 5)",
+    "Fraction(4, 5)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-v1",
+   "section": "sec-5-4",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知三阶实对称矩阵 $A = \\begin{pmatrix} -1 & 2 & 2 \\\\ 2 & 2 & 4 \\\\ 2 & 4 & 2 \\end{pmatrix}$ 可写作 $A = -2E + \\alpha\\alpha^T$，其中 $\\alpha = (1, 2, 2)^T$。依次求：(1) 矩阵 $A$ 的最大特征值 $\\lambda_3$；(2) 对应于 $\\lambda_3$ 且各分量全正的单位特征向量的第 1 个分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "7",
+    "1/3"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：秩 1 矩阵 $\\alpha\\alpha^T$ 的特征值为 $\\|\\alpha\\|^2 = 1 + 4 + 4 = 9$ 以及二重 0；平移 $-2E$ 后 $A$ 的特征值为 $-2, -2, 7$，最大特征值为 7。",
+     "why": "加常数倍单位阵 $-2E$ 会把全部特征值同步平移 $-2$。"
+    },
+    {
+     "step": "求第 (2) 空：$\\alpha = (1, 2, 2)^T$ 本身就是 $\\lambda_3 = 7$ 的特征向量，其范数 $\\|\\alpha\\| = \\sqrt{9} = 3$，单位化后首分量为 $1/3$。",
+     "why": "构造正交矩阵列向量必须除以范数 3（依据讲义 sec-5-4-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "9",
+     "wrong_idea": "把实对称矩阵的谱性质错误推广到一般非对称方阵，或忽略矩阵平移对特征值的影响",
+     "why": "所填数值并非完整矩阵 $A = -2E + \\alpha\\alpha^T$ 的最大特征值，请把平移项与秩 1 部分合在一起重新确定 $A$ 的全部特征值后再取最大值。",
+     "slot": 1
+    },
+    {
+     "value": "1",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "所填结果不满足单位向量的长度约束，请重新核对 $\\lambda_3$ 对应特征向量的方向与归一化结果后再填首分量。",
+     "slot": 2
+    }
+   ],
+   "hint": "先算秩 1 矩阵 $\\alpha\\alpha^T$ 的非零特征值 $\\alpha^T\\alpha$ 再整体加 $-2$；第 (2) 空别忘除以 $\\|\\alpha\\|$。",
+   "source_quote": "[sec-5-4-f1]",
+   "verify": [
+    "-2 + (1**2 + 2**2 + 2**2)",
+    "Fraction(1, 3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-v2",
+   "section": "sec-5-4",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三阶实对称矩阵 $A$ 对应于特征值 $\\lambda_1 = 3$ 的一个特征向量为 $\\alpha_1 = (1, -2, 3)^T$，对应于特征值 $\\lambda_2 = -1$ 的一个特征向量为 $\\alpha_2 = (2, k, 4)^T$。反求参数 $k$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "7"
+   ],
+   "solution": [
+    {
+     "step": "因为 $A$ 是实对称矩阵且 $\\lambda_1 = 3 \\neq -1 = \\lambda_2$，所以 $[\\alpha_1, \\alpha_2] = 0$。",
+     "why": "实对称矩阵属于不同特征值的特征向量必相互正交。"
+    },
+    {
+     "step": "展开内积方程 $1\\times 2 + (-2)\\times k + 3\\times 4 = 0$，得 $14 - 2k = 0$，解得 $k = 7$。",
+     "why": "直接解一次方程即唯一确定未知分量（依据讲义 sec-5-4-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-4",
+     "wrong_idea": "忘记实对称矩阵不同特征值的特征向量必正交，导致求未知分量或反求元素时列错关系式",
+     "why": "把两个特征向量错当成按首分量成比例来列方程了，属于不同特征值的特征向量不可能共线；请改用内积为零列方程。"
+    }
+   ],
+   "hint": "不需要知道矩阵 $A$ 的具体元素，直接对两个不同特征值的特征向量做内积令其等于 0。",
+   "source_quote": "[sec-5-4-def]",
+   "verify": [
+    "Fraction(1*2 + 3*4, 2)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-v3",
+   "section": "sec-5-4",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知三阶实对称矩阵 $A$ 的三个特征值为 $0, 0, 9$，且属于特征值 $\\lambda_3 = 9$ 的一个特征向量为 $\\alpha_3 = (2, -1, 2)^T$。利用外积展开式 $A = \\sum \\lambda_i q_i q_i^T$ 重构矩阵 $A$，依次求：(1) 元素 $a_{11}$；(2) 元素 $a_{12}$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "4",
+    "-2"
+   ],
+   "solution": [
+    {
+     "step": "先将 $\\alpha_3$ 单位化：$\\|\\alpha_3\\| = \\sqrt{4 + 1 + 4} = 3$，得单位特征向量 $q_3 = \\frac{1}{3}(2, -1, 2)^T$。",
+     "why": "外积展开公式要求其中的特征向量必须是单位向量。"
+    },
+    {
+     "step": "由于前两个特征值均为 0，外积展开式缩减为 $A = 9 q_3 q_3^T = 9 \\cdot \\frac{1}{9}\\alpha_3\\alpha_3^T = \\alpha_3\\alpha_3^T$。",
+     "why": "零特征值项消失，分母 $3^2 = 9$ 恰好与特征值 9 约掉。"
+    },
+    {
+     "step": "逐项读出：$a_{11} = 2 \\times 2 = 4$，$a_{12} = 2 \\times (-1) = -2$。",
+     "why": "直接按外积矩阵第 $i$ 行第 $j$ 列等于第 $i$ 分量乘第 $j$ 分量计算（依据讲义 sec-5-4-def、sec-5-4-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "36",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "所填 $a_{11}$ 与外积展开式 $A = \\sum \\lambda_i q_i q_i^T$ 对单位特征向量的前提不符，请先核对 $q_3$ 的构造再重新计算第 1 行第 1 列元素。",
+     "slot": 1
+    },
+    {
+     "value": "-18",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "第 (2) 空所用外积展开向量未满足单位长度条件，请重新核对 $q_3$ 各分量后再计算 $a_{12}$。",
+     "slot": 2
+    }
+   ],
+   "hint": "零特征值项在外积展开式中直接消去，只需把 $\\alpha_3$ 单位化成 $q_3$ 再计算 $9 q_3 q_3^T$。",
+   "source_quote": "[sec-5-4-f1]",
+   "verify": [
+    "9 * Fraction(2, 3) * Fraction(2, 3)",
+    "9 * Fraction(2, 3) * Fraction(-1, 3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-c1",
+   "section": "sec-5-4",
+   "level": 1,
+   "kind": "single",
+   "stem": "下列关于实对称矩阵正交对角化的说法中，正确的是哪一项？",
+   "options": [
+    "只要方阵的特征值全为实数，就一定能用正交矩阵对角化",
+    "同一重特征值对应的两个线性无关特征向量也必然自动正交，无需施密特正交化",
+    "任意实对称矩阵必有实特征值，且一定存在正交矩阵使其相似于对角矩阵",
+    "非对称方阵不同特征值对应的特征向量也必然相互正交"
+   ],
+   "params": {},
+   "answers": [
+    "任意实对称矩阵必有实特征值，且一定存在正交矩阵使其相似于对角矩阵"
+   ],
+   "solution": [
+    {
+     "step": "实对称矩阵必有全实特征值，且总存在实正交矩阵 $Q$ 使 $Q^T A Q = \\Lambda$。",
+     "why": "这是实对称矩阵最核心的谱定理结论（依据讲义 sec-5-4-f1）。"
+    },
+    {
+     "step": "非对称方阵即使有互异实特征值也未必能正交对角化，且同一重特征值子空间内仍需施密特正交化，故第三项正确。",
+     "why": "对照讲义中的非对称反例与四步流程图即可排除其余三项。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "把实对称矩阵的谱性质错误推广到一般非对称方阵，或忽略矩阵平移对特征值的影响",
+     "why": "实特征值并非正交对角化的充分条件，例如上三角非对称矩阵的特征值全为实数却无法用正交矩阵对角化，请核对实对称前提。"
+    },
+    {
+     "value": "B",
+     "wrong_idea": "对实对称矩阵构造正交矩阵 Q 或用外积展开重构矩阵时忘记把特征向量单位化，或对重特征值子空间忘记施密特正交化",
+     "why": "自动正交只保证在不同特征值之间成立，同一重特征值子空间内求出的基未必互相垂直，仍需正交化处理。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "把实对称矩阵的谱性质错误推广到一般非对称方阵，或忽略矩阵平移对特征值的影响",
+     "why": "不同特征值的特征向量正交是实对称矩阵的专属性质，非对称矩阵一般只保证线性无关而不保证垂直。"
+    }
+   ],
+   "hint": "核对哪些性质依赖“实对称”前提，以及自动正交究竟发生在“不同特征值之间”还是“同一重特征值内部”。",
+   "source_quote": "[sec-5-4-f1]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-4-c2",
+   "section": "sec-5-4",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "将实对称矩阵按单位特征向量外积展开为 $A = \\sum_{i=1}^{n} \\lambda_i q_i q_i^T$ 的形式称为实对称矩阵的____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "实对称谱分解",
+    "谱分解"
+   ],
+   "solution": [
+    {
+     "step": "将实对称矩阵 $A = Q\\Lambda Q^T$ 按列展开成 $\\sum \\lambda_i q_i q_i^T$ 的形式称为实对称谱分解（简称谱分解）。",
+     "why": "每个外积项 $q_i q_i^T$ 都是对称的秩 1 正交投影矩阵（依据讲义 sec-5-4-def）。"
+    },
+    {
+     "step": "套用该展开式重构矩阵前，必须先把各特征向量单位化为 $q_i$。",
+     "why": "未单位化会导致每一项多乘上范数的平方。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "合同分解",
+     "wrong_idea": "混淆实对称矩阵按单位特征向量外积展开形式的专门名称与一般合同分解",
+     "why": "题干问的是按特征值与单位特征向量外积求和展开的专门名称，请回看第 5.4 节定义栏第三条。"
+    }
+   ],
+   "hint": "回看第 5.4 节定义栏第三条中把 $A = Q\\Lambda Q^T$ 按列写成外积之和的专门名称。",
+   "source_quote": "[sec-5-4-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-m0",
+   "section": "sec-5-5",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知三元二次型 $f(x_1, x_2, x_3) = 2x_1^2 + 3x_2^2 + 5x_3^2 - 4x_1 x_2 + 6x_1 x_3 - 2x_2 x_3$，记其对应的实对称矩阵为 $A$。依次求：(1) 矩阵元素 $a_{12}$；(2) 行列式 $|A|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-2",
+    "-7"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：将交叉项系数对半平分填到对称位置，得 $A = \\begin{pmatrix} 2 & -2 & 3 \\\\ -2 & 3 & -1 \\\\ 3 & -1 & 5 \\end{pmatrix}$，故 $a_{12} = -2$。",
+     "why": "交叉项 $-4x_1x_2$ 拆成 $-2x_1x_2 - 2x_2x_1$，其余交叉项同理折半。"
+    },
+    {
+     "step": "求第 (2) 空：按第 1 行展开算行列式 $|A| = 2(15 - 1) - (-2)(-10 + 3) + 3(2 - 9) = 28 - 14 - 21 = -7$。",
+     "why": "依次按代数余子式展开计算即可（依据讲义 sec-5-5-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-4",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "把所填 $a_{12}$ 放回实对称矩阵展开 $x^T A x$，所得 $x_1 x_2$ 项的系数与题干二次型不一致；请重新核对对称矩阵非对角元素的构造规则后再填。",
+     "slot": 1
+    },
+    {
+     "value": "-70",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "把三个交叉项原系数都未折半就放进对称位置导致行列式严重偏离，请先将交叉项对半平分写出对称矩阵再算行列式。",
+     "slot": 2
+    }
+   ],
+   "hint": "平方项系数放主对角线，所有交叉项系数先除以 2 再对称填入非对角位置，最后展开三阶行列式。",
+   "source_quote": "[sec-5-5-def]",
+   "verify": [
+    "Fraction(-4, 2)",
+    "2*(3*5 - (-1)*(-1)) - (-2)*((-2)*5 - (-1)*3) + 3*((-2)*(-1) - 3*3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-v1",
+   "section": "sec-5-5",
+   "level": 1,
+   "kind": "multi",
+   "stem": "用配方法化简三元二次型 $f(x_1, x_2, x_3) = x_1^2 + 6x_2^2 + 4x_1 x_2 - 2x_1 x_3$，取可逆坐标替换 $y_1 = x_1 + 2x_2 - x_3$，$y_2 = x_2 + x_3$，$y_3 = x_3$ 得标准形 $f = y_1^2 + 2y_2^2 + c y_3^2$。依次求：(1) 系数 $c$；(2) 该二次型对应对称矩阵的行列式 $|A|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-3",
+    "-6"
+   ],
+   "solution": [
+    {
+     "step": "对含 $x_1$ 的项配方：$f = (x_1 + 2x_2 - x_3)^2 + 2x_2^2 - x_3^2 + 4x_2 x_3$。",
+     "why": "$(x_1 + 2x_2 - x_3)^2 = x_1^2 + 4x_2^2 + x_3^2 + 4x_1x_2 - 2x_1x_3 - 4x_2x_3$，减掉后多出 $+4x_2x_3$ 与 $-x_3^2$。"
+    },
+    {
+     "step": "求第 (1) 空：对余项配方得 $2(x_2 + x_3)^2 - 3x_3^2$，故 $c = -3$。",
+     "why": "$2(x_2 + x_3)^2 = 2x_2^2 + 4x_2x_3 + 2x_3^2$，与 $-x_3^2$ 相减得 $-3x_3^2$。"
+    },
+    {
+     "step": "求第 (2) 空：替换矩阵 $C$ 为单位上三角矩阵且 $|C| = 1$，由 $C^T A C = \\mathrm{diag}(1, 2, -3)$ 得 $|A| = 1 \\times 2 \\times (-3) = -6$。",
+     "why": "也可直接写出 $A = \\begin{pmatrix}1 & 2 & -1 \\\\ 2 & 6 & 0 \\\\ -1 & 0 & 0\\end{pmatrix}$ 展开验证 $|A| = -6$（依据讲义 sec-5-5-f1、sec-5-5-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-1",
+     "wrong_idea": "配方法展开平方时漏扣产生的交叉项或平方余项，或误用不可逆线性替换",
+     "why": "在第一步或第二步配方时漏掉了交叉项与平方余项的增减抵消，请把完全平方重新展开逐项核对余项。",
+     "slot": 1
+    },
+    {
+     "value": "-2",
+     "wrong_idea": "配方法展开平方时漏扣产生的交叉项或平方余项，或误用不可逆线性替换",
+     "why": "第 (2) 空沿用了漏扣余项得到的标准形系数，请先修正第 (1) 空的平方项系数后再算行列式。",
+     "slot": 2
+    },
+    {
+     "value": "-24",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "直接由原式写对称矩阵算行列式时忘记将交叉项系数对半平分，请先把交叉项折半再算行列式。",
+     "slot": 2
+    }
+   ],
+   "hint": "把 $(x_1 + 2x_2 - x_3)^2$ 展开后逐项从原式扣除，再配方余项；注意单位上三角替换不改变行列式。",
+   "source_quote": "[sec-5-5-ex]",
+   "verify": [
+    "-1 - 2",
+    "1*(6*0 - 0*0) - 2*(2*0 - 0*(-1)) + (-1)*(2*0 - 6*(-1))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-v2",
+   "section": "sec-5-5",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三元二次型 $f(x_1, x_2, x_3) = 5x_1^2 + 5x_2^2 + 2x_3^2 + 2a x_1 x_2$（其中 $a > 0$）经正交变换 $x = Qy$ 化为标准形 $y_1^2 + 2y_2^2 + 9y_3^2$，反求参数 $a$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "4"
+   ],
+   "solution": [
+    {
+     "step": "将交叉项 $2a x_1 x_2$ 对半平分写出对称矩阵 $A = \\begin{pmatrix} 5 & a & 0 \\\\ a & 5 & 0 \\\\ 0 & 0 & 2 \\end{pmatrix}$。",
+     "why": "正交变换下标准形系数严格等于 $A$ 的全部特征值。"
+    },
+    {
+     "step": "求 $A$ 的特征值：由分块对角结构直接得 $\\lambda = 2$ 以及 $(5 - \\lambda)^2 - a^2 = 0 \\implies \\lambda = 5 \\pm a$。",
+     "why": "与标准形系数 $\\{1, 2, 9\\}$ 匹配，且 $a > 0$，得 $5 + a = 9$ 且 $5 - a = 1$，解得 $a = 4$（依据讲义 sec-5-5-table、sec-5-5-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "把所填参数代回原二次型并写出对应的实对称矩阵后，其特征值集合与题干标准形系数不一致；请核对交叉项在对称矩阵中的对应元素后重新求解特征值。"
+    },
+    {
+     "value": "8",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "所填参数与标准形特征值集合不匹配，请先从 $x^T A x$ 反向校验对称矩阵非对角元的正确写法，再重新反求 $a$。"
+    }
+   ],
+   "hint": "正交变换不改变特征值，先写出对半平分后的对称矩阵 $A$ 并令其特征值集合等于 $\\{1, 2, 9\\}$。",
+   "source_quote": "[sec-5-5-table]",
+   "verify": [
+    "9 - 5"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-v3",
+   "section": "sec-5-5",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知不含平方项的三元二次型 $f(x_1, x_2, x_3) = 4x_1 x_2 + 4x_1 x_3 - 4x_2 x_3$，记其对称矩阵为 $A$。依次求：(1) 行列式 $|A|$；(2) 该二次型经正交变换化为标准形时唯一的负平方项系数（即 $A$ 的负特征值）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-16",
+    "-4"
+   ],
+   "solution": [
+    {
+     "step": "将交叉项系数对半平分写出对称矩阵 $A = \\begin{pmatrix} 0 & 2 & 2 \\\\ 2 & 0 & -2 \\\\ 2 & -2 & 0 \\end{pmatrix}$。",
+     "why": "主对角元全为 0，三个非对角对称位置分别为 $2, 2, -2$。"
+    },
+    {
+     "step": "求第 (1) 空：按第 1 行展开得 $|A| = -2(0 + 4) + 2(-4 - 0) = -8 - 8 = -16$。",
+     "why": "由三阶行列式展开直接算出 $|A|$。"
+    },
+    {
+     "step": "求第 (2) 空：展开特征多项式 $|\\lambda E - A| = \\lambda^3 - 12\\lambda + 16 = (\\lambda - 2)^2(\\lambda + 4) = 0$，得特征值 $2, 2, -4$，唯一负系数为 $-4$。",
+     "why": "正交标准形系数即为特征值，同时可见正惯性指数 $p=2$、负惯性指数 $q=1$（依据讲义 sec-5-5-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-128",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "所用对称矩阵的交叉项元素不符合 $f(x) = x^T A x$ 的对应规则；请先重新写出正确的实对称矩阵 $A$，再展开计算三阶行列式。",
+     "slot": 1
+    },
+    {
+     "value": "-8",
+     "wrong_idea": "写二次型矩阵时忘记把交叉项系数对半平分填到对称位置，或重复折半",
+     "why": "第 (2) 空所用对称矩阵仍有偏差，请先核对矩阵 $A$ 的全部非对角元素，再重新展开特征方程求解负特征值。",
+     "slot": 2
+    }
+   ],
+   "hint": "先将三个交叉项系数折半写出对称矩阵 $A$，再算 $|A|$ 与特征方程 $|\\lambda E - A| = 0$。",
+   "source_quote": "[sec-5-5-f1]",
+   "verify": [
+    "0*(0 - 4) - 2*(0 - (-2)*2) + 2*(2*(-2) - 0)",
+    "0 - 2 - 2"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-c1",
+   "section": "sec-5-5",
+   "level": 1,
+   "kind": "single",
+   "stem": "用不同的可逆线性替换把同一个实二次型化为标准形时，下列哪一项保持完全不变？",
+   "options": [
+    "标准形中各个平方项的具体系数值",
+    "正惯性指数、负惯性指数与二次型的秩",
+    "二次型矩阵的全部特征值",
+    "线性替换矩阵的行列式数值"
+   ],
+   "params": {},
+   "answers": [
+    "正惯性指数、负惯性指数与二次型的秩"
+   ],
+   "solution": [
+    {
+     "step": "由惯性定理，可逆线性替换（合同变换）恒保持二次型的秩以及正、负惯性指数不变。",
+     "why": "只要变换矩阵可逆，正负平方项个数就唯一确定（依据讲义 sec-5-5-def、sec-5-5-table）。"
+    },
+    {
+     "step": "一般非正交的可逆替换会缩放平方项系数从而改变特征值，也不固定变换阵行列式，故第二项正确。",
+     "why": "只有正交变换才同时保持特征值不变。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
+     "why": "对坐标做数倍伸缩就能把平方项系数任意缩放为正一或负一，标准形的具体系数值并不唯一，请回看惯性定理。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
+     "why": "特征值是相似变换的不变量，而一般可逆线性替换对应的是合同变换，两者不能混为一谈。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
+     "why": "只要替换矩阵可逆就能化出标准形，不同替换矩阵的行列式可以取任意非零实数，并非恒定不变，请回看惯性定理结论。"
+    }
+   ],
+   "hint": "区分合同变换（一般可逆替换）与正交相似变换各自保持的不变量。",
+   "source_quote": "[sec-5-5-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-5-c2",
+   "section": "sec-5-5",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "实二次型在任意可逆线性替换下，标准形中正平方项的个数恒定不变，这个不变量称为该二次型的____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "正惯性指数",
+    "正惯性指标"
+   ],
+   "solution": [
+    {
+     "step": "标准形中系数为正的平方项个数称为正惯性指数，记作 $p$。",
+     "why": "它与负惯性指数之和等于二次型的秩（依据讲义 sec-5-5-def）。"
+    },
+    {
+     "step": "由惯性定理，该数值不随具体可逆替换方式而改变。",
+     "why": "这是合同分类的核心不变量。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "二次型的秩",
+     "wrong_idea": "混淆合同与相似，误以为任意可逆配方法得到的标准形系数就是原矩阵的特征值，或混淆二次型的秩与正平方项个数",
+     "why": "二次型的秩统计的是正、负所有非零平方项的总个数，题干仅问正平方项的个数，请回看第 5.5 节定义栏。"
+    }
+   ],
+   "hint": "回看第 5.5 节定义栏中记作 $p$ 的不变量名称。",
+   "source_quote": "[sec-5-5-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-m0",
+   "section": "sec-5-6",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知实对称矩阵 $A = \\begin{pmatrix} 3 & 2 & 0 \\\\ 2 & 3 & 2 \\\\ 0 & 2 & 4 \\end{pmatrix}$，按赫尔维茨判别法检验其正定性，依次求：(1) 左上角 2 阶子行列式 $\\Delta_2$；(2) 3 阶行列式 $\\Delta_3 = |A|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5",
+    "8"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：取左上角前 2 行前 2 列得 $\\Delta_2 = \\begin{vmatrix} 3 & 2 \\\\ 2 & 3 \\end{vmatrix} = 9 - 4 = 5 > 0$。",
+     "why": "左上角子行列式必须从前两行前两列截取，并减去副对角乘积。"
+    },
+    {
+     "step": "求第 (2) 空：按第 1 行展开算 $\\Delta_3 = 3(3\\times 4 - 2\\times 2) - 2(2\\times 4 - 2\\times 0) = 24 - 16 = 8 > 0$。",
+     "why": "结合 $\\Delta_1 = 3 > 0$，各阶 $\\Delta_k$ 全正，故 $A$ 正定（依据讲义 sec-5-6-def、sec-5-6-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "8",
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "why": "算成了右下角 2 阶子式，$\\Delta_2$ 必须固定截取矩阵左上角前两行两列，请重新截取计算。",
+     "slot": 1
+    },
+    {
+     "value": "9",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "只把前两个主对角元相乘而漏减了副对角元乘积，请按二阶行列式完整计算。",
+     "slot": 1
+    },
+    {
+     "value": "36",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "只把三个主对角元素连乘而忽略了非对角交叉项，请按第 1 行展开完整计算三阶行列式。",
+     "slot": 2
+    }
+   ],
+   "hint": "第 (1) 空截左上角 $2\\times 2$ 块，第 (2) 空沿第 1 行展开计算整个三阶行列式。",
+   "source_quote": "[sec-5-6-def]",
+   "verify": [
+    "3*3 - 2*2",
+    "3*(3*4 - 2*2) - 2*(2*4 - 2*0)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-v1",
+   "section": "sec-5-6",
+   "level": 1,
+   "kind": "multi",
+   "stem": "给定三元二次型 $f(x_1, x_2, x_3) = 2x_1^2 + 5x_2^2 + 3x_3^2 + 4x_1 x_2 - 4x_2 x_3$，先写出其对称矩阵 $A$，再依次求：(1) 左上角 2 阶子行列式 $\\Delta_2$；(2) 3 阶行列式 $\\Delta_3 = |A|$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "6",
+    "10"
+   ],
+   "solution": [
+    {
+     "step": "将交叉项系数对半平分得 $A = \\begin{pmatrix} 2 & 2 & 0 \\\\ 2 & 5 & -2 \\\\ 0 & -2 & 3 \\end{pmatrix}$。",
+     "why": "$4x_1x_2$ 折半为 2，$-4x_2x_3$ 折半为 $-2$。"
+    },
+    {
+     "step": "求第 (1) 空：$\\Delta_2 = \\begin{vmatrix} 2 & 2 \\\\ 2 & 5 \\end{vmatrix} = 10 - 4 = 6 > 0$。",
+     "why": "截取左上角前两行两列计算二阶行列式。"
+    },
+    {
+     "step": "求第 (2) 空：$\\Delta_3 = 2(15 - 4) - 2(6 - 0) = 22 - 12 = 10 > 0$。",
+     "why": "配合 $\\Delta_1 = 2 > 0$ 可知该二次型正定（依据讲义 sec-5-6-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-6",
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "why": "写矩阵时忘记把交叉项系数对半平分，导致非对角元素过大，请先折半交叉项再算 $\\Delta_2$。",
+     "slot": 1
+    },
+    {
+     "value": "11",
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "why": "算成了右下角 2 阶子式而非左上角子行列式 $\\Delta_2$，请重新截取前两行两列计算。",
+     "slot": 1
+    },
+    {
+     "value": "-50",
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "why": "同样因未将交叉项系数折半就写对称矩阵而算出负值，请先修正对称矩阵元素再算三阶行列式。",
+     "slot": 2
+    }
+   ],
+   "hint": "先将两个交叉项系数除以 2 写出实对称矩阵 $A$，再依次计算左上角 2 阶与 3 阶行列式。",
+   "source_quote": "[sec-5-6-ex]",
+   "verify": [
+    "2*5 - 2*2",
+    "2*(5*3 - (-2)*(-2)) - 2*(2*3 - (-2)*0)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-v2",
+   "section": "sec-5-6",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知二次型 $f(x_1, x_2, x_3) = t x_1^2 + 3x_2^2 + 2x_3^2 + 4x_1 x_2 + 2x_2 x_3$ 正定的充分必要条件是 $t > t_0$，求临界下界 $t_0$（化为最简分数）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "8/5"
+   ],
+   "solution": [
+    {
+     "step": "将交叉项折半写出对称矩阵 $A = \\begin{pmatrix} t & 2 & 0 \\\\ 2 & 3 & 1 \\\\ 0 & 1 & 2 \\end{pmatrix}$。",
+     "why": "$4x_1x_2$ 折半为 2，$2x_2x_3$ 折半为 1。"
+    },
+    {
+     "step": "依次列出各阶 $\\Delta_k > 0$：$\\Delta_1 = t > 0$，$\\Delta_2 = 3t - 4 > 0 \\implies t > 4/3$，$\\Delta_3 = t(6 - 1) - 2(4 - 0) = 5t - 8 > 0 \\implies t > 8/5$。",
+     "why": "按赫尔维茨判别法需令全部左上角逐阶子行列式同时严格大于零。"
+    },
+    {
+     "step": "取三者交集：因 $8/5 > 4/3 > 0$，故正定充要条件为 $t > 8/5$，临界值 $t_0 = 8/5$。",
+     "why": "交集由最严格的下界决定（依据讲义 sec-5-6-f1、sec-5-6-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "4/3",
+     "wrong_idea": "求正定参数范围时只解其中一阶 $\\Delta_k > 0$ 而漏取全部约束交集，或计算矩阵平移正定阈值时遗漏数乘系数",
+     "why": "只解到 2 阶子行列式就停步了，漏检了更严格的 3 阶约束，请补算 $\\Delta_3 > 0$ 后再取交集。"
+    },
+    {
+     "value": "16",
+     "wrong_idea": "计算左上角逐阶子行列式 $\\Delta_k$ 时漏掉二次型交叉项系数对半平分，或把非左上角子式误当成 $\\Delta_k$",
+     "why": "写矩阵时忘记把交叉项系数折半，导致算出的三阶行列式方程严重偏移，请折半交叉项后重算。"
+    }
+   ],
+   "hint": "折半交叉项后分别解 $\\Delta_1 > 0$、$\\Delta_2 > 0$ 与 $\\Delta_3 > 0$，取最严格的下界。",
+   "source_quote": "[sec-5-6-f1]",
+   "verify": [
+    "Fraction(2*4, 3*2 - 1*1)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-v3",
+   "section": "sec-5-6",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知三阶实对称矩阵 $A = \\begin{pmatrix} 1 & 4 & 0 \\\\ 4 & 1 & 0 \\\\ 0 & 0 & 2 \\end{pmatrix}$。依次求：(1) 行列式 $|A|$；(2) 使矩阵 $B = 2A + kE$ 正定的临界下界 $k_0$（即 $B$ 正定当且仅当 $k > k_0$）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-30",
+    "6"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：由分块对角结构直接得 $|A| = (1\\times 1 - 4\\times 4) \\times 2 = (-15) \\times 2 = -30$。",
+     "why": "分块对角矩阵行列式等于各对角块行列式之积。"
+    },
+    {
+     "step": "先求 $A$ 的特征值：左上块特征值为 $1 \\pm 4$ 即 $5$ 与 $-3$，右下块为 $2$，故 $A$ 的特征值为 $5, -3, 2$。",
+     "why": "实对称矩阵正定等价于全部特征值严格大于零。"
+    },
+    {
+     "step": "求第 (2) 空：$B = 2A + kE$ 的特征值为 $10+k, -6+k, 4+k$，全部大于零当且仅当 $-6 + k > 0$ 即 $k > 6$，故 $k_0 = 6$。",
+     "why": "最小特征值大于零即可保证其余特征值同时大于零（依据讲义 sec-5-6-table、sec-5-6-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "算行列式时只乘了主对角元而漏掉左上块副对角乘积，请按分块行列式完整计算。",
+     "slot": 1
+    },
+    {
+     "value": "3",
+     "wrong_idea": "求正定参数范围时只解其中一阶 $\\Delta_k > 0$ 而漏取全部约束交集，或计算矩阵平移正定阈值时遗漏数乘系数",
+     "why": "把所填临界值代入 $B = 2A + kE$ 核验，该矩阵仍含有负特征值；请重新写出 $2A + kE$ 全部特征值关于 $k$ 的表达式，再求使它们全部严格大于零的下界。",
+     "slot": 2
+    },
+    {
+     "value": "-2",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "仅要求 $B$ 的主对角元全正就当成正定充要条件，漏掉了非对角元素拉低最小特征值的影响，请用特征值全正重算。",
+     "slot": 2
+    }
+   ],
+   "hint": "第 (1) 空按分块对角阵算行列式；第 (2) 空先求 $A$ 的三个特征值，再令 $2A + kE$ 的最小特征值大于零。",
+   "source_quote": "[sec-5-6-table]",
+   "verify": [
+    "(1*1 - 4*4) * 2",
+    "-2 * (1 - 4)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-c1",
+   "section": "sec-5-6",
+   "level": 1,
+   "kind": "single",
+   "stem": "关于 3 阶实对称矩阵 $A$ 的正定性判别，下列结论中必然成立的是哪一项？",
+   "options": [
+    "只要主对角线元素全部大于 0，矩阵 $A$ 就一定正定",
+    "只要行列式 $|A| > 0$，矩阵 $A$ 就一定正定",
+    "只要左上角 1 阶与 3 阶主子式均大于 0，矩阵 $A$ 就一定正定",
+    "矩阵 $A$ 正定的充分必要条件是其左上角 1 阶、2 阶、3 阶主子式全部大于 0"
+   ],
+   "params": {},
+   "answers": [
+    "矩阵 $A$ 正定的充分必要条件是其左上角 1 阶、2 阶、3 阶主子式全部大于 0"
+   ],
+   "solution": [
+    {
+     "step": "由赫尔维茨判别法，3 阶实对称矩阵正定当且仅当全部左上角 1 阶、2 阶、3 阶主子式严格大于 0。",
+     "why": "少检任何一阶都可能放过负特征值成对出现的不定矩阵（依据讲义 sec-5-6-table、sec-5-6-f1）。"
+    },
+    {
+     "step": "前三项分别有明确的典型反例推翻，故第四项正确。",
+     "why": "主对角元全正和总行列式大于零都只是必要而非充分条件。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "主对角元全正只是必要条件，若非对角交叉项绝对值过大仍会使二次型取到负值，请对照表格反例重新判断。"
+    },
+    {
+     "value": "B",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "成对负特征值相乘也能得到正行列式，因此总行列式大于零远不足以保证正定。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "把必要条件“主对角元全正”或“矩阵行列式大于零”误当成正定的充分条件，或只乘主对角元估算子式",
+     "why": "漏检中间二阶左上角主子式会放过含一正两负特征值的不定矩阵，请核对充要条件的完整要求。"
+    }
+   ],
+   "hint": "回忆讲义表格与公式块里的三个反例，检查哪一项没有漏掉任何一阶左上角主子式。",
+   "source_quote": "[sec-5-6-table]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-6-c2",
+   "section": "sec-5-6",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "取实对称矩阵 $A$ 左上角前 $k$ 行与前 $k$ 列构成的 $k$ 阶子行列式 $\\Delta_k$，称为矩阵 $A$ 的____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "顺序主子式",
+    "各阶顺序主子式"
+   ],
+   "solution": [
+    {
+     "step": "从矩阵左上角依次取前 $k$ 行前 $k$ 列构成的 $k$ 阶子行列式称为顺序主子式。",
+     "why": "全部 1 阶到 $n$ 阶该类子行列式严格大于零是实对称矩阵正定的充要条件（依据讲义 sec-5-6-def）。"
+    },
+    {
+     "step": "注意它固定从左上角截取，不可随意替换成右下角子式。",
+     "why": "漏检中间阶数也会导致误判正定性。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "主对角元素",
+     "wrong_idea": "混淆矩阵左上角逐阶截取子行列式 $\\Delta_k$ 的专门名称与单个主对角元素",
+     "why": "主对角元素仅对应单个对角位置，未能涵盖由左上角前 $k$ 行前 $k$ 列构成的子行列式，请回看第 5.6 节定义栏第二条。"
+    }
+   ],
+   "hint": "回看第 5.6 节定义栏第二条，确认矩阵左上角逐阶截取出的子行列式 $\\Delta_k$ 的专门名称。",
+   "source_quote": "[sec-5-6-def]",
+   "verify": [],
+   "rubric": []
+  }
+ ]
+}

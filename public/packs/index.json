@@ -26,6 +26,29 @@
       "sha256": "019e6549b1b5163c41feaae137f1260efaa9d6e56aa798de69142c78a116e4a7"
     },
     {
+      "id": "calc-ch02-derivatives",
+      "rev": 1,
+      "title": "高等数学 · 第二章 导数与微分",
+      "file": "calc-ch02-derivatives.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "按学科通行考点自编讲义",
+        "assessment": "calculator_banned",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 6818,
+      "bytes": 111374,
+      "sha256": "8c7f3e20dc5a05e1f9f226ab6ef8295c50181d0a945b62c97ff6675836c58230"
+    },
+    {
       "id": "calc-limits",
       "rev": 1,
       "title": "高等数学 · 第一章 极限与连续",
@@ -116,6 +139,75 @@
       "chars": 7154,
       "bytes": 131046,
       "sha256": "f04e448d564e710a2076535c49c785dde037b023b66d9a0a94271359c037dc42"
+    },
+    {
+      "id": "linalg-ch05-eigen-quadratic",
+      "rev": 1,
+      "title": "线性代数 · 特征值、相似对角化与二次型",
+      "file": "linalg-ch05-eigen-quadratic.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "按学科通行考点自编讲义",
+        "assessment": "calculator_banned",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 12125,
+      "bytes": 181527,
+      "sha256": "af76dfb08c66bdb6af234ea3b00322f6a2fbaa87a96bf297d5ddde1839953488"
+    },
+    {
+      "id": "linalg-ch12-perm-cramer",
+      "rev": 1,
+      "title": "线性代数 · 排列逆序数与克拉默法则",
+      "file": "linalg-ch12-perm-cramer.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "按学科通行考点自编讲义",
+        "assessment": "calculator_banned",
+        "target_score": "85-95",
+        "hours": 4
+      },
+      "docs": 2,
+      "sections": 2,
+      "drills": 2,
+      "lessons": 2,
+      "chars": 4392,
+      "bytes": 67872,
+      "sha256": "f4356375bda5f42e9d23a280cc66ddaa31de0ae65cb9ebea6b6806d8fbd9d4de"
+    },
+    {
+      "id": "linalg-ch34-systems-vectors",
+      "rev": 1,
+      "title": "线性代数 · 线性方程组与向量组",
+      "file": "linalg-ch34-systems-vectors.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "按学科通行考点自编讲义",
+        "assessment": "calculator_banned",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 9448,
+      "bytes": 162117,
+      "sha256": "399a14739903a14422f39ac6a803995c21400fb6441b53744b83593494e18afa"
     },
     {
       "id": "linalg-matrix",
@@ -277,6 +369,29 @@
       "chars": 4219,
       "bytes": 121246,
       "sha256": "4084bc84873b059bd98a7c19376b243c0a67ff9a27e2f3e5dfdbe22022d4acdf"
+    },
+    {
+      "id": "prob-ch03-multivar",
+      "rev": 1,
+      "title": "概率论 · 第三章 多维随机变量及其分布",
+      "file": "prob-ch03-multivar.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "按学科通行考点自编讲义",
+        "assessment": "calculator_banned",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 8517,
+      "bytes": 145006,
+      "sha256": "eb091f52fe652b2b6194184c4c5c016f1540c4aee0ac11065baa6bfb8908dd38"
     },
     {
       "id": "prob-rv",

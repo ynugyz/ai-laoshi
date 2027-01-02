@@ -13,7 +13,9 @@ export function preferences(c:Catalog,b:Book,choice:Choice){
 }
 export function packsFor(b:Book,packs:PackEntry[]){
   const ids=new Set(b.chapters.flatMap(ch=>ch.refs.map(r=>r.split('#')[0])))
-  return packs.filter(p=>ids.has(p.id))
+  // The file index is alphabetical. Keep the first occurrence in teaching order.
+  const entries=new Map(packs.map(p=>[p.id,p]))
+  return [...ids].flatMap(id=>entries.get(id)??[])
 }
 export function shelves(c:Catalog,packs:PackEntry[],filters:Filters,sort:string){
   return c.books.map(b=>{

@@ -18,6 +18,6 @@ export function CatalogFilters({filters,change,count,sort,order}:{sort?:string;o
       </select></label>}
       <button type="button" className="btn-link" onClick={()=>{change({});order?.('default')}}>清空筛选</button>
     </div>
-    <p className="t-meta" role="status">{order?'符合条件的课程排在前面，全部 '+count+' 门均可查看。':count?'符合条件的课程共 '+count+' 门':'没找到符合条件的课程，试试清空几个条件。（目前 13 门均为通用基础章节，暂未按具体学校拆分）'}</p>
+    <p className="t-meta" role="status">{order?'符合条件的课程排在前面，全部 '+count+' 门均可查看。':count?'符合条件的课程共 '+count+' 门':'没找到符合条件的课程，试试清空几个条件。'}</p>
   </details>
 }

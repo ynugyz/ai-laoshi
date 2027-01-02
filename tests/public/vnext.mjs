@@ -1,3 +1,4 @@
+import {visitPacks} from './added-packs.mjs'
 import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -8,7 +9,8 @@ import assert from 'node:assert/strict'
 const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
 const root=path.resolve('dist')
 const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
-const out=path.resolve('.tmp/vnext')
+const added=process.argv.includes('--added')
+const out=path.resolve(added?'.tmp/added':'.tmp/vnext')
 fs.mkdirSync(out,{recursive:true})
 const base='/ai-laoshi/'
 const host=createServer((req,res)=>{
@@ -60,6 +62,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     if(strict)assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('dialog[open]')).every(d=>d.scrollWidth<=d.clientWidth+1)))
     await p.screenshot({path:path.join(out,width+'-'+name+'.png')})
     if(strict){
+      assert.equal(await p.locator('.katex-error,[data-math-state=source]').count(),0,'unrendered formula on '+name)
       assert.equal(row.width,width)
       assert.equal(row.scroll,width)
       assert.doesNotMatch(row.text,/蒸馏|distill|循页|pagetrace/i)
@@ -78,6 +81,11 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-welcome-start]')
     await loc(probability).waitFor()
     assert.equal(await p.locator('[data-book]').count(),12)
+    if(added){
+      await visitPacks({p,loc,click,state,metrics})
+      continue
+    }
+    await p.mouse.move(2,2)
     await state('home')
     await click('[data-privacy]')
     await state('privacy')
@@ -98,7 +106,20 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('.catalog-filters summary')
     await click('[data-book=linear]')
     assert.equal(await p.locator('.chapter-tree>div').count(),6)
-    await state('linear')
+    const checkBook=async (name,chapters,live)=>{
+      const rows=p.locator('.chapter-tree>div')
+      assert.equal(await rows.count(),chapters)
+      assert.equal(await p.locator('.chapter-live').count(),live)
+      for(let n=1;n<=chapters;n++){
+        const row=rows.nth(n-1)
+        assert.match(await row.innerText(),n<=live?/已上线/:/未上线/)
+        assert.equal(await row.locator('[data-chapter]').count(),Number(n<=live))
+      }
+      if(name==='linear')assert.match(await rows.last().innerText(),/选学 · 未上线/)
+      if(name==='linear')await reachable('.chapter-future')
+      await state(name)
+    }
+    await checkBook('linear',6,5)
     await click('[data-expand="2"]')
     await loc('[data-textbook]').selectOption('pack')
     await click('[data-back-books]')
@@ -107,9 +128,11 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-reset-book]')
     assert.equal(await loc('[data-expand="2"]').getAttribute('aria-expanded'),'true')
     await click('[data-back-books]')
+    await click('[data-book=calculus]')
+    await checkBook('calculus',7,2)
+    await click('[data-back-books]')
     await click(probability)
-    assert.equal(await p.locator('.chapter-tree>div').count(),15)
-    await state('probability')
+    await checkBook('probability',15,3)
     await click('[data-chapter="1"]')
     await loc('[data-begin-tour]').waitFor()
     await state('teacher')

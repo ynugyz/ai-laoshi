@@ -13,7 +13,7 @@ function Directory({catalog:c,book:b,packs,close,open,busy}:{
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(()=>{const d=dialog.current!;d.showModal();return ()=>d.close()},[])
   const [choice,set]=usePreference<Choice>('choice',b.id,{})
-  const [expanded,toggle]=usePreference<number[]>('toc',b.id,[1])
+  const [expanded,toggle]=usePreference<number[]>('toc',b.id,[])
   const options=preferences(c,b,choice)
   const group=packsFor(b,packs)
   const schools=c.schools.filter(s=>s.book===b.id)
@@ -50,14 +50,14 @@ function Directory({catalog:c,book:b,packs,close,open,busy}:{
             <button type="button" data-expand={ch.no} aria-expanded={expanded.includes(ch.no)}
               onClick={()=>toggle(expanded.includes(ch.no)?expanded.filter(x=>x!==ch.no):[...expanded,ch.no])}>
               {heading} <span className="t-meta">{expanded.includes(ch.no)?'⌃':'⌄'}</span>
+              <small className="t-meta">{label&&label+' · '}已上线 · {ch.refs.length} 节</small>
             </button>
             <button type="button" className="btn btn-primary" data-chapter={ch.no} disabled={!!busy}
               onClick={()=>open(entry,first.split('#')[1],ch.no!==1)}>开始学习</button>
           </div>
-          <small className="t-meta">{label&&label+' · '}{options.book==='pack'?'已上线':'部分上线'} · {ch.refs.length} 节</small>
           {expanded.includes(ch.no)&&<div className="book-sections">
             {ch.refs.map(r=><button key={r} type="button" className="btn-link" data-section={r} disabled={!!busy}
-              onClick={()=>open(group.find(p=>p.id===r.split('#')[0])!,r.split('#')[1],true)}>{c.sections[r]}</button>)}
+              onClick={()=>open(group.find(p=>p.id===r.split('#')[0])!,r.split('#')[1],true)}>{options.book==='pack'?c.sections[r]:c.sections[r].replace(/^\d+\.\d+\s*/,'')}</button>)}
           </div>}
         </div>
     })}

@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {compileCatalog} from '../../scripts/catalog.mjs'
-import {shelves,preferences} from '../../src/lib/catalog.ts'
+import katex from 'katex'
+import {splitMathTextSegments} from '../../src/lib/mathText.ts'
+import {shelves,preferences,packsFor} from '../../src/lib/catalog.ts'
 import {recordClosed,firstLesson,diagnosis,passed,schedule,plans} from '../../src/lib/firstLesson.ts'
 import {emptyProfile,recordResponse,validProfile,annotate,enqueue,hasMastery,mergeProfiles} from '../../src/lib/studyProfile.ts'
 import {dayKey} from '../../src/lib/coach.ts'
@@ -36,13 +38,32 @@ function snapshot(){
   return {notebook:{id:'nb-default',isDefault:false,name:'练习本',createdAt:now,updatedAt:now,allowDemoSeed:false},
     workspace:createDefaultWorkspace(now),docs:[],chunks:[],cacheKeys:[]}
 }
-test('13 包合成 12 门，三本目录所有节均可达且跨包同名节不串',()=>{
+test('18 包合成 12 门，三本目录所有节均可达且跨包同名节不串',()=>{
+  assert.equal(packs.length,18)
+  assert.deepEqual(packsFor(linear,packs).map(p=>p.id),[
+    'linalg-matrix','linalg-ch12-perm-cramer','linalg-ch34-systems-vectors','linalg-ch05-eigen-quadratic',
+  ])
+  assert.equal(packsFor(c.books[2],packs)[0].id,'calc-limits')
+  assert.equal(books.reduce((n,b)=>n+b.study.ptpack.items.length,0),572)
+  assert.equal(books.flatMap(b=>Object.values(b.study.ptpack.coach)).flatMap(c=>c.misconceptions).length,251)
+  assert.equal(books.flatMap(b=>b.study.ptpack.items).flatMap(q=>q.traps).length,908)
   assert.equal(c.books.length,12)
   assert.deepEqual(c.books.slice(0,3).map(b=>b.chapters.length),[6,15,7])
-  assert.deepEqual(linear.chapters.map(ch=>ch.refs.length),[2,3,1,0,0,0])
+  assert.deepEqual(linear.chapters.map(ch=>ch.refs.length),[3,4,3,3,6,0])
   const refs=c.books.flatMap(b=>b.chapters.flatMap(ch=>ch.refs))
-  assert.equal(new Set(refs).size,71)
+  assert.equal(new Set(refs).size,95)
   assert.equal(refs.length,Object.keys(c.sections).length)
+  assert.deepEqual(c.books.slice(0,3).map(b=>b.chapters.map((ch,i)=>ch.refs.length?i+1:0).filter(Boolean)),[[1,2,3,4,5],[1,2,3],[1,2]])
+  assert.deepEqual(c.syllabi.find(s=>s.id==='focus').refs,c.books.slice(0,3).flatMap(b=>b.chapters.filter(ch=>ch.core).flatMap(ch=>ch.refs)))
+  for(const b of books){
+    const pt=b.study.ptpack
+    for(const [section,coach] of Object.entries(pt.coach)){
+      for(const pre of coach.prereq){
+        const i=refs.indexOf(b.id+'#'+pre)
+        assert.ok(i>=0&&i<refs.indexOf(b.id+'#'+section),b.id+'#'+section+' missing prerequisite '+pre)
+      }
+    }
+  }
   assert.equal(c.schools.length,0)
 })
 for(const ref of ['missing#sec-1-1','linalg-matrix#missing','sec-1-1'])test('构建拒绝错误引用 '+ref,()=>{
@@ -167,5 +188,26 @@ test('整站拒绝错版、改写、重复本、越权键与缺失活动本',t=>
     const data=JSON.parse(raw)
     corrupt(data)
     assert.throws(()=>parseSite(JSON.stringify(data)))
+  }
+})
+
+test('新增五包的公式字段和行内公式均可排版',()=>{
+  const ids=['linalg-ch12-perm-cramer','linalg-ch34-systems-vectors','linalg-ch05-eigen-quadratic',
+    'prob-ch03-multivar','calc-ch02-derivatives']
+  for(const id of ids){
+    let count=0
+    function check(value,key){
+      if(typeof value==='string'){
+        const segments=['math_latex','latex'].includes(key)?[{kind:'math',tex:value}]:splitMathTextSegments(value)
+        for(const part of segments)if(part.kind==='math'){
+          count++
+          katex.renderToString(part.tex,{throwOnError:true,strict:'ignore',trust:false,maxExpand:1000,maxSize:20})
+        }
+      }else if(value&&typeof value==='object'){
+        for(const [name,v] of Object.entries(value))if(!['verify','mathml'].includes(name))check(v,name)
+      }
+    }
+    check(json('packs/'+id+'.ptpack.json'))
+    assert.ok(count>0,id)
   }
 })

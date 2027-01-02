@@ -26,7 +26,7 @@ const origin='http://127.0.0.1:'+server.address().port
 const b=await chromium.launch({channel:'chrome',args:['--disable-background-networking','--disable-sync','--disable-component-update']})
 const notes={base,version:b.version(),results:[],hits:{innerText:0,title:0,accessible:0,exports:0}}
 try{
-for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of eq?[['alias','公因子'],['standard','分子分母公因数'],['factor','公因数']]:[['','']]){
+for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of eq?[['alias','公因子'],['standard','分子分母公因数'],['factor','公因数']]:[['','']]){
  const mobile=width<600
  const ctx=await b.newContext({viewport:{width,height},locale:'zh-CN',isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1})
  const row={width,height,label,errors:[],calls:0,views:[],responses:[]}
@@ -77,6 +77,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
  const click=async s=>{await loc(s).click();await wait(180)}
  async function shot(name){
   await p.evaluate(()=>document.fonts.ready);await wait(350)
+  assert.equal(await p.locator('.katex-error,[data-math-state=source]').count(),0,'unrendered formula on '+name)
   const metrics=await p.evaluate(()=>({
    width:window.innerWidth,height:window.innerHeight,scroll:document.documentElement.scrollWidth,
    body:document.body.innerText.replace(/\s+/g,' ').slice(0,680),

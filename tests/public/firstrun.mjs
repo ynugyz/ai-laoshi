@@ -59,6 +59,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
       text:document.body.innerText.replace(/\s+/g,' ')}))
     await p.screenshot({path:path.join(out,width+'-'+name+'.png')})
     if(strict){
+      assert.equal(await p.locator('.katex-error,[data-math-state=source]').count(),0,'unrendered formula on '+name)
       assert.equal(row.width,width)
       assert.equal(row.scroll,width)
       assert.doesNotMatch(row.text,/sec-\d+-\d+-|\boverline\(|[AC]_(?:n|\d+)\^/)

@@ -1,0 +1,2266 @@
+{
+ "format": "ai-laoshi-pack",
+ "version": 2,
+ "meta": {
+  "id": "linalg-ch34-systems-vectors",
+  "title": "线性代数 · 线性方程组与向量组",
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "authors": [
+   "艾老师自编初版"
+  ],
+  "contributors": [],
+  "kind": "calculation",
+  "course": {
+   "school": "通用高校（理工/经管类）",
+   "code": "LINALG-102",
+   "textbook": "按学科通行考点自编讲义",
+   "assessment": "calculator_banned",
+   "term": "本科通用学期"
+  },
+  "audience": {
+   "target_score": "85-95",
+   "hours": 8
+  },
+  "syllabus": {
+   "source": "Ken Kuttler, A First Course in Linear Algebra (LibreTexts, Ch.1 Sec.1.2-1.5, Ch.4 Sec.4.10 & Ch.5 Sec.5.8-5.9)",
+   "url": "https://math.libretexts.org/Bookshelves/Linear_Algebra/A_First_Course_in_Linear_Algebra_(Kuttler)",
+   "license": "CC-BY-4.0",
+   "items": [
+    {
+     "id": "linalg-2-s1",
+     "title": "线性方程组的增广矩阵、高斯-若尔当消元与解的存在唯一性秩判别"
+    },
+    {
+     "id": "linalg-2-s2",
+     "title": "齐次线性方程组非零解条件、自由未知量、基础解系与解空间维数"
+    },
+    {
+     "id": "linalg-2-s3",
+     "title": "非齐次线性方程组解的叠加性质、特解与导出齐次通解的结构表达"
+    },
+    {
+     "id": "linalg-2-s4",
+     "title": "向量组的线性组合、线性表示与线性相关性的矩阵秩判定法则"
+    },
+    {
+     "id": "linalg-2-s5",
+     "title": "极大线性无关组、向量组的秩、初等行变换求表示与子空间基维数"
+    }
+   ]
+  }
+ },
+ "lecture": {
+  "sections": [
+   {
+    "id": "sec-2-1",
+    "title": "2.1 线性方程组的解的判定与高斯消元",
+    "syllabus_ref": "linalg-2-s1",
+    "blocks": [
+     {
+      "type": "chapter_header",
+      "id": "ch-02",
+      "chapter": "第二章",
+      "title": "线性方程组与向量组",
+      "toc_collapsible": true,
+      "toc_default_open": false,
+      "toc": [
+       {
+        "section": "2.1",
+        "anchor": "sec-2-1",
+        "title": "线性方程组的解的判定与高斯消元"
+       },
+       {
+        "section": "2.2",
+        "anchor": "sec-2-2",
+        "title": "齐次线性方程组与基础解系"
+       },
+       {
+        "section": "2.3",
+        "anchor": "sec-2-3",
+        "title": "非齐次线性方程组的通解结构"
+       },
+       {
+        "section": "2.4",
+        "anchor": "sec-2-4",
+        "title": "向量组的线性表示与线性相关性"
+       },
+       {
+        "section": "2.5",
+        "anchor": "sec-2-5",
+        "title": "极大线性无关组、向量组的秩与子空间基维数"
+       }
+      ]
+     },
+     {
+      "type": "section_header",
+      "id": "sec-2-1",
+      "section": "2.1",
+      "title": "线性方程组的解的判定与高斯消元"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-1-key",
+      "section": "2.1",
+      "text": "将线性方程组 $Ax = b$ 写成增广矩阵 $\\bar{A} = [A \\mid b]$ 后，只做初等行变换即可保持同解；化为行阶梯形后，比较 $r(A)$、$r(\\bar{A})$ 与未知数个数 $n$ 即可一次判定无解、唯一解或无穷多解。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-1-def",
+      "section": "2.1",
+      "terms": [
+       {
+        "term": "增广矩阵",
+        "symbol": "$\\bar{A} = [A \\mid b]$",
+        "gloss": "将 $m \\times n$ 系数矩阵 $A$ 与 $m$ 维常数列向量 $b$ 并排拼接而成的 $m \\times (n+1)$ 矩阵，完整记录方程组全部系数信息。"
+       },
+       {
+        "term": "行最简形",
+        "symbol": "$\\mathrm{RREF}$",
+        "gloss": "在行阶梯形基础上进一步满足两个条件：每个非零行的首非零元（主元）均为 $1$，且主元所在列的其余元素全为 $0$。"
+       },
+       {
+        "term": "同解初等行变换",
+        "symbol": "$r_i \\leftrightarrow r_j,\\ kr_i\\ (k \\neq 0),\\ r_i + kr_j$",
+        "gloss": "对增广矩阵只施加行互换、非零倍乘与行倍加三类操作，所得新方程组与原方程组具有完全相同的解集。"
+       }
+      ],
+      "note": "解线性方程组时不得对增广矩阵做初等列变换，否则会打乱未知数顺序或把常数列混入系数列。每个矩阵的行最简形都是唯一的。"
+     },
+     {
+      "type": "table",
+      "id": "sec-2-1-table",
+      "section": "2.1",
+      "caption": "$n$ 元非齐次线性方程组 $Ax = b$ 解的秩判别表",
+      "headers": [
+       "秩的关系",
+       "行阶梯形特征",
+       "解的情形"
+      ],
+      "rows": [
+       [
+        "$r(A) < r(\\bar{A})$",
+        "出现形如 $(0,\\dots,0 \\mid d)$ 且 $d \\neq 0$ 的矛盾行",
+        "无解"
+       ],
+       [
+        "$r(A) = r(\\bar{A}) = n$",
+        "无矛盾行，且系数部分 $n$ 列全为主元列",
+        "有唯一解"
+       ],
+       [
+        "$r(A) = r(\\bar{A}) < n$",
+        "无矛盾行，且存在 $n - r(A)$ 个非主元列",
+        "有无穷多解"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-1-f1",
+      "section": "2.1",
+      "name": "高斯-若尔当消元与解的存在唯一性充要条件",
+      "equations": [
+       {
+        "latex": "[A \\mid b] \\xrightarrow{\\text{初等行变换}} \\mathrm{RREF}([A \\mid b])",
+        "mathml": "<math display=\"block\"><mrow><mo>[</mo><mi>A</mi><mo>|</mo><mi>b</mi><mo>]</mo><mo>→</mo><mi>RREF</mi><mo stretchy=\"false\">(</mo><mo>[</mo><mi>A</mi><mo>|</mo><mi>b</mi><mo>]</mo><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "Ax = b \\text{ 有解} \\iff r(A) = r(\\bar{A}); \\quad \\text{唯一解} \\iff r(A) = r(\\bar{A}) = n",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi><mtext> 有解</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mover><mi>A</mi><mo>¯</mo></mover><mo stretchy=\"false\">)</mo><mo>;</mo><mspace width=\"1em\"/><mtext>唯一解</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mover><mi>A</mi><mo>¯</mo></mover><mo stretchy=\"false\">)</mo><mo>=</mo><mi>n</mi></mrow></math>"
+       }
+      ],
+      "meaning": "方程组是否有解取决于常数列是否让矩阵的秩增加；有解之后是否唯一，取决于独立有效方程个数 $r(A)$ 是否等于未知数总数 $n$。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-1-ex",
+      "section": "2.1",
+      "title": "例 2.1　高斯-若尔当消元求解三元方程组",
+      "problem": "用增广矩阵初等行变换求解三元线性方程组：$x_1 + 2x_2 - x_3 = -3$，$2x_1 + 5x_2 + x_3 = 2$，$-x_1 + x_2 + 5x_3 = 12$。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "写出增广矩阵并执行 $r_2 - 2r_1$ 与 $r_3 + r_1$ 消去第 $1$ 列下方元素",
+        "math_latex": "\\begin{pmatrix} 1 & 2 & -1 & -3 \\\\ 2 & 5 & 1 & 2 \\\\ -1 & 1 & 5 & 12 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 2 & -1 & -3 \\\\ 0 & 1 & 3 & 8 \\\\ 0 & 3 & 4 & 9 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>3</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>9</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "把系数与常数列同步做行倍加，方程组解集不变。"
+       },
+       {
+        "step": 2,
+        "action": "执行 $r_3 - 3r_2$ 并把第 $3$ 行除以 $-5$，化为行阶梯形并归一主元",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 2 & -1 & -3 \\\\ 0 & 1 & 3 & 8 \\\\ 0 & 0 & -5 & -15 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 2 & -1 & -3 \\\\ 0 & 1 & 3 & 8 \\\\ 0 & 0 & 1 & 3 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>3</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "此时 $r(A) = r(\\bar{A}) = 3 = n$，已判定存在唯一解。"
+       },
+       {
+        "step": 3,
+        "action": "自下而上执行 $r_2 - 3r_3$、$r_1 + r_3$，再执行 $r_1 - 2r_2$ 化为行最简形",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 2 & 0 & 0 \\\\ 0 & 1 & 0 & -1 \\\\ 0 & 0 & 1 & 3 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 0 & 0 & 2 \\\\ 0 & 1 & 0 & -1 \\\\ 0 & 0 & 1 & 3 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "左侧化为单位阵后，右侧列直接给出唯一解。"
+       }
+      ],
+      "result": "唯一解为 $x_1 = 2$，$x_2 = -1$，$x_3 = 3$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-2-2",
+    "title": "2.2 齐次线性方程组与基础解系",
+    "syllabus_ref": "linalg-2-s2",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-2-2",
+      "section": "2.2",
+      "title": "齐次线性方程组与基础解系"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-2-key",
+      "section": "2.2",
+      "text": "齐次线性方程组 $Ax = 0$ 恒有零解，当且仅当 $r(A) < n$ 时有非零解；化 $A$ 为行最简形后，把 $n - r(A)$ 个自由未知量依次取单位坐标即可写出基础解系。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-2-def",
+      "section": "2.2",
+      "terms": [
+       {
+        "term": "自由未知量",
+        "symbol": "$x_{j_1}, \\dots, x_{j_{n-r}}$",
+        "gloss": "将系数矩阵 $A$ 化为行最简形后，未出现主元的非主元列所对应的未知量，其个数等于 $n - r(A)$，可任意赋实值。"
+       },
+       {
+        "term": "基础解系",
+        "symbol": "$\\xi_1, \\xi_2, \\dots, \\xi_{n-r}$",
+        "gloss": "满足三个条件的解向量组：全部是 $Ax = 0$ 的解、本身线性无关、且 $Ax = 0$ 的任意解均可由它们线性表示。"
+       },
+       {
+        "term": "解空间（零空间）",
+        "symbol": "$N(A) = \\{x \\in \\mathbb{R}^n \\mid Ax = 0\\}$",
+        "gloss": "齐次线性方程组全体解构成的向量空间，基础解系就是它的一组基，其维数 $\\dim N(A) = n - r(A)$。"
+       }
+      ],
+      "note": "齐次方程组右侧恒为零，初等行变换只需作用在系数矩阵 $A$ 上。自由未知量不一定总落在最后几列，必须按行最简形的非主元列定位。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-2-f1",
+      "section": "2.2",
+      "name": "非零解条件与齐次方程组通解结构",
+      "equations": [
+       {
+        "latex": "Ax = 0 \\text{ 有非零解} \\iff r(A) < n \\quad (\\text{方阵时} \\iff |A| = 0)",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mn>0</mn><mtext> 有非零解</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mi>n</mi><mspace width=\"1em\"/><mo stretchy=\"false\">(</mo><mtext>方阵时</mtext><mo>⇔</mo><mo stretchy=\"false\">|</mo><mi>A</mi><mo stretchy=\"false\">|</mo><mo>=</mo><mn>0</mn><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "x = k_1 \\xi_1 + k_2 \\xi_2 + \\dots + k_{n-r} \\xi_{n-r} \\quad (k_1, \\dots, k_{n-r} \\in \\mathbb{R})",
+        "mathml": "<math display=\"block\"><mrow><mi>x</mi><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><msub><mi>ξ</mi><mn>1</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow></msub><msub><mi>ξ</mi><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow></msub></mrow></math>"
+       }
+      ],
+      "meaning": "未知数个数减去矩阵的秩，决定了通解中独立任意常数的个数，也决定了基础解系所含解向量的个数。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-2-ex",
+      "section": "2.2",
+      "title": "例 2.2　求 $3 \\times 4$ 齐次线性方程组的基础解系",
+      "problem": "求齐次线性方程组 $Ax = 0$ 的基础解系与通解，其中 $A = \\begin{pmatrix} 1 & 1 & -1 & 1 \\\\ 2 & 3 & -1 & 0 \\\\ 3 & 4 & -2 & 1 \\end{pmatrix}$。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "执行 $r_2 - 2r_1$ 与 $r_3 - 3r_1$ 消去第 $1$ 列下方元素，再执行 $r_3 - r_2$",
+        "math_latex": "A \\to \\begin{pmatrix} 1 & 1 & -1 & 1 \\\\ 0 & 1 & 1 & -2 \\\\ 0 & 1 & 1 & -2 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 1 & -1 & 1 \\\\ 0 & 1 & 1 & -2 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "化为行阶梯形后看出 $r(A) = 2$，未知数个数 $n = 4$，故有 $2$ 个自由未知量。"
+       },
+       {
+        "step": 2,
+        "action": "执行 $r_1 - r_2$ 化为行最简形，并将自由未知量移到等号右侧",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 0 & -2 & 3 \\\\ 0 & 1 & 1 & -2 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\implies \\begin{cases} x_1 = 2x_3 - 3x_4 \\\\ x_2 = -x_3 + 2x_4 \\end{cases}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "主元在第 $1, 2$ 列，移项表达主元变量时所有非主元项必须变号。"
+       },
+       {
+        "step": 3,
+        "action": "令 $(x_3, x_4)$ 依次取 $(1, 0)$ 与 $(0, 1)$ 写出基础解系",
+        "math_latex": "\\xi_1 = (2, -1, 1, 0)^T, \\quad \\xi_2 = (-3, 2, 0, 1)^T",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>ξ</mi><mn>1</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>ξ</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "取单位向量组可自动保证所得解向量组线性无关，且可代回 $Ax = 0$ 逐行验证。"
+       }
+      ],
+      "result": "基础解系为 $\\xi_1 = (2, -1, 1, 0)^T$、$\\xi_2 = (-3, 2, 0, 1)^T$，通解为 $x = k_1\\xi_1 + k_2\\xi_2$（$k_1, k_2 \\in \\mathbb{R}$）。"
+     }
+    ]
+   },
+   {
+    "id": "sec-2-3",
+    "title": "2.3 非齐次线性方程组的通解结构",
+    "syllabus_ref": "linalg-2-s3",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-2-3",
+      "section": "2.3",
+      "title": "非齐次线性方程组的通解结构"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-3-key",
+      "section": "2.3",
+      "text": "非齐次方程组 $Ax = b$ 的全部解等于它的一个特解加上导出齐次方程组 $Ax = 0$ 的通解；将 $[A \\mid b]$ 化为行最简形可同时读出特解与基础解系。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-3-def",
+      "section": "2.3",
+      "terms": [
+       {
+        "term": "导出齐次方程组",
+        "symbol": "$Ax = 0$",
+        "gloss": "将非齐次线性方程组 $Ax = b$ 右侧常数列向量 $b$ 替换为零向量后得到的齐次线性方程组。"
+       },
+       {
+        "term": "特解",
+        "symbol": "$\\eta^*$",
+        "gloss": "满足 $A\\eta^* = b$ 的任意一个具体解向量，常通过在行最简形中令全部自由未知量为 $0$ 直接读出。"
+       },
+       {
+        "term": "非齐次通解结构",
+        "symbol": "$x = \\eta^* + k_1\\xi_1 + \\dots + k_{n-r}\\xi_{n-r}$",
+        "gloss": "由一个特解作为平移基点，叠加导出齐次方程组的基础解系任意线性组合所构成的全体解集。"
+       }
+      ],
+      "note": "非齐次方程组的两个解相加一般不再是原方程组的解，但它们的差必为导出齐次方程组的解。"
+     },
+     {
+      "type": "table",
+      "id": "sec-2-3-table",
+      "section": "2.3",
+      "caption": "已知 $\\eta_1, \\dots, \\eta_s$ 均为 $Ax = b$ 的解（$b \\neq 0$）时线性组合的归属",
+      "headers": [
+       "向量表达式",
+       "左乘 $A$ 的结果",
+       "所属方程组"
+      ],
+      "rows": [
+       [
+        "$\\eta_1 - \\eta_2$",
+        "$A(\\eta_1 - \\eta_2) = b - b = 0$",
+        "导出齐次方程组 $Ax = 0$ 的解"
+       ],
+       [
+        "$\\eta^* + k\\xi$（$A\\xi = 0$）",
+        "$A\\eta^* + kA\\xi = b + 0 = b$",
+        "原非齐次方程组 $Ax = b$ 的解"
+       ],
+       [
+        "$c_1\\eta_1 + \\dots + c_s\\eta_s$ 且 $\\sum c_i = 1$",
+        "$(\\sum c_i)b = b$",
+        "原非齐次方程组 $Ax = b$ 的解"
+       ],
+       [
+        "$c_1\\eta_1 + \\dots + c_s\\eta_s$ 且 $\\sum c_i = 0$",
+        "$(\\sum c_i)b = 0$",
+        "导出齐次方程组 $Ax = 0$ 的解"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-3-f1",
+      "section": "2.3",
+      "name": "非齐次通解公式与解向量线性组合规律",
+      "equations": [
+       {
+        "latex": "x = \\eta^* + \\sum_{j=1}^{n-r} k_j \\xi_j \\quad (A\\eta^* = b,\\ A\\xi_j = 0)",
+        "mathml": "<math display=\"block\"><mrow><mi>x</mi><mo>=</mo><msup><mi>η</mi><mo>*</mo></msup><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow></munderover><msub><mi>k</mi><mi>j</mi></msub><msub><mi>ξ</mi><mi>j</mi></msub></mrow></math>"
+       },
+       {
+        "latex": "A\\left(\\sum_{i=1}^{s} c_i \\eta_i\\right) = \\left(\\sum_{i=1}^{s} c_i\\right) b",
+        "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo stretchy=\"false\">(</mo><mo>∑</mo><msub><mi>c</mi><mi>i</mi></msub><msub><mi>η</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mo>∑</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo><mi>b</mi></mrow></math>"
+       }
+      ],
+      "meaning": "非齐次通解在几何上是把齐次解空间沿特解 $\\eta^*$ 平移；多个非齐次解做线性组合时，系数和等于 $1$ 留在原解集，系数和等于 $0$ 落入齐次解空间。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-3-ex",
+      "section": "2.3",
+      "title": "例 2.3　由行最简形一步写出非齐次方程组通解",
+      "problem": "求非齐次线性方程组 $[A \\mid b] = \\begin{pmatrix} 1 & 1 & -1 & -1 & 2 \\\\ 2 & 3 & -1 & -4 & 3 \\\\ 1 & 2 & 0 & -3 & 1 \\end{pmatrix}$ 的通解。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "执行 $r_2 - 2r_1$ 与 $r_3 - r_1$，再执行 $r_3 - r_2$ 化为行阶梯形",
+        "math_latex": "[A \\mid b] \\to \\begin{pmatrix} 1 & 1 & -1 & -1 & 2 \\\\ 0 & 1 & 1 & -2 & -1 \\\\ 0 & 1 & 1 & -2 & -1 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 1 & -1 & -1 & 2 \\\\ 0 & 1 & 1 & -2 & -1 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "得 $r(A) = r(\\bar{A}) = 2 < 4$，无矛盾行且有 $2$ 个自由未知量。"
+       },
+       {
+        "step": 2,
+        "action": "执行 $r_1 - r_2$ 化为行最简形并写出同解方程组",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 0 & -2 & 1 & 3 \\\\ 0 & 1 & 1 & -2 & -1 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix} \\implies \\begin{cases} x_1 = 3 + 2x_3 - x_4 \\\\ x_2 = -1 - x_3 + 2x_4 \\end{cases}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "将非主元列移到右侧并变号，常数项保留原号。"
+       },
+       {
+        "step": 3,
+        "action": "令 $(x_3, x_4) = (0, 0)$ 得特解，再略去常数项令 $(x_3, x_4)$ 取 $(1, 0)$ 与 $(0, 1)$ 得基础解系",
+        "math_latex": "\\eta^* = (3, -1, 0, 0)^T,\\quad \\xi_1 = (2, -1, 1, 0)^T,\\quad \\xi_2 = (-1, 2, 0, 1)^T",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>η</mi><mo>*</mo></msup><mo>=</mo><mo stretchy=\"false\">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>ξ</mi><mn>1</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup><mo>,</mo><mspace width=\"1em\"/><msub><mi>ξ</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>T</mi></msup></mrow></math>",
+        "reason": "求导出齐次基础解系时必须把右侧常数列归零，不要把特解的常数项混进 $\\xi_1, \\xi_2$。"
+       }
+      ],
+      "result": "通解为 $x = (3, -1, 0, 0)^T + k_1(2, -1, 1, 0)^T + k_2(-1, 2, 0, 1)^T$（$k_1, k_2 \\in \\mathbb{R}$）。"
+     }
+    ]
+   },
+   {
+    "id": "sec-2-4",
+    "title": "2.4 向量组的线性表示与线性相关性",
+    "syllabus_ref": "linalg-2-s4",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-2-4",
+      "section": "2.4",
+      "title": "向量组的线性表示与线性相关性"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-4-key",
+      "section": "2.4",
+      "text": "向量 $\\beta$ 能否由列向量组 $\\alpha_1, \\dots, \\alpha_s$ 线性表示等价于非齐次方程组 $Ax = \\beta$ 是否有解；向量组是否线性相关等价于齐次方程组 $Ax = 0$ 是否有非零解。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-4-def",
+      "section": "2.4",
+      "terms": [
+       {
+        "term": "线性组合与线性表示",
+        "symbol": "$\\beta = k_1\\alpha_1 + \\dots + k_s\\alpha_s$",
+        "gloss": "若存在实数 $k_1, \\dots, k_s$ 使 $\\beta = \\sum_{i=1}^s k_i\\alpha_i$，则称 $\\beta$ 是该向量组的线性组合，或称 $\\beta$ 可由该向量组线性表示。"
+       },
+       {
+        "term": "线性相关",
+        "symbol": "$\\sum_{i=1}^s k_i\\alpha_i = 0$（$k_i$ 不全为零）",
+        "gloss": "存在不全为零的实数 $k_1, \\dots, k_s$ 使得线性组合等于零向量，说明组内至少有一个向量是多余的，可由其余向量线性表示。"
+       },
+       {
+        "term": "线性无关",
+        "symbol": "$\\sum_{i=1}^s k_i\\alpha_i = 0 \\implies k_1 = \\dots = k_s = 0$",
+        "gloss": "只有全部系数都取零时线性组合才为零向量，说明组内任意向量都不能由其余向量线性表示。"
+       }
+      ],
+      "note": "把 $\\alpha_1, \\dots, \\alpha_s$ 按列排成 $n \\times s$ 矩阵 $A$，线性表示与线性相关性问题就全部转化为前几节的矩阵秩与线性方程组问题。"
+     },
+     {
+      "type": "table",
+      "id": "sec-2-4-table",
+      "section": "2.4",
+      "caption": "向量组线性相关性的常用快捷判定结论",
+      "headers": [
+       "已知条件",
+       "判定结论"
+      ],
+      "rows": [
+       [
+        "向量组中含有零向量",
+        "必线性相关"
+       ],
+       [
+        "两个向量中有一个是另一个的数乘倍（$\\alpha_2 = c\\alpha_1$ 或 $\\alpha_1 = c\\alpha_2$）",
+        "等价于两向量线性相关"
+       ],
+       [
+        "向量个数大于维数（$s > n$）",
+        "必线性相关（$r(A) \\le n < s$）"
+       ],
+       [
+        "部分组线性相关",
+        "整个向量组必线性相关（部分相关则整体相关）"
+       ],
+       [
+        "整体向量组线性无关",
+        "任意部分组必线性无关（整体无关则部分无关）"
+       ],
+       [
+        "线性无关组每个向量末尾添入新分量",
+        "所得加长向量组仍线性无关（无关组接长仍无关）"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-4-f1",
+      "section": "2.4",
+      "name": "线性表示与线性相关性的矩阵秩判别法（$A = [\\alpha_1, \\dots, \\alpha_s]$）",
+      "equations": [
+       {
+        "latex": "\\beta \\text{ 可由 } \\alpha_1,\\dots,\\alpha_s \\text{ 线性表示} \\iff r(A) = r([A \\mid \\beta])",
+        "mathml": "<math display=\"block\"><mrow><mi>β</mi><mtext> 可由 </mtext><msub><mi>α</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>α</mi><mi>s</mi></msub><mtext> 线性表示</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mo>[</mo><mi>A</mi><mo>|</mo><mi>β</mi><mo>]</mo><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "\\alpha_1,\\dots,\\alpha_s \\text{ 线性相关} \\iff r(A) < s; \\quad \\text{线性无关} \\iff r(A) = s",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>α</mi><mi>s</mi></msub><mtext> 线性相关</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mi>s</mi><mo>;</mo><mspace width=\"1em\"/><mtext>线性无关</mtext><mo>⇔</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>s</mi></mrow></math>"
+       }
+      ],
+      "meaning": "判相关看列秩 $r(A)$ 是小于还是等于向量个数 $s$；特别地，$n$ 个 $n$ 维向量线性相关当且仅当拼成方阵的行列式 $|A| = 0$。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-4-ex",
+      "section": "2.4",
+      "title": "例 2.4　将三维向量表示为三个向量的线性组合",
+      "problem": "已知 $\\alpha_1 = (1, 1, 0)^T$、$\\alpha_2 = (1, 2, 1)^T$、$\\alpha_3 = (0, 1, 2)^T$，将 $\\beta = (5, 7, 1)^T$ 表示为 $\\alpha_1, \\alpha_2, \\alpha_3$ 的线性组合。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "按列拼成增广矩阵 $[\\alpha_1, \\alpha_2, \\alpha_3 \\mid \\beta]$ 并执行 $r_2 - r_1$",
+        "math_latex": "\\begin{pmatrix} 1 & 1 & 0 & 5 \\\\ 1 & 2 & 1 & 7 \\\\ 0 & 1 & 2 & 1 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 1 & 0 & 5 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 1 & 2 & 1 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "方程 $c_1\\alpha_1 + c_2\\alpha_2 + c_3\\alpha_3 = \\beta$ 的矩阵形式即为 $Ac = \\beta$。"
+       },
+       {
+        "step": 2,
+        "action": "执行 $r_3 - r_2$ 化为行阶梯形",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 1 & 0 & 5 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 0 & 1 & -1 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "此时 $r(A) = r([A \\mid \\beta]) = 3$，表示存在且唯一。"
+       },
+       {
+        "step": 3,
+        "action": "自下而上执行 $r_2 - r_3$ 与 $r_1 - r_2$ 化为行最简形并读出系数",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 0 & 0 & 2 \\\\ 0 & 1 & 0 & 3 \\\\ 0 & 0 & 1 & -1 \\end{pmatrix} \\implies \\beta = 2\\alpha_1 + 3\\alpha_2 - \\alpha_3",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo stretchy=\"false\">)</mo><mo>⇒</mo><mi>β</mi><mo>=</mo><mn>2</mn><msub><mi>α</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>α</mi><mn>2</mn></msub><mo>−</mo><msub><mi>α</mi><mn>3</mn></msub></mrow></math>",
+        "reason": "右侧列直接给出唯一线性表示系数 $(c_1, c_2, c_3) = (2, 3, -1)$。"
+       }
+      ],
+      "result": "$\\beta = 2\\alpha_1 + 3\\alpha_2 - \\alpha_3$。"
+     }
+    ]
+   },
+   {
+    "id": "sec-2-5",
+    "title": "2.5 极大线性无关组、向量组的秩与子空间基维数",
+    "syllabus_ref": "linalg-2-s5",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-2-5",
+      "section": "2.5",
+      "title": "极大线性无关组、向量组的秩与子空间基维数"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-5-key",
+      "section": "2.5",
+      "text": "把向量按列排成矩阵 $A$ 并只做初等行变换化为行最简形，主元列对应的原向量构成极大线性无关组，非主元列的分量直接给出其余向量的线性表示系数；矩阵列空间维数与零空间维数之和恒等于列数 $n$。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-5-def",
+      "section": "2.5",
+      "terms": [
+       {
+        "term": "极大线性无关组",
+        "symbol": "$\\alpha_{i_1}, \\dots, \\alpha_{i_r}$",
+        "gloss": "向量组的一个线性无关部分组，且原向量组中任意一个向量都能由它线性表示（等价于再添入原组中其余任意一个向量，若还有的话，都会变成线性相关）。"
+       },
+       {
+        "term": "向量组的秩",
+        "symbol": "$r(\\alpha_1, \\dots, \\alpha_s)$",
+        "gloss": "极大线性无关组所含向量的个数，数值上等于将各向量按列排成矩阵 $A$ 后的矩阵秩 $r(A)$；等价向量组必有相同的秩（全零向量组的秩规定为 $0$）。"
+       },
+       {
+        "term": "$\\mathbb{R}^n$ 的子空间、基与维数",
+        "symbol": "$\\dim V,\\ C(A),\\ N(A)$",
+        "gloss": "非空集合 $V \\subseteq \\mathbb{R}^n$ 若对向量加法和数乘封闭则称为子空间；$V$ 的极大线性无关组称为基，基中向量个数称为维数 $\\dim V$（零子空间 $\\{0\\}$ 的维数规定为 $0$）。"
+       }
+      ],
+      "note": "初等行变换相当于左乘可逆阵 $P$，保持列向量之间全部线性关系不变，但会改变列向量本身的分量，因此极大线性无关组必须回原矩阵 $A$ 中按主元列号取列。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-5-f1",
+      "section": "2.5",
+      "name": "秩-零度定理与基坐标方程",
+      "equations": [
+       {
+        "latex": "\\dim C(A) + \\dim N(A) = r(A) + (n - r(A)) = n \\quad (A \\text{ 为 } m \\times n \\text{ 矩阵})",
+        "mathml": "<math display=\"block\"><mrow><mi>dim</mi><mi>C</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mi>dim</mi><mi>N</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy=\"false\">(</mo><mi>A</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo>=</mo><mi>n</mi></mrow></math>"
+       },
+       {
+        "latex": "\\gamma = y_1\\beta_1 + y_2\\beta_2 + \\dots + y_n\\beta_n \\iff [\\beta_1, \\dots, \\beta_n \\mid \\gamma] \\xrightarrow{\\text{行变换}} [E \\mid y]",
+        "mathml": "<math display=\"block\"><mrow><mi>γ</mi><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><msub><mi>β</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><msub><mi>β</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>y</mi><mi>n</mi></msub><msub><mi>β</mi><mi>n</mi></msub><mo>⇔</mo><mo>[</mo><msub><mi>β</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>β</mi><mi>n</mi></msub><mo>|</mo><mi>γ</mi><mo>]</mo><mo>→</mo><mo>[</mo><mi>E</mi><mo>|</mo><mi>y</mi><mo>]</mo></mrow></math>"
+       }
+      ],
+      "meaning": "矩阵列空间（由各列张成的子空间）的维数就是秩 $r(A)$，与零空间维数相加等于总列数 $n$；求向量在某组基下的坐标只需解以基为列的线性方程组。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-5-ex",
+      "section": "2.5",
+      "title": "例 2.5　求向量组的极大线性无关组并表示其余向量",
+      "problem": "已知 $\\alpha_1 = (1, 1, 2)^T$、$\\alpha_2 = (1, 2, 3)^T$、$\\alpha_3 = (1, 0, 1)^T$、$\\alpha_4 = (2, 5, 7)^T$，求该向量组的一个极大线性无关组，并将另外两个向量用它线性表示。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "按列构成矩阵 $A$，执行 $r_2 - r_1$ 与 $r_3 - 2r_1$ 消去第 $1$ 列下方元素",
+        "math_latex": "A = \\begin{pmatrix} 1 & 1 & 1 & 2 \\\\ 1 & 2 & 0 & 5 \\\\ 2 & 3 & 1 & 7 \\end{pmatrix} \\to \\begin{pmatrix} 1 & 1 & 1 & 2 \\\\ 0 & 1 & -1 & 3 \\\\ 0 & 1 & -1 & 3 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "全程只施用初等行变换，保持列之间的线性关系完全不变。"
+       },
+       {
+        "step": 2,
+        "action": "执行 $r_3 - r_2$ 与 $r_1 - r_2$ 化为行最简形",
+        "math_latex": "\\to \\begin{pmatrix} 1 & 0 & 2 & -1 \\\\ 0 & 1 & -1 & 3 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}",
+        "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "主元落在第 $1, 2$ 列，故秩为 $2$，原向量 $\\alpha_1, \\alpha_2$ 构成一个极大线性无关组。"
+       },
+       {
+        "step": 3,
+        "action": "直接读取行最简形第 $3, 4$ 列分量写出线性表示式",
+        "math_latex": "\\alpha_3 = 2\\alpha_1 - \\alpha_2, \\quad \\alpha_4 = -\\alpha_1 + 3\\alpha_2",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>α</mi><mn>3</mn></msub><mo>=</mo><mn>2</mn><msub><mi>α</mi><mn>1</mn></msub><mo>−</mo><msub><mi>α</mi><mn>2</mn></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>α</mi><mn>4</mn></msub><mo>=</mo><mo>−</mo><msub><mi>α</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>α</mi><mn>2</mn></msub></mrow></math>",
+        "reason": "行最简形中第 $3$ 列 $(2, -1, 0)^T$ 即 $2e_1 - e_2$，故原向量组中对应满足 $\\alpha_3 = 2\\alpha_1 - \\alpha_2$。"
+       }
+      ],
+      "result": "极大线性无关组为 $\\alpha_1, \\alpha_2$，其余向量表示为 $\\alpha_3 = 2\\alpha_1 - \\alpha_2$、$\\alpha_4 = -\\alpha_1 + 3\\alpha_2$。"
+     }
+    ]
+   }
+  ]
+ },
+ "coach": {
+  "sec-2-1": {
+   "say": "把方程组写进系数与常数列拼接的增广表之后，动手消元先立住一条铁律：全程只做初等行变换，绝不拿列变换去打乱未知数位置（依据讲义 sec-2-1-def）。化到阶梯形态之后，先扫一眼最右边有没有出现系数全零、常数项非零的矛盾行，有矛盾就直接停手；没有矛盾，再拿有效独立方程个数跟未知数总数比对，看所有未知数能不能被唯一锁死（依据讲义 sec-2-1-key、sec-2-1-f1）。往回消去主元上方元素时，记得把常数列一起带着算，别只顾左边忘了右边（依据讲义 sec-2-1-ex）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "detect": "卡在行倍加更新常数列这一步：左侧主元下方清零正确，但右侧常数项漏做同步运算或符号取反。",
+     "ask": "当你把第一行的倍数减到下面一行时，等号左边的未知数系数变了，等号右边的常数项要不要做完全相同的运算？",
+     "mastered_when": "每一步行变换都把整行连同常数列一起更新，消元结束后能把结果代回原方程逐条验算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "含参方程组判解时只看系数矩阵是否降秩，忘记同时核对常数列是否构成矛盾行，或把行阶梯形与未知数个数混为一谈",
+     "detect": "卡在含参阶梯形判别这一步：看到系数部分出现全零行就草率下结论，没有继续检查同行的常数项表达式是否为零，也没有拿主元个数对照未知数总数。",
+     "ask": "当系数部分最后一行全部清零时，同行右侧的常数表达式如果非零代表什么方程？如果刚好等于零又代表什么？",
+     "mastered_when": "能先化到完整阶梯形，再分情况同时核对系数部分非零行数、整体非零行数与未知数个数三者的关系。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆初等行变换化简的不同阶梯阶段，未核对主元是否归一及主元上方元素是否清零",
+     "detect": "卡在区分不同化简形态这一步：只记住了主元下方清零这一条，把只完成前半程的阶梯形态当成了要求更严格的最终化简形态。",
+     "ask": "普通行阶梯形只要求主元下方全为零，若进一步要求每个主元本身为 $1$ 且主元上方也全清零，这两级化简形态的要求有什么差别？",
+     "mastered_when": "能严格按主元取值与主元所在列其余元素是否全为零区分不同阶梯化简形态。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "应用秩判别法时混淆矩阵行数与列数各自的方程组含义，或未把行阶梯形非零行数与矩阵的秩对应起来",
+     "detect": "卡在拿矩阵秩对照未知数总数这一步：把方程个数（行数）误当成未知数个数（列数），或误以为仅凭行阶梯形非零行数与维度还不能判定解的类别。",
+     "ask": "对 $m \\times n$ 矩阵构成的方程组 $Ax = b$，未知数向量 $x$ 的分量个数对应矩阵的行数还是列数？化为行阶梯形后的非零行数决定了什么量？",
+     "mastered_when": "能准确由行阶梯形非零行数读出系数矩阵与增广矩阵的秩，并与矩阵列数对照判定解的类别。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-2-2": {
+   "say": "处理齐次方程组 $Ax = 0$，先抓住一个省力点：右侧永远是零，所以初等行变换只需要盯住系数矩阵 $A$（依据讲义 sec-2-2-def）。把 $A$ 彻底化到主元归一且主元上下全零之后，重点分清哪几列握着主元、哪几列没有主元；主元列对应的未知数由非主元列决定，千万别默认非主元列一定躲在最后面（依据讲义 sec-2-2-key、sec-2-2-ex）。写基础解系时务必先由行最简形写出带等号的同解齐次方程，再按非主元列依次赋单位坐标，并把算出的解向量代回原矩阵首行核验是否为零（依据讲义 sec-2-2-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "detect": "卡在由行最简形转写解向量这一步：跳过了列出同解方程组的步骤，直接把矩阵中的系数写入解向量，导致代回 $Ax$ 不等于零。",
+     "ask": "把你写出的解向量代回原矩阵 $A$ 的第一行做乘法检验，结果等于 $0$ 吗？由行最简形写出带等号的同解方程后再求主元变量应满足什么关系？",
+     "mastered_when": "每次从行最简形读解时都能先写出对应的齐次方程组，并将求出的每个基础解系向量代回 $Ax = 0$ 首行校验是否为零。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "默认非主元列总在最后几列，或判断非零解与解系个数时误把行数当成未知数个数",
+     "detect": "卡在定位主元列与计算解系个数这一步：遇到主元跨列分布时错把主元列当参数，或在含参矩阵中用行数而非列数减秩来算解系向量个数。",
+     "ask": "主元落在一行首个非零位置时，如果中间某一列没有主元，它应该当约束量还是参数量？解系个数是用行数减秩还是列数减秩？",
+     "mastered_when": "能按行最简形逐列指认主元列与非主元列，并用列数减矩阵秩准确确定解系所含向量个数。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "含参齐次矩阵消元判秩时漏按主元倍数消元，或行倍加处理负数元素时符号出错",
+     "detect": "卡在含参矩阵行阶梯形消元这一步：上一行主元不为 $1$ 时直接整行相减，或在做行减法时漏看被减行末尾元素的负号导致临界参数算偏。",
+     "ask": "用上一行主元消去下一行同列元素时，若上一行主元不是 $1$，倍加系数应如何选取才能把目标位置恰好消成 $0$？执行整行减法时如何核对末列负号？",
+     "mastered_when": "含参矩阵消元时能准确按主元比例选取倍加系数并逐列核对负号，把参数代回后能验证矩阵秩符合题意。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆基础解系构成所需的必备条件与多余几何条件，未检查解向量之间是否存在冗余组合",
+     "detect": "卡在辨析基础解系定义条件这一步：以为解向量全非零就足够，或误把相互垂直之类的额外几何性质当成必备条件。",
+     "ask": "已知解空间维数为 $3$ 且手中已有 $3$ 个解向量，若其中某一个解恰好是另外两个解的和，它们还能表出解空间里的全部解吗？",
+     "mastered_when": "能按基础解系定义逐条核对所给解向量组是否满足解的身份、个数与无冗余要求，不被额外条件干扰。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆行最简形中主元列与非主元列对应未知量的名称与角色",
+     "detect": "卡在区分主元列与非主元列术语这一步：把受主元约束的未知量名称误填成可任取实值的未知量名称。",
+     "ask": "在行最简形中，有主元的列与没有主元的列各自对应哪类未知量？哪一类未知量可以任意赋实值？",
+     "mastered_when": "能准确区分行最简形主元列对应的受约束未知量与非主元列对应的可任取值未知量各自的标准术语。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-2-3": {
+   "say": "非齐次方程组 $Ax = b$ 的全部解可以拆成两块来记：先找一个满足原方程的基准定位解 $\\eta^*$，再加上把右边换成零之后的齐次通解（依据讲义 sec-2-3-key、sec-2-3-def）。动手算时，把 $[A \\mid b]$ 一次化到行最简形最省事：把非主元变量全置零就能直接读出基准定位解；接着要写齐次部分的基础解系时，务必把最右边的常数列遮掉归零，千万别把常数项混进齐次方向里（依据讲义 sec-2-3-ex）。遇到已知多个解做线性组合的题，直接左乘矩阵 $A$ 展开核对右边即可（依据讲义 sec-2-3-table、sec-2-3-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "detect": "卡在从行最简形分离两类解向量这一步：未先写出同解方程组就凭直觉抄数或变号，导致读出的向量代回原方程组与导出齐次方程组均不成立。",
+     "ask": "把你读出的基准定位解 $\\eta^*$ 代回 $A\\eta^*$ 检验是否等于 $b$，再把齐次解向量 $\\xi$ 代回 $A\\xi$ 检验是否等于 $0$；两类向量各自满足的等式右边分别是什么？",
+     "mastered_when": "能从行最简形分别写出原非齐次方程组与导出齐次方程组的同解等式，并通过代回 $A\\eta^* = b$ 与 $A\\xi = 0$ 独立核验正负号与分量。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "detect": "卡在检验解的叠加归属这一步：把两个非齐次解直接相加或任意加权后仍当原方程的解，未验证左乘 $A$ 所得常数列是否还原回原右侧向量。",
+     "ask": "如果把两个都满足 $Ax = b$ 的解直接相加再左乘 $A$，右边得到的是原向量 $b$ 还是它的两倍？要让右边恰好还原成原向量，组合系数应满足什么关系？",
+     "mastered_when": "面对解向量线性组合时能自觉左乘 $A$ 展开，准确分辨结果属于原非齐次方程组还是导出齐次方程组。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆非齐次方程组与齐次方程组通解的基准起点，误把零向量当作非齐次方程组的解",
+     "detect": "卡在区分两类方程组通解构成这一步：忽视等式右侧 $b \\neq 0$ 的条件，误填只适用于齐次方程组的零向量。",
+     "ask": "当 $b \\neq 0$ 时，把零向量代入 $Ax = b$ 左边得到什么结果？非齐次通解前头加上的那个向量必须满足哪个等式？",
+     "mastered_when": "能准确区分齐次与非齐次方程组的解集起点，确认平移基点必须满足原非齐次方程 $Ax = b$。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "用非齐次通解按给定分量反求参数时，忽略所选基准定位解在该分量上的非零初值而直接把目标分量当成参数",
+     "detect": "卡在由通解反解参数 $k$ 这一步：套用通解 $x = \\eta^* + k\\xi$ 时漏加基准定位解 $\\eta^*$ 在已知分量上的取值，导致算出的向量不满足题设分量条件。",
+     "ask": "选用基准定位解 $\\eta^*$ 写出通解 $x = \\eta^* + k\\xi$ 后，按给定分量反求参数 $k$ 时，是否必须把 $\\eta^*$ 自身在该分量上的取值一并写入等式？把你定出的 $k$ 代回通解核对该分量等于题设给定值吗？",
+     "mastered_when": "能由完整通解表达式按给定分量列方程反解参数 $k$，并将求出的 $k$ 代回核对该分量与题意完全一致。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-1",
+    "sec-2-2"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-2-4": {
+   "say": "这一节其实没发明新计算，全是把前面学过的方程组换了一件向量外衣：问目标向量 $\\beta$ 能不能由一组向量拼出来，就是把这组向量竖着排成列矩阵 $A$，看非齐次方程 $Ax = \\beta$ 有没有解（依据讲义 sec-2-4-key、sec-2-4-ex）。问一组向量之间有没有冗余、能不能用不全为零的系数凑出零向量，就是看齐次方程 $Ax = 0$ 存不存在非零解，落到操作上就是算矩阵秩 $r(A)$ 够不够列数（依据讲义 sec-2-4-def、sec-2-4-f1）。做概念辨析时，遇到抽象命题先回到线性组合等于零向量的定义式，并随手构造二维或三维简单具体向量组检验边界情况（依据讲义 sec-2-4-table）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "把向量按行排列解线性表示，或消元求组合系数时忘记把目标向量同步做行变换",
+     "detect": "卡在列方程组构矩阵这一步：把题中列向量横着写进矩阵各行，或化简系数列时右侧目标向量漏做同步行倍加。",
+     "ask": "写成 $c_1\\alpha_1 + c_2\\alpha_2 + c_3\\alpha_3 = \\beta$ 时，系数 $c_1, c_2, c_3$ 乘在每个向量的整体上，排成矩阵乘法 $Ac = \\beta$ 时每个向量该占一行还是占一列？",
+     "mastered_when": "遇到线性表示与冗余判定一律将向量按列排阵，同步对增广列做行变换并把求出的系数回代验证。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "辨析向量组冗余性命题时凭直觉套用特例结论，未回到齐次线性组合定义式构造低维具体向量组检验反例",
+     "detect": "卡在概念命题正误辨析这一步：将二元特例过度推广、混淆“至少一个”与“每一个”的量词范围，或误用充分条件的否命题，未通过具体向量组核验。",
+     "ask": "判断关于向量组是否冗余的抽象命题是否恒成立时，先回到定义式 $\\sum k_i\\alpha_i = 0$，能否自己随手构造含两三个低维向量（如包含成比例向量、零向量或额外独立方向）的简单例子逐项检验？",
+     "mastered_when": "能回到齐次线性组合 $\\sum k_i\\alpha_i = 0$ 的定义式，通过构造简单具体的二维或三维向量组独立检验抽象命题是否恒成立。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "detect": "卡在行变换与回代算术这一步：消元时忽略非单位主元的比例因子、减去负数时弄反符号，或未化到完整阶梯形就提前令末行表达式为零。",
+     "ask": "执行行倍加消去下方元素时，若上一行主元不为 $1$ 该乘什么系数？做完一轮消元后还要检查下面两行是否仍有同列非零元未继续消去，求出的系数代回原向量检验相等吗？",
+     "mastered_when": "能把增广阵或系数阵完整化为行阶梯形并准确处理主元比例与负号，回代求出的线性组合系数均通过原向量逐分量验算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆向量组存在冗余与不存在冗余的定义判别条件，把系数不全为零与必须全为零记反",
+     "detect": "卡在辨析核心定义关键词这一步：把存在非零系数能凑出零向量的情形与只能全取零系数的情形张冠李戴。",
+     "ask": "当线性组合等于零向量时，“找得到至少一个非零系数”与“只有系数全取零才成立”分别刻画组内有没有多余向量？",
+     "mastered_when": "能严格依据齐次线性组合是否存在非零系数准确区分向量组有无冗余对应的定义名称。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-1",
+    "sec-2-2"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-2-5": {
+   "say": "找一组向量里的核心独立代表组并把其余向量用它们表示出来，动作其实跟前面一样：把向量按列排成矩阵 $A$，全程只做初等行变换化到行最简形（依据讲义 sec-2-5-key、sec-2-5-ex）。这里最关键的一条边界必须守死：行变换只保列之间的线性关系不变，但把列里的数字改掉了，所以找核心代表组一定要按主元列号回到原矩阵 $A$ 里取原向量，绝不能把变换后的单位列当成原向量，更不能中途混做列交换（依据讲义 sec-2-5-def）。遇到子空间与维数问题，记住加法和数乘两条封闭检验，并用齐次方程 $Ax = 0$ 中未知数所属空间的维数来核对列空间与零空间的维数关系（依据讲义 sec-2-5-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "detect": "卡在从行最简形回读列线性表出这一步：未核对行最简形中非主元列与主元单位列的展开式，也未把读出的系数代回原向量校验，导致表出结果与目标向量不符。",
+     "ask": "初等行变换保持各列之间的线性关系与原矩阵完全一致：在行最简形里写出非主元列关于各主元单位列的展开式，再用你填的系数代回原向量 $\\alpha_i$ 验算两边相等吗？",
+     "mastered_when": "能准确回原矩阵按主元列号选取代表向量，并能利用行最简形的列关系读出表出系数且代回原向量逐分量校验无误。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "运用秩-零度定理求零空间维数时混淆解向量所在空间维数与矩阵方程个数",
+     "detect": "卡在确认秩-零度定理的总维数这一步：未先检查齐次方程 $Ax = 0$ 中未知向量 $x$ 有几个分量，错拿矩阵另一维度去减列空间维数。",
+     "ask": "对 $m \\times n$ 矩阵 $A$，齐次方程 $Ax = 0$ 中的未知向量 $x$ 落在几维空间中？矩阵的秩和自由未知量个数相加等于矩阵的哪一个维度？",
+     "mastered_when": "能通过齐次方程 $Ax = 0$ 解向量的分量维数准确运用秩-零度定理，不再混淆矩阵两个维度的几何含义。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "判定子空间时未完整检验零向量、加法封闭与任意实数数乘封闭",
+     "detect": "卡在子空间封闭性检验这一步：仅凭局部特例或直觉判断集合是否构成子空间，漏检零向量归属、两元素相加或乘以负实数后是否仍在集合内。",
+     "ask": "检验一个非空集合是不是子空间时，除了挑两个特殊向量试算，任意两向量相加以及乘以负实数或零之后是否仍满足集合定义条件？",
+     "mastered_when": "能对任意给定向量集合逐条检验零向量、向量加法封闭性与任意实数数乘封闭性，并能举反例排除非子空间。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "含参矩阵消元求秩或解基坐标方程时未彻底化到行阶梯形，或回代加减符号出错",
+     "detect": "卡在消元化简与回代计算这一步：仅做一轮行消元就提前令末行参数表达式为零，或在基坐标回代移项时把加减号弄反。",
+     "ask": "做完第一轮首列消元后，下面两行是否还存在同列非零元需要继续消去？解出基坐标后把它乘回各基向量相加，结果等于目标向量吗？",
+     "mastered_when": "含参求秩能彻底化到完整行阶梯形再定参数，解基坐标能仔细核对回代符号并代回原基向量验算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆一般向量组的核心代表部分组与齐次线性方程组解空间专用术语的适用对象",
+     "detect": "卡在区分概念适用范围这一步：把专用于刻画齐次方程组全体解的术语误套到一般向量组上。",
+     "ask": "本题讨论的是任意给定的一般向量组还是齐次线性方程组的解集？决定一般向量组秩的核心部分组在本节定义栏叫什么名称？",
+     "mastered_when": "能清晰区分一般向量组核心部分组与齐次方程解空间基各自对应的标准术语及适用场景。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-2",
+    "sec-2-4"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "sec-2-1-m0",
+   "section": "sec-2-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "用高斯-若尔当消元法求解三元线性方程组：$x_1 + x_2 + x_3 = 6$，$2x_1 + 3x_2 + x_3 = -1$，$x_1 - x_2 + 2x_3 = 25$。依次填写唯一解的三个分量：(1) $x_1$；(2) $x_2$；(3) $x_3$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5",
+    "-6",
+    "7"
+   ],
+   "solution": [
+    {
+     "step": "写出增广矩阵 $\\begin{pmatrix} 1 & 1 & 1 & 6 \\\\ 2 & 3 & 1 & -1 \\\\ 1 & -1 & 2 & 25 \\end{pmatrix}$，执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & 1 & 6 \\\\ 0 & 1 & -1 & -13 \\\\ 0 & -2 & 1 & 19 \\end{pmatrix}$。",
+     "why": "用第 $1$ 行主元消去第 $1$ 列下方元素，同时更新右侧常数列。"
+    },
+    {
+     "step": "执行 $r_3 + 2r_2$ 得第 $3$ 行为 $(0, 0, -1 \\mid -7)$，再乘 $-1$ 得 $(0, 0, 1 \\mid 7)$，故 $x_3 = 7$。",
+     "why": "化为行阶梯形后 $r(A) = r(\\bar{A}) = 3$，直接确定最后一个未知数。"
+    },
+    {
+     "step": "回代消元：执行 $r_2 + r_3$ 得 $x_2 = -13 + 7 = -6$；再由 $x_1 = 6 - x_2 - x_3 = 6 - (-6) - 7 = 5$。",
+     "why": "把主元上方全部清零即得唯一解 $(5, -6, 7)$，代回原三式均成立（依据讲义 sec-2-1-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-7",
+     "slot": 3,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "把你算出的 $x_3$ 代回消元后的第三行方程会发现等式不成立，请重新检查第三行消元及整行化简的左右两侧运算。"
+    },
+    {
+     "value": "-20",
+     "slot": 2,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在回代消去第二行第三列元素这一步，把相加操作错算成相减导致常数项偏移。"
+    },
+    {
+     "value": "-7",
+     "slot": 1,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在回代求首元这一步，代入负分量时漏掉了减负得正的符号反转。"
+    }
+   ],
+   "hint": "先写出系数与常数列拼接的增广表，按列从下清零化到阶梯形求出末尾未知数，再自下而上逐行回代并代回原方程核对。",
+   "source_quote": "[sec-2-1-key] 将线性方程组 $Ax = b$ 写成增广矩阵 $\\bar{A} = [A \\mid b]$ 后，只做初等行变换即可保持同解。",
+   "verify": [
+    "6 - ((-1 - 2*6) + (-(25 - 6 + 2*(-1 - 2*6)))) - (-(25 - 6 + 2*(-1 - 2*6)))",
+    "(-1 - 2*6) + (-(25 - 6 + 2*(-1 - 2*6)))",
+    "-(25 - 6 + 2*(-1 - 2*6))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-1-v1",
+   "section": "sec-2-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "用初等行变换求解三元线性方程组：$x_1 + 2x_2 + x_3 = 5$，$2x_1 + 5x_2 + 3x_3 = 14$，$-x_1 - x_2 + x_3 = -6$。依次填写唯一解的三个分量：(1) $x_1$；(2) $x_2$；(3) $x_3$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-8",
+    "9",
+    "-5"
+   ],
+   "solution": [
+    {
+     "step": "对增广矩阵 $\\begin{pmatrix} 1 & 2 & 1 & 5 \\\\ 2 & 5 & 3 & 14 \\\\ -1 & -1 & 1 & -6 \\end{pmatrix}$ 执行 $r_2 - 2r_1$ 与 $r_3 + r_1$，得 $\\begin{pmatrix} 1 & 2 & 1 & 5 \\\\ 0 & 1 & 1 & 4 \\\\ 0 & 1 & 2 & -1 \\end{pmatrix}$。",
+     "why": "首列下方清零后，第 $2, 3$ 行只含后两个未知数。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 得第 $3$ 行为 $(0, 0, 1 \\mid -5)$，直接得 $x_3 = -5$。",
+     "why": "化到行阶梯形后第 $3$ 行主元已是 $1$。"
+    },
+    {
+     "step": "回代：由 $x_2 + x_3 = 4$ 得 $x_2 = 4 - (-5) = 9$；再由 $x_1 = 5 - 2x_2 - x_3 = 5 - 18 - (-5) = -8$。",
+     "why": "逐层回代求得唯一解 $(-8, 9, -5)$，代回原三式均满足（依据讲义 sec-2-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-1",
+     "slot": 2,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在由第二行回代这一步，移项代入负值时忘记改变符号。"
+    },
+    {
+     "value": "-18",
+     "slot": 1,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在第一行回代合并常数项这一步，减掉负分量时把加减号弄反。"
+    }
+   ],
+   "hint": "沿用消元流程：先用首行清掉第一列下方两项，再用新第二行消第三行，特别留意回代时减去负数的符号变化。",
+   "source_quote": "[sec-2-1-f1] 高斯-若尔当消元与解的存在唯一性充要条件。",
+   "verify": [
+    "5 - 2*((14 - 2*5) - ((-6 + 5) - (14 - 2*5))) - ((-6 + 5) - (14 - 2*5))",
+    "(14 - 2*5) - ((-6 + 5) - (14 - 2*5))",
+    "(-6 + 5) - (14 - 2*5)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-1-v2",
+   "section": "sec-2-1",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知含参数 $a$ 的三元线性方程组：$x_1 + 2x_2 - x_3 = 3$，$2x_1 + 5x_2 + x_3 = 5$，$4x_1 + 9x_2 - x_3 = a$ 有解。反求参数 $a$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "11"
+   ],
+   "solution": [
+    {
+     "step": "对增广矩阵 $\\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 2 & 5 & 1 & 5 \\\\ 4 & 9 & -1 & a \\end{pmatrix}$ 执行 $r_2 - 2r_1$ 与 $r_3 - 4r_1$，得 $\\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 0 & 1 & 3 & -1 \\\\ 0 & 1 & 3 & a - 12 \\end{pmatrix}$。",
+     "why": "同步消去第 $1$ 列下方元素，保留右侧参数表达式。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 得第 $3$ 行为 $(0, 0, 0 \\mid a - 11)$。",
+     "why": "化为完整行阶梯形后，第 $3$ 行系数部分已全为零。"
+    },
+    {
+     "step": "要使方程组有解（即 $r(A) = r(\\bar{A})$），不能出现矛盾行，故令 $a - 11 = 0$，解得 $a = 11$。",
+     "why": "若 $a \\neq 11$ 则 $r(A) = 2 < 3 = r(\\bar{A})$ 而无解（依据讲义 sec-2-1-table）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "12",
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在未继续用新第二行消去第三行这一步，中途停止就直接让右侧等于零。"
+    },
+    {
+     "value": "13",
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在第三行减去新第二行常数项这一步，减去负数时错做成了减法。"
+    }
+   ],
+   "hint": "把增广表一直化到系数部分呈现完整阶梯为止，再盯住最后一行右侧含参表达式，让它不构成矛盾方程即可反求参数。",
+   "source_quote": "[sec-2-1-table] $r(A) < r(\\bar{A})$ 出现矛盾行则无解；$r(A) = r(\\bar{A})$ 则有解。",
+   "verify": [
+    "4*3 + (5 - 2*3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-1-v3",
+   "section": "sec-2-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知含双参数 $a, b$ 的三元线性方程组：$x_1 - x_2 - 2x_3 = 3$，$2x_1 - x_2 - 5x_3 = 7$，$4x_1 - 3x_2 + ax_3 = b$ 有无穷多解。依次求：(1) 参数 $a$；(2) 参数 $b$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-9",
+    "13"
+   ],
+   "solution": [
+    {
+     "step": "对增广矩阵 $\\begin{pmatrix} 1 & -1 & -2 & 3 \\\\ 2 & -1 & -5 & 7 \\\\ 4 & -3 & a & b \\end{pmatrix}$ 执行 $r_2 - 2r_1$ 与 $r_3 - 4r_1$，得 $\\begin{pmatrix} 1 & -1 & -2 & 3 \\\\ 0 & 1 & -1 & 1 \\\\ 0 & 1 & a + 8 & b - 12 \\end{pmatrix}$。",
+     "why": "注意第 $3$ 行第 $3$ 列减去 $4 \\times (-2)$ 等于加上 $8$。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 化为行阶梯形，第 $3$ 行为 $(0, 0, a + 9 \\mid b - 13)$。",
+     "why": "把前两列主元下方清零后，第 $3$ 行同时暴露出系数与常数项两个临界条件。"
+    },
+    {
+     "step": "方程组有无穷多解当且仅当 $r(A) = r(\\bar{A}) < 3$，即第 $3$ 行全为零：令 $a + 9 = 0$ 且 $b - 13 = 0$，得 $a = -9$，$b = 13$。",
+     "why": "若 $a \\neq -9$ 则有唯一解；若 $a = -9$ 且 $b \\neq 13$ 则无解（依据讲义 sec-2-1-table、sec-2-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "7",
+     "slot": 1,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在第一轮行倍加这一步，减去负数的四倍时写反了正负号。"
+    },
+    {
+     "value": "12",
+     "slot": 2,
+     "wrong_idea": "消元过程中只对系数部分做行倍加，忘记把常数列同步更新，或把减去负数算成加法出错",
+     "why": "卡在第二轮消元这一步，右侧常数列未与左侧系数同步执行整行行倍加，请重新核对 $r_3 - r_2$ 末尾的含参表达式。"
+    }
+   ],
+   "hint": "先做两轮初等行变换把前两列清成阶梯，再让最后一行在系数部分和常数列同时清零，分别解出两个参数。",
+   "source_quote": "[sec-2-1-table] $r(A) = r(\\bar{A}) < n$ 时无矛盾行且存在非主元列。",
+   "verify": [
+    "4*(-2) + (-5 - 2*(-2))",
+    "4*3 + (7 - 2*3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-1-c1",
+   "section": "sec-2-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "设 $A$ 为 $4 \\times 5$ 矩阵，非齐次线性方程组 $Ax = b$ 经初等行变换化为行阶梯形后，系数矩阵 $A$ 与增广矩阵 $\\bar{A}$ 的非零行数均为 $4$，则该方程组的解的情形必定是哪一项？",
+   "options": [
+    "无解",
+    "有无穷多解",
+    "有唯一解",
+    "无法确定，取决于 $b$ 是否为零向量"
+   ],
+   "params": {},
+   "answers": [
+    "有无穷多解"
+   ],
+   "solution": [
+    {
+     "step": "化为行阶梯形后非零行数等于秩，故 $r(A) = r(\\bar{A}) = 4$，方程组必有解；又未知数个数 $n = 5$（矩阵列数），满足 $r(A) = 4 < 5 = n$，故必有无穷多解。",
+     "why": "是否唯一取决于 $r(A)$ 与列数 $n$ 的比较，而不是与行数 $m$ 的比较（依据讲义 sec-2-1-table）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "C",
+     "wrong_idea": "应用秩判别法时混淆矩阵行数与列数各自的方程组含义，或未把行阶梯形非零行数与矩阵的秩对应起来",
+     "why": "你混淆了矩阵的行数与列数各自对应的方程组规模含义，请回看第 2.1 节秩判别表，先确认未知数总数对应矩阵的哪一个维度再做判断。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "应用秩判别法时混淆矩阵行数与列数各自的方程组含义，或未把行阶梯形非零行数与矩阵的秩对应起来",
+     "why": "化为行阶梯形后的非零行数已经唯一确定了系数矩阵与增广矩阵各自的秩，请结合矩阵列数对照第 2.1 节秩判别表直接判定解的情形。"
+    }
+   ],
+   "hint": "先确认两矩阵秩是否相等以判断有没有解，再分清矩阵的行数与列数哪个代表未知数总数，拿秩和未知数总数做比较。",
+   "source_quote": "[sec-2-1-table] $n$ 元非齐次线性方程组 $Ax = b$ 解的秩判别表。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-1-c2",
+   "section": "sec-2-1",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "在行阶梯形基础上，进一步要求每个非零行的主元均为 $1$、且主元所在列的其余元素全为 $0$，这种唯一确定的矩阵形态称为____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "行最简形",
+    "行最简形矩阵",
+    "简化行阶梯形",
+    "简化行阶梯形矩阵",
+    "行最简矩阵"
+   ],
+   "solution": [
+    {
+     "step": "同时满足“行阶梯形、主元归一、主元列其余元全为零”的矩阵形态称为行最简形。",
+     "why": "任何矩阵经初等行变换化成的行最简形都是唯一的（依据讲义 sec-2-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "行阶梯形",
+     "wrong_idea": "混淆初等行变换化简的不同阶梯阶段，未核对主元是否归一及主元上方元素是否清零",
+     "why": "卡在区分两级化简形态这一步，普通阶梯形只把主元下方清零，不要求主元归一也不要求把主元上方清零。"
+    }
+   ],
+   "hint": "回看本节定义栏里比普通阶梯形态更彻底、每个矩阵唯一确定的那一个术语。",
+   "source_quote": "[sec-2-1-def] 在行阶梯形基础上进一步满足两个条件：每个非零行的首非零元（主元）均为 $1$，且主元所在列的其余元素全为 $0$。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-m0",
+   "section": "sec-2-2",
+   "level": 0,
+   "kind": "multi",
+   "stem": "求齐次线性方程组 $Ax = 0$ 的基础解系，其中 $A = \\begin{pmatrix} 1 & 1 & 3 & -3 \\\\ 2 & 3 & 4 & -2 \\\\ -1 & 1 & -7 & 11 \\end{pmatrix}$。化为行最简形后取 $(x_3, x_4)$ 为自由未知量，令 $(x_3, x_4)$ 依次取 $(1, 0)$ 与 $(0, 1)$ 得到基础解系 $\\xi_1, \\xi_2$。依次填写：(1) $\\xi_1$ 的第 $1$ 分量；(2) $\\xi_2$ 的第 $1$ 分量；(3) $\\xi_2$ 的第 $2$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-5",
+    "7",
+    "-4"
+   ],
+   "solution": [
+    {
+     "step": "执行 $r_2 - 2r_1$ 与 $r_3 + r_1$ 得 $\\begin{pmatrix} 1 & 1 & 3 & -3 \\\\ 0 & 1 & -2 & 4 \\\\ 0 & 2 & -4 & 8 \\end{pmatrix}$，再执行 $r_3 - 2r_2$ 得第 $3$ 行全为零。",
+     "why": "消去主元下方元素后得 $r(A) = 2$，共 $4 - 2 = 2$ 个自由未知量。"
+    },
+    {
+     "step": "执行 $r_1 - r_2$ 化为行最简形 $\\begin{pmatrix} 1 & 0 & 5 & -7 \\\\ 0 & 1 & -2 & 4 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$，移项得 $x_1 = -5x_3 + 7x_4$、$x_2 = 2x_3 - 4x_4$。",
+     "why": "把非主元项移到等号右侧时所有系数都必须变号。"
+    },
+    {
+     "step": "令 $(x_3, x_4) = (1, 0)$ 得 $\\xi_1 = (-5, 2, 1, 0)^T$；令 $(x_3, x_4) = (0, 1)$ 得 $\\xi_2 = (7, -4, 0, 1)^T$，故三空依次为 $-5, 7, -4$。",
+     "why": "可代回首行检验：$-5 + 2 + 3 = 0$ 与 $7 - 4 - 3 = 0$ 均成立（依据讲义 sec-2-2-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "5",
+     "slot": 1,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_1$ 代回原矩阵 $A$ 第一行检验会发现结果不等于 $0$，请先由行最简形写出带等号的第 $1$ 行齐次方程，再代入 $(x_3, x_4) = (1, 0)$ 重新求解 $x_1$。"
+    },
+    {
+     "value": "-7",
+     "slot": 2,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_2$ 代回原矩阵 $A$ 第一行检验会发现结果不等于 $0$，请先由行最简形写出第 $1$ 行同解方程，再令 $(x_3, x_4) = (0, 1)$ 重新计算 $x_1$。"
+    },
+    {
+     "value": "4",
+     "slot": 3,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_2$ 代回原矩阵 $A$ 检验会发现不满足 $A\\xi_2 = 0$，请由行最简形第 $2$ 行列出完整同解方程后再求解 $x_2$。"
+    }
+   ],
+   "hint": "先把系数阵彻底化到主元上下全零，再由行最简形写出每个主元变量满足的同解齐次方程，按题意代入自由未知量求解并回原阵首行验算。",
+   "source_quote": "[sec-2-2-key] 化 $A$ 为行最简形后，把 $n - r(A)$ 个自由未知量依次取单位坐标即可写出基础解系。",
+   "verify": [
+    "-(3 - (4 - 2*3))",
+    "-((-3) - ((-2) - 2*(-3)))",
+    "-((-2) - 2*(-3))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-v1",
+   "section": "sec-2-2",
+   "level": 1,
+   "kind": "multi",
+   "stem": "求齐次线性方程组 $Ax = 0$ 的基础解系，其中 $A = \\begin{pmatrix} 1 & -6 & 2 & -2 \\\\ 2 & -12 & 5 & -9 \\\\ 1 & -6 & 3 & -7 \\end{pmatrix}$。化为行最简形后按非主元列选取自由未知量 $(x_2, x_4)$，依次令其取 $(1, 0)$ 与 $(0, 1)$ 得基础解系 $\\xi_1, \\xi_2$。依次填写：(1) $\\xi_1$ 的第 $1$ 分量；(2) $\\xi_2$ 的第 $1$ 分量；(3) $\\xi_2$ 的第 $3$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "6",
+    "-8",
+    "5"
+   ],
+   "solution": [
+    {
+     "step": "执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & -6 & 2 & -2 \\\\ 0 & 0 & 1 & -5 \\\\ 0 & 0 & 1 & -5 \\end{pmatrix}$，再执行 $r_3 - r_2$ 消去第 $3$ 行。",
+     "why": "第 $2$ 列在主元下方已全为零，故第 $2$ 个主元落在第 $3$ 列而非第 $2$ 列。"
+    },
+    {
+     "step": "执行 $r_1 - 2r_2$ 化为行最简形 $\\begin{pmatrix} 1 & -6 & 0 & 8 \\\\ 0 & 0 & 1 & -5 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$，移项得 $x_1 = 6x_2 - 8x_4$、$x_3 = 5x_4$。",
+     "why": "主元列为第 $1, 3$ 列，非主元列为第 $2, 4$ 列，移项表达时均须变号。"
+    },
+    {
+     "step": "令 $(x_2, x_4) = (1, 0)$ 得 $\\xi_1 = (6, 1, 0, 0)^T$；令 $(x_2, x_4) = (0, 1)$ 得 $\\xi_2 = (-8, 0, 5, 1)^T$，故三空依次为 $6, -8, 5$。",
+     "why": "代回首行验证：$6 - 6 = 0$ 与 $-8 + 10 - 2 = 0$ 均满足（依据讲义 sec-2-2-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-6",
+     "slot": 1,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_1$ 代回原矩阵 $A$ 第一行检验会发现结果不为 $0$，请先由行最简形第 $1$ 行列出含等号的齐次方程，再令 $(x_2, x_4) = (1, 0)$ 求解 $x_1$。"
+    },
+    {
+     "value": "8",
+     "slot": 2,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_2$ 代回原矩阵 $A$ 第一行检验会发现不满足 $A\\xi_2 = 0$，请由行最简形第 $1$ 行写出完整齐次方程后重新计算 $x_1$。"
+    },
+    {
+     "value": "-5",
+     "slot": 3,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的 $\\xi_2$ 代回原方程检验会发现结果不为 $0$，请由行最简形第 $2$ 行写出关于 $x_3$ 与 $x_4$ 的完整等式后再求解 $x_3$。"
+    }
+   ],
+   "hint": "消元后会发现主元并不相邻，先定位哪两列是主元列，再把第一行第三列消零，写出同解齐次方程后代值求解并回原阵验算。",
+   "source_quote": "[sec-2-2-def] 自由未知量不一定总落在最后几列，必须按行最简形的非主元列定位。",
+   "verify": [
+    "-(-6)",
+    "-((-2) - 2*((-9) - 2*(-2)))",
+    "-((-9) - 2*(-2))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-v2",
+   "section": "sec-2-2",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三元齐次线性方程组 $Ax = 0$ 有非零解，其中 $A = \\begin{pmatrix} 1 & 2 & 4 \\\\ 2 & 6 & 13 \\\\ 1 & 3 & t \\end{pmatrix}$。反求参数 $t$ 的值（填最简分数）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "13/2"
+   ],
+   "solution": [
+    {
+     "step": "对 $A$ 执行 $r_2 - 2r_1$ 与 $r_3 - r_1$，得 $\\begin{pmatrix} 1 & 2 & 4 \\\\ 0 & 2 & 5 \\\\ 0 & 1 & t - 4 \\end{pmatrix}$。",
+     "why": "初等行变换不改变矩阵的秩与行列式是否为零。"
+    },
+    {
+     "step": "执行 $r_3 - \\frac{1}{2}r_2$ 化为行阶梯形，第 $3$ 行为 $(0, 0, t - \\frac{13}{2})$。",
+     "why": "第 $2$ 行主元为 $2$，消去第 $3$ 行第 $2$ 列需减去第 $2$ 行的 $\\frac{1}{2}$ 倍。"
+    },
+    {
+     "step": "方阵齐次方程组有非零解当且仅当 $r(A) < 3$（即 $|A| = 0$），故 $t - \\frac{13}{2} = 0$，解得 $t = \\frac{13}{2}$。",
+     "why": "当 $t = \\frac{13}{2}$ 时矩阵秩降为 $2$，存在非零解（依据讲义 sec-2-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "9",
+     "wrong_idea": "含参齐次矩阵消元判秩时漏按主元倍数消元，或行倍加处理负数元素时符号出错",
+     "why": "卡在消去第三行第二列这一步，忽略第二行主元不是单位元而直接用整行相减。"
+    }
+   ],
+   "hint": "方阵齐次系统出现非零解对应矩阵降秩，把矩阵化到阶梯形时注意第二行主元的倍数，令最后一行末尾为零即可反解参数。",
+   "source_quote": "[sec-2-2-f1] $Ax = 0$ 有非零解 $\\iff r(A) < n$（方阵时 $\\iff |A| = 0$）。",
+   "verify": [
+    "4 + Fraction(13 - 2*4, 6 - 2*2)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-v3",
+   "section": "sec-2-2",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知 $3 \\times 5$ 齐次线性方程组 $Ax = 0$ 的基础解系恰含 $3$ 个解向量，其中 $A = \\begin{pmatrix} 1 & 1 & -8 & 1 & -4 \\\\ 2 & 3 & -13 & 1 & -10 \\\\ 1 & 2 & -5 & 0 & a \\end{pmatrix}$。依次求：(1) 参数 $a$ 的值；(2) 取该 $a$ 值后，以 $(x_3, x_4, x_5)$ 为自由未知量，令 $(x_3, x_4, x_5) = (1, 0, 0)$ 所得解向量的第 $1$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-6",
+    "11"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：未知数个数 $n = 5$，基础解系含 $3$ 个向量说明 $r(A) = 5 - 3 = 2$。执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & -8 & 1 & -4 \\\\ 0 & 1 & 3 & -1 & -2 \\\\ 0 & 1 & 3 & -1 & a + 4 \\end{pmatrix}$。",
+     "why": "由基础解系向量个数反推矩阵秩，再用行变换暴露第 $3$ 行的消零条件。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 得第 $3$ 行为 $(0, 0, 0, 0, a + 6)$。要使 $r(A) = 2$，第 $3$ 行必须全为零，故 $a = -6$。",
+     "why": "若 $a \\neq -6$ 则 $r(A) = 3$，基础解系将只含 $2$ 个向量。"
+    },
+    {
+     "step": "求第 (2) 空：执行 $r_1 - r_2$ 得行最简形前两行为 $(1, 0, -11, 2, -2)$ 与 $(0, 1, 3, -1, -2)$，移项得 $x_1 = 11x_3 - 2x_4 + 2x_5$，令 $(x_3, x_4, x_5) = (1, 0, 0)$ 得 $x_1 = 11$。",
+     "why": "把主元上方清零并移项变号后读出首分量（依据讲义 sec-2-2-key、sec-2-2-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-2",
+     "slot": 1,
+     "wrong_idea": "含参齐次矩阵消元判秩时漏按主元倍数消元，或行倍加处理负数元素时符号出错",
+     "why": "卡在第二步用新第二行消去第三行这一步，末列做减法时漏看了新第二行末尾元素的负号，请重新核对 $r_3 - r_2$ 末列的符号。"
+    },
+    {
+     "value": "2",
+     "slot": 1,
+     "wrong_idea": "含参齐次矩阵消元判秩时漏按主元倍数消元，或行倍加处理负数元素时符号出错",
+     "why": "卡在第一步用第一行消去第三行这一步，末列做减法时漏看了第一行末尾元素的负号，请重新核对 $r_3 - r_1$ 末列的符号。"
+    },
+    {
+     "value": "-11",
+     "slot": 2,
+     "wrong_idea": "从行最简形读取基础解系分量时未先写出同解方程组，混淆矩阵元素与解向量主元分量的对应关系",
+     "why": "将你填出的解向量代回原矩阵 $A$ 第一行检验会发现结果不为 $0$，请先由行最简形第 $1$ 行写出完整同解齐次方程，再代入 $(x_3, x_4, x_5) = (1, 0, 0)$ 求解 $x_1$。"
+    }
+   ],
+   "hint": "先由列数与解系向量个数反推出矩阵应有的秩，把矩阵化到阶梯形令末行全零定出参数，再把第一行第二列清零后移项读出首分量。",
+   "source_quote": "[sec-2-2-f1] 未知数个数减去矩阵的秩，决定了基础解系所含解向量的个数。",
+   "verify": [
+    "-4 + ((-10) - 2*(-4))",
+    "-((-8) - ((-13) - 2*(-8)))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-c1",
+   "section": "sec-2-2",
+   "level": 1,
+   "kind": "single",
+   "stem": "设 $A$ 为 $4 \\times 6$ 矩阵且 $r(A) = 3$。若 $\\eta_1, \\eta_2, \\eta_3$ 都是齐次方程组 $Ax = 0$ 的解，要使它们构成 $Ax = 0$ 的一个基础解系，还必须满足下列哪一项条件？",
+   "options": [
+    "$\\eta_1, \\eta_2, \\eta_3$ 都是非零向量即可",
+    "$\\eta_1 + \\eta_2 + \\eta_3 = 0$",
+    "$\\eta_1, \\eta_2, \\eta_3$ 两两正交",
+    "$\\eta_1, \\eta_2, \\eta_3$ 线性无关"
+   ],
+   "params": {},
+   "answers": [
+    "$\\eta_1, \\eta_2, \\eta_3$ 线性无关"
+   ],
+   "solution": [
+    {
+     "step": "解空间维数为 $n - r(A) = 6 - 3 = 3$，已有 $3$ 个解向量，因此它们构成基础解系的充要条件是彼此线性无关。",
+     "why": "非零向量仍可能成比例或共面；和为零反而说明相关；正交是更强的额外要求而非必要条件（依据讲义 sec-2-2-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "混淆基础解系构成所需的必备条件与多余几何条件，未检查解向量之间是否存在冗余组合",
+     "why": "仅要求各解向量非零仍可能出现某个解由其余解张成而无法撑满整个三维解空间，请回看第 2.2 节基础解系定义核对必备条件。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "混淆基础解系构成所需的必备条件与多余几何条件，未检查解向量之间是否存在冗余组合",
+     "why": "卡在区分必要条件与额外几何性质这一步，基础解系并不要求解向量之间相互垂直。"
+    }
+   ],
+   "hint": "先由矩阵列数与秩算出基础解系应含向量个数，再逐条核对基础解系定义要求的必备条件，辨别哪些条件不足、哪些属于额外附加条件。",
+   "source_quote": "[sec-2-2-def] 基础解系：全部是 $Ax = 0$ 的解、本身线性无关、且任意解均可由它们线性表示。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-2-c2",
+   "section": "sec-2-2",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "将齐次线性方程组的系数矩阵化为行最简形后，未出现主元的非主元列所对应的未知量称为____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "自由未知量",
+    "自由变量",
+    "自由未知数",
+    "自由元"
+   ],
+   "solution": [
+    {
+     "step": "行最简形中非主元列对应的未知量可以任意取值，称为自由未知量（或自由变量）。",
+     "why": "其个数等于 $n - r(A)$，决定基础解系所含向量个数（依据讲义 sec-2-2-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "主元",
+     "wrong_idea": "混淆行最简形中主元列与非主元列对应未知量的名称与角色",
+     "why": "卡在区分主元列与非主元列名称这一步，主元是每行首个非零元，对应受约束的未知量而非可任取实值的未知量。"
+    }
+   ],
+   "hint": "回看本节定义栏里，用来称呼非主元列所对应、可以任意赋值的未知量的术语。",
+   "source_quote": "[sec-2-2-def] 将系数矩阵 $A$ 化为行最简形后，未出现主元的非主元列所对应的未知量。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-m0",
+   "section": "sec-2-3",
+   "level": 0,
+   "kind": "multi",
+   "stem": "求非齐次线性方程组 $Ax = b$ 的通解，其增广矩阵 $[A \\mid b] = \\begin{pmatrix} 1 & 1 & -3 & 1 & 2 \\\\ 2 & 3 & -3 & 1 & -1 \\\\ 1 & 2 & 0 & 0 & -3 \\end{pmatrix}$。化为行最简形后取 $(x_3, x_4)$ 为自由未知量，令 $(x_3, x_4) = (0, 0)$ 得特解 $\\eta^*$，令导出齐次方程组中 $(x_3, x_4) = (1, 0)$ 得基础解系向量 $\\xi_1$。依次填写：(1) $\\eta^*$ 的第 $1$ 分量；(2) $\\eta^*$ 的第 $2$ 分量；(3) $\\xi_1$ 的第 $1$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "7",
+    "-5",
+    "6"
+   ],
+   "solution": [
+    {
+     "step": "执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & -3 & 1 & 2 \\\\ 0 & 1 & 3 & -1 & -5 \\\\ 0 & 1 & 3 & -1 & -5 \\end{pmatrix}$，再执行 $r_3 - r_2$ 消去第 $3$ 行。",
+     "why": "得 $r(A) = r(\\bar{A}) = 2 < 4$，方程组有无穷多解。"
+    },
+    {
+     "step": "执行 $r_1 - r_2$ 得行最简形 $\\begin{pmatrix} 1 & 0 & -6 & 2 & 7 \\\\ 0 & 1 & 3 & -1 & -5 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$，改写为 $x_1 = 7 + 6x_3 - 2x_4$、$x_2 = -5 - 3x_3 + x_4$。",
+     "why": "常数列原本在右侧不变号，非主元项移到右侧须变号。"
+    },
+    {
+     "step": "令 $(x_3, x_4) = (0, 0)$ 得 $\\eta^* = (7, -5, 0, 0)^T$；略去常数项令 $(x_3, x_4) = (1, 0)$ 得 $\\xi_1 = (6, -3, 1, 0)^T$，三空依次为 $7, -5, 6$。",
+     "why": "分别验证 $A\\eta^* = b$ 与 $A\\xi_1 = 0$ 均成立（依据讲义 sec-2-3-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-7",
+     "slot": 1,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\eta^*$ 代回原方程组第一行检验会发现 $A\\eta^* \\neq b$，请先由行最简形第 $1$ 行写出完整的非齐次同解方程，再令自由未知量为零求解 $x_1$。"
+    },
+    {
+     "value": "5",
+     "slot": 2,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\eta^*$ 代回原方程组检验会发现 $A\\eta^* \\neq b$，请由行最简形第 $2$ 行列出完整的非齐次同解方程后重新求 $x_2$。"
+    },
+    {
+     "value": "13",
+     "slot": 3,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\xi_1$ 代回原系数矩阵检验会发现 $A\\xi_1 \\neq 0$，请检查求导出齐次方程组基础解系时对应的方程右侧应是什么，再重新求解 $x_1$。"
+    }
+   ],
+   "hint": "先把增广矩阵化到行最简形，先分别写出非齐次与导出齐次的同解方程，令自由未知量按题意赋值后再代回 $A\\eta^* = b$ 与 $A\\xi_1 = 0$ 逐行验算。",
+   "source_quote": "[sec-2-3-key] 将 $[A \\mid b]$ 化为行最简形可同时读出特解与基础解系。",
+   "verify": [
+    "2 - ((-1) - 2*2)",
+    "(-1) - 2*2",
+    "-((-3) - ((-3) - 2*(-3)))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-v1",
+   "section": "sec-2-3",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知非齐次线性方程组的增广矩阵 $[A \\mid b] = \\begin{pmatrix} 1 & 2 & -13 & 11 & 2 \\\\ 2 & 5 & -28 & 26 & 9 \\\\ -1 & 1 & 7 & 1 & 13 \\end{pmatrix}$。化为行最简形后取 $(x_3, x_4)$ 为自由未知量，令 $(x_3, x_4) = (0, 0)$ 得特解 $\\eta^*$，令导出齐次方程组中 $(x_3, x_4)$ 依次取 $(1, 0)$ 与 $(0, 1)$ 得 $\\xi_1, \\xi_2$。依次填写：(1) $\\eta^*$ 的第 $1$ 分量；(2) $\\xi_1$ 的第 $1$ 分量；(3) $\\xi_2$ 的第 $2$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-8",
+    "9",
+    "-4"
+   ],
+   "solution": [
+    {
+     "step": "执行 $r_2 - 2r_1$ 与 $r_3 + r_1$ 得 $\\begin{pmatrix} 1 & 2 & -13 & 11 & 2 \\\\ 0 & 1 & -2 & 4 & 5 \\\\ 0 & 3 & -6 & 12 & 15 \\end{pmatrix}$，再执行 $r_3 - 3r_2$ 使第 $3$ 行全为零。",
+     "why": "第 $3$ 行恰是新第 $2$ 行的 $3$ 倍，消元后无矛盾行。"
+    },
+    {
+     "step": "执行 $r_1 - 2r_2$ 化为行最简形 $\\begin{pmatrix} 1 & 0 & -9 & 3 & -8 \\\\ 0 & 1 & -2 & 4 & 5 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$，写为 $x_1 = -8 + 9x_3 - 3x_4$、$x_2 = 5 + 2x_3 - 4x_4$。",
+     "why": "主元上方清零后，将非主元列移到右侧并变号。"
+    },
+    {
+     "step": "读出 $\\eta^* = (-8, 5, 0, 0)^T$、$\\xi_1 = (9, 2, 1, 0)^T$、$\\xi_2 = (-3, -4, 0, 1)^T$，三空依次为 $-8, 9, -4$。",
+     "why": "代回原增广矩阵首行即可核验三组向量全部正确（依据讲义 sec-2-3-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "8",
+     "slot": 1,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\eta^*$ 代回原增广矩阵第一行检验会发现 $A\\eta^* \\neq b$，请由行最简形第 $1$ 行写出完整的非齐次同解方程后重新求解 $x_1$。"
+    },
+    {
+     "value": "1",
+     "slot": 2,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\xi_1$ 代回原系数矩阵第一行检验会发现 $A\\xi_1 \\neq 0$，请先由行最简形写出导出齐次方程组 $Ax = 0$ 的同解方程再求解 $x_1$。"
+    },
+    {
+     "value": "4",
+     "slot": 3,
+     "wrong_idea": "从增广矩阵行最简形同时读取非齐次解与导出齐次基础解系时，混淆两类方程组各自的等式右侧项与移项关系",
+     "why": "将你填出的 $\\xi_2$ 代回原系数矩阵检验会发现 $A\\xi_2 \\neq 0$，请由行最简形第 $2$ 行写出导出齐次方程组的同解方程后重新求 $x_2$。"
+    }
+   ],
+   "hint": "先清首列下方并消掉成比例的末行，再把第一行第二列清零；读解时先分别写出非齐次与导出齐次的同解方程，算完后代回原矩阵首行逐一验算。",
+   "source_quote": "[sec-2-3-ex] 求导出齐次基础解系时必须把右侧常数列归零。",
+   "verify": [
+    "2 - 2*(9 - 2*2)",
+    "-((-13) - 2*((-28) - 2*(-13)))",
+    "-(26 - 2*11)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-v2",
+   "section": "sec-2-3",
+   "level": 2,
+   "kind": "multi",
+   "stem": "已知四元非齐次线性方程组 $Ax = b$ 满足 $r(A) = 3$，且 $\\eta_1 = (2, 0, -1, 0)^T$ 与 $\\eta_2 = (5, -2, 1, 1)^T$ 都是它的解。若该方程组的另一个解 $\\eta_3$ 的第 $4$ 分量为 $3$，反求：(1) $\\eta_3$ 的第 $1$ 分量；(2) $\\eta_3$ 的第 $2$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "11",
+    "-6"
+   ],
+   "solution": [
+    {
+     "step": "由 $n = 4$、$r(A) = 3$ 知导出齐次方程组基础解系只含 $4 - 3 = 1$ 个向量；取 $\\xi = \\eta_2 - \\eta_1 = (3, -2, 2, 1)^T \\neq 0$ 即构成基础解系。",
+     "why": "非齐次方程组两解之差必是导出齐次方程组的解，且非零即可张成 $1$ 维解空间。"
+    },
+    {
+     "step": "写出通解 $x = \\eta_1 + k\\xi = (2 + 3k, -2k, -1 + 2k, k)^T$。由 $\\eta_3$ 的第 $4$ 分量为 $3$ 得 $k = 3$。",
+     "why": "把已知分量代入通解表达式反定唯一参数 $k$。"
+    },
+    {
+     "step": "将 $k = 3$ 代入得 $\\eta_3 = (11, -6, 5, 3)^T$，故第 $1$、$2$ 分量依次为 $11$ 和 $-6$。",
+     "why": "可验算 $\\eta_3 = -2\\eta_1 + 3\\eta_2$ 系数和为 $1$（依据讲义 sec-2-3-table、sec-2-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "9",
+     "slot": 1,
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "你写出的向量左乘 $A$ 后结果为零向量而非 $b$，不满足原非齐次方程组，请回看第 2.3 节非齐次通解的完整构成重新拼装。"
+    },
+    {
+     "value": "23",
+     "slot": 1,
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "你构造的方向向量左乘 $A$ 后不等于零向量，请检查两个非齐次解之间应做什么运算才能消去右侧的 $b$。"
+    },
+    {
+     "value": "-8",
+     "slot": 2,
+     "wrong_idea": "用非齐次通解按给定分量反求参数时，忽略所选基准定位解在该分量上的非零初值而直接把目标分量当成参数",
+     "why": "把你选用的基准解与参数 $k$ 代回通解表达式核对第 $4$ 分量，结果并不等于题设的 $3$，请重新由第 $4$ 分量方程反解参数 $k$。"
+    }
+   ],
+   "hint": "先由未知数个数与矩阵秩确定齐次基础解系需要几个向量，用两个已知解的差构造齐次方向，写出通解后再按给定分量反求参数。",
+   "source_quote": "[sec-2-3-table] $\\eta_1 - \\eta_2$ 为导出齐次方程组 $Ax = 0$ 的解。",
+   "verify": [
+    "2 + 3*(5 - 2)",
+    "0 + 3*((-2) - 0)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-v3",
+   "section": "sec-2-3",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知 $\\eta_1 = (1, 2, 0)^T$、$\\eta_2 = (2, -1, 1)^T$、$\\eta_3 = (3, 1, -1)^T$ 都是非齐次线性方程组 $Ax = b$（$b \\neq 0$）的解。若线性组合 $x = -3\\eta_1 - 6\\eta_2 + c\\eta_3$ 仍是 $Ax = b$ 的解，依次求：(1) 系数 $c$；(2) 解向量 $x$ 的第 $1$ 分量。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "10",
+    "15"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：对 $x = -3\\eta_1 - 6\\eta_2 + c\\eta_3$ 两边左乘 $A$，利用 $A\\eta_i = b$ 得 $Ax = (-3 - 6 + c)b$。因 $b \\neq 0$ 且需满足 $Ax = b$，故 $-3 - 6 + c = 1$，解得 $c = 10$。",
+     "why": "非齐次解的线性组合仍为非齐次解当且仅当各组合系数之和等于 $1$。"
+    },
+    {
+     "step": "求第 (2) 空：将 $c = 10$ 代入第 $1$ 分量表达式，得 $x_1 = -3 \\times 1 - 6 \\times 2 + 10 \\times 3 = -3 - 12 + 30 = 15$。",
+     "why": "按对应分量逐项线性组合算出目标分量（依据讲义 sec-2-3-table、sec-2-3-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "9",
+     "slot": 1,
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "把你算出的系数代回 $A(-3\\eta_1 - 6\\eta_2 + c\\eta_3)$ 展开后，等式右侧并不是原方程的 $b$，请重新核对左乘 $A$ 后 $b$ 前面的系数应满足什么条件。"
+    },
+    {
+     "value": "12",
+     "slot": 2,
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "把你求得的系数 $c$ 代回 $x = -3\\eta_1 - 6\\eta_2 + c\\eta_3$ 并左乘 $A$ 检验，等式右侧并不等于原方程的 $b$，请先重新核对第 (1) 空系数 $c$，再代入各向量第 $1$ 分量重新计算。"
+    }
+   ],
+   "hint": "把组合表达式整体左乘矩阵 $A$ 并展开，借助已知各向量都满足原方程来对照等式右侧，先定出待定系数再算首分量。",
+   "source_quote": "[sec-2-3-f1] $A(\\sum c_i\\eta_i) = (\\sum c_i)b$。",
+   "verify": [
+    "1 - (-3) - (-6)",
+    "(-3)*1 + (-6)*2 + (1 - (-3) - (-6))*3"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-c1",
+   "section": "sec-2-3",
+   "level": 1,
+   "kind": "single",
+   "stem": "设 $\\eta_1, \\eta_2, \\eta_3$ 都是非齐次线性方程组 $Ax = b$（$b \\neq 0$）的解，下列线性组合中必定仍是 $Ax = b$ 的解的是哪一项？",
+   "options": [
+    "$2\\eta_1 - 3\\eta_2 + 2\\eta_3$",
+    "$2\\eta_1 + \\eta_2 - \\eta_3$",
+    "$\\eta_1 - 2\\eta_2 + \\eta_3$",
+    "$3\\eta_1 - \\eta_2 - 3\\eta_3$"
+   ],
+   "params": {},
+   "answers": [
+    "$2\\eta_1 - 3\\eta_2 + 2\\eta_3$"
+   ],
+   "solution": [
+    {
+     "step": "逐项计算左乘 $A$ 后 $b$ 的倍数：A 为 $(2 - 3 + 2)b = b$，B 为 $2b$，C 为 $0$，D 为 $-b$，故只有 A 必满足 $Ax = b$。",
+     "why": "非齐次解的线性组合仍为原方程的解当且仅当组合系数之和等于 $1$（依据讲义 sec-2-3-table）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "C",
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "卡在区分非齐次解与导出齐次解这一步，把左乘矩阵 A 得零的组合误当成了原非齐次方程组的解。"
+    },
+    {
+     "value": "B",
+     "wrong_idea": "误以为非齐次方程组解的任意线性组合仍满足原方程，未核对左乘 $A$ 后右侧 $b$ 的倍数",
+     "why": "卡在核对右侧常数倍数这一步，未发现左乘矩阵 A 后右侧变成了原常数列的两倍。"
+    }
+   ],
+   "hint": "把每个选项整体左乘矩阵 $A$ 展开，看哪一项化简后右边恰好还原回原本的 $b$。",
+   "source_quote": "[sec-2-3-table] 已知 $\\eta_1, \\dots, \\eta_s$ 均为 $Ax = b$ 的解时线性组合的归属。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-3-c2",
+   "section": "sec-2-3",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "非齐次线性方程组 $Ax = b$ 的通解等于它的一个____（讲义记作 $\\eta^*$）加上导出齐次方程组 $Ax = 0$ 的通解。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "特解",
+    "非齐次特解",
+    "特殊解",
+    "具体解",
+    "解",
+    "一个特解"
+   ],
+   "solution": [
+    {
+     "step": "非齐次通解由一个特解 $\\eta^*$ 加上导出齐次通解构成。",
+     "why": "特解负责把解集平移到满足 $Ax = b$ 的位置（依据讲义 sec-2-3-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "零解",
+     "wrong_idea": "混淆非齐次方程组与齐次方程组通解的基准起点，误把零向量当作非齐次方程组的解",
+     "why": "卡在区分齐次与非齐次解结构这一步，零向量在 $b \\neq 0$ 时并不满足非齐次方程。"
+    }
+   ],
+   "hint": "回看本节定义栏里符号 $\\eta^*$ 对应的两字术语。",
+   "source_quote": "[sec-2-3-def] 满足 $A\\eta^* = b$ 的任意一个具体解向量。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-m0",
+   "section": "sec-2-4",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知三维列向量 $\\alpha_1 = (1, 2, 1)^T$、$\\alpha_2 = (1, 3, 1)^T$、$\\alpha_3 = (0, 1, 1)^T$，将 $\\beta = (1, 4, 7)^T$ 写成线性组合 $\\beta = c_1\\alpha_1 + c_2\\alpha_2 + c_3\\alpha_3$。依次填写三个系数：(1) $c_1$；(2) $c_2$；(3) $c_3$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5",
+    "-4",
+    "6"
+   ],
+   "solution": [
+    {
+     "step": "按列拼成增广矩阵 $\\begin{pmatrix} 1 & 1 & 0 & 1 \\\\ 2 & 3 & 1 & 4 \\\\ 1 & 1 & 1 & 7 \\end{pmatrix}$，执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & 0 & 1 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 0 & 1 & 6 \\end{pmatrix}$。",
+     "why": "化为行阶梯形后立即读出 $c_3 = 6$。"
+    },
+    {
+     "step": "自下而上回代：执行 $r_2 - r_3$ 得 $c_2 = 2 - 6 = -4$；执行 $r_1 - r_2$ 得 $c_1 = 1 - (-4) = 5$。",
+     "why": "把左侧化为单位阵即得唯一组合系数。"
+    },
+    {
+     "step": "验证：$5(1,2,1)^T - 4(1,3,1)^T + 6(0,1,1)^T = (1, 4, 7)^T = \\beta$，故三空依次为 $5, -4, 6$。",
+     "why": "线性表示问题等价于求解列矩阵方程 $Ac = \\beta$（依据讲义 sec-2-4-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-3",
+     "slot": 1,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在第一行回代这一步，减去负数系数时错做成了加法减法混淆。"
+    },
+    {
+     "value": "8",
+     "slot": 2,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在第二行消去第三列元素这一步，把行减法误做成了行加法。"
+    },
+    {
+     "value": "7",
+     "slot": 3,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "把你算出的 $c_3$ 代回消元后的第三行方程核对会发现与原方程不同解，请重新检查用第一行消去第三行第一列时增广矩阵右侧常数列是否同步完成了行变换。"
+    }
+   ],
+   "hint": "把三个已知向量和目标向量竖着排成列组成增广阵，同步做初等行变换化到单位阵即可读出全部系数，并回代原向量校验。",
+   "source_quote": "[sec-2-4-key] 向量 $\\beta$ 能否由列向量组 $\\alpha_1, \\dots, \\alpha_s$ 线性表示等价于非齐次方程组 $Ax = \\beta$ 是否有解。",
+   "verify": [
+    "1 - ((4 - 2*1) - (7 - 1))",
+    "(4 - 2*1) - (7 - 1)",
+    "7 - 1"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-v1",
+   "section": "sec-2-4",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知三维列向量 $\\alpha_1 = (1, 1, 2)^T$、$\\alpha_2 = (0, 1, 1)^T$、$\\alpha_3 = (1, 2, 4)^T$，将 $\\beta = (-12, -9, -26)^T$ 写成 $\\beta = c_1\\alpha_1 + c_2\\alpha_2 + c_3\\alpha_3$。依次填写：(1) $c_1$；(2) $c_2$；(3) $c_3$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-7",
+    "8",
+    "-5"
+   ],
+   "solution": [
+    {
+     "step": "按列写出增广矩阵 $\\begin{pmatrix} 1 & 0 & 1 & -12 \\\\ 1 & 1 & 2 & -9 \\\\ 2 & 1 & 4 & -26 \\end{pmatrix}$，执行 $r_2 - r_1$ 与 $r_3 - 2r_1$ 得 $\\begin{pmatrix} 1 & 0 & 1 & -12 \\\\ 0 & 1 & 1 & 3 \\\\ 0 & 1 & 2 & -2 \\end{pmatrix}$。",
+     "why": "首列下方清零时注意负数相减的符号。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 得第 $3$ 行为 $(0, 0, 1 \\mid -5)$，故 $c_3 = -5$。",
+     "why": "化为行阶梯形后直接读出第 $3$ 个系数。"
+    },
+    {
+     "step": "回代：由 $c_2 + c_3 = 3$ 得 $c_2 = 8$；由 $c_1 + c_3 = -12$ 得 $c_1 = -7$。三空依次为 $-7, 8, -5$。",
+     "why": "代回验证 $-7\\alpha_1 + 8\\alpha_2 - 5\\alpha_3 = (-12, -9, -26)^T$（依据讲义 sec-2-4-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-17",
+     "slot": 1,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在第一行回代这一步，把负系数移项时未改变符号导致叠加出错。"
+    },
+    {
+     "value": "-2",
+     "slot": 2,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在第二行回代这一步，减去负数时错按加法做了抵消。"
+    }
+   ],
+   "hint": "依然把四个向量竖排成增广阵，按列向下清零后再自下而上回代，全程盯紧负数的减法符号。",
+   "source_quote": "[sec-2-4-def] 把 $\\alpha_1, \\dots, \\alpha_s$ 按列排成 $n \\times s$ 矩阵 $A$，线性表示问题转化为线性方程组问题。",
+   "verify": [
+    "(-12) - (((-26) - 2*(-12)) - ((-9) - (-12)))",
+    "((-9) - (-12)) - (((-26) - 2*(-12)) - ((-9) - (-12)))",
+    "((-26) - 2*(-12)) - ((-9) - (-12))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-v2",
+   "section": "sec-2-4",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三维向量组 $\\alpha_1 = (1, 2, 1)^T$、$\\alpha_2 = (1, 4, 2)^T$、$\\alpha_3 = (3, 11, a)^T$ 线性相关，反求参数 $a$ 的值（填最简分数）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "11/2"
+   ],
+   "solution": [
+    {
+     "step": "将三个向量按列排成 $3$ 阶矩阵 $A = \\begin{pmatrix} 1 & 1 & 3 \\\\ 2 & 4 & 11 \\\\ 1 & 2 & a \\end{pmatrix}$，执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & 3 \\\\ 0 & 2 & 5 \\\\ 0 & 1 & a - 3 \\end{pmatrix}$。",
+     "why": "$3$ 个 $3$ 维向量线性相关当且仅当 $r(A) < 3$。"
+    },
+    {
+     "step": "执行 $r_3 - \\frac{1}{2}r_2$ 得第 $3$ 行为 $(0, 0, a - \\frac{11}{2})$。",
+     "why": "消去第 $3$ 行第 $2$ 列后得到完整行阶梯形。"
+    },
+    {
+     "step": "令 $a - \\frac{11}{2} = 0$，解得 $a = \\frac{11}{2}$。",
+     "why": "此时矩阵秩降为 $2 < 3$，向量组线性相关（依据讲义 sec-2-4-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "8",
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在消去第三行第二列这一步，忽略第二行主元倍数而直接用整行相减。"
+    }
+   ],
+   "hint": "把三个列向量拼成方阵并做初等行变换化到阶梯形，让末行全为零以满足降秩条件，注意第二行主元的比例因子。",
+   "source_quote": "[sec-2-4-f1] $\\alpha_1, \\dots, \\alpha_s$ 线性相关 $\\iff r(A) < s$。",
+   "verify": [
+    "3 + Fraction(11 - 2*3, 4 - 2*1)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-v3",
+   "section": "sec-2-4",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知三维向量组 $\\alpha_1 = (1, 2, 3)^T$、$\\alpha_2 = (2, 5, 7)^T$、$\\alpha_3 = (-1, -5, a)^T$ 线性相关，且向量 $\\beta = (3, 8, b)^T$ 可以由 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性表示。依次求：(1) 参数 $a$；(2) 参数 $b$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-6",
+    "11"
+   ],
+   "solution": [
+    {
+     "step": "按列构造增广矩阵 $[A \\mid \\beta] = \\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 2 & 5 & -5 & 8 \\\\ 3 & 7 & a & b \\end{pmatrix}$，执行 $r_2 - 2r_1$ 与 $r_3 - 3r_1$ 得 $\\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 0 & 1 & -3 & 2 \\\\ 0 & 1 & a + 3 & b - 9 \\end{pmatrix}$。",
+     "why": "在一个增广矩阵里同时化简，可一次处理相关与线性表示两个条件。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 化为行阶梯形，第 $3$ 行为 $(0, 0, a + 6 \\mid b - 11)$。",
+     "why": "第 $3$ 行同时给出系数阵降秩和增广阵不升秩的两个条件。"
+    },
+    {
+     "step": "由 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性相关得 $r(A) < 3 \\implies a + 6 = 0 \\implies a = -6$；再由 $\\beta$ 可线性表示得 $r(A) = r([A \\mid \\beta]) \\implies b - 11 = 0 \\implies b = 11$。",
+     "why": "两条件联立唯一确定 $(a, b) = (-6, 11)$（依据讲义 sec-2-4-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0",
+     "slot": 1,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在减去负数三倍这一步，把第三列符号算反导致后续临界值错位。"
+    },
+    {
+     "value": "9",
+     "slot": 2,
+     "wrong_idea": "矩阵消元求组合系数或含参判秩时行倍加比例、负号处理或阶梯化简步骤出错",
+     "why": "卡在未把第三行继续减去新第二行这一步，提前令右侧为零而漏掉了第二行常数。"
+    }
+   ],
+   "hint": "把三个原向量与目标向量一起按列拼成增广阵做两轮行消元，再联立“左侧三列降秩”和“右侧不产生矛盾行”两个条件分别解出参数。",
+   "source_quote": "[sec-2-4-f1] $\\beta$ 可由向量组线性表示 $\\iff r(A) = r([A \\mid \\beta])$；向量组线性相关 $\\iff r(A) < s$。",
+   "verify": [
+    "3*(-1) + ((-5) - 2*(-1))",
+    "3*3 + (8 - 2*3)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-c1",
+   "section": "sec-2-4",
+   "level": 1,
+   "kind": "single",
+   "stem": "关于向量组的性质，下列说法中必定正确的是哪一项？",
+   "options": [
+    "若向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 中任意两个向量都不成比例，则该向量组必线性无关",
+    "若向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性相关，则其中每一个向量都能由其余向量线性表示",
+    "若向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，则在每个向量末尾各添一个新分量后所得向量组仍线性无关",
+    "若向量个数少于向量维数（$s < n$），则该向量组必定线性无关"
+   ],
+   "params": {},
+   "answers": [
+    "若向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，则在每个向量末尾各添一个新分量后所得向量组仍线性无关"
+   ],
+   "solution": [
+    {
+     "step": "设加长后的向量组满足 $\\sum k_i \\tilde{\\alpha}_i = 0$，只看前 $n$ 个分量即得 $\\sum k_i \\alpha_i = 0$；由原组线性无关立推所有 $k_i = 0$，故加长后仍线性无关，C 正确。",
+     "why": "A 反例：$(1,0)^T, (0,1)^T, (1,1)^T$；B 反例：$(1,0)^T, (2,0)^T, (0,1)^T$ 中 $(0,1)^T$ 不能由前两者表示；D 反例：$(1,0,0)^T, (2,0,0)^T$ 满足 $s=2<3$ 却线性相关（依据讲义 sec-2-4-table）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "辨析向量组冗余性命题时凭直觉套用特例结论，未回到齐次线性组合定义式构造低维具体向量组检验反例",
+     "why": "卡在误推广二元判据这一步，三个向量两两不成比例时仍可能共面存在冗余。"
+    },
+    {
+     "value": "B",
+     "wrong_idea": "辨析向量组冗余性命题时凭直觉套用特例结论，未回到齐次线性组合定义式构造低维具体向量组检验反例",
+     "why": "卡在把“至少有一个”误记成“每一个”这一步，若冗余只发生在其中两个向量之间，第三个独立向量仍无法被其余向量表示。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "辨析向量组冗余性命题时凭直觉套用特例结论，未回到齐次线性组合定义式构造低维具体向量组检验反例",
+     "why": "卡在把“多于维数必冗余”逆推成“少于维数必独立”这一步，原命题的否命题并不成立。"
+    }
+   ],
+   "hint": "回顾线性相关与线性无关的定义式 $\\sum k_i\\alpha_i = 0$，对每个选项尝试构造含两三个分量的简单具体向量组检验其是否恒成立。",
+   "source_quote": "[sec-2-4-table] 线性无关组每个向量末尾添入新分量，所得加长向量组仍线性无关。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-4-c2",
+   "section": "sec-2-4",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "若存在不全为零的实数 $k_1, k_2, \\dots, k_s$，使得 $k_1\\alpha_1 + k_2\\alpha_2 + \\dots + k_s\\alpha_s = 0$，则称向量组 $\\alpha_1, \\alpha_2, \\dots, \\alpha_s$ 是____的。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "线性相关",
+    "线性相关的"
+   ],
+   "solution": [
+    {
+     "step": "存在不全为零的系数使线性组合等于零向量时，该向量组称为线性相关。",
+     "why": "这等价于组内至少存在一个多余向量可由其余向量线性表示（依据讲义 sec-2-4-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "线性无关",
+     "wrong_idea": "混淆向量组存在冗余与不存在冗余的定义判别条件，把系数不全为零与必须全为零记反",
+     "why": "卡在混淆“全为零”与“不全为零”这两个定义关键词这一步。"
+    }
+   ],
+   "hint": "回看本节定义栏里对应“系数不全为零就能凑出零向量”的四字术语。",
+   "source_quote": "[sec-2-4-def] 存在不全为零的实数 $k_1, \\dots, k_s$ 使得线性组合等于零向量。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-m0",
+   "section": "sec-2-5",
+   "level": 0,
+   "kind": "multi",
+   "stem": "已知三维列向量组 $\\alpha_1 = (1, 2, -1)^T$、$\\alpha_2 = (1, 3, 1)^T$、$\\alpha_3 = (1, -2, -9)^T$、$\\alpha_4 = (9, 20, -5)^T$。将其按列排成矩阵 $A$ 并化为行最简形，确定主元列为第 $1, 2$ 列（即 $\\alpha_1, \\alpha_2$ 为一个极大线性无关组），再将另外两向量表示为 $\\alpha_3 = c_1\\alpha_1 + c_2\\alpha_2$ 与 $\\alpha_4 = d_1\\alpha_1 + d_2\\alpha_2$。依次填写：(1) $c_1$；(2) $c_2$；(3) $d_1$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "5",
+    "-4",
+    "7"
+   ],
+   "solution": [
+    {
+     "step": "对 $A = \\begin{pmatrix} 1 & 1 & 1 & 9 \\\\ 2 & 3 & -2 & 20 \\\\ -1 & 1 & -9 & -5 \\end{pmatrix}$ 执行 $r_2 - 2r_1$ 与 $r_3 + r_1$ 得 $\\begin{pmatrix} 1 & 1 & 1 & 9 \\\\ 0 & 1 & -4 & 2 \\\\ 0 & 2 & -8 & 4 \\end{pmatrix}$，再执行 $r_3 - 2r_2$ 使第 $3$ 行清零。",
+     "why": "全程只做初等行变换，保持列向量间的线性关系不变。"
+    },
+    {
+     "step": "执行 $r_1 - r_2$ 化为行最简形 $\\begin{pmatrix} 1 & 0 & 5 & 7 \\\\ 0 & 1 & -4 & 2 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$。",
+     "why": "主元落在第 $1, 2$ 列，确认 $\\alpha_1, \\alpha_2$ 构成极大线性无关组。"
+    },
+    {
+     "step": "直接按第 $3, 4$ 列分量原符号读出 $\\alpha_3 = 5\\alpha_1 - 4\\alpha_2$ 与 $\\alpha_4 = 7\\alpha_1 + 2\\alpha_2$，故三空依次为 $5, -4, 7$。",
+     "why": "非主元列的分量直接就是主元列线性组合的系数，无需变号（依据讲义 sec-2-5-ex）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-5",
+     "slot": 1,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $c_1\\alpha_1 + c_2\\alpha_2$ 验算首分量会发现不等于 $\\alpha_3$，请回到行最简形按第 $3$ 列关于主元单位列的展开式重新核对 $c_1$。"
+    },
+    {
+     "value": "4",
+     "slot": 2,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $c_1\\alpha_1 + c_2\\alpha_2$ 验算会发现与原向量 $\\alpha_3$ 不相等，请在行最简形中用主元单位列重新核对第 $3$ 列的线性组合关系并回代校验。"
+    },
+    {
+     "value": "-7",
+     "slot": 3,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $d_1\\alpha_1 + d_2\\alpha_2$ 验算会发现与原向量 $\\alpha_4$ 不相等，请回到行最简形核对第 $4$ 列关于主元单位列的展开关系并逐分量校验。"
+    }
+   ],
+   "hint": "按列构阵后只做初等行变换化到行最简形，利用列关系不变的性质由非主元列写出关于主元单位列的线性组合，再回代原向量验算。",
+   "source_quote": "[sec-2-5-key] 非主元列的分量直接给出其余向量的线性表示系数。",
+   "verify": [
+    "1 - ((-2) - 2*1)",
+    "(-2) - 2*1",
+    "9 - (20 - 2*9)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-v1",
+   "section": "sec-2-5",
+   "level": 1,
+   "kind": "multi",
+   "stem": "已知三维列向量组 $\\alpha_1 = (1, 1, -1)^T$、$\\alpha_2 = (-6, -6, 6)^T$、$\\alpha_3 = (1, 2, 1)^T$、$\\alpha_4 = (-2, -12, -18)^T$。按列排阵并化为行最简形，主元落在第 $1, 3$ 列（即 $\\alpha_1, \\alpha_3$ 为一个极大线性无关组），再将另两向量表示为 $\\alpha_2 = c_1\\alpha_1 + c_3\\alpha_3$ 与 $\\alpha_4 = d_1\\alpha_1 + d_3\\alpha_3$。依次填写：(1) $c_1$；(2) $d_1$；(3) $d_3$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "-6",
+    "8",
+    "-10"
+   ],
+   "solution": [
+    {
+     "step": "对 $A = \\begin{pmatrix} 1 & -6 & 1 & -2 \\\\ 1 & -6 & 2 & -12 \\\\ -1 & 6 & 1 & -18 \\end{pmatrix}$ 执行 $r_2 - r_1$ 与 $r_3 + r_1$ 得 $\\begin{pmatrix} 1 & -6 & 1 & -2 \\\\ 0 & 0 & 1 & -10 \\\\ 0 & 0 & 2 & -20 \\end{pmatrix}$，再执行 $r_3 - 2r_2$ 使第 $3$ 行全零。",
+     "why": "第 $2$ 列主元下方已全为零，故第二个主元自动右移到第 $3$ 列。"
+    },
+    {
+     "step": "执行 $r_1 - r_2$ 化为行最简形 $\\begin{pmatrix} 1 & -6 & 0 & 8 \\\\ 0 & 0 & 1 & -10 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$。",
+     "why": "主元列为第 $1, 3$ 列，对应原向量 $\\alpha_1, \\alpha_3$ 构成极大线性无关组。"
+    },
+    {
+     "step": "直接读出第 $2$ 列给出 $\\alpha_2 = -6\\alpha_1 + 0\\alpha_3$，第 $4$ 列给出 $\\alpha_4 = 8\\alpha_1 - 10\\alpha_3$，三空依次为 $-6, 8, -10$。",
+     "why": "可验算 $8(1,1,-1)^T - 10(1,2,1)^T = (-2, -12, -18)^T = \\alpha_4$（依据讲义 sec-2-5-key）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "6",
+     "slot": 1,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $c_1\\alpha_1 + c_3\\alpha_3$ 验算会发现首分量与原向量 $\\alpha_2$ 不匹配，请由行最简形第 $2$ 列关于主元单位列的展开式重新核对并验算。"
+    },
+    {
+     "value": "-8",
+     "slot": 2,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $d_1\\alpha_1 + d_3\\alpha_3$ 验算会发现与原向量 $\\alpha_4$ 不匹配，请由行最简形第 $4$ 列关于主元单位列的线性组合关系重新核对并验算。"
+    },
+    {
+     "value": "10",
+     "slot": 3,
+     "wrong_idea": "把行最简形变换后的列向量误当成原向量组的代表列，或从行最简形读取非主元列对主元列的线性表出系数时弄错等式关系",
+     "why": "把你填出的系数代回 $d_1\\alpha_1 + d_3\\alpha_3$ 验算次分量会发现与原向量 $\\alpha_4$ 不相等，请在行最简形中核对第 $4$ 列关于第 $1, 3$ 主元列的展开关系并回代校验。"
+    }
+   ],
+   "hint": "主元列可能并不相邻，先彻底化到行最简形找出主元所在列号，再由非主元列关于主元单位列的展开关系确定组合系数并代回原向量检验。",
+   "source_quote": "[sec-2-5-def] 初等行变换保持列向量之间全部线性关系不变。",
+   "verify": [
+    "-6",
+    "(-2) - ((-12) - (-2))",
+    "(-12) - (-2)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-v2",
+   "section": "sec-2-5",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "已知三维向量组 $\\alpha_1 = (1, 2, 1)^T$、$\\alpha_2 = (2, 5, 3)^T$、$\\alpha_3 = (0, 1, 1)^T$、$\\alpha_4 = (4, 15, k)^T$ 的秩为 $2$。反求参数 $k$ 的值。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "11"
+   ],
+   "solution": [
+    {
+     "step": "按列排成矩阵 $A = \\begin{pmatrix} 1 & 2 & 0 & 4 \\\\ 2 & 5 & 1 & 15 \\\\ 1 & 3 & 1 & k \\end{pmatrix}$，执行 $r_2 - 2r_1$ 与 $r_3 - r_1$ 得 $\\begin{pmatrix} 1 & 2 & 0 & 4 \\\\ 0 & 1 & 1 & 7 \\\\ 0 & 1 & 1 & k - 4 \\end{pmatrix}$。",
+     "why": "向量组的秩等于列矩阵 $A$ 的秩，初等行变换保秩不变。"
+    },
+    {
+     "step": "执行 $r_3 - r_2$ 化为行阶梯形，第 $3$ 行为 $(0, 0, 0, k - 11)$。",
+     "why": "前 $3$ 列已化出 $2$ 个主元，秩是否为 $2$ 完全取决于第 $3$ 行末尾元素。"
+    },
+    {
+     "step": "要使向量组的秩等于 $2$，第 $3$ 行必须全为零，令 $k - 11 = 0$ 解得 $k = 11$。",
+     "why": "若 $k \\neq 11$ 则出现第 $3$ 个主元，向量组的秩将变为 $3$（依据讲义 sec-2-5-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "4",
+     "wrong_idea": "含参矩阵消元求秩或解基坐标方程时未彻底化到行阶梯形，或回代加减符号出错",
+     "why": "卡在未把第三行继续减去新第二行这一步，提前令末尾元素为零而漏算了第二行消元。"
+    }
+   ],
+   "hint": "把四个列向量排成矩阵一直化到完整阶梯形，让第三行整行清零以保持非零行数符合题意，从而反解参数。",
+   "source_quote": "[sec-2-5-def] 向量组的秩在数值上等于将各向量按列排成矩阵 $A$ 后的矩阵秩 $r(A)$。",
+   "verify": [
+    "4 + (15 - 2*4)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-v3",
+   "section": "sec-2-5",
+   "level": 3,
+   "kind": "multi",
+   "stem": "已知 $\\beta_1 = (1, 1, 0)^T$、$\\beta_2 = (1, 2, 1)^T$、$\\beta_3 = (0, 1, 2)^T$ 构成 $\\mathbb{R}^3$ 的一组基。另设 $5 \\times 10$ 矩阵 $M$ 的列空间维数与 $\\mathrm{span}(\\beta_1, \\beta_2, \\beta_3)$ 相同。依次求：(1) 矩阵 $M$ 的零空间维数 $\\dim N(M)$；(2) 向量 $\\gamma = (-7, -4, 4)^T$ 在基 $\\beta_1, \\beta_2, \\beta_3$ 下的第 $1$ 个坐标 $y_1$。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "7",
+    "-9"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：$\\beta_1, \\beta_2, \\beta_3$ 构成 $\\mathbb{R}^3$ 的基，故维数为 $3$，即 $r(M) = \\dim C(M) = 3$。由秩-零度定理得 $\\dim N(M) = 10 - 3 = 7$。",
+     "why": "对 $m \\times n$ 矩阵 $M$，列空间维数与零空间维数之和恒等于列数 $n = 10$，与行数 $5$ 无关。"
+    },
+    {
+     "step": "求第 (2) 空：对增广阵 $[\\beta_1, \\beta_2, \\beta_3 \\mid \\gamma] = \\begin{pmatrix} 1 & 1 & 0 & -7 \\\\ 1 & 2 & 1 & -4 \\\\ 0 & 1 & 2 & 4 \\end{pmatrix}$ 执行 $r_2 - r_1$ 得 $\\begin{pmatrix} 1 & 1 & 0 & -7 \\\\ 0 & 1 & 1 & 3 \\\\ 0 & 1 & 2 & 4 \\end{pmatrix}$，再执行 $r_3 - r_2$ 得第 $3$ 行为 $(0, 0, 1 \\mid 1)$，故 $y_3 = 1$。",
+     "why": "求向量在基下的坐标即解方程组 $By = \\gamma$。"
+    },
+    {
+     "step": "回代：$y_2 = 3 - y_3 = 2$，$y_1 = -7 - y_2 = -9$。故两空依次为 $7$ 和 $-9$。",
+     "why": "可验算 $-9\\beta_1 + 2\\beta_2 + 1\\beta_3 = (-7, -4, 4)^T = \\gamma$（依据讲义 sec-2-5-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2",
+     "slot": 1,
+     "wrong_idea": "运用秩-零度定理求零空间维数时混淆解向量所在空间维数与矩阵方程个数",
+     "why": "你所用的总维数与齐次方程 $Mx = 0$ 中未知向量 $x$ 的分量个数不一致，请先确认 $5 \\times 10$ 矩阵右乘的列向量 $x$ 属于几维空间，再回看第 2.5 节秩-零度定理重算。"
+    },
+    {
+     "value": "-5",
+     "slot": 2,
+     "wrong_idea": "含参矩阵消元求秩或解基坐标方程时未彻底化到行阶梯形，或回代加减符号出错",
+     "why": "把你算出的坐标代回 $y_1\\beta_1 + y_2\\beta_2 + y_3\\beta_3$ 验算首分量会发现与 $\\gamma$ 不相等，请重新核对增广矩阵第一行回代求解 $y_1$ 时的移项运算。"
+    }
+   ],
+   "hint": "第一空先想清楚 $Mx = 0$ 的解向量 $x$ 共有多少个分量（落在几维空间中），再结合秩与自由未知量个数的关系求零空间维数；第二空把基向量和目标向量按列排成增广阵消元回代。",
+   "source_quote": "[sec-2-5-f1] $\\dim C(A) + \\dim N(A) = n$；求基坐标解 $[\\beta_1, \\dots, \\beta_n \\mid \\gamma] \\to [E \\mid y]$。",
+   "verify": [
+    "10 - 3",
+    "(-7) - (((-4) - (-7)) - (4 - ((-4) - (-7))))"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-c1",
+   "section": "sec-2-5",
+   "level": 1,
+   "kind": "single",
+   "stem": "下列 $\\mathbb{R}^4$ 中的非空向量集合中，必定构成 $\\mathbb{R}^4$ 的一个子空间的是哪一项？",
+   "options": [
+    "所有满足 $x_1 + x_2 = 1$ 的向量 $(x_1, x_2, x_3, x_4)^T$",
+    "所有满足 $x_1 - 2x_2 + x_4 = 0$ 的向量 $(x_1, x_2, x_3, x_4)^T$",
+    "所有满足 $x_1 x_2 = 0$ 的向量 $(x_1, x_2, x_3, x_4)^T$",
+    "所有满足 $x_1 \\ge 0$ 的向量 $(x_1, x_2, x_3, x_4)^T$"
+   ],
+   "params": {},
+   "answers": [
+    "所有满足 $x_1 - 2x_2 + x_4 = 0$ 的向量 $(x_1, x_2, x_3, x_4)^T$"
+   ],
+   "solution": [
+    {
+     "step": "B 是齐次线性方程的解集，显然包含零向量且对加法与任意实数数乘封闭，必为子空间。",
+     "why": "A 不含零向量；C 中 $(1,0,0,0)^T$ 与 $(0,1,0,0)^T$ 均在集合内但之和 $(1,1,0,0)^T$ 不满足 $x_1x_2=0$（不封闭）；D 乘以 $-1$ 后首分量变负（对数乘不封闭）（依据讲义 sec-2-5-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "A",
+     "wrong_idea": "判定子空间时未完整检验零向量、加法封闭与任意实数数乘封闭",
+     "why": "卡在检验零向量这一步，把零向量代入等式两侧立刻就能发现它根本不在集合内。"
+    },
+    {
+     "value": "C",
+     "wrong_idea": "判定子空间时未完整检验零向量、加法封闭与任意实数数乘封闭",
+     "why": "卡在检验加法封闭性这一步，仅含零向量和数乘封闭还不够，取两个不同轴上的向量相加就会跳出集合。"
+    },
+    {
+     "value": "D",
+     "wrong_idea": "判定子空间时未完整检验零向量、加法封闭与任意实数数乘封闭",
+     "why": "卡在检验数乘封闭性这一步，忘记数乘必须对包含负数在内的全部实数都成立。"
+    }
+   ],
+   "hint": "对每个选项依次拿零向量、两个向量相加、以及乘以负实数这三把尺子去检验封闭性，漏过任何一条就不是子空间。",
+   "source_quote": "[sec-2-5-def] 非空集合 $V \\subseteq \\mathbb{R}^n$ 若对向量加法和数乘封闭则称为子空间。",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-2-5-c2",
+   "section": "sec-2-5",
+   "level": 1,
+   "kind": "cloze",
+   "stem": "向量组的一个线性无关部分组，若原向量组中任意一个向量都能由它线性表示（即再添入原组中其余任意一个向量，若还有的话，都会变成线性相关），则称该部分组为原向量组的一个____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "极大线性无关组",
+    "最大线性无关组",
+    "极大无关组",
+    "最大无关组",
+    "最大线性无关向量组",
+    "极大线性无关向量组"
+   ],
+   "solution": [
+    {
+     "step": "同时满足“本身线性无关”和“原向量组中任意向量都能由它线性表示（再添入原组其余任意向量即相关）”的部分组称为极大线性无关组（又称最大线性无关向量组、最大无关组）。",
+     "why": "极大线性无关组所含向量的个数就是向量组的秩（依据讲义 sec-2-5-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "基础解系",
+     "wrong_idea": "混淆一般向量组的核心代表部分组与齐次线性方程组解空间专用术语的适用对象",
+     "why": "卡在区分一般向量组核心代表组与前几节方程通解专用术语这一步，本题讨论的是一般向量组而非方程的解。"
+    }
+   ],
+   "hint": "回看本节定义栏里，决定向量组秩的那个核心部分组术语。",
+   "source_quote": "[sec-2-5-def] 向量组的一个线性无关部分组，且原向量组中任意一个向量都能由它线性表示（等价于再添入原组中其余任意一个向量，若还有的话，都会变成线性相关）。",
+   "verify": [],
+   "rubric": []
+  }
+ ]
+}
