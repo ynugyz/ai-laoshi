@@ -2068,7 +2068,7 @@
 .reflection h3 {font:inherit;font-size:17px;line-height:1.5;font-weight:600;color:var(--ink);margin:0}
 .reflection p {font-size:16px;color:var(--ink);line-height:1.65;margin:6px 0 12px}
 .reflection .t-meta {margin-top:6px;color:var(--ink-2)}
-.reflection .drill-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.reflection .drill-form {display:grid;grid-template-columns:minmax(0,480px) max-content;gap:8px}
 .reflection .btn {min-height:44px;white-space:nowrap}
 .reflection .input {font-size:16px}
 @media(max-width:350px){.reflection .drill-form {grid-template-columns:minmax(0,1fr)}}

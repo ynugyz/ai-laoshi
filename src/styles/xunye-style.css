@@ -42,7 +42,7 @@
   padding:0 0 env(safe-area-inset-bottom); background:var(--surface);
 }
 [data-coach].qa-stack > .coach-step-tools {position:sticky;bottom:0;z-index:9}
-[data-coach] > .coach-step-tools button {color:var(--accent);text-align:center}
+[data-coach] > .coach-step-tools button {color:var(--accent);text-align:center;justify-content:center}
 @media (max-width:600px){
   [data-coach] .coach-bar {gap:6px;padding-inline:8px}
   [data-coach] .coach-bar-step {gap:6px;padding-inline:12px;flex:1;justify-content:space-between}

@@ -26,10 +26,18 @@ export async function checkCoachWidth(page,out,phase){
           [edge('.coach-screen-title'),edge('[data-drill-stem]'),edge('input'),edge('[data-drill-judge]')]
         const inputs=Array.from(card.querySelectorAll('input,textarea'),el=>rect(el).width)
         const box=rect(card)
+        // Grid cells can be equal even when the flex button labels hug the left edge.
+        const tools=Array.from(document.querySelectorAll('[data-coach] > [data-coach-step-tools] button'),button=>{
+          const range=document.createRange()
+          range.selectNodeContents(button)
+          const label=rect(range)
+          const cell=rect(button)
+          return {width:cell.width,center:cell.left+cell.width/2,labelCenter:label.left+label.width/2}
+        })
         const wide=Array.from(card.querySelectorAll('.math-display,.xy-table-wrap')).some(el=>rect(el).right>box.right+1)
         return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
           panel:rect(document.querySelector('.center-panel')).width,room:content.parentElement.clientWidth,
-          wrapper:rect(content).width,card:box.width,cardX:box.left,starts,inputs,wide,
+          wrapper:rect(content).width,card:box.width,cardX:box.left,starts,inputs,wide,tools,
           offset:box.left+box.width/2-rect(content).left-rect(content).width/2,
           padding:parseFloat(style.paddingLeft)+parseFloat(style.paddingRight),
           left:!!document.querySelector('[data-coach-rail=left]'),right:!!document.querySelector('[data-coach-rail=right]')}
@@ -39,6 +47,15 @@ export async function checkCoachWidth(page,out,phase){
       console.log(width,phase,name,detail)
       assert.equal(row.width,width)
       assert.equal(row.scrollWidth,width)
+      if(width===768||width===390){
+        assert.equal(row.tools.length,3,detail)
+        const cell=row.panel/3
+        for(const [i,tool] of row.tools.entries()){
+          assert.ok(Math.abs(tool.width-cell)<=1,detail)
+          assert.ok(Math.abs(tool.center-(width/2+(i-1)*cell))<=1,detail)
+          assert.ok(Math.abs(tool.labelCenter-tool.center)<=2,detail)
+        }
+      }
       assert.equal(row.left,name==='left'||name==='both')
       assert.equal(row.right,name==='right'||name==='both')
       assert.ok(Math.abs(row.room-row.wrapper)<=1,detail)
