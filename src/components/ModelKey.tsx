@@ -3,6 +3,9 @@ import {useXunye} from '../state/XunyeContext'
 import {providers,modelSelection,saveConnection,clearConnection,credentialEvent,type ProviderId} from '../lib/modelLocal'
 import {openSettings} from '../lib/settings'
 
+const modelSettingsEvent='open-model-settings'
+export function openModelKey(){window.dispatchEvent(new Event(modelSettingsEvent))}
+
 export function ModelKey(){
   const {server,refreshServerStatus,showToast}=useXunye()
   const dialog=useRef<HTMLDialogElement>(null)
@@ -13,7 +16,11 @@ export function ModelKey(){
   useEffect(()=>{
     const refresh=()=>void refreshServerStatus()
     window.addEventListener(credentialEvent,refresh)
-    return ()=>window.removeEventListener(credentialEvent,refresh)
+    window.addEventListener(modelSettingsEvent,open)
+    return ()=>{
+      window.removeEventListener(modelSettingsEvent,open)
+      window.removeEventListener(credentialEvent,refresh)
+    }
   },[refreshServerStatus])
   function close(){form.current?.reset();report('');dialog.current?.close()}
   function open(){

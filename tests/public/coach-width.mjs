@@ -34,10 +34,15 @@ export async function checkCoachWidth(page,out,phase){
           const stem=card.querySelector(':scope > [data-drill-stem]')
           const answers=card.querySelector(':scope > .drill-answers')
           const report=stem.querySelector('[data-issue=question]')
-          const type=getComputedStyle(stem.querySelector('.coach-stem-body'))
+          const body=stem.querySelector('.coach-stem-body')
+          const type=getComputedStyle(body)
+          const line=document.createRange()
+          line.selectNodeContents(body)
+          const rightmost=Math.max(...Array.from(line.getClientRects(),box=>box.right))
           const plain=el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(getComputedStyle(el).borderTopWidth)===0
           const surface=getComputedStyle(content.querySelector('.topic-review')).backgroundColor
           practice={
+            lineEndGap:rect(body).right-rightmost,
             edges:[edge('.coach-screen-title'),rect(stem).left,rect(answers).left],
             unframed:plain(card)&&plain(header)&&rect(header).bottom<=rect(stem).top,
             separate:[stem,answers].every(el=>getComputedStyle(el).backgroundColor===surface&&rect(el).width===box.width),
@@ -87,6 +92,8 @@ export async function checkCoachWidth(page,out,phase){
       if(phase==='practice'){
         const layout=row.practice
         assert.ok(layout.unframed&&layout.separate&&layout.reportInside&&layout.toolsInside,detail)
+        // In this two-part probability exercise the text must use the full card.
+        if(row.card===960)assert.ok(layout.lineEndGap<layout.font*2,detail)
         assert.ok(layout.edges.every(x=>x===row.cardX),detail)
         assert.ok(layout.gap>=16&&layout.gap<=20,detail)
         assert.ok(layout.font>=17&&layout.font<=18&&layout.leading>=1.7&&layout.leading<=1.8,detail)

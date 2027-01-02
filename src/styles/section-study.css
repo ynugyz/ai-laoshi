@@ -1,11 +1,15 @@
-.section-rail {display:flex;flex:1;flex-direction:column;min-height:0;min-width:0}
+.section-rail {position:relative;display:flex;flex:1;flex-direction:column;min-height:0;min-width:0}
 .chapter-picker {border-bottom:1px solid var(--line);flex:none}
-.chapter-picker>summary {padding:12px 16px;font-size:14px;color:var(--accent);min-height:44px}
+.chapter-picker>summary {padding:12px 100px 12px 16px;font-size:14px;color:var(--accent);min-height:44px}
 .chapter-picker[open] {min-height:0;flex:1;overflow:auto}
-.chapter-picker[open]+.lecture-scroll {display:none}
+.lecture-scale {position:absolute;top:0;right:8px;display:flex;align-items:center;height:48px}
+.lecture-scale .reader-font-btn {width:42px;height:42px;color:var(--ink-2)}
+.chapter-picker[open]~:is(.lecture-scale,.lecture-scroll) {display:none}
 .lecture-scroll {overflow:auto;min-height:0;padding:14px 16px;overscroll-behavior:contain}
-.lecture-scroll h2 {font-size:17px;font-weight:600;line-height:1.5;margin:0}
-.lecture-scroll .topic-body {font-size:15px}
+.lecture-scroll h2 {font-size:1.05em;font-weight:600;line-height:1.5;margin:0}
+.lecture-scroll .topic-body,.lecture-scroll .topic-body .topic-key {font-size:inherit}
+.lecture-scroll .topic-body :is(h3,caption) {font-size:1em}
+.lecture-scroll .topic-body .xy-table {font-size:.94em}
 .lecture-scroll .math-unit.math-display .katex {font-size:.95em}
 .section-rail nav {min-height:0;padding:10px 12px 24px;overscroll-behavior:contain}
 .section-rail nav summary,.section-rail nav p {padding:12px 6px;line-height:1.55;overflow-wrap:anywhere}
@@ -23,7 +27,7 @@
 .section-study {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 [data-coach=step] .section-study .coach-example {padding:18px var(--lesson-inset)}
 .topic-body,.topic-example {font-size:16px;line-height:1.75}
-.topic-body :is(p,dl),.topic-example :is(p,label) {max-inline-size:52em}
+.topic-body :is(p,dl) {max-inline-size:52em}
 .topic-body :is(dt,dd,p,dl,figure),.topic-example p {margin:0}
 .topic-body>[data-topic-block],.topic-reminder {margin-block:20px}
 .topic-body dt .math-unit {max-width:100%}

@@ -1,3 +1,4 @@
+import {openModelKey} from '../ModelKey';
 import {CourseHome} from '../CourseHome';
 import {PrivacyLink} from '../Privacy';
 import {finalsSubject} from '../../lib/courseIds';
@@ -1513,6 +1514,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
         {!inPortal && serviceNote && (
           <p className="qa-service t-meta" data-qa-service={available ? 'low' : 'offline'} role="status">
             <span>{serviceNote}</span>
+            {!available && coachStep && <button type="button" data-connect-ai className="btn-link" onClick={openModelKey}>连接 AI</button>}
             {!available && coachStep && (
               <button
                 type="button"
@@ -1707,6 +1709,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
             {serviceNote&&(!server.accessRequired||server.courseAccess)&&
               <p className="qa-service t-meta" data-qa-service={available?'low':'offline'} role="status">
                 <span>{serviceNote}</span>
+                {!available&&<button type="button" data-connect-ai className="btn-link" onClick={openModelKey}>连接 AI</button>}
                 {!available&&<button type="button" className="btn-link qa-service-source"
                   data-coach-offline-source onClick={openStepSource}>{ws.study?.pack?.ptpack?'看知识点':'查原文'}</button>}
               </p>}

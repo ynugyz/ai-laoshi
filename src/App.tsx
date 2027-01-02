@@ -301,11 +301,9 @@ function Shell() {
     const nonce = leftView.nonce ?? 0;
     if (explicit && nonce !== lastExplicitNonceRef.current) {
       lastExplicitNonceRef.current = nonce;
-      if(packedLesson){
-        setDrawer(null);
-        openStudyPanel(true);
-        return;
-      }
+      // A document opened inside the source picker stays there. In the lesson,
+      // keep the existing notes editor mounted while the citation is visible.
+      if(studyPanel)return;
       setCoachLeftTab('source');
       setLeftFromCitation(true);
       if (deskLayout.band === 'three') {
@@ -316,11 +314,14 @@ function Shell() {
       }
       return;
     }
-    if (leftView.mode === 'list' && leftFromCitation) {
-      setLeftFromCitation(false);
-      setCoachLeftTab('notes');
+    if(!explicit){
+      lastExplicitNonceRef.current=nonce;
+      if(leftFromCitation){
+        setLeftFromCitation(false);
+        if(leftView.mode==='list')setCoachLeftTab('notes');
+      }
     }
-  }, [coachDeskActive, packedLesson, deskLayout.band, leftView.mode, leftView.followStart, leftView.nonce, leftFromCitation, setCoachLeftTab, setDrawer]);
+  }, [coachDeskActive, studyPanel, deskLayout.band, leftView.mode, leftView.followStart, leftView.nonce, leftFromCitation, setCoachLeftTab, setDrawer]);
 
   useEffect(() => {
     let timer = 0;
@@ -792,6 +793,7 @@ function Shell() {
               <CoachLeft
                 key={`coach-left-${activeNotebookId}`}
                 tab={coachLeftTab}
+                fromCitation={leftFromCitation}
                 onTabChange={(next) => {
                   setLeftFromCitation(false);
                   setCoachLeftTab(next);
@@ -920,6 +922,7 @@ function Shell() {
                 <CoachLeft
                   key={`drawer-coach-left-${activeNotebookId}`}
                   tab={coachLeftTab}
+                  fromCitation={leftFromCitation}
                   onTabChange={(next) => {
                     setLeftFromCitation(false);
                     setCoachLeftTab(next);

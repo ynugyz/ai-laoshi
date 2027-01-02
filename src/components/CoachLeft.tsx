@@ -27,6 +27,7 @@ const EMPTY_SNAP: NotesPositionSnapshot = {
 
 export interface CoachLeftProps {
   tab: CoachLeftTab;
+  fromCitation?: boolean;
   onTabChange: (tab: CoachLeftTab) => void;
   onCollapse?: () => void;
   inDrawer?: boolean;
@@ -35,6 +36,7 @@ export interface CoachLeftProps {
 
 export function CoachLeft({
   tab,
+  fromCitation = false,
   onTabChange,
   onCollapse,
   inDrawer = false,
@@ -203,6 +205,10 @@ export function CoachLeft({
       captureNotesSnapshot();
       flushAllNoteDrafts('switch-panel');
     }
+    if (fromCitation && next === 'notes') {
+      const node = ws.guide?.nodes.find(n => n.id === ws.guide?.at);
+      if (node) followSection(node, true);
+    }
     onTabChange(next);
   };
 
@@ -268,6 +274,10 @@ export function CoachLeft({
         </div>
 
         <div className="coach-left-actions">
+          {tab === 'source' && fromCitation && (
+            <button type="button" data-coach-back-notes className="btn-link coach-back-notes"
+              onClick={() => switchTab('notes')}>回到笔记</button>
+          )}
           {tab === 'notes' && (
             <button
               type="button"
@@ -342,7 +352,7 @@ export function CoachLeft({
           className="coach-left-body coach-left-source"
           data-coach-left-source
         >
-          {ws.study?.pack?.ptpack
+          {ws.study?.pack?.ptpack && !fromCitation
             ? <ChapterPanel close={inDrawer ? onCloseDrawer : undefined}/>
             : <LeftPanel key={`coach-source-${activeNotebookId}`} inDrawer={inDrawer} embedded />}
         </div>

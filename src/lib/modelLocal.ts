@@ -1,3 +1,5 @@
+import {consumeChatStream,type ChatStreamOutcome} from './chatStream.ts'
+
 // One local credential, bound to one fixed provider. Never export the token.
 export const providers={
   deepseek:{host:'api.deepseek.com',path:'/chat/completions',model:'deepseek-v4-flash'},
@@ -46,13 +48,25 @@ export function clearConnection(){
   localStorage.removeItem(storageKey)
   changed()
 }
-export async function sendToModel(messages:readonly {role:string;content:string}[],expected:string|undefined,controller:AbortController){
+type ModelResult={status:number;answer?:string;model?:string;stream?:ChatStreamOutcome}
+
+// A key echoed across multiple frames must never reach the UI, even in part.
+// Hold only a suffix that could still turn into the current credential.
+function safePrefix(text:string,key:string){
+  for(let n=Math.min(text.length,key.length-1);n>0;n--){
+    if(text.endsWith(key.slice(0,n)))return text.slice(0,-n)
+  }
+  return text
+}
+
+export async function sendToModel(messages:readonly {role:string;content:string}[],expected:string|undefined,
+  controller:AbortController,onDelta?:(text:string)=>void):Promise<ModelResult>{
   const c=current()
   if(!c||!window.isSecureContext)throw Error('模型未配置')
   const dest=providers[c.provider]
   if(expected!==dest.host+' · '+c.model)throw Error('接收方已变化，请重新确认')
-  const body=JSON.stringify({model:c.model,messages:messages.map(({role,content})=>({role,content})),stream:false})
-  if(body.includes(c.credential))throw Error('发送内容含密钥')
+  const body=JSON.stringify({model:c.model,messages:messages.map(({role,content})=>({role,content})),stream:true})
+  if(body.includes(c.credential)||messages.some(m=>containsCredential(m.content)))throw Error('发送内容含密钥')
   cancel.add(controller)
   try {
     const response=await fetch('https://'+dest.host+dest.path,{
@@ -60,8 +74,35 @@ export async function sendToModel(messages:readonly {role:string;content:string}
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.credential},body
     })
     if(!response.ok)return {status:response.status}
+    if(/^text\/event-stream\b/i.test(response.headers?.get('content-type')??'')){
+      if(!response.body)return {status:502}
+      let blocked=false
+      let visible=''
+      const stream=await consumeChatStream(response.body.getReader(),{
+        signal:controller.signal,
+        onDelta:text=>{
+          if(containsCredential(text)||text.includes(c.credential)){
+            blocked=true
+            controller.abort()
+            return
+          }
+          const safe=safePrefix(text,c.credential)
+          if(safe!==visible){visible=safe;onDelta?.(visible)}
+        }
+      })
+      if(blocked||containsCredential(stream.text)||stream.text.includes(c.credential))return {status:502}
+      // Do not trust model names or errors supplied by the endpoint as UI text.
+      if(stream.status!=='completed'){
+        return {status:200,stream:{status:stream.status,text:visible,model:c.model,
+          code:stream.status==='aborted'?'aborted':'stream_interrupted'}}
+      }
+      if(!stream.text.trim())return {status:502}
+      if(stream.text!==visible)onDelta?.(stream.text)
+      return {status:200,answer:stream.text,model:c.model}
+    }
     const choice=(await response.json())?.choices?.[0],answer=choice?.message?.content
-    if(typeof answer!=='string'||!answer.trim()||answer.includes(c.credential))return {status:502}
+    if(typeof answer!=='string'||!answer.trim()||answer.includes(c.credential)||containsCredential(answer))return {status:502}
+    if(!controller.signal.aborted)onDelta?.(answer)
     return {status:200,answer,model:c.model}
   } finally {cancel.delete(controller)}
 }

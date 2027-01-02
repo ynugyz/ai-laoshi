@@ -11,6 +11,9 @@ import {AID} from '../lib/learn'
 export function ChapterPanel({close}:{close?:()=>void}){
   const {ws,mutateWs,qaPending,notebookSwitching,showToast}=useXunye()
   const menu=useRef<HTMLDetailsElement>(null)
+  const fontPx=ws.readerFontPx??17
+  const adjust=(delta:number)=>mutateWs(prev=>({...prev,
+    readerFontPx:Math.max(14,Math.min(22,(prev.readerFontPx??17)+delta))}))
   const [catalog,set]=useState<Catalog>()
   const [busy,wait]=useState(false)
   const pt=ws.study!.pack!.ptpack!
@@ -68,7 +71,14 @@ export function ChapterPanel({close}:{close?:()=>void}){
         })}
       </nav>
     </details>
-    {section&&<article className="lecture-scroll" tabIndex={0} aria-label="本节讲义">
+    <div className="lecture-scale" role="group" aria-label="讲义字号">
+      <button type="button" className="icon-btn plain reader-font-btn" data-font-minus aria-label="缩小正文字号"
+        onClick={()=>adjust(-1)} disabled={fontPx<=14}>A−</button>
+      <button type="button" className="icon-btn plain reader-font-btn" data-font-plus aria-label="放大正文字号"
+        onClick={()=>adjust(1)} disabled={fontPx>=22}>A+</button>
+    </div>
+    {section&&<article className="lecture-scroll" tabIndex={0} aria-label="本节讲义"
+      style={{fontSize:'calc('+fontPx+'px + var(--text-delta, 0px))'}}>
       <h2>{section.title}</h2>
       <Lecture section={section} say={pt.coach[section.id].say}/>
     </article>}

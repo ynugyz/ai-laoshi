@@ -848,7 +848,7 @@
   font-size: 18px;
   line-height: 1.75;
 }
-.drill-stem .coach-stem-body { text-wrap: balance; }
+.drill-stem .coach-stem-body { text-wrap: wrap; }
 .drill-stem .stem-actions {
   display: flex;
   align-items: center;
@@ -2125,3 +2125,12 @@
 .reflection .btn {min-height:44px;white-space:nowrap}
 .reflection .input {font-size:16px}
 @media(max-width:350px){.reflection .drill-form {grid-template-columns:minmax(0,1fr)}}
+
+/* Offline actions wrap below the notice inside a narrow ask panel. */
+.coach-right .qa-service[data-qa-service="offline"] {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 16px;
+}
+.coach-right .qa-service[data-qa-service="offline"] > span { flex-basis: 100%; }
+.qa-inputbar .qa-service [data-connect-ai] { margin-inline: 8px; }

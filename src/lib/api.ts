@@ -72,15 +72,22 @@ export async function requestChatStream(messages:ChatMessage[],options:ChatStrea
   const abort=()=>ctrl.abort()
   if(options.signal.aborted)return {status:'aborted',text:''}
   options.signal.addEventListener('abort',abort,{once:true})
-  const timer=setTimeout(abort,60000)
+  let partial=''
+  let timedOut=false
+  const timer=setTimeout(()=>{timedOut=true;abort()},60000)
   try{
-    const {status,answer,model}=await sendToModel(messages,options.model,ctrl)
+    const {status,answer,model,stream}=await sendToModel(messages,options.model,ctrl,text=>{
+      partial=text
+      options.onDelta?.(text)
+    })
+    if(timedOut)throw new ApiError(0,'timeout')
+    if(stream)return stream
     if(!answer)throw new ApiError(status,'model_request_failed')
-    if(ctrl.signal.aborted)return {status:'aborted',text:''}
-    options.onDelta?.(answer)
+    if(ctrl.signal.aborted)return {status:'aborted',text:partial}
     return {status:'completed',text:answer,model,finishReason:'stop'}
   }catch(e){
-    if(options.signal.aborted)return {status:'aborted',text:''}
+    if(options.signal.aborted)return {status:'aborted',text:partial}
+    if(timedOut)return {status:'interrupted',text:partial,code:'timeout'}
     throw e instanceof ApiError?e:new ApiError(0,'network_error')
   }finally{clearTimeout(timer);options.signal.removeEventListener('abort',abort)}
 }

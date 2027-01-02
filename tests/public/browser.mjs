@@ -53,7 +53,13 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
        return r.fulfill({...opts,json:{choices:[{message:{content:'EDGE'}}]}})
      }
      row.model=data.model
+     row.streaming=data.stream===true
      row.hasPrompt=data.messages?.some(m=>m.content.includes('事件'))
+     if(base!=='/'){
+       const frames=['本地测试','回执。不都发生与都不发生有什么区别？'].map(content=>
+         'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n')
+       return r.fulfill({...opts,contentType:'text/event-stream',body:frames.join('')+'data: [DONE]\n\n'})
+     }
      return r.fulfill({...opts,json:{choices:[{message:{role:'assistant',content:'本地测试回执。不都发生与都不发生有什么区别？'},finish_reason:'stop'}]}})
    }
    row.errors.push('external request blocked');return r.abort()
@@ -320,6 +326,12 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
    assert.ok(text.includes('还没配置 AI Key')&&text.includes('一次随机试验全部可能结果组成的集合叫样本空间'))
    assert.ok(await loc('[data-privacy]').count()>0)
    row.retrieval=await p.locator('body').innerText().then(t=>t.slice(-430))
+   if(!mobile)await click('[data-coach-left-tab=notes]')
+   await click('.cite:not([data-cite-invalid])')
+   await loc('[data-coach-left-source] .reader-hit').waitFor()
+   await click('[data-coach-back-notes]')
+   await loc('[data-coach-left-view=notes]').waitFor()
+   if(mobile)await click('[data-coach-left] .drawer-close')
    assert.equal(row.calls,0)
    if(mobile&&await loc('[data-coach-ask-close]').count())await click('[data-coach-ask-close]')
    await click('[data-model-entry]')
@@ -338,7 +350,7 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
    await shot('reply')
    assert.ok((await p.locator('body').innerText()).includes('本地测试回执'))
    row.stored=await p.evaluate(key=>[localStorage,sessionStorage].some(store=>Object.values(store).some(v=>String(v).includes(key))),fake)
-   assert.ok(row.stored&&row.calls===1&&row.authOk&&row.hasPrompt,'provider test')
+   assert.ok(row.stored&&row.calls===1&&row.authOk&&row.hasPrompt&&row.streaming,'provider test')
    await p.reload()
    await loc('[data-model-entry]').waitFor()
    await wait(700)
