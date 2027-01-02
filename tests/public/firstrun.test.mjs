@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {readCoursePack} from '../../src/lib/coursePack.ts'
 import {validatePack} from '../../src/lib/ptpack.ts'
 import {packQuiz} from '../../src/lib/packQuiz.ts'
-import {coachScreensFor} from '../../src/lib/coachCopy.ts'
+import {coachScreensFor,exampleFormulaFor} from '../../src/lib/coachCopy.ts'
 import {cardFor} from '../../src/lib/bank.ts'
 import {recordExercise} from '../../src/lib/exerciseV27.ts'
 import {cleanLessonText} from '../../src/lib/lessonText.ts'
@@ -71,4 +71,19 @@ test('闭卷取课包五道不同节的真题，有讲义依据，不足时不�
   }
   assert.deepEqual(packQuiz(pt,ws,[],[],'local'),[])
   assert.equal(packQuiz({...pt,items:pt.items.filter(i=>i.kind==='cloze')},ws,docs,chunks,'local').length,2)
+})
+test('例题前两屏给出本节公式入口，作答、避坑、总结和重做首屏都不给',()=>{
+  const item=pt.items.find(i=>i.section==='sec-1-5'&&i.level===0)
+  const card=cardFor(pt.meta.id,item.section,item.stem,pt)
+  assert.ok(card.core.tex.length)
+  const full=coachScreensFor({hasCard:true,hasWidget:false})
+  assert.deepEqual(full.map(s=>exampleFormulaFor(card,s)?.tex),[card.core.tex,card.core.tex,undefined,undefined])
+  assert.equal(exampleFormulaFor(card,full[0]).where,card.core.where)
+  const short=coachScreensFor({hasCard:true,hasWidget:false,hasPitfalls:false})
+  assert.deepEqual(short.map(s=>Boolean(exampleFormulaFor(card,s))),[true,true,false])
+  const redo=coachScreensFor({hasCard:true,hasWidget:false,redoDue:true})
+  assert.deepEqual(redo.map(s=>Boolean(exampleFormulaFor(card,s,true))),[false,true,false])
+  assert.equal(exampleFormulaFor(undefined,full[0]),undefined)
+  assert.equal(exampleFormulaFor({...card,core:{rule:'先核对条件'}},full[0]),undefined)
+  assert.equal(exampleFormulaFor({...card,core:{tex:[],where:'无'}},full[1]),undefined)
 })

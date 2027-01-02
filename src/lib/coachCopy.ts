@@ -76,6 +76,18 @@ export function coachScreensFor({
   return hasWidget ? WIDGET_FIRST_SCREENS : EXAMPLE_CARD_SCREENS;
 }
 
+// 例题第 1、2 屏可展开的「本节公式」，只取总结卡里的公式与字母说明。
+// 重做时第 1 屏要求先合上例题再做，所以不给；只有文字判据或没有卡片时也不给。
+export function exampleFormulaFor(
+  card: { core: { tex: readonly string[]; where: string } | { rule: string } } | undefined,
+  screen: CoachScreen,
+  redoDue = false,
+): { tex: readonly string[]; where: string } | undefined {
+  if (!card || !('tex' in card.core) || !card.core.tex.length || screen.kind !== 'board') return undefined;
+  if (screen.page === 1 ? redoDue : screen.page !== 2) return undefined;
+  return card.core;
+}
+
 export function cardHandsHint(card: { core: { tex: readonly string[] } | { rule: string } }): string {
   return 'tex' in card.core ? CARD_HANDS_HINT : CARD_RULE_HANDS_HINT;
 }
