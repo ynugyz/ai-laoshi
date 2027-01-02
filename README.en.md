@@ -14,35 +14,46 @@ Turn a course into a tutor who practices with you. The UI and course content are
 
 > Live demo: [https://ailaoshi.org/](https://ailaoshi.org/) | [中文 README](./README.md)
 
-## What It Does
+## Your first session
 
-1. **Worked examples and anchor practice.** By default each section opens with a worked-example walkthrough (Screen 3 "Ask yourself before solving" only lists self-check questions without revealing misconception names beforehand) and a formula summary card, or you can skip straight to the anchor problem (selecting the "Drill only" goal jumps straight into practice; the left notes pane stays open by default on wide desktops and peeking is tracked as an aid, while a separate Closed-Book Quiz modal locks out the notes). Cloze items match predefined equivalent phrasings, and numeric items accept fractions, decimals, and percentages.
-2. **Get asked how you thought without spoiler leaks.** Within 3 attempts, instead of dumping the full solution or spoiler-heavy trap explanations while retries remain (and single-choice items with only one solution step do not expose the "Show step 1" hint during retries), the tutor opens a reflection prompt ("How did you think through this?"): matching any of the 908 traps triggers a targeted follow-up from the pack, unmatched misses trigger a general prompt, and submitted reflections are echoed and saved locally.
-3. **Clear completion tracking and variant verification.** Solving the anchor problem independently marks the section passed (exhausting 3 tries marks it "shaky today", and solving with hints or after viewing the solution marks it as assisted rather than independently mastered). Once you pass or run out of tries, the full solution and any traps you hit are revealed together, with a "Verify with a fresh variant" button to test transfer.
+A short introduction appears on your first visit. Choose a subject and open its full chapter list. You can follow textbook chapter numbers or pack order. School, textbook and exam filters move matches to the top and keep all courses visible.
 
-This repository open-sources the classroom (the web app and course-pack toolchain under MIT) alongside 18 starter course packs (CC-BY-4.0). Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
+Each course starts with an optional **five-step walkthrough**. The prompts come from the course pack. No person or live AI is answering, and you do not need an API key. Skip at any time or replay it in Settings.
 
-## Getting started
+1. **Start with the book closed.** The tutor explains the practice session.
+2. **Try one multiple-choice question.** A correct answer takes you to step 4. If the material is new to you, go straight to the lecture.
+3. **Explain your reasoning.** After a miss, the tutor asks which statement you relied on. The offline app saves your words locally without grading them. Read the explanation and success criteria, then try a different problem from the same section.
+4. **Answer two closed-book questions.** Getting both right records one independent success and schedules a review. The study profile uses lecture visibility, hint use and performance in a different context to assess mastery.
+5. **Plan your review.** Choose how soon the exam is. The exact exam date and minutes available per day are optional.
 
-Choose a subject and open an available chapter. The optional, prewritten lesson starts with one question and ends with a closed-book check and a review plan. You can replay it in Settings.
+Regular practice includes worked examples, a handwriting board and closed-book quizzes. Fill-in questions accept alternatives listed in the pack. Numeric answers can be fractions, decimals or percentages. After a miss, a matching trap triggers a specific follow-up. Otherwise, you get a general prompt. After a correct answer or three attempts, check the full solution and try a new problem.
 
-The three mathematics outlines use original headings and textbook chapter numbers for orientation only. There is no publisher or university endorsement. Filters change the order of courses without removing them.
+## Coverage
 
-Use Settings → Quizzes and backup to save all notebooks. Restoring replaces local history. Back up first and keep the file private. It includes notes, problem photos, answers, and reflections in plain text but excludes model keys.
+**12 courses, 18 course packs, 95 sections, 572 questions, 251 misconceptions and 908 traps.**
 
-## Honest Boundaries
+| Course | Textbook reference | Available now |
+|---|---|---|
+| Linear Algebra | Tongji, Engineering Mathematics – Linear Algebra, 7th edition | All five core chapters (1–5), 19 sections. Optional Chapter 6 is unavailable |
+| Probability and Mathematical Statistics | Sheng Zhou et al., Zhejiang University, 5th edition | Chapters 1–3, 17 sections |
+| Calculus | Tongji, Advanced Mathematics, 8th edition, Volume 1 | Chapters 1–2, 10 sections |
 
-- **The packs cover selected topics.** The repo ships 12 courses across 18 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1–3), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 95 sections and 572 items in total — not always Chapter 1, and far from complete courses.
-- **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
-- **The misconceptions are not backed by real student data yet.** All 251 misconceptions (and 908 traps) across the 18 packs were drafted by AI in batches and are marked `pending`. They need real learner feedback to be revised or dropped.
-- **Limited device/browser testing.** So far the app has only been tested in desktop and mobile-emulated Chrome; physical phones and Safari have not been systematically tested.
-- **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant practice all run locally in the browser. Bringing an API key is optional and unlocks free-form AI Q&A on the right plus an optional "ask one more follow-up" button after reflection (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
-- This static site does not collect personal data. Suggestions and question reports open GitHub. Issues you submit are public. School and major are optional. Never include names, student IDs, contact details or keys.
-- **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection (the static host only receives standard page-load requests). Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics for the current course anytime in Settings -> Privacy (statistics exclude raw answers, notes, and keys. Reflections are off by default. Including them requires opting in, reviewing the full JSON and confirming the download. Keep full personal backups private because they contain reflections and learning history).
+Nine other subjects cover selected topics in data structures, computer networks, operating systems, microeconomics, accounting, corporate finance, machine learning, discrete mathematics and college physics.
+
+The book directory shows unavailable chapters too. It uses chapter numbers for orientation and original headings. There is no university or publisher endorsement. Only documented school adoptions qualify for a school default. The current default is general. The syllabi are self-compiled, so check exam coverage with your instructor. See the [catalog notes](catalog/README.md).
+
+AI drafted the misconceptions and traps in batches. All 251 misconceptions remain marked `pending` and need validation with real students. This release was tested in desktop Chrome and mobile-emulated Chrome. We have not retested it on physical phones or in Safari.
+
+## Feedback, privacy and backups
+
+- **Suggestions and question reports.** Open a suggestion from the home page or course directory, or report a question next to the exercise. GitHub opens with the course or question ID filled in. Submitted Issues are public. School and major are optional. Leave out names, student IDs, contact details and keys.
+- **Local study.** The static site has no accounts and does not actively collect personal data. The hosting provider receives normal page-load requests. Without a model key, the Q&A pane searches local lecture notes. If you opt in to DeepSeek or OpenAI, your browser sends requests directly to that provider. Clear the locally stored key under Settings → Privacy.
+- **Mistake statistics.** Export statistics for the current course from Settings. Student reflections are excluded by default. To include your words, check the opt-in box, preview the full file and confirm the download. Nothing is submitted automatically.
+- **Full local backup.** Under Settings → Quizzes and backup, export all notebooks, progress, notes, problem photos, review queues, study plans and preferences. Restoring requires a second confirmation and replaces local records. Back up first. Keep the plain-text JSON private because it contains answers and reflections. Both exports exclude model keys.
 
 ## Turn Your School's Course into a Pack (With Your Name on It)
 
-A course pack is a single JSON file (`ai-laoshi-pack` v2). Once it passes the validator, you can drag-and-drop it straight into Teacher Ai locally; merged packs preserve credit in `meta.authors` and `meta.contributors` (`authors` currently appear in import preview and list views; homepage cards and contributor UI rendering are still planned).
+A course pack groups related lessons in a single JSON file (`ai-laoshi-pack` v2). Once it passes the validator, you can drag-and-drop it straight into Teacher Ai locally; merged packs preserve credit in `meta.authors` and `meta.contributors` (`authors` currently appear in import preview and list views; homepage cards and contributor UI rendering are still planned).
 
 Want to author an open course pack for a class you know well, or help improve the app and validator? Start here:
 
@@ -52,7 +63,7 @@ Want to author an open course pack for a class you know well, or help improve th
 
 ## Run Locally
 
-Requires Node.js (Node 24 / npm 11 recommended). Browser end-to-end tests require Chrome or Chromium installed locally.
+Requires Node.js (Node 24 / npm 11 recommended). Browser end-to-end tests require Chrome installed locally.
 
 ```sh
 git clone https://github.com/ynugyz/ai-laoshi.git
@@ -89,6 +100,7 @@ npm run check:contrast
 
 # Browser end-to-end regression (root path, subpath, cloze equivalence)
 npm run test:browser
+npm run test:vnext
 
 # Full verification pipeline (build + unit tests + browser + reflection + first-run)
 npm run verify
@@ -99,7 +111,8 @@ npm run verify
 ```text
 .
 ├── packs/                 # Source ai-laoshi-pack v2 JSON files (18 course packs)
-│   └── prob-ch01-events-probability.ptpack.json  # plus 12 other course packs
+│   └── prob-ch01-events-probability.ptpack.json  # example, plus 17 other packs
+├── catalog/               # Book, syllabus and section mappings
 ├── public/packs/          # Generated static packs (.ai-laoshi.json) and index.json
 ├── scripts/
 │   ├── build-ptpacks.mjs  # Validates packs/ and compiles public/packs/
@@ -108,8 +121,8 @@ npm run verify
 │   ├── App.tsx            # Main application shell and 3-pane layout
 │   ├── components/        # Reader, guided practice, catalog filters, Q&A, and notes
 │   ├── lib/               # Pack validator/converter (ptpack.ts), grading (numeric.ts/cloze.ts), follow-up & privacy (reflect.ts/modelLocal.ts)
-│   ├── state/             # Application state (XunyeContext.tsx)
-│   └── styles/            # Stylesheets and responsive rules (including xunye-style.css)
+│   ├── state/             # Application state
+│   └── styles/            # Stylesheets and responsive rules
 ├── tests/
 │   ├── public/            # Public unit and browser tests (npm test / npm run test:browser)
 │   └── check-contrast.mjs # Theme contrast check
