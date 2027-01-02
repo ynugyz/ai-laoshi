@@ -1,5 +1,6 @@
 import {buildNotebookBackup,verifyNotebookBackup} from './notebookBackup.ts'
 import {photoUrl,photoBytes} from './photoStore.ts'
+import {readHomeroom} from './homeroom.ts'
 import {validProfile} from './studyProfile.ts'
 import {allowedSetting} from './preferences.ts'
 import {containsCredential} from './modelLocal.ts'
@@ -107,6 +108,11 @@ export function parseSite(raw:string){
       workspace.layout&&workspace.panels&&workspace.tabStates&&Array.isArray(workspace.checkedDocIds)&&
       workspace.notes.every(n=>safeId(n.id))&&docs.every(d=>safeId(d.id)&&typeof d.readerText==='string')&&
       chunks.every(c=>safeId(c.id)&&typeof c.text==='string'))
+    if(workspace.learn?.homeroom!==undefined){
+      const state=readHomeroom(workspace.learn.homeroom)
+      requireValid(state)
+      workspace.learn.homeroom=state
+    }
     if(workspace.learn?.profile)requireValid(validProfile(workspace.learn.profile))
     if(workspace.study?.pack?.ptpack)validatePack(workspace.study.pack.ptpack)
     return {notebook,workspace,docs,chunks,ink,photos,cacheKeys:[]}

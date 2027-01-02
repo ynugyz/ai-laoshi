@@ -1,3 +1,4 @@
+import {readHomeroom,type HomeroomState} from './homeroom.ts'
 import {validProfile,type StudyProfile} from './studyProfile.ts'
 import {isSafeReflection} from './reflect.ts'
 // 只记发生过的事。掌握、回流日期与错因状态都由同一份本地事实重新推导。
@@ -22,6 +23,7 @@ type Why = Fact & { k:'why'; of:string; as:'idea'|'slip'|'cause'|'self-pass'|'se
 export type LearnEvent = TryEvent | Why | (Fact & { k:'drop'; trap:TrapKind; n?:string });
 export interface Learn {
   profile?:StudyProfile;
+  homeroom?:HomeroomState;
   v: 1;
   aim?: Aim;
   exam?: string;
@@ -101,9 +103,10 @@ export function prune(events:readonly LearnEvent[]):LearnEvent[]{
 export function readLearn(raw:unknown):Learn {
   const r=(raw&&typeof raw==='object'?raw:{}) as Partial<Learn>;
   const scope=r.scope;
+  const homeroom=readHomeroom(r.homeroom);
   const pending=Array.isArray(r.pending)?r.pending.filter(x=>x&&str(x.n)&&str(x.q,120)&&bits(x.mask))
     .slice(-GUIDE_NODE_LIMIT).map(({n,q,mask})=>({n,q,mask})):[];
-  return {v:1,...(r.profile&&validProfile(r.profile)?{profile:r.profile}:{}),log:prune(Array.isArray(r.log)?r.log.map(readEvent).filter(e=>!!e):[]),
+  return {v:1,...(homeroom?{homeroom}:{}),...(r.profile&&validProfile(r.profile)?{profile:r.profile}:{}),log:prune(Array.isArray(r.log)?r.log.map(readEvent).filter(e=>!!e):[]),
     ...(r.aim===60||r.aim===80||r.aim===90?{aim:r.aim}:{}),
     ...(validDay(r.exam)?{exam:r.exam}:{}),
     ...(pending.length?{pending}:{}),
