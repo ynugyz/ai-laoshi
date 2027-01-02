@@ -1984,7 +1984,9 @@
   grid-column:1/-1;
 }
 [data-coach] .drill[data-edition] [data-coach-page="card"] + .coach-screen-actions .coach-main-btn {width:auto;padding-inline:10px}
-[data-coach] .lesson-steps-toggle summary {cursor:pointer; color:var(--accent); font-size:14px;line-height:42px;}
+[data-coach] :is(.lesson-steps-toggle,.example-formula) summary {cursor:pointer; color:var(--accent); font-size:14px;line-height:42px;}
+[data-coach] .example-formula {min-width:0;max-width:100%;margin:0 0 8px}
+[data-coach] .example-formula summary {width:fit-content}
 [data-coach] .lesson-steps-toggle[open] {padding-bottom:6px}
 [data-coach] .coach-example:has(.lesson-steps-toggle) {padding:12px 14px 6px}
 [data-coach] .lesson-card:has(.lesson-steps-toggle) {gap:8px}

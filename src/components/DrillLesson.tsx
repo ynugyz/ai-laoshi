@@ -12,7 +12,7 @@ import {buildGroundedAnswer} from '../lib/groundedAnswer';
 import {firstStep,gradeNumber,submitDrill,updatePractice,type DrillProgress} from '../lib/drill';
 import {AID, reviewInScope} from '../lib/learn';
 import {exposure,gradeAttempt,markAid,rateAttempt,practiceLabel,latestTry,questionKey,explainAttempt} from '../lib/practiceLog';
-import {CARD_HANDS_HINT,LADDER_NEXT_HINT,cardHandsHint,coachScreensFor,drillInputPlaceholder,exampleLastButtonLabel,hasFirstLookWidget,hasNumericAnswer,practicePromptLabel} from '../lib/coachCopy';
+import {CARD_HANDS_HINT,LADDER_NEXT_HINT,cardHandsHint,coachScreensFor,drillInputPlaceholder,exampleFormulaFor,exampleLastButtonLabel,hasFirstLookWidget,hasNumericAnswer,practicePromptLabel} from '../lib/coachCopy';
 import type {LessonCard} from '../lib/lessonCards';
 import {cardFor,itemsFor,trapsFor,verifiedLevel} from '#study-bank';
 import {bankLoaded} from '../lib/bank';
@@ -155,18 +155,7 @@ function LessonCardView({card,compact=false}:{card:LessonCard;compact?:boolean})
         <MathText text={card.say} />
       </p>
       {'tex' in card.core ? (
-        <div className="lesson-card-core" data-lesson-card-core="tex">
-          <div className="lesson-card-formulas">
-            {card.core.tex.map((formula, idx) => (
-              <div className="lesson-card-formula" key={idx} data-lesson-card-formula>
-                <MathText text={`$$${formula}$$`} />
-              </div>
-            ))}
-          </div>
-          <p className="lesson-card-where" data-lesson-card-where>
-            <MathText text={card.core.where} />
-          </p>
-        </div>
+        <CardFormulas core={card.core}/>
       ) : (
         <div className="lesson-card-core lesson-card-rule" data-lesson-card-core="rule">
           <p className="lesson-card-rule-text">
@@ -183,6 +172,29 @@ function LessonCardView({card,compact=false}:{card:LessonCard;compact?:boolean})
       </div>}
     </div>
   );
+}
+
+function CardFormulas({core}:{core:{tex:readonly string[];where:string}}){
+  return <div className="lesson-card-core" data-lesson-card-core="tex">
+    <div className="lesson-card-formulas">
+      {core.tex.map((formula, idx) => (
+        <div className="lesson-card-formula" key={idx} data-lesson-card-formula>
+          <MathText text={`$$${formula}$$`} />
+        </div>
+      ))}
+    </div>
+    <p className="lesson-card-where" data-lesson-card-where>
+      <MathText text={core.where} />
+    </p>
+  </div>;
+}
+
+// 例题前两屏的「本节公式」：原生 details，默认收起，换小节时由 key 重新挂载而收起。
+function ExampleFormula({core}:{core:{tex:readonly string[];where:string}}){
+  return <details className="example-formula" data-example-formula>
+    <summary>本节公式</summary>
+    <CardFormulas core={core}/>
+  </details>;
 }
 
 function CardSteps({card}:{card:LessonCard}){
@@ -425,6 +437,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
 
   const currentScreen = screens[pageIndex] ?? screens[0];
   const displayStep = Math.min(pageIndex + 1, screens.length);
+  const exampleFormula = exampleFormulaFor(card, currentScreen, redoDue);
 
   useLayoutEffect(()=>{
     if(!coach || !onScreenChange) return;
@@ -623,6 +636,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
             {currentScreen.kind === 'board' && currentScreen.page >= 2 && exampleLead && <StickyStem text={exampleLead} origin="example" />}
             <div className="drill-caption">{source}</div>
             {currentScreen.page===1&&nodeId&&pt?.coach[nodeId]&&<p data-pack-coach><MathText text={pt.coach[nodeId].say}/></p>}
+            {exampleFormula&&<ExampleFormula key={turn.id+':'+nodeId} core={exampleFormula}/>}
             {currentScreen.page===3&&!!pitfalls?.length&&<section className="common-errors" data-common-errors>
               <h3>做题前先问自己</h3>
               {pitfalls.map((m,i)=><div key={i}>
