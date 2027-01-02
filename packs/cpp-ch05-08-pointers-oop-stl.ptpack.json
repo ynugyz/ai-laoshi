@@ -1,0 +1,2773 @@
+{
+  "format": "ai-laoshi-pack",
+  "version": 2,
+  "meta": {
+    "id": "cpp-ch05-08-pointers-oop-stl",
+    "title": "C++ 基础 · 指针面向对象与 STL",
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "authors": [
+      "艾老师自编初版"
+    ],
+    "contributors": [],
+    "kind": "calculation",
+    "course": {
+      "school": "通用高校（理工/计算机类）",
+      "code": "CS-CPP-102",
+      "textbook": "参照 ISO C++17 标准与高校通行 C++ 大纲自编讲义，与第三方出版社无授权关系",
+      "assessment": "closed",
+      "term": "本科通用学期"
+    },
+    "audience": {
+      "target_score": "85-95",
+      "hours": 10
+    },
+    "syllabus": {
+      "source": "自编，参照 ISO C++17 标准与高校理工/计算机类 C++ 程序设计基础通行教学大纲",
+      "url": "https://en.cppreference.com/w/cpp",
+      "license": "自编",
+      "items": [
+        {
+          "id": "cpp-s5-1",
+          "title": "指针与解引用、指针算术、const 限定与数组形参退化"
+        },
+        {
+          "id": "cpp-s5-2",
+          "title": "堆与栈内存、new/delete 配对、悬空指针与 unique_ptr 所有权"
+        },
+        {
+          "id": "cpp-s6-1",
+          "title": "struct 成员访问、内存对齐与填充字节计算及 enum class"
+        },
+        {
+          "id": "cpp-s7-1",
+          "title": "封装、初始化列表声明顺序、析构逆序与拷贝构造 Rule of Three"
+        },
+        {
+          "id": "cpp-s7-2",
+          "title": "公有继承、对象切片、virtual/override 动态多态与虚析构函数"
+        },
+        {
+          "id": "cpp-s8-1",
+          "title": "函数与类模板实参推导、vector 容量与迭代器失效、map/set 与 sort 严格弱序"
+        }
+      ]
+    }
+  },
+  "lecture": {
+    "sections": [
+      {
+        "id": "sec-5-1",
+        "title": "5.1 指针算术、const 限定与数组退化",
+        "syllabus_ref": "cpp-s5-1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-05",
+            "chapter": "指针、结构体、类与 STL",
+            "title": "C++ 基础 · 指针面向对象与 STL",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "5.1",
+                "anchor": "sec-5-1",
+                "title": "指针算术、const 限定与数组退化"
+              },
+              {
+                "section": "5.2",
+                "anchor": "sec-5-2",
+                "title": "堆栈内存、new/delete 与 unique_ptr"
+              },
+              {
+                "section": "6.1",
+                "anchor": "sec-6-1",
+                "title": "结构体访问、内存对齐与 enum class"
+              },
+              {
+                "section": "7.1",
+                "anchor": "sec-7-1",
+                "title": "封装、初始化顺序、析构逆序与深拷贝"
+              },
+              {
+                "section": "7.2",
+                "anchor": "sec-7-2",
+                "title": "继承、对象切片、动态多态与虚析构"
+              },
+              {
+                "section": "8.1",
+                "anchor": "sec-8-1",
+                "title": "模板推导、vector 失效与关联容器排序"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-5-1-hd",
+            "section": "5.1",
+            "title": "指针算术、const 限定与数组退化"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-5-1-key",
+            "section": "5.1",
+            "text": "指针加减整数 k 永远按所指类型 T 的步长 sizeof(T) 缩放，而非按 1 字节移动；同一数组内两指针相减返回元素个数差（std::ptrdiff_t）。数组名在大多数表达式和函数形参位置会退化为指向首元素的指针，但作为 sizeof 或 & 的操作数时不退化。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-5-1-def",
+            "section": "5.1",
+            "terms": [
+              {
+                "term": "取地址与解引用",
+                "symbol": "&x, *p",
+                "gloss": "&x 取出变量 x 的内存地址；*p 通过指针 p 访问其指向位置上的对象本身，读写 *p 即直接读写目标对象。"
+              },
+              {
+                "term": "指针算术",
+                "symbol": "p + k, q - p",
+                "gloss": "若 p 为 T*，p + k 的地址增量是 k * sizeof(T) 字节；指向同一数组（含尾后一格）的两个 T* 相减，得到它们间隔的元素个数。"
+              },
+              {
+                "term": "底层 const 与顶层 const",
+                "symbol": "const int* vs int* const",
+                "gloss": "从右向左读声明：const int* p 表示指针指向只读整数（可改 p，不可改 *p）；int* const p 表示指针本身只读（不可改 p，可改 *p）。"
+              },
+              {
+                "term": "数组退化",
+                "symbol": "T[N] -> T*",
+                "gloss": "数组传给函数形参时自动退化为首元素指针，形参写成 int arr[10] 与 int* arr 在类型上完全等价，在 64 位系统下 sizeof(arr) 为 8 而非 40。"
+              }
+            ],
+            "note": "合法的指针算术只能指向同一数组的有效元素或尾后一个位置（one-past-the-end），不可越过尾后位置继续加减，更不可对尾后指针解引用。"
+          },
+          {
+            "type": "table",
+            "id": "sec-5-1-table",
+            "section": "5.1",
+            "caption": "const 与指针组合的修改权限对照",
+            "headers": [
+              "声明形式",
+              "是否可改指针指向 (p = &y)",
+              "是否可改目标值 (*p = 9)",
+              "记忆口诀"
+            ],
+            "rows": [
+              [
+                "int* p",
+                "允许",
+                "允许",
+                "无 const 限制"
+              ],
+              [
+                "const int* p（或 int const* p）",
+                "允许",
+                "禁止",
+                "const 在 * 左，内容只读"
+              ],
+              [
+                "int* const p",
+                "禁止",
+                "允许",
+                "const 在 * 右，指向只读"
+              ],
+              [
+                "const int* const p",
+                "禁止",
+                "禁止",
+                "指向与内容均只读"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-5-1-f1",
+            "section": "5.1",
+            "name": "指针地址增量与指针差值公式",
+            "equations": [
+              {
+                "latex": "\\mathrm{addr}(p + k) = \\mathrm{addr}(p) + k \\cdot \\mathrm{sizeof}(T)",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">addr</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo>+</mo><mi>k</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi mathvariant=\"normal\">addr</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mi>k</mi><mo>⋅</mo><mi mathvariant=\"normal\">sizeof</mi><mo stretchy=\"false\">(</mo><mi>T</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+              },
+              {
+                "latex": "q - p = \\frac{\\mathrm{addr}(q) - \\mathrm{addr}(p)}{\\mathrm{sizeof}(T)}",
+                "mathml": "<math display=\"block\"><mrow><mi>q</mi><mo>−</mo><mi>p</mi><mo>=</mo><mfrac><mrow><mi mathvariant=\"normal\">addr</mi><mo stretchy=\"false\">(</mo><mi>q</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi mathvariant=\"normal\">addr</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mi mathvariant=\"normal\">sizeof</mi><mo stretchy=\"false\">(</mo><mi>T</mi><mo stretchy=\"false\">)</mo></mrow></mfrac></mrow></math>"
+              }
+            ],
+            "meaning": "指针偏移永远以元素类型大小为单位；若要按字节计算两地址之差，需将二者转换为 char* 后再相减。"
+          },
+          {
+            "type": "example",
+            "id": "sec-5-1-ex",
+            "section": "5.1",
+            "title": "例 5.1　指针步长、元素差与数组退化对照",
+            "problem": "在 64 位 LP64 环境（sizeof(int)=4，sizeof(int*)=8）下，设长度 5 的 int 数组 a = {2, 4, 6, 8, 10}，指针 int* p = a + 1; int* q = a + 4; 求 q - p、按字节算的地址差，以及 sizeof(a) 与 sizeof(p)。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "计算同一数组两指针的元素个数差",
+                "math_latex": "q - p = (a + 4) - (a + 1) = 3",
+                "reason": "指针相减自动除以 sizeof(int)，返回间隔的 int 元素个数。"
+              },
+              {
+                "step": 2,
+                "action": "换算地址字节差",
+                "math_latex": "\\Delta_{\\text{byte}} = 3 \\times \\mathrm{sizeof}(\\mathrm{int}) = 3 \\times 4 = 12",
+                "reason": "每个 int 占 4 字节，间隔 3 个元素即相距 12 字节。"
+              },
+              {
+                "step": 3,
+                "action": "区分数组名与指针变量的 sizeof",
+                "math_latex": "\\mathrm{sizeof}(a) = 5 \\times 4 = 20, \\quad \\mathrm{sizeof}(p) = 8",
+                "reason": "a 直接作为 sizeof 操作数时不退化，返回整块数组字节数；p 是 int*，在 64 位下恒占 8 字节。"
+              }
+            ],
+            "result": "q - p = 3，地址字节差为 12，sizeof(a) = 20，sizeof(p) = 8。"
+          }
+        ]
+      },
+      {
+        "id": "sec-5-2",
+        "title": "5.2 堆栈内存、new/delete 与 unique_ptr",
+        "syllabus_ref": "cpp-s5-2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-5-2-hd",
+            "section": "5.2",
+            "title": "堆栈内存、new/delete 与 unique_ptr"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-5-2-key",
+            "section": "5.2",
+            "text": "栈对象随作用域进入而创建、离开而自动析构；堆对象由 new/new[] 手动分配，必须严格配对 delete/delete[] 释放。裸指针不会自动释放堆内存，现代 C++17 优先用 RAII 与 std::unique_ptr 独占管理堆资源。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-5-2-def",
+            "section": "5.2",
+            "terms": [
+              {
+                "term": "栈（自动存储期）",
+                "symbol": "stack",
+                "gloss": "函数局部变量与形参所在区域，空间由编译器自动管理；离开作用域时按构造逆序自动销毁，严禁返回局部栈变量的地址或引用。"
+              },
+              {
+                "term": "堆（动态存储期）",
+                "symbol": "new / delete",
+                "gloss": "运行期通过 new T 或 new T[n] 申请的内存，生命周期持续到显式调用匹配的 delete 或 delete[] 为止；漏释放造成内存泄漏，重复释放触发未定义行为。"
+              },
+              {
+                "term": "悬空指针",
+                "symbol": "dangling pointer",
+                "gloss": "指向已被释放的堆内存或已离开作用域的栈变量的指针；delete 后立即将指针置为 nullptr 可避免二次释放或误解引用。"
+              },
+              {
+                "term": "RAII 与 std::unique_ptr",
+                "symbol": "std::make_unique",
+                "gloss": "RAII 将资源获取绑定到对象构造、将资源释放绑定到对象析构；std::unique_ptr 独占堆对象所有权，禁止拷贝，只能通过 std::move 转移所有权。"
+              }
+            ],
+            "note": "对 nullptr 执行 delete 或 delete[] 是 C++ 标准明确保证的安全空操作。std::unique_ptr::reset() 会立即销毁所管对象，而 release() 只交出裸指针并放弃所有权，不会销毁对象。"
+          },
+          {
+            "type": "table",
+            "id": "sec-5-2-table",
+            "section": "5.2",
+            "caption": "动态内存配对规则与 unique_ptr 核心操作对照",
+            "headers": [
+              "操作或接口",
+              "正确配对 / 行为",
+              "常见错误与后果"
+            ],
+            "rows": [
+              [
+                "new T(args)",
+                "配对 delete p; p = nullptr;",
+                "忘写 delete 导致内存泄漏；重复 delete 导致未定义行为"
+              ],
+              [
+                "new T[n]",
+                "配对 delete[] p; p = nullptr;",
+                "误用 delete p 释放数组属于未定义行为"
+              ],
+              [
+                "std::make_unique<T>(args)",
+                "离开作用域自动 delete，数组版 make_unique<T[]>(n) 自动 delete[]",
+                "试图写 unique_ptr<T> q = p; 会直接编译报错"
+              ],
+              [
+                "q = std::move(p)",
+                "转移所有权给 q，源指针 p 变为 nullptr，不构造新对象",
+                "转移后继续解引用 *p 触发空指针解引用崩溃"
+              ],
+              [
+                "p.reset() vs p.release()",
+                "reset() 立即销毁对象并置空；release() 返回裸指针且不销毁",
+                "误把 release() 当成释放内存，若未手动 delete 会导致泄漏"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-5-2-ex",
+            "section": "5.2",
+            "title": "例 5.2　追踪 unique_ptr 转移、reset 与作用域自动释放",
+            "problem": "设 struct Node 构造时将静态计数 alive 加 1、析构时减 1。块内先用 make_unique 创建 a、b 两个对象，再执行 auto c = std::move(a); 与 b.reset();，最后离开代码块。依次说明每步后的 alive 与 a 是否为空。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "创建 a 与 b 后，堆上存活 2 个 Node",
+                "reason": "每次 make_unique<Node>() 在堆上构造 1 个对象，alive = 2。"
+              },
+              {
+                "step": 2,
+                "action": "执行 c = std::move(a) 后，alive 仍为 2，且 a == nullptr",
+                "reason": "移动操作只转移指针所有权，不新增也不销毁堆对象，源 unique_ptr 置空。"
+              },
+              {
+                "step": 3,
+                "action": "执行 b.reset() 后，alive 变为 1",
+                "reason": "reset() 立刻释放 b 托管的堆对象并调用其析构函数。"
+              },
+              {
+                "step": 4,
+                "action": "离开作用域后，c 析构并释放最后一个 Node，alive 归 0",
+                "reason": "RAII 保证栈上智能指针退出作用域时自动回收所管堆内存，零泄漏。"
+              }
+            ],
+            "result": "各节点 alive 依次为 2、2、1、0，且移动后 a 为空指针。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-1",
+        "title": "6.1 结构体访问、内存对齐与 enum class",
+        "syllabus_ref": "cpp-s6-1",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-1-hd",
+            "section": "6.1",
+            "title": "结构体访问、内存对齐与 enum class"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-1-key",
+            "section": "6.1",
+            "text": "结构体变量用点号 . 访问成员，结构体指针用箭头 -> 访问成员（p->x 等价于 (*p).x）。计算结构体 sizeof 必须遵守三条对齐铁律：成员按自身对齐值对齐、嵌套结构体按其内部最大对齐值对齐、结构体总大小向上补齐为整体对齐值的整数倍。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-1-def",
+            "section": "6.1",
+            "terms": [
+              {
+                "term": "成员访问符 . 与 ->",
+                "symbol": "s.m, p->m",
+                "gloss": "点号作用于结构体对象或引用；箭头作用于结构体指针，等价于先解引用再用点号 (*p).m（注意 *p.m 因点号优先级高于 * 会报错）。"
+              },
+              {
+                "term": "对齐要求与填充字节",
+                "symbol": "alignof(T), padding",
+                "gloss": "基本类型通常满足自然对齐（如 64 位 LP64 下 char=1、short=2、int=4、double=8、指针=8）；为满足对齐，编译器会在成员间或结构体尾部插入填充字节。"
+              },
+              {
+                "term": "强类型枚举",
+                "symbol": "enum class",
+                "gloss": "C++11 起引入的作用域枚举：枚举值必须通过 枚举名::值 访问，不会隐式转换为 int，且可用冒号显式指定底层整型（如 : std::int16_t）。"
+              }
+            ],
+            "note": "结构体成员声明顺序会影响填充字节数：通常将对齐值大的成员放前面、小的放后面，可有效减小 sizeof。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-1-f1",
+            "section": "6.1",
+            "name": "结构体对齐与总大小递推规则",
+            "equations": [
+              {
+                "latex": "\\mathrm{alignof}(S) = \\max_{i} \\mathrm{alignof}(m_i)",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>=</mo><munder><mo>max</mo><mi>i</mi></munder><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo></mrow></math>"
+              },
+              {
+                "latex": "\\mathrm{offset}(m_i) = \\left\\lceil \\frac{\\mathrm{end}(m_{i-1})}{\\mathrm{alignof}(m_i)} \\right\\rceil \\cdot \\mathrm{alignof}(m_i), \\quad \\mathrm{sizeof}(S) = \\left\\lceil \\frac{\\mathrm{end}(m_k)}{\\mathrm{alignof}(S)} \\right\\rceil \\cdot \\mathrm{alignof}(S)",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">offset</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo><mo>=</mo><mrow><mo stretchy=\"false\">⌈</mo><mfrac><mrow><mi mathvariant=\"normal\">end</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy=\"false\">)</mo></mrow><mrow><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo></mrow></mfrac><mo stretchy=\"false\">⌉</mo></mrow><mo>⋅</mo><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><mi mathvariant=\"normal\">sizeof</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mrow><mo stretchy=\"false\">⌈</mo><mfrac><mrow><mi mathvariant=\"normal\">end</mi><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mi>k</mi></msub><mo stretchy=\"false\">)</mo></mrow><mrow><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo></mrow></mfrac><mo stretchy=\"false\">⌉</mo></mrow><mo>⋅</mo><mi mathvariant=\"normal\">alignof</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+              }
+            ],
+            "meaning": "逐个成员按其自身对齐值向上取整定偏移，末尾再按整个结构体的最大成员对齐值补齐尾填充，才能保证结构体数组中每个元素都满足对齐要求。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-1-table",
+            "section": "6.1",
+            "caption": "64 位 LP64 常见类型大小对齐与 enum class 特性",
+            "headers": [
+              "类型 / 特性",
+              "sizeof / alignof（64 位 LP64）",
+              "关键说明"
+            ],
+            "rows": [
+              [
+                "char / int8_t",
+                "1 / 1",
+                "可放在任意字节偏移"
+              ],
+              [
+                "short / int16_t",
+                "2 / 2",
+                "起始偏移必须为 2 的倍数"
+              ],
+              [
+                "int / int32_t",
+                "4 / 4",
+                "起始偏移必须为 4 的倍数"
+              ],
+              [
+                "double / int64_t / T*",
+                "8 / 8",
+                "起始偏移必须为 8 的倍数"
+              ],
+              [
+                "enum class E : Base",
+                "与 Base 相同",
+                "不隐式转 int，输出或算术运算前须 static_cast<int>(E::Val)"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-6-1-ex",
+            "section": "6.1",
+            "title": "例 6.1　逐字节推算结构体 sizeof 与 alignof",
+            "problem": "在 64 位 LP64 系统下，计算 struct Item { char a; int b; short c; }; 的 alignof(Item) 与 sizeof(Item)。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "确定整体对齐值",
+                "math_latex": "\\mathrm{alignof}(\\mathrm{Item}) = \\max(1, 4, 2) = 4",
+                "reason": "由所有成员对齐值的最大值决定。"
+              },
+              {
+                "step": 2,
+                "action": "依次摆放成员并计算中间填充",
+                "math_latex": "a:[0,1),\\; \\text{pad}:[1,4),\\; b:[4,8),\\; c:[8,10)",
+                "reason": "b 需要 4 字节对齐，因此在 a 后补 3 字节到偏移 4；c 需要 2 字节对齐，偏移 8 已满足。"
+              },
+              {
+                "step": 3,
+                "action": "按整体对齐值 4 补齐尾部填充",
+                "math_latex": "\\mathrm{sizeof}(\\mathrm{Item}) = \\lceil 10 / 4 \\rceil \\times 4 = 12",
+                "reason": "在偏移 [10, 12) 补 2 字节，使总大小为 4 的倍数。"
+              }
+            ],
+            "result": "alignof(Item) = 4，sizeof(Item) = 12。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-1",
+        "title": "7.1 封装、初始化顺序、析构逆序与深拷贝",
+        "syllabus_ref": "cpp-s7-1",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-7-1-hd",
+            "section": "7.1",
+            "title": "封装、初始化顺序、析构逆序与深拷贝"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-1-key",
+            "section": "7.1",
+            "text": "类成员永远按类内声明顺序在初始化列表中初始化，与初始化列表的书写顺序无关；析构顺序严格与构造相反（先外层析构体，再按声明逆序析构成员）。只要类手动管理裸指针堆资源，就必须遵守 Rule of Three，同时定义析构函数、拷贝构造函数与拷贝赋值运算符。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-1-def",
+            "section": "7.1",
+            "terms": [
+              {
+                "term": "访问控制与封装",
+                "symbol": "private / public",
+                "gloss": "class 默认成员私有（private），struct 默认公有（public）；通过公有 const 成员函数对外只读暴露状态，隐藏内部不变量。"
+              },
+              {
+                "term": "成员初始化列表",
+                "symbol": "C(int x) : a(x), b(a)",
+                "gloss": "在进入构造函数体之前直接初始化数据成员；const 成员、引用成员与无默认构造的类成员必须在此初始化，且执行次序严格按类内声明顺序。"
+              },
+              {
+                "term": "拷贝构造与拷贝赋值",
+                "symbol": "T(const T&) vs operator=",
+                "gloss": "用已有对象创建新对象（如 T b = a; 或按值传参）调用拷贝构造函数；向已存在对象重新赋值（如 c = b;）调用拷贝赋值运算符。"
+              },
+              {
+                "term": "浅拷贝与 Rule of Three",
+                "symbol": "深拷贝三件套",
+                "gloss": "编译器默认生成的拷贝逐成员复制指针地址（浅拷贝），会导致多对象共享同一堆块并触发二次释放；凡需自定义析构释放资源的类，须配齐拷贝构造与拷贝赋值（含自赋值检查）。"
+              }
+            ],
+            "note": "同作用域内多个局部对象按声明顺序构造、按严格逆序析构；含子对象的类先按声明顺序构造成员再执行自身构造函数体，析构时先执行自身析构函数体再按声明逆序析构成员。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-1-table",
+            "section": "7.1",
+            "caption": "拷贝构造、拷贝赋值与浅/深拷贝区分",
+            "headers": [
+              "场景写法",
+              "触发函数",
+              "管理堆资源时的要点"
+            ],
+            "rows": [
+              [
+                "T b = a; 或 T b(a);",
+                "拷贝构造函数",
+                "新申请独立堆内存并复制数据内容（深拷贝）"
+              ],
+              [
+                "void f(T x); 调用 f(a);",
+                "拷贝构造函数",
+                "按值传参会构造形参副本，离开函数时析构副本"
+              ],
+              [
+                "c = a;（c 已存在）",
+                "拷贝赋值运算符",
+                "先判 if (this == &other) 防自赋值，再安全更新或重建堆内存"
+              ],
+              [
+                "离开作用域",
+                "析构函数",
+                "释放本对象独占的堆内存，绝不波及副本"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-7-1-ex",
+            "section": "7.1",
+            "title": "例 7.1　追踪成员构造与析构的对称顺序",
+            "problem": "类 Host 按顺序声明成员 Member m1, m2;，并在构造函数体打印 H、析构函数体打印 h；Member 构造打印标签、析构打印小写标签。创建局部对象 Host obj(m1='1', m2='2') 后离开作用域，求打印序列。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "按类内声明顺序先构造成员 m1、m2，再执行 Host 构造函数体",
+                "reason": "构造阶段由内向外：输出依次为 1、2、H。"
+              },
+              {
+                "step": 2,
+                "action": "离开作用域时先执行 Host 析构函数体，再按声明逆序析构 m2、m1",
+                "reason": "析构阶段由外向内，与构造严格镜像：输出依次为 h、2的析构、1的析构。"
+              },
+              {
+                "step": 3,
+                "action": "核对首尾对称性",
+                "reason": "最先构造的 m1 最后一个析构，确保外层析构体仍可安全访问成员。"
+              }
+            ],
+            "result": "构造顺序为 m1 -> m2 -> Host 体，析构顺序为 ~Host 体 -> ~m2 -> ~m1。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-2",
+        "title": "7.2 继承、对象切片、动态多态与虚析构",
+        "syllabus_ref": "cpp-s7-2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-7-2-hd",
+            "section": "7.2",
+            "title": "继承、对象切片、动态多态与虚析构"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-2-key",
+            "section": "7.2",
+            "text": "动态多态必须同时满足两个条件：函数在基类声明为 virtual，且通过基类的指针或引用调用。按值把派生类对象赋给或传给基类对象会触发对象切片，丢弃派生类扩展成员并使对象退化为纯基类；多态基类必须声明虚析构函数。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-2-def",
+            "section": "7.2",
+            "terms": [
+              {
+                "term": "公有继承与构造析构序",
+                "symbol": "struct D : public B",
+                "gloss": "派生类保留基类 public/protected 接口；创建派生对象时先构造基类子对象、再构造派生类自身成员与体，析构时严格逆序。"
+              },
+              {
+                "term": "对象切片（Object Slicing）",
+                "symbol": "Base b = derived;",
+                "gloss": "用派生类对象按值初始化或传参给基类对象时，仅拷贝基类子对象部分，派生类新增字段与动态类型全部丢失。"
+              },
+              {
+                "term": "动态绑定与 override",
+                "symbol": "virtual / override",
+                "gloss": "通过基类指针或引用调用虚函数时，在运行期根据实际动态类型经虚函数表派发；派生类加 override 可在函数签名写错时触发编译期报错。"
+              },
+              {
+                "term": "虚析构函数",
+                "symbol": "virtual ~Base()",
+                "gloss": "若通过 Base* 删除实际指向 Derived 的对象，基类析构函数必须为 virtual，否则不会调用 ~Derived() 且按 C++ 标准直接构成未定义行为。"
+              }
+            ],
+            "note": "非虚函数永远采用静态绑定：无论指针或引用实际指向什么派生对象，都会根据表达式的静态声明类型调用对应版本的函数。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-2-table",
+            "section": "7.2",
+            "caption": "静态绑定、动态绑定与对象切片行为速查",
+            "headers": [
+              "调用方式",
+              "函数是否 virtual",
+              "实际执行版本",
+              "核心原因"
+            ],
+            "rows": [
+              [
+                "Base& r = d; r.f();",
+                "是（virtual）",
+                "Derived::f()",
+                "引用保留动态类型，运行期查虚表派发"
+              ],
+              [
+                "Base& r = d; r.g();",
+                "否（非虚函数）",
+                "Base::g()",
+                "非虚函数按静态类型 Base 绑定"
+              ],
+              [
+                "Base b = d; b.f();",
+                "是（virtual）",
+                "Base::f()",
+                "按值拷贝发生对象切片，b 的动态类型就是 Base"
+              ],
+              [
+                "delete base_ptr;（指向 Derived）",
+                "~Base() 为 virtual",
+                "先 ~Derived() 再 ~Base()",
+                "虚析构触发动态派发并逐层向上清理基类"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-7-2-ex",
+            "section": "7.2",
+            "title": "例 7.2　辨析基类引用、基类传值与非虚函数调用",
+            "problem": "基类 Animal 定义虚函数 sound() 返回 10、非虚函数 legs() 返回 4；派生类 Bird 重写 sound() 返回 20、同名定义 legs() 返回 2。设 Bird b; 分别求以 const Animal& 传入和以 Animal 按值传入时 sound() + legs() 的结果。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "分析 const Animal& a 引用调用",
+                "math_latex": "a.\\mathrm{sound}() + a.\\mathrm{legs}() = 20 + 4 = 24",
+                "reason": "sound() 是虚函数按动态类型 Bird 派发得 20；legs() 非虚按静态类型 Animal 绑定得 4。"
+              },
+              {
+                "step": 2,
+                "action": "分析按值传参 Animal a 的调用",
+                "math_latex": "a.\\mathrm{sound}() + a.\\mathrm{legs}() = 10 + 4 = 14",
+                "reason": "按值传参发生对象切片，形参 a 本身是纯 Animal 对象，两函数均调用 Animal 版本。"
+              }
+            ],
+            "result": "引用调用得 24，按值传参（切片）得 14。"
+          }
+        ]
+      },
+      {
+        "id": "sec-8-1",
+        "title": "8.1 模板推导、vector 失效与关联容器排序",
+        "syllabus_ref": "cpp-s8-1",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-8-1-hd",
+            "section": "8.1",
+            "title": "模板推导、vector 失效与关联容器排序"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-8-1-key",
+            "section": "8.1",
+            "text": "模板在编译期按实参类型分别实例化，不同类型实例拥有各自独立的静态局部变量；std::vector 区分 size() 与 capacity()，扩容会令全部旧迭代器/指针失效；std::map 的 operator[] 在键不存在时会静默插入默认构造值，std::sort 比较器必须满足严格弱序（对相等元素返回 false）。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-8-1-def",
+            "section": "8.1",
+            "terms": [
+              {
+                "term": "模板实参推导与实例化",
+                "symbol": "template <typename T>",
+                "gloss": "函数模板按实参精确推导 T，一般不做跨类型隐式转换（如 max(1, 2.5) 会因推导冲突报错，除非显式写 max<double>(1, 2.5)）；每个不同 T 实例生成独立函数及独立 static 变量。"
+              },
+              {
+                "term": "vector 大小、容量与迭代器失效",
+                "symbol": "size() vs capacity()",
+                "gloss": "size() 是当前元素数，capacity() 是已分配缓冲区可容纳的上限。push_back 超出 capacity() 会重新分配并搬移元素，令全部旧迭代器、引用和指针失效；clear() 只令 size() 归 0，不缩减 capacity()。"
+              },
+              {
+                "term": "关联容器 map 与 set",
+                "symbol": "std::map / std::set",
+                "gloss": "底层通常为红黑树，按键自动升序且键唯一（set 自动去重）。查询是否存在应使用 find() 或 count()，避免用 mp[k] 意外插入默认初值 0。"
+              },
+              {
+                "term": "严格弱序（Strict Weak Ordering）",
+                "symbol": "comp(a, a) == false",
+                "gloss": "std::sort 与 std::set/map 的比较器必须满足非自反性：对任何等价元素必须返回 false（应用 < 或 >，严禁写成 <= 或 >=，否则触发未定义行为）。"
+              }
+            ],
+            "note": "遍历 std::vector 同时删除元素时，erase(it) 会使被删位置及之后的迭代器失效，但会返回指向下一个有效元素的新迭代器，正确写法是 it = v.erase(it)。"
+          },
+          {
+            "type": "table",
+            "id": "sec-8-1-table",
+            "section": "8.1",
+            "caption": "STL 常用容器与算法高频陷阱对照",
+            "headers": [
+              "组件与操作",
+              "规范行为",
+              "经典闭卷陷阱"
+            ],
+            "rows": [
+              [
+                "v.reserve(n) 与 v.clear()",
+                "reserve(n) 保证 capacity() >= n 且不改变 size()；clear() 使 size()=0 且 capacity() 不变",
+                "误以为 reserve 会改变 size，或以为 clear 会把 capacity 清零"
+              ],
+              [
+                "v.push_back(x) 触发扩容",
+                "旧缓冲区被释放，原有全部迭代器、引用、指针均失效",
+                "扩容前保存的 int* p = &v[0] 在扩容后继续解引用"
+              ],
+              [
+                "it = v.erase(it)",
+                "安全推进到被删元素的下一位置",
+                "erase(it) 后继续执行 ++it 导致失效迭代器自增"
+              ],
+              [
+                "mp.find(k) vs mp[k]",
+                "find(k) 只查不改；mp[k] 缺失时插入 {k, T{}} 使 size() 加 1",
+                "用 if (mp[k] == 0) 判断键是否存在导致表长度膨胀"
+              ],
+              [
+                "std::sort 自定义比较器",
+                "使用严格小于或严格大于，相等时返回 false",
+                "写成 a <= b 破坏严格弱序导致越界崩溃"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-8-1-ex",
+            "section": "8.1",
+            "title": "例 8.1　追踪 vector 容量与 map 查询插入差异",
+            "problem": "空 std::vector<int> v 先调用 v.reserve(6)，压入 3 个元素后再调用 v.clear()；另有 std::map<int,int> mp{{1, 5}}; 先执行 mp.find(9)，再通过下标运算符对键 9 执行读取访问。求最终 v.size()、v.capacity() 与 mp.size()。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "追踪 vector 的 size 与 capacity",
+                "reason": "reserve(6) 在空 vector 上分配容量 6；压入 3 个元素不触发扩容；clear() 使 size 归 0 但保持 capacity 为 6。"
+              },
+              {
+                "step": 2,
+                "action": "区分 map 的 find 与下标访问",
+                "reason": "mp.find(9) 返回 mp.end() 且不修改容器（size 仍为 1）；随后用 operator[] 访问不存在的键 9 时自动插入 {9, 0}，使 mp.size() 变为 2。"
+              }
+            ],
+            "result": "最终 v.size() = 0，v.capacity() = 6，mp.size() = 2。"
+          }
+        ]
+      }
+    ]
+  },
+  "coach": {
+    "sec-5-1": {
+      "say": "指针算术就盯住一条铁律：指针加减整数 k，地址挪动的不是 k 字节，而是 k 乘以所指类型的 sizeof(T)；两个指向同一数组的指针相减，得到的也是元素个数而不是字节差（依据讲义 sec-5-1-key、sec-5-1-f1）。分清 const int* 和 int* const 最稳的办法是看 const 在星号哪边：在左边锁住内容（*p 不能改），在右边锁住指针本身（p 不能换方向）（依据讲义 sec-5-1-table）。数组传进函数形参就退化成裸指针，在 64 位系统下函数里算 sizeof 形参永远是 8，想算数组总字节只能在未退化的数组名上直接算（依据讲义 sec-5-1-def）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "detect": "把 int* p + 2 算成地址加 2 字节，或把 q - p 的元素差错答成字节差，或换算字节差时漏乘 sizeof(T)。",
+          "ask": "如果一个 double 占 8 字节，指向它的指针加 1 是跳到下一个字节，还是跳到下一个 double 元素？",
+          "mastered_when": "能根据所指类型 T 准确换算指针偏移的字节增量与元素下标差，且不混淆元素差和字节差。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 const int*（指向常量）与 int* const（常量指针）的可修改对象",
+          "detect": "把 const int* p 误判成不能改指向 p = &y，或把 int* const p 误判成不能改目标值 *p = 30。",
+          "ask": "把声明从右往左念一遍，const 紧贴着星号左边修饰的是指向的 int，还是紧贴着变量名修饰指针 p 本身？",
+          "mastered_when": "见到任意 const 指针组合都能准确判断修改 p 与修改 *p 各自的合法性。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误以为数组作为函数形参仍保留原始长度，在函数内用 sizeof(arr) 计算元素个数",
+          "detect": "见到数组传给函数后，仍把函数内对指针形参求 sizeof 的结果算成整个数组的总字节数。",
+          "ask": "数组名作为实参传进函数时，实际压入形参的是一整块数组的拷贝，还是仅仅指向首元素的指针？",
+          "mastered_when": "能清晰区分未退化数组名与指针变量的 sizeof 结果，并知道在 64 位下指针大小恒为 8 字节。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-5-2": {
+      "say": "学堆和栈先分清谁负责扫尾：栈上局部对象出作用域编译器自动析构，堆上 new 出来的对象你不释放就永远泄漏（依据讲义 sec-5-2-key）。配对原则别含糊，new 配 delete，new[] 必须配 delete[]，释放完顺手置 nullptr 防止悬空指针踩雷（依据讲义 sec-5-2-def）。现代 C++17 管堆内存首选 std::unique_ptr：它不能拷贝，只能 std::move 转移所有权且原指针立刻变空；记清 reset() 是立刻销毁，release() 只是交出裸指针并不销毁（依据讲义 sec-5-2-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "用 delete 释放 new[] 分配的数组，或释放内存后未置空继续解引用悬空指针",
+          "detect": "认为 new int[n] 可以直接用 delete p 释放，或忽略释放后悬空指针再次释放引发未定义行为。",
+          "ask": "堆上分配的是单个对象还是一段连续对象数组？释放时如果不加方括号 []，析构和回收规则还一致吗？",
+          "mastered_when": "始终严格区分 new/delete 与 new[]/delete[] 配对，并在裸指针释放后养成置空习惯。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "试图直接拷贝构造或拷贝赋值 std::unique_ptr，混淆独占所有权与 std::move 转移",
+          "detect": "认为 unique_ptr q = p 合法，或认为 std::move(p) 后原指针 p 仍然指向有效对象或会构造一份新副本。",
+          "ask": "既然 unique_ptr 强调独占同一份堆对象的所有权，如果允许两个 unique_ptr 同时拥有它，离开作用域时会发生什么？",
+          "mastered_when": "能正确使用 std::move 转移 unique_ptr 所有权，并明确转移后源指针变为 nullptr 且不产生新对象。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "detect": "以为裸指针变量出作用域会自动 delete 所指堆内存，或误以为 release() 会销毁对象、reset() 不会立刻销毁对象。",
+          "ask": "把托管对象交给 release() 后，智能指针还管它吗？如果此时没人调用 delete，这块堆内存会怎样？",
+          "mastered_when": "能准确区分栈对象自动析构、裸指针不自动释放，以及 reset() 与 release() 对析构时机的不同影响。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-1": {
+      "say": "结构体内存对齐题最忌讳把成员字节数直接相加，一定要按三步走：先找出所有成员对齐值的最大值作为结构体整体对齐值；再从偏移 0 开始，每个成员的起始偏移向上补齐到自身对齐值的倍数；最后别忘给尾部补填充，让总大小成为整体对齐值的整数倍（依据讲义 sec-6-1-f1、sec-6-1-ex）。碰到嵌套结构体，外层看的是内层结构体的 alignof，不是内层的 sizeof（依据讲义 sec-6-1-key）。强类型枚举 enum class 既要加作用域前缀，又不能隐式转成 int，要打印数值必须显式 static_cast<int>（依据讲义 sec-6-1-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "detect": "算 sizeof 时直接把 char+double+int+char 加成 14，或算完最后一个成员后忘记补齐尾部填充，或把嵌套结构体的 sizeof 误当作对齐值。",
+          "ask": "如果把两个这种结构体紧挨着放进数组，第二个元素的最大对齐成员还能落在对齐地址上吗？尾部不补齐会怎样？",
+          "mastered_when": "能逐成员标出起始偏移、中间填充与尾部填充，并正确处理嵌套结构体与成员重排后的大小变化。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "对结构体指针误用点号 . 或对结构体值误用箭头 ->，混淆运算符优先级",
+          "detect": "对指针写 p.x 或 *p.x，或对结构体值对象写 s->x，忽略点号优先级高于解引用星号。",
+          "ask": "手头拿到的是结构体对象本身还是指向结构体的地址？如果写 *p.y，编译器会先算解引用还是先算点号？",
+          "mastered_when": "能无误使用 obj.m、p->m 与 (*p).m 访问结构体及指针数组中的成员。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把 enum class 当作传统无作用域 enum 直接隐式转成 int 或不加作用域限定访问枚举值",
+          "detect": "直接写 Green 而不写 Color::Green，或直接把 Color::Green 赋给 int 或传给 std::cout 而不做 static_cast。",
+          "ask": "enum class 相比传统 enum 最大的安全改进是什么？它允许枚举值直接参与整型隐式转换吗？",
+          "mastered_when": "总是用 枚举类名::成员 访问强类型枚举，并在需要整型值时显式使用 static_cast，同时了解底层类型对 sizeof 的影响。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-1": {
+      "say": "类生命周期题抓两条死规矩：一是构造函数初始化列表永远按成员在类里的声明顺序跑，不是按冒号后面写的顺序跑；二是析构顺序与构造严格镜像，先跑外层析构体，再按声明逆序析构成员，同作用域局部对象也是后建先析（依据讲义 sec-7-1-key、sec-7-1-ex）。凡是类里拿裸指针管堆内存，别偷懒用默认浅拷贝，Rule of Three 三件套（析构、拷贝构造、拷贝赋值）必须配齐，而且分清 Widget b = a 是拷贝构造，c = b 才是拷贝赋值（依据讲义 sec-7-1-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误以为构造函数初始化列表按列表书写顺序执行，忽略成员按类内声明顺序初始化",
+          "detect": "见到 : b(x), a(b + 1) 而类内先声明 a 后声明 b 时，误认为先算 b 再算 a 从而得出确定结果。",
+          "ask": "一个类可以有多个不同参数的构造函数，如果初始化顺序跟着每个构造函数的书写顺序变，那唯一的析构函数怎么保证总是按构造逆序销毁成员？",
+          "mastered_when": "能先检查类内成员声明顺序再追踪初始化列表求值，并主动保持列表书写顺序与声明顺序一致。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆局部对象与成员对象的构造与析构次序，忘记析构顺序与构造严格相反",
+          "detect": "把成员析构顺序写成声明正序，或以为外层构造函数体先于成员对象执行，或以为局部对象按定义正序析构。",
+          "ask": "如果外层对象的析构函数体里还要读取成员对象的数据，那应该是成员先被销毁，还是外层析构函数体先执行？",
+          "mastered_when": "能准确写出含多成员、多局部对象程序的完整构造与析构追踪序列。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "detect": "分不清 Widget b = a 调用拷贝构造还是拷贝赋值，或误以为默认拷贝会自动为裸指针新分配堆内存。",
+          "ask": "默认拷贝只把指针变量里的地址数值抄了一份，两个对象离开作用域时各自执行 delete ptr 会发生什么？",
+          "mastered_when": "能准确区分拷贝构造与拷贝赋值调用时机，并按 Rule of Three 写出无泄漏、无二次释放的深拷贝实现。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-2",
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-2": {
+      "say": "动态多态做题就查两个开关：第一，函数在基类是不是 virtual；第二，调用入口是不是基类指针或引用（依据讲义 sec-7-2-key）。只要函数不是 virtual，不管拿基类引用还是指针调用，一律按静态类型调基类版本；只要对象被按值传进或赋给基类变量，立刻发生对象切片，切完就成纯基类对象，后面就算再传引用也不会再多态（依据讲义 sec-7-2-table、sec-7-2-ex）。最后记住多态基类一定要写 virtual 析构函数，否则通过基类指针删除派生对象会漏掉派生类析构并触发未定义行为（依据讲义 sec-7-2-def）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "detect": "见到 void f(Base b) 传入 Derived d，或见到 Base b = d 后再把 b 传给 const Base&，仍按 Derived 版本计算虚函数返回值。",
+          "ask": "按值创建 Base b = d 时，内存里给 b 分配的是 Base 的大小还是 Derived 的大小？派生类多出来的字段和虚表指针还留得住吗？",
+          "mastered_when": "能一眼识别按值传参和按值赋值引发的对象切片，并知道切片后的对象动态类型已永久变成基类。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "detect": "在基类引用调用非虚同名函数时错按派生类版本作答，或误以为签名不同只要同名就算重写。",
+          "ask": "编译器在编译期看到基类引用调用一个没有标注 virtual 的函数，它会去查运行期虚函数表，还是直接按静态类型决定目标函数？",
+          "mastered_when": "能同时在一段代码里清晰区分虚函数的动态绑定与非虚函数的静态绑定，并善用 override 校验签名。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "通过基类指针 delete 派生类对象时基类未声明虚析构函数，导致派生类析构不执行并引发未定义行为",
+          "detect": "误以为只要派生类写了析构函数就会自动调用，或把继承体系的构造析构顺序记反。",
+          "ask": "通过 Base* 执行 delete 时，如果 ~Base() 不是虚函数，编译器按静态类型只能看到谁的析构函数？",
+          "mastered_when": "明确多态基类必须声明虚析构函数，并能正确追踪基类先构造、派生类先析构的完整顺序。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-7-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-8-1": {
+      "say": "这一节串起模板和 STL 四大高频考点：第一，函数模板每实例化一个不同类型就是一份独立函数，里面的 static 局部变量互不串门（依据讲义 sec-8-1-def）。第二，std::vector 一定要把 size() 和 capacity() 分开看，reserve 只扩容量不改大小，clear 只清大小不缩容量，一旦扩容旧迭代器全作废，边遍历边删要用 it = v.erase(it) 接住新迭代器（依据讲义 sec-8-1-table）。第三，查 std::map 有没有某个键用 find()，别随手写 mp[k] 静默塞进一个 0。第四，写 std::sort 比较器记住严格弱序，相等元素必须返回 false，绝不能写 <= 或 >=（依据讲义 sec-8-1-key）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "混淆函数模板实参推导不支持隐式类型转换的规则，或误以为不同模板实参共享同一份静态局部变量",
+          "detect": "认为 count<int> 与 count<double> 共用同一个 static 计数器，或忽略显式指定模板实参 <double> 后触发的实参转换。",
+          "ask": "模板本身在编译期只是代码蓝图，实例化出的 count<int> 和 count<double> 是同一个函数还是两个各自独立的函数？",
+          "mastered_when": "能按不同模板实参分别追踪独立实例化副本及其静态变量状态，并理解显式模板实参与隐式推导的区别。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "detect": "把 reserve(8) 后压入 5 个元素的 capacity 误答为 5，或认为 clear() 后 capacity 归 0，或认为扩容后旧迭代器仍有效。",
+          "ask": "vector 扩容时会申请一块更大的新连续内存并把旧元素搬过去，原来那块旧内存已经释放了，指向旧内存的迭代器还能用吗？",
+          "mastered_when": "能精确追踪 reserve、push_back、pop_back、clear 后的 size 与 capacity，并规范处理扩容与 erase 的迭代器失效。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "detect": "写比较器用 <= 或 >=，或漏算 mp[k] 查询不存在键后 mp.size() 增加 1，或忘记 std::set 会自动去重。",
+          "ask": "如果比较器对两个相等元素返回 true，算法认为 a 排在 a 前面，这会怎么破坏排序逻辑？另外 mp[k] 找不到键时它必须返回一个可写引用，这个元素从哪来？",
+          "mastered_when": "能写出满足严格弱序的自定义比较器，并严格用 find() 查询 map、了解 operator[] 的自动插入副作用与 set 去重特性。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-2",
+        "sec-7-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sec-5-1-m0",
+      "section": "sec-5-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "在 64 位 LP64 环境（sizeof(int) = 4）下，阅读下面合法的 C++17 程序，请依次求程序输出的三个整数：(1) diff；(2) bytes；(3) val。\n```cpp\n#include <cstddef>\n#include <iostream>\nint main() {\n    int a[6] = {10, 20, 30, 40, 50, 60};\n    int* p = a + 1;\n    int* q = &a[5];\n    std::ptrdiff_t diff = q - p;\n    std::size_t bytes = static_cast<std::size_t>(\n        reinterpret_cast<char*>(q) - reinterpret_cast<char*>(p));\n    int val = *(p + 2);\n    std::cout << diff << ' ' << bytes << ' ' << val << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "p_idx": 1,
+        "q_idx": 5,
+        "elem_size": 4,
+        "a3": 40
+      },
+      "answers": [
+        "4",
+        "16",
+        "40"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：p 指向数组下标 1（a + 1），q 指向数组下标 5（a + 5），同数组两 int* 相减得元素个数差 diff = 5 - 1 = 4。",
+          "why": "指针相减自动按 sizeof(int) 缩放，返回间隔元素数而非字节差。"
+        },
+        {
+          "step": "求第 (2) 空：转成 char* 后步长为 1 字节，bytes = 4 * sizeof(int) = 4 * 4 = 16。",
+          "why": "每个 int 占 4 字节，间隔 4 个元素即相距 16 字节。"
+        },
+        {
+          "step": "求第 (3) 空：p 指向下标 1，故 p + 2 指向下标 1 + 2 = 3 的元素，解引用 *(p + 2) 得 40。",
+          "why": "指针加 2 向前推进 2 个 int 元素。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "16",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "第 (1) 空 q - p 返回的是间隔的 int 元素个数，而不是地址字节差。",
+          "slot": 1
+        },
+        {
+          "value": "4",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "第 (2) 空已经转为 char* 按字节求差，必须把元素个数差乘以 sizeof(int) = 4。",
+          "slot": 2
+        },
+        {
+          "value": "30",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "p 的起点是 a + 1（即 a[1] = 20），不是 a[0]，因此 p + 2 对应下标 3 而非下标 2。",
+          "slot": 3
+        }
+      ],
+      "hint": "先标出 p、q 各自对应的数组下标：指针差算下标差，字节差再乘 sizeof(int)，*(p + 2) 找下标 1 + 2。",
+      "source_quote": "[sec-5-1-f1] 指针偏移永远以元素类型大小为单位；若要按字节计算两地址之差，需将二者转换为 char* 后再相减。",
+      "verify": [
+        "q_idx - p_idx",
+        "(q_idx - p_idx) * elem_size",
+        "a3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "在 64 位 LP64 环境（sizeof(double) = 8）下，阅读下面合法的 C++17 程序，求程序输出的十进制整数 bytes：\n```cpp\n#include <cstddef>\n#include <iostream>\nint main() {\n    double d[5] = {1.5, 2.5, 3.5, 4.5, 5.5};\n    double* ptr = d + 3;\n    std::ptrdiff_t bytes =\n        reinterpret_cast<char*>(ptr) - reinterpret_cast<char*>(d);\n    std::cout << bytes << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "step": 3,
+        "sz": 8
+      },
+      "answers": [
+        "24"
+      ],
+      "solution": [
+        {
+          "step": "d 为 double 数组首地址，ptr = d + 3 跳过 3 个 double 元素。",
+          "why": "double* 的步长为 sizeof(double) = 8 字节。"
+        },
+        {
+          "step": "转为 char* 相减得字节偏移 bytes = 3 * 8 = 24。",
+          "why": "按指针地址增量公式 addr(d + 3) - addr(d) = 3 * sizeof(double) 计算。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "3 是元素个数差，不是按 char* 计算出来的字节偏移。"
+        },
+        {
+          "value": "12",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "数组元素类型是 double（8 字节），不是 int（4 字节）。"
+        }
+      ],
+      "hint": "用偏移元素个数乘以 sizeof(double) 即可得到字节差。",
+      "source_quote": "[sec-5-1-f1] addr(p + k) = addr(p) + k * sizeof(T)。",
+      "verify": [
+        "step * sz"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v2",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "在 64 位 LP64 环境（sizeof(int) = 4，sizeof(int*) = 8）下，阅读下面合法的 C++17 程序，写出运行后的完整输出（两数间以单个空格分隔）：____\n```cpp\n#include <cstddef>\n#include <iostream>\nstd::size_t ptr_size(int* p) {\n    return sizeof(p);\n}\nint main() {\n    int data[10] = {0};\n    std::cout << sizeof(data) << ' ' << ptr_size(data) << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "40 8"
+      ],
+      "solution": [
+        {
+          "step": "main 中 data 是含 10 个 int 的完整数组，直接作用于 sizeof 不退化，故 sizeof(data) = 10 * 4 = 40。",
+          "why": "数组名仅在少数上下文（如 sizeof、&）中保留数组类型。"
+        },
+        {
+          "step": "调用 ptr_size(data) 时数组退化为 int*，函数内 sizeof(p) 返回指针大小 8，因此输出 40 8。",
+          "why": "即使形参写作 int p[10]，在 C++ 中也与 int* p 完全等价，sizeof 仍为指针大小。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "40 40",
+          "wrong_idea": "误以为数组作为函数形参仍保留原始长度，在函数内用 sizeof(arr) 计算元素个数",
+          "why": "数组传入函数后已退化为指针，函数内无法通过 sizeof 得到原数组字节数。"
+        },
+        {
+          "value": "8 8",
+          "wrong_idea": "误以为数组作为函数形参仍保留原始长度，在函数内用 sizeof(arr) 计算元素个数",
+          "why": "在定义数组的作用域内直接对数组名使用 sizeof 不会发生退化，结果是整块数组的大小。"
+        }
+      ],
+      "hint": "分清数组名直接求 sizeof 与传入函数退化为指针后求 sizeof 的区别。",
+      "source_quote": "[sec-5-1-def] 数组传给函数形参时自动退化为首元素指针，在 64 位系统下 sizeof 为 8。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v3",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "给定如下 C++17 声明：\n```cpp\nint x = 10, y = 20;\nconst int* p1 = &x;\nint* const p2 = &x;\n```\n下列四组语句中，能够**全部合法通过编译**的是哪一项？",
+      "options": [
+        "*p1 = 30; p2 = &y;",
+        "p1 = &y; *p2 = 30;",
+        "*p1 = 30; *p2 = 30;",
+        "p1 = &y; p2 = &y;"
+      ],
+      "params": {},
+      "answers": [
+        "p1 = &y; *p2 = 30;"
+      ],
+      "solution": [
+        {
+          "step": "p1 类型为 const int*（const 在 * 左侧），表示指向只读整数：可以改指向 p1 = &y，但不能通过 *p1 修改内容。",
+          "why": "底层 const 限制的是解引用后的修改权限。"
+        },
+        {
+          "step": "p2 类型为 int* const（const 在 * 右侧），表示指针本身只读：不能改指向 p2 = &y，但可以通过 *p2 = 30 修改 x 的值。",
+          "why": "顶层 const 限制的是指针变量自身能否重新指向别处。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "*p1 = 30; p2 = &y;",
+          "wrong_idea": "混淆 const int*（指向常量）与 int* const（常量指针）的可修改对象",
+          "why": "恰好把两者的可修改对象完全记反了：p1 不能改 *p1，p2 不能改 p2。"
+        },
+        {
+          "value": "*p1 = 30; *p2 = 30;",
+          "wrong_idea": "混淆 const int*（指向常量）与 int* const（常量指针）的可修改对象",
+          "why": "p1 指向 const int，*p1 = 30 会直接触发编译错误。"
+        },
+        {
+          "value": "p1 = &y; p2 = &y;",
+          "wrong_idea": "混淆 const int*（指向常量）与 int* const（常量指针）的可修改对象",
+          "why": "p2 本身是常量指针，初始化后禁止再赋值 p2 = &y。"
+        }
+      ],
+      "hint": "看 const 在星号哪一侧：在 * 左锁 *p，在 * 右锁 p。",
+      "source_quote": "[sec-5-1-def] const int* p 表示指针指向只读整数（可改 p，不可改 *p）；int* const p 表示指针本身只读（不可改 p，可改 *p）。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v4",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下面合法的 C++17 程序，求程序输出的整数：\n```cpp\n#include <iostream>\nint main() {\n    int a[5] = {3, 7, 11, 15, 19};\n    int* p = a;\n    *p += 2;\n    int* q = p + 3;\n    *(q - 1) = *p + *q;\n    std::cout << a[2] << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "a0": 3,
+        "add0": 2,
+        "a3": 15
+      },
+      "answers": [
+        "20"
+      ],
+      "solution": [
+        {
+          "step": "p 指向 a[0]，执行 *p += 2 后 a[0] 从 3 更新为 5。",
+          "why": "通过指针解引用修改会直接改写原数组元素。"
+        },
+        {
+          "step": "q = p + 3 指向 a[3]（值为 15），故 q - 1 指向 a[2]。",
+          "why": "指针加减按 int 步长定位下标 0 + 3 - 1 = 2。"
+        },
+        {
+          "step": "执行 *(q - 1) = *p + *q，即 a[2] = 5 + 15 = 20。",
+          "why": "此时 *p 已为更新后的 5，*q 为 15。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "18",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "忽略了 *p += 2 已经把 a[0] 从 3 改成了 5，误用旧值 3 + 15 计算。"
+        },
+        {
+          "value": "11",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "未识别出 q - 1 正是指向 a[2]，从而误以为 a[2] 没被修改。"
+        }
+      ],
+      "hint": "用下标追踪每个指针：p 是 a[0]，q 是 a[3]，q - 1 是 a[2]，别漏掉 *p += 2 的原地修改。",
+      "source_quote": "[sec-5-1-def] *p 通过指针 p 访问其指向位置上的对象本身，读写 *p 即直接读写目标对象。",
+      "verify": [
+        "(a0 + add0) + a3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v5",
+      "section": "sec-5-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "在 64 位 LP64 环境（sizeof(int) = 4，sizeof(int*) = 8）下，阅读下面合法的 C++17 程序，请依次求程序输出的三个整数：(1) sizeof(nums)；(2) sizeof(p)；(3) sum_stride 的返回值。\n```cpp\n#include <cstddef>\n#include <iostream>\nint sum_stride(const int* begin, const int* end) {\n    int total = 0;\n    for (const int* cur = begin; cur < end; cur += 2) {\n        total += *cur;\n    }\n    return total;\n}\nint main() {\n    int nums[7] = {2, 9, 5, 11, 7, 13, 4};\n    const int* p = nums + 1;\n    std::cout << sizeof(nums) << ' ' << sizeof(p) << ' '\n              << sum_stride(p, nums + 7) << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "n": 7,
+        "int_sz": 4,
+        "ptr_sz": 8,
+        "e1": 9,
+        "e3": 11,
+        "e5": 13
+      },
+      "answers": [
+        "28",
+        "8",
+        "33"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：nums 是含 7 个 int 的数组，直接求 sizeof 得 7 * 4 = 28。",
+          "why": "数组名作为 sizeof 操作数不发生退化。"
+        },
+        {
+          "step": "求第 (2) 空：p 是 const int* 指针变量，在 64 位系统下占 8 字节。",
+          "why": "指针大小仅与地址位宽有关，与所指元素类型和数组长度无关。"
+        },
+        {
+          "step": "求第 (3) 空：cur 从 nums + 1 出发每次加 2，依次访问 nums[1]=9、nums[3]=11、nums[5]=13，下一步抵达尾后位置 nums + 7 结束循环，累加得 9 + 11 + 13 = 33。",
+          "why": "指针停在合法的尾后位置 nums + 7，无越界且只读取奇数下标元素。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "28",
+          "wrong_idea": "误以为数组作为函数形参仍保留原始长度，在函数内用 sizeof(arr) 计算元素个数",
+          "why": "第 (2) 空求的是指针变量 p 的大小，而不是整个数组的大小。",
+          "slot": 2
+        },
+        {
+          "value": "18",
+          "wrong_idea": "把指针加减整数误当成按 1 字节偏移，忽略元素类型步长 sizeof(T)",
+          "why": "cur 起点是 nums + 1（偶数下标 2+5+7+4=18 对应起点 nums + 0），请核对起点 p = nums + 1。",
+          "slot": 3
+        }
+      ],
+      "hint": "先分别算数组和指针的 sizeof；循环从下标 1 起每次下标加 2，直到下标 7 停止。",
+      "source_quote": "[sec-5-1-key] 指针加减整数 k 永远按所指类型 T 的步长 sizeof(T) 缩放；数组名作为 sizeof 操作数时不退化。",
+      "verify": [
+        "n * int_sz",
+        "ptr_sz",
+        "e1 + e3 + e5"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-m0",
+      "section": "sec-5-2",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下面合法的 C++17 程序，请依次求程序输出的四个整数：(1) s1；(2) s2；(3) s3；(4) 块外最终的 Box::alive。\n```cpp\n#include <iostream>\n#include <memory>\n#include <utility>\nstruct Box {\n    int val;\n    static int alive;\n    explicit Box(int v) : val(v) { ++alive; }\n    ~Box() { --alive; }\n};\nint Box::alive = 0;\nint main() {\n    int s1 = 0, s2 = 0, s3 = 0;\n    {\n        auto p1 = std::make_unique<Box>(12);\n        auto p2 = std::make_unique<Box>(30);\n        s1 = Box::alive;\n        auto p3 = std::move(p1);\n        s2 = (p1 == nullptr ? 1 : 0) * 10 + p3->val;\n        p2.reset();\n        s3 = Box::alive;\n    }\n    std::cout << s1 << ' ' << s2 << ' ' << s3 << ' ' << Box::alive << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "init_alive": 2,
+        "v1": 12
+      },
+      "answers": [
+        "2",
+        "22",
+        "1",
+        "0"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：make_unique 创建了 p1、p2 两个堆上 Box 对象，故 s1 = 2。",
+          "why": "每次构造 Box 将静态成员 alive 加 1。"
+        },
+        {
+          "step": "求第 (2) 空：p3 = std::move(p1) 转移所有权后 p1 变为 nullptr，p3->val 为 12，故 s2 = 1 * 10 + 12 = 22。",
+          "why": "std::unique_ptr 移动后源对象置空，不新增堆对象。"
+        },
+        {
+          "step": "求第 (3) 空：p2.reset() 立即销毁其托管的 Box(30)，alive 减 1 变为 1，故 s3 = 1。",
+          "why": "reset() 立即触发析构并释放内存。"
+        },
+        {
+          "step": "求第 (4) 空：离开内层代码块时 p3 析构并释放 Box(12)，最终 Box::alive = 0。",
+          "why": "RAII 保证离开作用域自动清理剩余堆对象。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "12",
+          "wrong_idea": "试图直接拷贝构造或拷贝赋值 std::unique_ptr，混淆独占所有权与 std::move 转移",
+          "why": "std::move(p1) 会把所有权移交给 p3 并使 p1 变为 nullptr，因此三目表达式取 1 而非 0。",
+          "slot": 2
+        },
+        {
+          "value": "2",
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "why": "p2.reset() 会立刻销毁对象使 alive 减 1，而不是等到块末才销毁。",
+          "slot": 3
+        },
+        {
+          "value": "1",
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "why": "离开作用域时智能指针 p3 会自动析构其管理的堆对象，最终存活数归 0。",
+          "slot": 4
+        }
+      ],
+      "hint": "按时间线记录堆对象数目：创建两个 -> 移动不增减且源置空 -> reset 减 1 -> 出块再减 1。",
+      "source_quote": "[sec-5-2-table] q = std::move(p) 转移所有权且源指针置空；reset() 立即销毁对象并置空。",
+      "verify": [
+        "init_alive",
+        "1 * 10 + v1",
+        "init_alive - 1",
+        "0"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-v1",
+      "section": "sec-5-2",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "阅读下面规范使用 new[] 与 delete[] 配对的 C++17 程序，求程序输出的整数 sum：\n```cpp\n#include <iostream>\nint main() {\n    int* buf = new int[4]{2, 5, 8, 11};\n    int sum = 0;\n    for (int i = 0; i < 4; ++i) {\n        buf[i] += i;\n        sum += buf[i];\n    }\n    delete[] buf;\n    buf = nullptr;\n    std::cout << sum << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "b0": 2,
+        "b1": 5,
+        "b2": 8,
+        "b3": 11
+      },
+      "answers": [
+        "32"
+      ],
+      "solution": [
+        {
+          "step": "循环依次将下标 i 加到 buf[i] 上，数组元素变为 2+0=2、5+1=6、8+2=10、11+3=14。",
+          "why": "堆上动态数组支持与普通数组相同的下标访问。"
+        },
+        {
+          "step": "累加得 sum = 2 + 6 + 10 + 14 = 32；随后用 delete[] buf 正确释放并置空防悬空指针。",
+          "why": "new[] 必须与 delete[] 配对释放。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "26",
+          "wrong_idea": "用 delete 释放 new[] 分配的数组，或释放内存后未置空继续解引用悬空指针",
+          "why": "26 是原数组 2+5+8+11 的和，漏算了循环中 buf[i] += i 增加的 0+1+2+3 = 6。"
+        }
+      ],
+      "hint": "先算每个元素加上各自下标 0、1、2、3 后的新值，再求和。",
+      "source_quote": "[sec-5-2-table] new T[n] 必须配对 delete[] p; p = nullptr;。",
+      "verify": [
+        "(b0 + 0) + (b1 + 1) + (b2 + 2) + (b3 + 3)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-v2",
+      "section": "sec-5-2",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于 C++17 堆与栈内存管理、new[]/delete[] 配对与悬空指针，下列说法中**完全正确**的是哪一项？",
+      "options": [
+        "使用 new[] 分配的动态数组必须配对使用 delete[] 释放，且释放后将裸指针置为 nullptr 可防止误用悬空指针",
+        "使用 new[] 分配的 int 数组与单对象无异，直接用 delete p 即可安全释放全部元素",
+        "局部裸指针变量离开作用域时，编译器会自动对其指向的堆内存调用 delete",
+        "函数可以安全返回局部栈变量的地址，只要调用方立刻读取该地址即可"
+      ],
+      "params": {},
+      "answers": [
+        "使用 new[] 分配的动态数组必须配对使用 delete[] 释放，且释放后将裸指针置为 nullptr 可防止误用悬空指针"
+      ],
+      "solution": [
+        {
+          "step": "C++ 标准规定 new[] 必须配对 delete[]，否则属于未定义行为；释放后将裸指针置为 nullptr 可避免悬空指针被误解引用或二次释放。",
+          "why": "裸指针本身是栈上变量，离开作用域不会自动释放堆内存；局部栈变量在函数返回时已销毁，返回其地址即产生悬空指针。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "使用 new[] 分配的 int 数组与单对象无异，直接用 delete p 即可安全释放全部元素",
+          "wrong_idea": "用 delete 释放 new[] 分配的数组，或释放内存后未置空继续解引用悬空指针",
+          "why": "即便元素是内置类型 int，用 delete 释放 new[] 分配的内存依然是 C++ 未定义行为。"
+        },
+        {
+          "value": "局部裸指针变量离开作用域时，编译器会自动对其指向的堆内存调用 delete",
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "why": "只有智能指针（如 std::unique_ptr）才会在析构时自动释放堆内存，裸指针离开作用域只会回收指针变量本身占用的 8 字节。"
+        }
+      ],
+      "hint": "逐条对照栈对象自动销毁、堆对象手动配对释放、悬空指针防呆三条规则。",
+      "source_quote": "[sec-5-2-def] 漏释放造成内存泄漏；严禁返回局部栈变量的地址；delete 后立即置为 nullptr。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-v3",
+      "section": "sec-5-2",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "阅读下面合法的 C++17 程序，写出运行后的完整输出（三个整数间以单个空格分隔）：____\n```cpp\n#include <iostream>\n#include <memory>\n#include <utility>\nstd::unique_ptr<int> make_scaled(int x) {\n    auto p = std::make_unique<int>(x * 3);\n    return p;\n}\nint main() {\n    auto a = make_scaled(4);\n    auto b = std::move(a);\n    int is_null = (a == nullptr) ? 1 : 0;\n    *b += 5;\n    std::cout << is_null << ' ' << *b << ' ' << (*b - 4) << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "1 17 13"
+      ],
+      "solution": [
+        {
+          "step": "make_scaled(4) 在堆上创建值为 4 * 3 = 12 的 int 并合法返回所有权给 a。",
+          "why": "函数返回局部 unique_ptr 允许所有权转移（移动/NRVO）。"
+        },
+        {
+          "step": "auto b = std::move(a) 后，a 变为 nullptr 故 is_null = 1；执行 *b += 5 后 *b = 17，*b - 4 = 13。",
+          "why": "输出依次为 1 17 13。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0 17 13",
+          "wrong_idea": "试图直接拷贝构造或拷贝赋值 std::unique_ptr，混淆独占所有权与 std::move 转移",
+          "why": "执行 std::move(a) 后，原 unique_ptr 必然置为空指针，is_null 为 1。"
+        },
+        {
+          "value": "1 12 8",
+          "wrong_idea": "试图直接拷贝构造或拷贝赋值 std::unique_ptr，混淆独占所有权与 std::move 转移",
+          "why": "漏算了 *b += 5 对堆上整数的原地修改。"
+        }
+      ],
+      "hint": "先确认 std::move 后 a 是否为空，再算 4 * 3 + 5。",
+      "source_quote": "[sec-5-2-def] std::unique_ptr 独占堆对象所有权，禁止拷贝，只能通过 std::move 转移所有权。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-v4",
+      "section": "sec-5-2",
+      "level": 2,
+      "kind": "single",
+      "stem": "设已有语句 `auto p = std::make_unique<int>(7);`，下面四段后续代码中，**既能通过 C++17 编译又不会引发内存泄漏或双重释放**的是哪一项？",
+      "options": [
+        "std::unique_ptr<int> q = p;",
+        "int* raw = p.get(); delete raw;",
+        "std::unique_ptr<int> q = std::move(p);",
+        "std::unique_ptr<int> q(p.get());"
+      ],
+      "params": {},
+      "answers": [
+        "std::unique_ptr<int> q = std::move(p);"
+      ],
+      "solution": [
+        {
+          "step": "std::unique_ptr 禁用拷贝构造，因此 std::unique_ptr<int> q = p; 编译失败。",
+          "why": "独占所有权模型在编译期拒绝拷贝。"
+        },
+        {
+          "step": "p.get() 仅借出裸指针而不放弃所有权：手动 delete raw 或用 p.get() 再构造另一个 unique_ptr q，都会在离开作用域时对同一堆地址触发双重释放（Double Free）。",
+          "why": "唯一合法且安全转移所有权的方式是 std::move(p)。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "std::unique_ptr<int> q = p;",
+          "wrong_idea": "试图直接拷贝构造或拷贝赋值 std::unique_ptr，混淆独占所有权与 std::move 转移",
+          "why": "std::unique_ptr 的拷贝构造函数被显式删除（= delete），无法直接拷贝。"
+        },
+        {
+          "value": "int* raw = p.get(); delete raw;",
+          "wrong_idea": "用 delete 释放 new[] 分配的数组，或释放内存后未置空继续解引用悬空指针",
+          "why": "p 仍持有该地址的所有权，手动 delete raw 后，p 析构时会再次 delete 同一地址。"
+        },
+        {
+          "value": "std::unique_ptr<int> q(p.get());",
+          "wrong_idea": "用 delete 释放 new[] 分配的数组，或释放内存后未置空继续解引用悬空指针",
+          "why": "这会让 p 与 q 以为各自独占同一块堆内存，离开作用域时必然双重释放。"
+        }
+      ],
+      "hint": "检查哪一项既不触发拷贝编译错误，也不让两处代码同时去 delete 同一个地址。",
+      "source_quote": "[sec-5-2-def] std::unique_ptr 独占堆对象所有权，禁止拷贝，只能通过 std::move 转移所有权。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-2-v5",
+      "section": "sec-5-2",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下面合法且无内存泄漏的 C++17 程序，请依次求输出的四个整数：(1) Tracker::ctors；(2) mid_dtors；(3) after_block_dtors；(4) 最终的 Tracker::dtors。\n```cpp\n#include <iostream>\n#include <memory>\nstruct Tracker {\n    static int ctors;\n    static int dtors;\n    Tracker() { ++ctors; }\n    ~Tracker() { ++dtors; }\n};\nint Tracker::ctors = 0;\nint Tracker::dtors = 0;\nint main() {\n    int mid_dtors = 0;\n    Tracker* raw = nullptr;\n    {\n        auto arr = std::make_unique<Tracker[]>(3);\n        auto single = std::make_unique<Tracker>();\n        raw = single.release();\n        mid_dtors = Tracker::dtors;\n    }\n    int after_block_dtors = Tracker::dtors;\n    delete raw;\n    raw = nullptr;\n    std::cout << Tracker::ctors << ' ' << mid_dtors << ' '\n              << after_block_dtors << ' ' << Tracker::dtors << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "arr_n": 3,
+        "one": 1
+      },
+      "answers": [
+        "4",
+        "0",
+        "3",
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：arr 构造 3 个 Tracker，single 构造 1 个 Tracker，共构造 3 + 1 = 4 次。",
+          "why": "make_unique<Tracker[]>(3) 会在堆上依次默认构造 3 个元素。"
+        },
+        {
+          "step": "求第 (2) 空：single.release() 仅交出裸指针并把 single 置空，不销毁对象，故 mid_dtors = 0。",
+          "why": "release() 不调用 delete，与 reset() 截然不同。"
+        },
+        {
+          "step": "求第 (3) 空：离开内层块时，arr 自动调用 delete[] 析构 3 个对象；single 已为空不析构，故 after_block_dtors = 3。",
+          "why": "unique_ptr<T[]> 离开作用域自动执行数组析构。"
+        },
+        {
+          "step": "求第 (4) 空：块外手动 delete raw 析构最后一个 Tracker，最终 dtors = 3 + 1 = 4。",
+          "why": "构造 4 次、析构 4 次，全部堆内存无泄漏。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "why": "把 single.release() 误当成了 single.reset()；release() 只放弃所有权，不会立刻调用析构函数。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "误以为裸指针离开作用域会自动释放堆内存，或混淆 unique_ptr 的 reset() 与 release()",
+          "why": "离开代码块时 single 已经 release 置空，不会帮 raw 释放那个对象，此时仅 arr 的 3 个元素析构。",
+          "slot": 3
+        }
+      ],
+      "hint": "重点区分 release() 只交接裸指针、不触发析构；出块时只有仍持有资源的 arr 会自动析构。",
+      "source_quote": "[sec-5-2-table] release() 返回裸指针且不销毁；make_unique<T[]>(n) 离开作用域自动 delete[]。",
+      "verify": [
+        "arr_n + one",
+        "0",
+        "arr_n",
+        "arr_n + one"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-m0",
+      "section": "sec-6-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "在 64 位 LP64 系统（sizeof(char)=1、sizeof(int)=4、sizeof(double)=8，各基本类型自然对齐且无额外打包指令）下，阅读下面合法的 C++17 程序，请依次求输出的三个整数：(1) alignof(Packet)；(2) offsetof(Packet, weight)；(3) sizeof(Packet)。\n```cpp\n#include <cstddef>\n#include <iostream>\nstruct Packet {\n    char tag;\n    double weight;\n    int id;\n    char flag;\n};\nint main() {\n    std::cout << alignof(Packet) << ' ' << offsetof(Packet, weight)\n              << ' ' << sizeof(Packet) << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "align_max": 8,
+        "w_off": 8,
+        "total": 24
+      },
+      "answers": [
+        "8",
+        "8",
+        "24"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：各成员对齐值依次为 1、8、4、1，最大值 alignof(Packet) = 8。",
+          "why": "结构体整体对齐值等于所有成员对齐值的最大值。"
+        },
+        {
+          "step": "求第 (2) 空：tag 占偏移 0（1 字节），weight 对齐要求为 8，须在偏移 [1, 8) 填充 7 字节，故 offsetof(Packet, weight) = 8。",
+          "why": "每个成员起始偏移必须是自身对齐值的整数倍。"
+        },
+        {
+          "step": "求第 (3) 空：weight 占 [8, 16)，id 占 [16, 20)，flag 占 [20, 21)；末尾按整体对齐值 8 向上补齐 3 字节到 24，故 sizeof(Packet) = 24。",
+          "why": "结构体总大小必须是 alignof(Packet) 的整数倍。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "double 必须按 8 字节对齐，不能紧跟在 1 字节 char 后的偏移 1 处存放。",
+          "slot": 2
+        },
+        {
+          "value": "14",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "14 是 1 + 8 + 4 + 1 的简单相加，忽略了中间 7 字节与尾部 3 字节的对齐填充。",
+          "slot": 3
+        },
+        {
+          "value": "21",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "21 算对了中间填充，但漏掉了结构体尾部向上补齐为 8 的倍数所需的 3 字节填充。",
+          "slot": 3
+        }
+      ],
+      "hint": "逐成员画字节区间：tag[0,1) -> 补7 -> weight[8,16) -> id[16,20) -> flag[20,21) -> 尾部补齐到 8 的倍数。",
+      "source_quote": "[sec-6-1-f1] 逐个成员按其自身对齐值向上取整定偏移，末尾再按整个结构体的最大成员对齐值补齐尾填充。",
+      "verify": [
+        "align_max",
+        "w_off",
+        "8 + 8 + 4 + 1 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "将上一题的成员按对齐值从大到小重新排列为 Compact。在 64 位 LP64 系统下，阅读下面合法的 C++17 程序，请依次求输出的：(1) alignof(Compact)；(2) sizeof(Compact)。\n```cpp\n#include <cstddef>\n#include <iostream>\nstruct Compact {\n    double weight;\n    int id;\n    char tag;\n    char flag;\n};\nint main() {\n    std::cout << alignof(Compact) << ' ' << sizeof(Compact) << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "a": 8
+      },
+      "answers": [
+        "8",
+        "16"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：最大成员对齐值仍为 double 的 8，故 alignof(Compact) = 8。",
+          "why": "调整成员顺序不改变最大成员对齐值。"
+        },
+        {
+          "step": "求第 (2) 空：weight[0,8)、id[8,12)、tag[12,13)、flag[13,14)，中间零填充，尾部补 2 字节到 8 的倍数，得 sizeof(Compact) = 16。",
+          "why": "重排成员将总大小从 24 字节压缩到了 16 字节。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "14",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "虽然中间没有填充，但 14 不是整体对齐值 8 的倍数，尾部仍须补 2 字节到 16。",
+          "slot": 2
+        },
+        {
+          "value": "24",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "把对齐要求大的成员排在前面已经消除了中间 7 字节填充，总大小不再是 24。",
+          "slot": 2
+        }
+      ],
+      "hint": "大成员在前消除了中间空洞，算到偏移 14 后别忘按 8 补齐尾填充。",
+      "source_quote": "[sec-6-1-def] 将对齐值大的成员放前面、小的放后面，可有效减小 sizeof。",
+      "verify": [
+        "a",
+        "8 + 4 + 1 + 1 + 2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v2",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "阅读下面合法的 C++17 程序，写出运行后的完整输出（两数间以单个空格分隔）：____\n```cpp\n#include <iostream>\nstruct Point {\n    int x;\n    int y;\n};\nvoid shift(Point* p, int dx, int dy) {\n    p->x += dx;\n    (*p).y += dy;\n}\nint main() {\n    Point pt{3, 8};\n    shift(&pt, 4, -2);\n    std::cout << pt.x << ' ' << pt.y << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "7 6"
+      ],
+      "solution": [
+        {
+          "step": "shift 接收结构体指针 &pt，p->x += 4 直接修改 pt.x 为 3 + 4 = 7。",
+          "why": "箭头运算符访问指针所指结构体的成员。"
+        },
+        {
+          "step": "(*p).y += -2 与 p->y += -2 等价，将 pt.y 改为 8 - 2 = 6，最终输出 7 6。",
+          "why": "括号保证先解引用指针 p 再用点号取成员 y。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3 8",
+          "wrong_idea": "对结构体指针误用点号 . 或对结构体值误用箭头 ->，混淆运算符优先级",
+          "why": "shift 传入的是指针 &pt 而不是值拷贝，修改会直接作用于调用方的 pt。"
+        },
+        {
+          "value": "7 10",
+          "wrong_idea": "对结构体指针误用点号 . 或对结构体值误用箭头 ->，混淆运算符优先级",
+          "why": "dy 是负数 -2，8 + (-2) = 6 而非 10。"
+        }
+      ],
+      "hint": "p->x 与 (*p).y 均直接修改 main 中 pt 的成员。",
+      "source_quote": "[sec-6-1-def] 箭头作用于结构体指针，等价于先解引用再用点号 (*p).m。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v3",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "在 64 位 LP64 系统（sizeof(char)=1、sizeof(short)=2、sizeof(int)=4）下，阅读下面含嵌套结构体的合法 C++17 程序，求输出的 sizeof(Outer)：\n```cpp\n#include <cstddef>\n#include <iostream>\nstruct Inner {\n    char c;\n    int n;\n};\nstruct Outer {\n    char head;\n    Inner in;\n    short tail;\n};\nint main() {\n    std::cout << sizeof(Outer) << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "in_off": 4,
+        "in_sz": 8,
+        "tail_sz": 2,
+        "tail_pad": 2
+      },
+      "answers": [
+        "16"
+      ],
+      "solution": [
+        {
+          "step": "先算内层 Inner：c[0,1)，补 3 字节，n[4,8)，故 sizeof(Inner) = 8，alignof(Inner) = max(1, 4) = 4。",
+          "why": "嵌套成员的对齐值是内层结构体的 alignof（4），而不是内层的 sizeof（8）。"
+        },
+        {
+          "step": "再算外层 Outer：整体对齐值为 max(1, 4, 2) = 4；head[0,1)，补 3 字节到偏移 4；in[4,12)；tail[12,14)；尾部按 4 补 2 字节到 16。",
+          "why": "因此 sizeof(Outer) = 16。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "24",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "错把 sizeof(Inner) = 8 当成了 alignof(Inner)，导致 in 被推到偏移 8、整体又按 8 对齐算成了 24。"
+        },
+        {
+          "value": "14",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "算到 tail 结束在偏移 14 后，漏掉了按整体对齐值 4 向上补齐的 2 字节尾部填充。"
+        },
+        {
+          "value": "11",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "1 + 8 + 2 = 11 完全忽略了 head 之后与 tail 之后的对齐填充。"
+        }
+      ],
+      "hint": "先算 Inner 的 alignof=4 与 sizeof=8，再按 4 对齐依次摆放 Outer 的三个成员并补齐尾部。",
+      "source_quote": "[sec-6-1-key] 嵌套结构体按其内部最大对齐值对齐、结构体总大小向上补齐为整体对齐值的整数倍。",
+      "verify": [
+        "in_off + in_sz + tail_sz + tail_pad"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v4",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "给定 C++17 强类型枚举定义 `enum class Color : unsigned char { Red = 1, Green = 2, Blue = 4 };`，下列四条语句中，能够**通过编译并正确输出 2** 的是哪一项？",
+      "options": [
+        "std::cout << Green << '\\n';",
+        "int v = Color::Green; std::cout << v << '\\n';",
+        "std::cout << Color::Green << '\\n';",
+        "std::cout << static_cast<int>(Color::Green) << '\\n';"
+      ],
+      "params": {},
+      "answers": [
+        "std::cout << static_cast<int>(Color::Green) << '\\n';"
+      ],
+      "solution": [
+        {
+          "step": "enum class 的枚举值位于自身作用域内，必须写 Color::Green；且它不会隐式转换为 int，因此直接赋值给 int 或直接传给 std::cout 均无法编译。",
+          "why": "必须显式使用 static_cast<int>(Color::Green) 转换为整数后再输出。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "std::cout << Green << '\\n';",
+          "wrong_idea": "把 enum class 当作传统无作用域 enum 直接隐式转成 int 或不加作用域限定访问枚举值",
+          "why": "enum class 不会把枚举值暴露到外层作用域，未加 Color:: 前缀直接报未声明标识符错误。"
+        },
+        {
+          "value": "int v = Color::Green; std::cout << v << '\\n';",
+          "wrong_idea": "把 enum class 当作传统无作用域 enum 直接隐式转成 int 或不加作用域限定访问枚举值",
+          "why": "强类型枚举禁止隐式转换为 int。"
+        },
+        {
+          "value": "std::cout << Color::Green << '\\n';",
+          "wrong_idea": "把 enum class 当作传统无作用域 enum 直接隐式转成 int 或不加作用域限定访问枚举值",
+          "why": "因为不能隐式转成整型，标准库也没有为自定义 enum class 提供默认输出流重载。"
+        }
+      ],
+      "hint": "enum class 既要作用域限定，又必须显式转换才能变成 int 输出。",
+      "source_quote": "[sec-6-1-def] enum class 的枚举值必须通过 枚举名::值 访问，不会隐式转换为 int。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v5",
+      "section": "sec-6-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "在 64 位 LP64 系统下，阅读下面结合强类型枚举、结构体对齐与指针算术的合法 C++17 程序，请依次求输出的三个整数：(1) sizeof(Role)；(2) sizeof(Account)；(3) code。\n```cpp\n#include <cstddef>\n#include <cstdint>\n#include <iostream>\nenum class Role : std::int16_t { User = 1, Admin = 5 };\nstruct Account {\n    Role role;\n    std::int32_t score;\n    std::int8_t active;\n};\nint main() {\n    Account list[2] = {{Role::User, 80, 1}, {Role::Admin, 95, 1}};\n    Account* p = list + 1;\n    int code = static_cast<int>(p->role) + p->score;\n    std::cout << sizeof(Role) << ' ' << sizeof(Account) << ' ' << code << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "role_sz": 2,
+        "admin": 5,
+        "score": 95
+      },
+      "answers": [
+        "2",
+        "12",
+        "100"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：Role 显式指定底层类型为 std::int16_t，故 sizeof(Role) = 2，alignof(Role) = 2。",
+          "why": "指定底层类型后，强类型枚举的大小和对齐与底层整型一致。"
+        },
+        {
+          "step": "求第 (2) 空：Account 中 role[0,2)，补 2 字节到偏移 4；score[4,8)；active[8,9)；按最大对齐值 4 在尾部补 3 字节到 12，故 sizeof(Account) = 12。",
+          "why": "别漏算 role 与 score 之间的 2 字节填充及尾部的 3 字节填充。"
+        },
+        {
+          "step": "求第 (3) 空：p = list + 1 指向第二个元素 {Role::Admin, 95, 1}，故 code = 5 + 95 = 100。",
+          "why": "结构体指针加 1 自动前进 sizeof(Account) 字节，指向下一个元素。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "把 enum class 当作传统无作用域 enum 直接隐式转成 int 或不加作用域限定访问枚举值",
+          "why": "Role 已经显式指定底层类型为 std::int16_t（2 字节），而不是默认 int（4 字节）。",
+          "slot": 1
+        },
+        {
+          "value": "9",
+          "wrong_idea": "直接把结构体各成员 sizeof 简单相加，忽略成员自然对齐填充与尾部整体对齐填充",
+          "why": "9 漏掉了按最大对齐值 4 补齐的尾部 3 字节填充。",
+          "slot": 2
+        },
+        {
+          "value": "81",
+          "wrong_idea": "对结构体指针误用点号 . 或对结构体值误用箭头 ->，混淆运算符优先级",
+          "why": "p 指向 list[1]（Admin, 95），不是 list[0]（User, 80）。",
+          "slot": 3
+        }
+      ],
+      "hint": "先确定 enum class 底层类型占 2 字节，再画 Account 的字节对齐表，最后定位 list[1] 算 code。",
+      "source_quote": "[sec-6-1-table] enum class E : Base 大小与 Base 相同，输出或算术运算前须 static_cast。",
+      "verify": [
+        "role_sz",
+        "4 + 4 + 1 + 3",
+        "admin + score"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-m0",
+      "section": "sec-7-1",
+      "level": 0,
+      "kind": "cloze",
+      "stem": "阅读下面合法的 C++17 程序，追踪成员对象与外层类的构造及析构顺序，写出程序输出的完整字符串（无空格）：____\n```cpp\n#include <iostream>\n#include <string>\nstruct Probe {\n    char tag;\n    std::string& out;\n    Probe(char t, std::string& o) : tag(t), out(o) { out.push_back(tag); }\n    ~Probe() { out.push_back(static_cast<char>(tag + ('a' - 'A'))); }\n};\nstruct Box {\n    Probe m1;\n    Probe m2;\n    std::string& out;\n    Box(std::string& o) : m1('A', o), m2('B', o), out(o) { out.push_back('X'); }\n    ~Box() { out.push_back('x'); }\n};\nint main() {\n    std::string log;\n    {\n        Box b(log);\n    }\n    std::cout << log << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "ABXxba"
+      ],
+      "solution": [
+        {
+          "step": "构造阶段：先按类内声明顺序构造成员 m1('A') 与 m2('B')，再执行 Box 构造函数体写入 'X'，此时 log 为 ABX。",
+          "why": "成员对象总在进入外层构造函数体之前按声明顺序完成初始化。"
+        },
+        {
+          "step": "析构阶段：离开代码块先执行 ~Box() 函数体写入 'x'，再按声明逆序依次执行 ~m2() 写入 'b'、~m1() 写入 'a'，最终得 ABXxba。",
+          "why": "析构次序与构造次序严格镜像相反。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "XABxba",
+          "wrong_idea": "混淆局部对象与成员对象的构造与析构次序，忘记析构顺序与构造严格相反",
+          "why": "成员对象必须在进入外层构造函数体之前构造完成，因此 A、B 一定在 X 前面。"
+        },
+        {
+          "value": "ABXxab",
+          "wrong_idea": "混淆局部对象与成员对象的构造与析构次序，忘记析构顺序与构造严格相反",
+          "why": "成员析构必须按声明逆序执行（先 m2 后 m1），不是按声明正序。"
+        },
+        {
+          "value": "ABXbax",
+          "wrong_idea": "混淆局部对象与成员对象的构造与析构次序，忘记析构顺序与构造严格相反",
+          "why": "外层 ~Box() 函数体先于成员对象析构执行，因此 x 在 b、a 之前。"
+        }
+      ],
+      "hint": "构造由内向外（m1 -> m2 -> 外层体），析构完全镜像倒放（外层体 -> m2 -> m1）。",
+      "source_quote": "[sec-7-1-ex] 构造顺序为 m1 -> m2 -> Host 体，析构顺序为 ~Host 体 -> ~m2 -> ~m1。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "阅读下面利用局部对象析构逆序拼出整数的合法 C++17 程序，求输出的整数 acc：\n```cpp\n#include <iostream>\nint acc = 1;\nstruct Step {\n    int k;\n    explicit Step(int v) : k(v) {}\n    ~Step() { acc = acc * 10 + k; }\n};\nint main() {\n    {\n        Step s1(2);\n        Step s2(5);\n        Step s3(8);\n    }\n    std::cout << acc << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "init": 1,
+        "k1": 2,
+        "k2": 5,
+        "k3": 8
+      },
+      "answers": [
+        "1852"
+      ],
+      "solution": [
+        {
+          "step": "同作用域内构造顺序为 s1(2) -> s2(5) -> s3(8)，离开块时按严格逆序析构：s3 -> s2 -> s1。",
+          "why": "自动存储期局部对象遵守后进先出（LIFO）析构顺序。"
+        },
+        {
+          "step": "依次更新 acc：1 -> 18 -> 185 -> 1852。",
+          "why": "每次析构把当前对象的 k 拼在十进制末位。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1258",
+          "wrong_idea": "混淆局部对象与成员对象的构造与析构次序，忘记析构顺序与构造严格相反",
+          "why": "1258 是按 s1 -> s2 -> s3 正序析构算出的错误结果，局部对象应按 s3 -> s2 -> s1 逆序析构。"
+        }
+      ],
+      "hint": "先确定离开花括号时 s1、s2、s3 谁最先析构，再把数字依次接到 1 后面。",
+      "source_quote": "[sec-7-1-def] 同作用域内多个局部对象按声明顺序构造、按严格逆序析构。",
+      "verify": [
+        "((init * 10 + k3) * 10 + k2) * 10 + k1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v2",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "观察下面存在经典初始化陷阱的 C++ 类定义：\n```cpp\nclass Counter {\n    int a;\n    int b;\npublic:\n    explicit Counter(int x) : b(x), a(b + 1) {}\n};\n```\n关于该构造函数在 C++17 中的初始化行为，下列说法**正确**的是哪一项？",
+      "options": [
+        "成员按类内声明顺序先初始化 a 再初始化 b，初始化 a 时读取了尚未初始化的 b，构成未定义行为",
+        "成员按初始化列表书写顺序先初始化 b = x，再初始化 a = x + 1，行为完全合法",
+        "编译器会自动分析表达式依赖并调整顺序，先完成 b 再初始化 a",
+        "所有内置类型成员进入初始化列表前都会自动清零为 0，因此 a 恒等于 1"
+      ],
+      "params": {},
+      "answers": [
+        "成员按类内声明顺序先初始化 a 再初始化 b，初始化 a 时读取了尚未初始化的 b，构成未定义行为"
+      ],
+      "solution": [
+        {
+          "step": "C++ 标准强制规定非静态数据成员按类内声明顺序初始化，与初始化列表中冒号后的书写顺序无关。",
+          "why": "由于 a 声明在 b 之前，先执行 a(b + 1) 时 b 尚未初始化，读取未初始化的内置类型局部变量/成员属于未定义行为（开启 -Wall 时编译器也会报重排警告）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "成员按初始化列表书写顺序先初始化 b = x，再初始化 a = x + 1，行为完全合法",
+          "wrong_idea": "误以为构造函数初始化列表按列表书写顺序执行，忽略成员按类内声明顺序初始化",
+          "why": "初始化列表只决定各成员用什么实参初始化，不能改变成员按类内声明顺序执行的规则。"
+        },
+        {
+          "value": "编译器会自动分析表达式依赖并调整顺序，先完成 b 再初始化 a",
+          "wrong_idea": "误以为构造函数初始化列表按列表书写顺序执行，忽略成员按类内声明顺序初始化",
+          "why": "C++ 不会按依赖重排初始化顺序，因为析构必须固定按声明逆序进行。"
+        }
+      ],
+      "hint": "先看类体里 a 和 b 谁写在上面，再判断初始化第一个成员时第二个成员有没有值。",
+      "source_quote": "[sec-7-1-key] 类成员永远按类内声明顺序在初始化列表中初始化，与初始化列表的书写顺序无关。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v3",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "multi",
+      "stem": "阅读下面完整实现深拷贝（Rule of Three）的合法 C++17 程序，请依次求输出的三个整数：(1) a.get()；(2) b.get()；(3) c.get()。\n```cpp\n#include <iostream>\nclass IntCell {\n    int* ptr;\npublic:\n    explicit IntCell(int v) : ptr(new int(v)) {}\n    IntCell(const IntCell& other) : ptr(new int(*other.ptr)) {}\n    IntCell& operator=(const IntCell& other) {\n        if (this != &other) {\n            *ptr = *other.ptr;\n        }\n        return *this;\n    }\n    ~IntCell() { delete ptr; }\n    void set(int v) { *ptr = v; }\n    int get() const { return *ptr; }\n};\nint main() {\n    IntCell a(10);\n    IntCell b = a;\n    b.set(25);\n    IntCell c(99);\n    c = a;\n    a.set(40);\n    std::cout << a.get() << ' ' << b.get() << ' ' << c.get() << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "a_final": 40,
+        "b_final": 25,
+        "c_final": 10
+      },
+      "answers": [
+        "40",
+        "25",
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "IntCell b = a 调用深拷贝构造函数，为 b 单独 new 一块堆内存存放 10；b.set(25) 只改 b，a 保持 10。",
+          "why": "a 与 b 的 ptr 指向两块互相独立的堆内存。"
+        },
+        {
+          "step": "c = a 调用深拷贝赋值运算符，将 a 当前值 10 写入 c 自己的堆内存；随后 a.set(40) 只改 a，不影响 c。",
+          "why": "最终 a 为 40、b 为 25、c 为 10，三者各自析构释放独立堆块且无二次释放。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "40",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "第 (3) 空 c 已经实现了深拷贝赋值，a.set(40) 不会串改 c 的值。",
+          "slot": 3
+        },
+        {
+          "value": "25",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "第 (1) 空 b 是深拷贝副本，b.set(25) 不会影响 a，而且最后还执行了 a.set(40)。",
+          "slot": 1
+        }
+      ],
+      "hint": "因为实现了深拷贝，a、b、c 各自拥有独立堆内存，按执行顺序记录每次写入的值即可。",
+      "source_quote": "[sec-7-1-table] T b = a 调用拷贝构造函数，c = a 调用拷贝赋值运算符，深拷贝各自独立。",
+      "verify": [
+        "a_final",
+        "b_final",
+        "c_final"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v4",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "某类 `Buf` 在构造函数中执行 `data = new int[n];`，且程序员**只手写了析构函数 `delete[] data;`**，但没有自定义拷贝构造函数和拷贝赋值运算符。若在某作用域内执行 `Buf a(8); Buf b = a;` 随后离开作用域，会发生什么？",
+      "options": [
+        "编译器检测到类内含裸指针后，会自动生成深拷贝代码以保证安全",
+        "a 与 b 浅拷贝共享同一堆地址，离开作用域时各自 delete[] 同一地址，触发二次释放未定义行为",
+        "编译器检测到手写析构函数后，必然直接禁止拷贝并报错",
+        "系统只调用后创建对象 b 的析构函数，自动跳过 a 的析构函数"
+      ],
+      "params": {},
+      "answers": [
+        "a 与 b 浅拷贝共享同一堆地址，离开作用域时各自 delete[] 同一地址，触发二次释放未定义行为"
+      ],
+      "solution": [
+        {
+          "step": "未自定义拷贝构造函数时，编译器隐式生成的默认拷贝只会按位/逐成员复制指针值（浅拷贝），使 a.data == b.data。",
+          "why": "离开作用域时先 ~b() 释放该内存，再 ~a() 重复释放同一地址，构成 Double Free 未定义行为；这就是必须遵守 Rule of Three 的根本原因。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "编译器检测到类内含裸指针后，会自动生成深拷贝代码以保证安全",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "编译器不知道裸指针指向单对象、数组还是非拥有观测指针，绝不会自动生成深拷贝。"
+        },
+        {
+          "value": "编译器检测到手写析构函数后，必然直接禁止拷贝并报错",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "在 C++17 中，手写析构函数虽然让隐式生成拷贝操作被标记为不推荐，但代码依然能编译通过并在运行期爆发二次释放。"
+        }
+      ],
+      "hint": "思考默认拷贝复制的是指针地址还是堆上数据，再看离开作用域时两个析构函数各自释放谁。",
+      "source_quote": "[sec-7-1-def] 编译器默认生成的拷贝逐成员复制指针地址（浅拷贝），会导致多对象共享同一堆块并触发二次释放。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v5",
+      "section": "sec-7-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下面统计构造、拷贝构造与拷贝赋值调用次数的合法 C++17 程序，请依次求输出的四个整数：(1) ctor_cnt；(2) copy_ctor_cnt；(3) copy_assign_cnt；(4) r。\n```cpp\n#include <iostream>\nstruct Widget {\n    static int ctor_cnt;\n    static int copy_ctor_cnt;\n    static int copy_assign_cnt;\n    int v;\n    explicit Widget(int x) : v(x) { ++ctor_cnt; }\n    Widget(const Widget& o) : v(o.v) { ++copy_ctor_cnt; }\n    Widget& operator=(const Widget& o) {\n        if (this != &o) {\n            v = o.v;\n            ++copy_assign_cnt;\n        }\n        return *this;\n    }\n};\nint Widget::ctor_cnt = 0;\nint Widget::copy_ctor_cnt = 0;\nint Widget::copy_assign_cnt = 0;\nint take_by_val(Widget w) { return w.v + 1; }\nint main() {\n    Widget a(5);\n    Widget b = a;\n    Widget c(8);\n    c = b;\n    int r = take_by_val(c);\n    std::cout << Widget::ctor_cnt << ' ' << Widget::copy_ctor_cnt << ' '\n              << Widget::copy_assign_cnt << ' ' << r << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "a_val": 5
+      },
+      "answers": [
+        "2",
+        "2",
+        "1",
+        "6"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：Widget a(5) 与 Widget c(8) 各调用一次有参构造函数，故 ctor_cnt = 2。",
+          "why": "其余对象均通过拷贝创建或赋值。"
+        },
+        {
+          "step": "求第 (2) 空：Widget b = a 是拷贝初始化（创建新对象），调用拷贝构造 1 次；take_by_val(c) 按值传参构造形参 w，再调用拷贝构造 1 次，共 copy_ctor_cnt = 2。",
+          "why": "带等号的声明语句 Widget b = a 调用的是拷贝构造，不是拷贝赋值。"
+        },
+        {
+          "step": "求第 (3) 空：仅 c = b 是对已存在对象赋值，故 copy_assign_cnt = 1，赋值后 c.v = 5。",
+          "why": "赋值后 c 的值变为 b.v 即 5。"
+        },
+        {
+          "step": "求第 (4) 空：take_by_val(c) 返回 5 + 1 = 6。",
+          "why": "传入的 c.v 已被 c = b 覆盖为 5。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "第 (2) 空漏掉了 Widget b = a 或按值传参 take_by_val(c) 中的某一次拷贝构造调用。",
+          "slot": 2
+        },
+        {
+          "value": "2",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "第 (3) 空把声明语句 Widget b = a 错当成了拷贝赋值运算符调用。",
+          "slot": 3
+        },
+        {
+          "value": "9",
+          "wrong_idea": "含堆资源的类使用默认浅拷贝，导致两个对象共享同一块堆内存并引发二次释放或串改",
+          "why": "第 (4) 空忘了 c = b 已经把 c.v 从 8 改成了 5。",
+          "slot": 4
+        }
+      ],
+      "hint": "牢记：声明新对象写 Widget b = a 走拷贝构造，按值传参也走拷贝构造，只有已存在对象 c = b 才走拷贝赋值。",
+      "source_quote": "[sec-7-1-table] T b = a 与按值传参均触发拷贝构造函数，c = a 触发拷贝赋值运算符。",
+      "verify": [
+        "2",
+        "1 + 1",
+        "1",
+        "a_val + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-m0",
+      "section": "sec-7-2",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下面对比动态绑定、对象切片与非虚函数静态绑定的合法 C++17 程序，请依次求输出的三个整数：(1) by_ref(d)；(2) by_val(d)；(3) d.tag()。\n```cpp\n#include <iostream>\nstruct Base {\n    virtual int score() const { return 10; }\n    int tag() const { return 1; }\n    virtual ~Base() = default;\n};\nstruct Derived : Base {\n    int score() const override { return 50; }\n    int tag() const { return 2; }\n};\nint by_ref(const Base& b) { return b.score() + b.tag(); }\nint by_val(Base b) { return b.score() + b.tag(); }\nint main() {\n    Derived d;\n    std::cout << by_ref(d) << ' ' << by_val(d) << ' ' << d.tag() << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "b_score": 10,
+        "d_score": 50,
+        "b_tag": 1,
+        "d_tag": 2
+      },
+      "answers": [
+        "51",
+        "11",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：by_ref 接收 const Base& 引用，score() 是虚函数按动态类型 Derived 调用得 50；tag() 是非虚函数按静态类型 Base 调用得 1，合计 51。",
+          "why": "动态派发只对 virtual 函数生效，非虚函数仍按静态类型绑定。"
+        },
+        {
+          "step": "求第 (2) 空：by_val 按值接收 Base 形参发生对象切片，b 的动态类型退化为 Base，两函数均调 Base 版本，得 10 + 1 = 11。",
+          "why": "按值传参会切掉派生类部分并重置虚表指针指向 Base。"
+        },
+        {
+          "step": "求第 (3) 空：直接通过 Derived 对象 d 调用 tag()，静态类型为 Derived，得 2。",
+          "why": "Derived::tag() 隐藏了基类同名非虚函数。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "52",
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "why": "第 (1) 空 tag() 在 Base 中没有声明 virtual，通过 Base& 调用时不会动态派发到 Derived::tag()。",
+          "slot": 1
+        },
+        {
+          "value": "51",
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "why": "第 (2) 空 by_val(Base b) 是按值传参，发生对象切片后 b.score() 只调用 Base::score()。",
+          "slot": 2
+        }
+      ],
+      "hint": "逐一检查每个调用：是引用还是按值切片？函数有没有 virtual？",
+      "source_quote": "[sec-7-2-table] Base& 调虚函数走动态绑定，调非虚函数走静态绑定；Base b = d 发生对象切片走 Base 版本。",
+      "verify": [
+        "d_score + b_tag",
+        "b_score + b_tag",
+        "d_tag"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v1",
+      "section": "sec-7-2",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "阅读下面通过纯虚函数与智能指针容器实现多态分派的合法 C++17 程序，求输出的整数 total：\n```cpp\n#include <iostream>\n#include <memory>\n#include <vector>\nstruct Shape {\n    virtual int area() const = 0;\n    virtual ~Shape() = default;\n};\nstruct Square : Shape {\n    int side;\n    explicit Square(int s) : side(s) {}\n    int area() const override { return side * side; }\n};\nstruct Rect : Shape {\n    int w, h;\n    Rect(int a, int b) : w(a), h(b) {}\n    int area() const override { return w * h; }\n};\nint main() {\n    std::vector<std::unique_ptr<Shape>> shapes;\n    shapes.push_back(std::make_unique<Square>(5));\n    shapes.push_back(std::make_unique<Rect>(3, 7));\n    int total = 0;\n    for (const auto& s : shapes) {\n        total += s->area();\n    }\n    std::cout << total << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "side": 5,
+        "w": 3,
+        "h": 7
+      },
+      "answers": [
+        "46"
+      ],
+      "solution": [
+        {
+          "step": "容器保存 std::unique_ptr<Shape> 基类智能指针，不发生对象切片，循环内 s->area() 分别动态派发到 Square::area() = 25 与 Rect::area() = 21。",
+          "why": "基类指针配合虚函数可统一管理不同派生类型，且基类有虚析构函数保证退出时安全释放派生对象。"
+        },
+        {
+          "step": "累加面积得 total = 25 + 21 = 46。",
+          "why": "5 * 5 + 3 * 7 = 46。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "35",
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "why": "请核对 Square(5) 面积为 5*5=25、Rect(3, 7) 面积为 3*7=21，两者之和为 46。"
+        }
+      ],
+      "hint": "用 unique_ptr<Shape> 存指针不会切片，分别算正方形和长方形面积再相加。",
+      "source_quote": "[sec-7-2-key] 动态多态必须同时满足函数为 virtual 且通过基类指针或引用调用；多态基类须声明虚析构函数。",
+      "verify": [
+        "side * side + w * h"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v2",
+      "section": "sec-7-2",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "阅读下面通过基类智能指针管理派生对象（基类含虚析构函数）的合法 C++17 程序，写出运行后的输出字符串（无空格）：____\n```cpp\n#include <iostream>\n#include <memory>\n#include <string>\nstruct Base {\n    std::string& log;\n    explicit Base(std::string& l) : log(l) { log += \"B\"; }\n    virtual ~Base() { log += \"b\"; }\n};\nstruct Sub : Base {\n    explicit Sub(std::string& l) : Base(l) { log += \"S\"; }\n    ~Sub() override { log += \"s\"; }\n};\nint main() {\n    std::string log;\n    {\n        std::unique_ptr<Base> p = std::make_unique<Sub>(log);\n    }\n    std::cout << log << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "BSsb"
+      ],
+      "solution": [
+        {
+          "step": "构造 Sub 时先执行基类 Base 构造写入 B，再执行派生类 Sub 构造体写入 S，此时 log 为 BS。",
+          "why": "继承体系构造顺序总是先基类、后派生类。"
+        },
+        {
+          "step": "离开作用域时 p 按 Base* 销毁对象，因 ~Base() 是虚析构函数，先动态派发执行 ~Sub() 写入 s，再自动执行 ~Base() 写入 b，最终得 BSsb。",
+          "why": "继承体系析构顺序总是先派生类、后基类。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "BSb",
+          "wrong_idea": "通过基类指针 delete 派生类对象时基类未声明虚析构函数，导致派生类析构不执行并引发未定义行为",
+          "why": "本题中 ~Base() 已声明为 virtual，因此 ~Sub() 一定会执行，不会漏掉 s。"
+        },
+        {
+          "value": "BSbs",
+          "wrong_idea": "通过基类指针 delete 派生类对象时基类未声明虚析构函数，导致派生类析构不执行并引发未定义行为",
+          "why": "析构顺序与构造相反，应先 ~Sub() 再 ~Base()，不是先 b 后 s。"
+        },
+        {
+          "value": "SBsb",
+          "wrong_idea": "通过基类指针 delete 派生类对象时基类未声明虚析构函数，导致派生类析构不执行并引发未定义行为",
+          "why": "构造派生类对象前必须先构造基类子对象，因此 B 在 S 之前。"
+        }
+      ],
+      "hint": "记住口诀：构造先基后派，虚析构先派后基。",
+      "source_quote": "[sec-7-2-def] 若通过 Base* 删除实际指向 Derived 的对象，基类析构函数必须为 virtual。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v3",
+      "section": "sec-7-2",
+      "level": 2,
+      "kind": "single",
+      "stem": "关于 C++17 中的 `override` 关键字、虚析构函数与对象切片，下列说法**完全正确**的是哪一项？",
+      "options": [
+        "只要派生类成员函数与基类虚函数同名，即便形参类型或 const 修饰不同，也会自动完成重写",
+        "通过基类指针 delete 派生类对象时，只要派生类定义了析构函数，基类析构函数是否带 virtual 并无影响",
+        "在派生类重写函数后标注 override 可让编译器在签名不匹配时报错，且多态基类应声明虚析构函数",
+        "把基类对象直接赋值给派生类对象称为对象切片"
+      ],
+      "params": {},
+      "answers": [
+        "在派生类重写函数后标注 override 可让编译器在签名不匹配时报错，且多态基类应声明虚析构函数"
+      ],
+      "solution": [
+        {
+          "step": "派生类若写错参数列表或漏写 const，不加 override 会静默变成名字隐藏而非重写；加上 override 后编译器能立刻报错。",
+          "why": "同时，多态基类必须声明虚析构函数，以防通过基类指针释放派生对象时触发未定义行为；对象切片指的是把派生类按值赋/传给基类，方向不可说反。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "只要派生类成员函数与基类虚函数同名，即便形参类型或 const 修饰不同，也会自动完成重写",
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "why": "形参列表或 const 限定不一致时构成的是隐藏/重载而非重写，不会参与动态派发。"
+        },
+        {
+          "value": "通过基类指针 delete 派生类对象时，只要派生类定义了析构函数，基类析构函数是否带 virtual 并无影响",
+          "wrong_idea": "通过基类指针 delete 派生类对象时基类未声明虚析构函数，导致派生类析构不执行并引发未定义行为",
+          "why": "基类析构函数非虚时通过基类指针 delete 派生对象直接构成 C++ 未定义行为。"
+        },
+        {
+          "value": "把基类对象直接赋值给派生类对象称为对象切片",
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "why": "方向说反了：对象切片是把更宽的派生类对象按值装进较窄的基类对象时切掉派生扩展部分。"
+        }
+      ],
+      "hint": "逐项核对：重写要求签名完全一致、多态基类要虚析构、切片是“派生变基类”。",
+      "source_quote": "[sec-7-2-def] 派生类加 override 可在函数签名写错时触发编译期报错；基类析构函数必须为 virtual。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v4",
+      "section": "sec-7-2",
+      "level": 2,
+      "kind": "multi",
+      "stem": "阅读下面含三层公有继承（A -> B -> C）的合法 C++17 程序，请依次求输出的四个整数：(1) ra.f()；(2) ra.g()；(3) rb.f()；(4) rb.g()。\n```cpp\n#include <iostream>\nstruct A {\n    virtual int f() const { return 1; }\n    int g() const { return 10; }\n    virtual ~A() = default;\n};\nstruct B : A {\n    int f() const override { return 2; }\n    int g() const { return 20; }\n};\nstruct C : B {\n    int g() const { return 30; }\n};\nint main() {\n    C obj;\n    A& ra = obj;\n    B& rb = obj;\n    std::cout << ra.f() << ' ' << ra.g() << ' ' << rb.f() << ' ' << rb.g() << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "bf": 2,
+        "ag": 10,
+        "bg": 20
+      },
+      "answers": [
+        "2",
+        "10",
+        "2",
+        "20"
+      ],
+      "solution": [
+        {
+          "step": "f() 在 A 中为虚函数，B 重写了 f()，C 未再重写而继承 B::f()；obj 动态类型为 C，因此 ra.f() 与 rb.f() 均动态派发到 B::f() 得 2。",
+          "why": "虚函数派发沿继承链找动态类型 C 的最终重写版本。"
+        },
+        {
+          "step": "g() 为非虚函数，永远按引用的静态类型静态绑定：ra 静态类型为 A 得 10，rb 静态类型为 B 得 20。",
+          "why": "即使底层对象是 C，通过 A& 和 B& 调非虚函数也不会调用 C::g()。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "30",
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "why": "第 (2) 空 g() 不是虚函数，ra 的静态类型是 A，因此只调 A::g() = 10 而非 C::g() = 30。",
+          "slot": 2
+        },
+        {
+          "value": "30",
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "why": "第 (4) 空 g() 不是虚函数，rb 的静态类型是 B，因此调 B::g() = 20 而非 C::g() = 30。",
+          "slot": 4
+        },
+        {
+          "value": "1",
+          "wrong_idea": "对非虚函数误以为会随动态类型多态派发，或混淆重写（override）与名字隐藏",
+          "why": "第 (1) 空 f() 是虚函数且 ra 是引用（未切片），动态类型 C 最终继承的虚函数版本是 B::f() = 2。",
+          "slot": 1
+        }
+      ],
+      "hint": "虚函数 f() 看实际对象 C 继承到的最新重写版；非虚函数 g() 只看引用的声明类型。",
+      "source_quote": "[sec-7-2-def] 非虚函数永远采用静态绑定：无论指针或引用实际指向什么派生对象，都会根据静态声明类型调用。",
+      "verify": [
+        "bf",
+        "ag",
+        "bf",
+        "bg"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v5",
+      "section": "sec-7-2",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下面考察对象切片持久效应与虚函数动态绑定的合法 C++17 程序，请依次求输出的三个整数：(1) calc_ref(v)；(2) calc_copy(v)；(3) calc_ref(sliced)。\n```cpp\n#include <iostream>\nstruct Account {\n    int balance;\n    explicit Account(int b) : balance(b) {}\n    virtual int bonus() const { return balance / 10; }\n    virtual ~Account() = default;\n};\nstruct VipAccount : Account {\n    int extra;\n    VipAccount(int b, int e) : Account(b), extra(e) {}\n    int bonus() const override { return balance / 5 + extra; }\n};\nint calc_ref(const Account& a) { return a.balance + a.bonus(); }\nint calc_copy(Account a) { return a.balance + a.bonus(); }\nint main() {\n    VipAccount v(100, 15);\n    Account sliced = v;\n    std::cout << calc_ref(v) << ' ' << calc_copy(v) << ' '\n              << calc_ref(sliced) << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "bal": 100,
+        "extra": 15
+      },
+      "answers": [
+        "135",
+        "110",
+        "110"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：calc_ref(v) 通过基类引用绑定到 VipAccount，动态调用 VipAccount::bonus() = 100 / 5 + 15 = 35，总计 100 + 35 = 135。",
+          "why": "引用传参不发生切片，完整保留动态类型。"
+        },
+        {
+          "step": "求第 (2) 空：calc_copy(v) 按值传参触发对象切片，形参 a 仅为 Account(100)，调用 Account::bonus() = 10，总计 110。",
+          "why": "派生类字段 extra 与虚表均被切掉。"
+        },
+        {
+          "step": "求第 (3) 空：Account sliced = v 已经将 v 切片成了真正的 Account 对象，此后即便再以 const Account& 传给 calc_ref，其动态类型仍是 Account，结果仍为 100 + 10 = 110。",
+          "why": "一旦按值切片，丢失的派生信息无法通过后续引用恢复。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "135",
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "why": "第 (2) 空 calc_copy 是按值传参，发生对象切片后不能再调用 VipAccount::bonus()。",
+          "slot": 2
+        },
+        {
+          "value": "135",
+          "wrong_idea": "把派生类对象按值传入或赋值给基类对象，忽略对象切片导致派生部分丢失且退回静态绑定",
+          "why": "第 (3) 空虽然 calc_ref 接收引用，但实参 sliced 在定义 Account sliced = v 时就已经被永久切片成纯 Account 对象了。",
+          "slot": 3
+        }
+      ],
+      "hint": "重点看第 (3) 空：sliced 本身的动态类型早在定义 Account sliced = v 时就已经固定为 Account。",
+      "source_quote": "[sec-7-2-def] 用派生类对象按值初始化基类对象时，仅拷贝基类子对象部分，派生类新增字段与动态类型全部丢失。",
+      "verify": [
+        "bal + bal / 5 + extra",
+        "bal + bal / 10",
+        "bal + bal / 10"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-m0",
+      "section": "sec-8-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "在主流 C++17 标准库实现下（对空 vector 调用 reserve(8) 分配容量 8），阅读下面合法的 C++17 程序，请依次求输出的四个整数：(1) s1；(2) c1；(3) s2；(4) c2。\n```cpp\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> v;\n    v.reserve(8);\n    for (int i = 1; i <= 5; ++i) {\n        v.push_back(i * 10);\n    }\n    int s1 = static_cast<int>(v.size());\n    int c1 = static_cast<int>(v.capacity());\n    v.pop_back();\n    v.clear();\n    int s2 = static_cast<int>(v.size());\n    int c2 = static_cast<int>(v.capacity());\n    std::cout << s1 << ' ' << c1 << ' ' << s2 << ' ' << c2 << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "n_push": 5,
+        "cap": 8
+      },
+      "answers": [
+        "5",
+        "8",
+        "0",
+        "8"
+      ],
+      "solution": [
+        {
+          "step": "reserve(8) 预留容量 8 但不插入元素；压入 5 个元素未超出容量不扩容，故 s1 = 5、c1 = 8。",
+          "why": "size() 统计当前元素个数，capacity() 统计已分配缓冲区上限。"
+        },
+        {
+          "step": "pop_back() 与 clear() 仅销毁元素并将 size() 归 0，C++ 标准保证 clear() 不缩减 capacity()，故 s2 = 0、c2 = 8。",
+          "why": "若要请求释放多余容量需另行调用 shrink_to_fit()。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "5",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "第 (2) 空问的是 capacity() 而非 size()，reserve(8) 已预分配了 8 的容量。",
+          "slot": 2
+        },
+        {
+          "value": "0",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "第 (4) 空 clear() 只把元素个数清零，不会改变已分配的 capacity()。",
+          "slot": 4
+        }
+      ],
+      "hint": "分清 size 与 capacity：压入 5 个未超 8 不扩容，clear 只让 size 变 0、不动 capacity。",
+      "source_quote": "[sec-8-1-table] reserve(n) 不改变 size()；clear() 使 size()=0 且 capacity() 不变。",
+      "verify": [
+        "n_push",
+        "cap",
+        "0",
+        "cap"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v1",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "阅读下面考察函数模板实例化与模板静态局部变量独立性的合法 C++17 程序，请依次求输出的四个整数：(1) a；(2) b；(3) c；(4) d。\n```cpp\n#include <iostream>\ntemplate <typename T>\nint count_calls(T x) {\n    static int n = 0;\n    (void)x;\n    return ++n;\n}\nint main() {\n    int a = count_calls(1);\n    int b = count_calls(2);\n    int c = count_calls(3.5);\n    int d = count_calls<double>(4);\n    std::cout << a << ' ' << b << ' ' << c << ' ' << d << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "1",
+        "2",
+        "1",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "count_calls(1) 与 count_calls(2) 推导为 count_calls<int>，共享 int 实例中的静态变量 n，依次返回 1、2。",
+          "why": "相同模板实参调用同一份实例化函数。"
+        },
+        {
+          "step": "count_calls(3.5) 推导为 count_calls<double>，拥有另一份独立的静态变量 n，返回 1；count_calls<double>(4) 显式指定 T = double（4 转为 4.0），再次进入 double 实例，返回 2。",
+          "why": "不同模板实参实例化出彼此独立的函数与静态局部变量。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "混淆函数模板实参推导不支持隐式类型转换的规则，或误以为不同模板实参共享同一份静态局部变量",
+          "why": "第 (3) 空 count_calls<double> 与 count_calls<int> 是两个不同函数，各自有独立的 static int n，不会接着 2 涨到 3。",
+          "slot": 3
+        },
+        {
+          "value": "3",
+          "wrong_idea": "混淆函数模板实参推导不支持隐式类型转换的规则，或误以为不同模板实参共享同一份静态局部变量",
+          "why": "第 (4) 空虽然实参是整数 4，但已经显式写了 <double>，调用的是 count_calls<double> 而非 count_calls<int>。",
+          "slot": 4
+        }
+      ],
+      "hint": "把 count_calls<int> 和 count_calls<double> 当成两个完全独立的函数分别数调用次数。",
+      "source_quote": "[sec-8-1-def] 每个不同 T 实例生成独立函数及独立 static 变量。",
+      "verify": [
+        "1",
+        "2",
+        "1",
+        "2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v2",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "阅读下面使用自定义严格弱序比较器调用 std::sort 的合法 C++17 程序，写出运行后的完整输出（四个整数间以单个空格分隔）：____\n```cpp\n#include <algorithm>\n#include <cmath>\n#include <cstddef>\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> a = {-3, 2, -2, 1};\n    std::sort(a.begin(), a.end(), [](int x, int y) {\n        if (std::abs(x) != std::abs(y)) return std::abs(x) < std::abs(y);\n        return x < y;\n    });\n    for (std::size_t i = 0; i < a.size(); ++i) {\n        if (i > 0) std::cout << ' ';\n        std::cout << a[i];\n    }\n    std::cout << '\\n';\n}\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "1 -2 2 -3"
+      ],
+      "solution": [
+        {
+          "step": "比较器第一关键字为绝对值升序：|1|=1 < |-2|=|2|=2 < |-3|=3。",
+          "why": "先按 std::abs(x) < std::abs(y) 分层。"
+        },
+        {
+          "step": "绝对值相等的 -2 与 2 进入第二关键字 x < y，因 -2 < 2 故 -2 排在 2 前面；且两数完全相等时返回 false，严格满足严格弱序，最终输出 1 -2 2 -3。",
+          "why": "依次输出排序后的四个元素。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "-3 -2 1 2",
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "why": "那是默认的数值升序，本题比较器第一关键字是绝对值升序。"
+        },
+        {
+          "value": "1 2 -2 -3",
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "why": "绝对值同为 2 时第二关键字是 x < y，-2 小于 2，应排在 2 之前。"
+        }
+      ],
+      "hint": "先按绝对值从小到大排，绝对值一样时小的负数排在正数前面。",
+      "source_quote": "[sec-8-1-def] std::sort 的比较器必须满足严格弱序，对任何等价元素必须返回 false。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v3",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "multi",
+      "stem": "阅读下面对比 std::map 的 find() 与 operator[] 行为以及 std::set 去重特性的合法 C++17 程序，请依次求输出的五个整数：(1) v1；(2) sz1；(3) v2；(4) sz2；(5) st.size()。\n```cpp\n#include <cstddef>\n#include <iostream>\n#include <map>\n#include <set>\nint main() {\n    std::map<int, int> mp = {{1, 10}, {3, 30}};\n    int v1 = (mp.find(2) == mp.end()) ? -1 : mp[2];\n    std::size_t sz1 = mp.size();\n    int v2 = mp[2];\n    std::size_t sz2 = mp.size();\n    std::set<int> st = {5, 2, 5, 8, 2};\n    std::cout << v1 << ' ' << sz1 << ' ' << v2 << ' '\n              << sz2 << ' ' << st.size() << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "init_mp": 2,
+        "uniq_set": 3
+      },
+      "answers": [
+        "-1",
+        "2",
+        "0",
+        "3",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "mp 中初始只有键 1 与 3：mp.find(2) == mp.end() 为真，短路求值不执行 mp[2]，故 v1 = -1、sz1 = 2。",
+          "why": "find() 是只读查询，找不到键不会修改 map。"
+        },
+        {
+          "step": "随后直接读取 mp[2]，因键 2 不存在，map 自动插入 {2, 0} 并返回 0，故 v2 = 0、sz2 = 3。",
+          "why": "map::operator[] 对缺失键会执行默认插入副作用。"
+        },
+        {
+          "step": "std::set 自动去重并排序，{5, 2, 5, 8, 2} 仅保留 {2, 5, 8}，故 st.size() = 3。",
+          "why": "set 中每个键最多出现一次。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "why": "第 (4) 空忽略了 mp[2] 在键 2 不存在时会静默插入 {2, 0}，导致 map 大小从 2 变成 3。",
+          "slot": 4
+        },
+        {
+          "value": "5",
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "why": "第 (5) 空忘记了 std::set 不允许重复键，重复的 5 和 2 会被自动去重。",
+          "slot": 5
+        }
+      ],
+      "hint": "find 只查不插，mp[2] 查不到就插个 0，set 会把重复元素合并。",
+      "source_quote": "[sec-8-1-table] find(k) 只查不改；mp[k] 缺失时插入默认值使 size() 加 1。",
+      "verify": [
+        "-1",
+        "init_mp",
+        "0",
+        "init_mp + 1",
+        "uniq_set"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v4",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "关于 `std::vector` 迭代器失效规则与 `std::sort` 自定义比较器，下列说法中**完全正确**的是哪一项？",
+      "options": [
+        "向 std::vector 调用 push_back 时，只要不删除元素，之前保存的所有迭代器和指向元素的指针都始终有效",
+        "为 std::sort 编写降序比较器时应写 return a >= b; 以确保相等元素保持原位置不被交换",
+        "对 std::vector 调用 clear() 后，size() 与 capacity() 都会立即归零并归还全部内存",
+        "当 push_back 触发扩容搬迁时，原有全部迭代器、引用与指针均失效；且 std::sort 比较器须满足严格弱序（对相等元素返回 false）"
+      ],
+      "params": {},
+      "answers": [
+        "当 push_back 触发扩容搬迁时，原有全部迭代器、引用与指针均失效；且 std::sort 比较器须满足严格弱序（对相等元素返回 false）"
+      ],
+      "solution": [
+        {
+          "step": "vector 扩容会分配新连续缓冲区并释放旧内存，因此所有旧迭代器、引用与指针均失效；clear() 不改变 capacity()。",
+          "why": "同时，std::sort 比较器必须满足非自反性（comp(a, a) == false），写成 >= 或 <= 会破坏严格弱序并引发未定义行为。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "向 std::vector 调用 push_back 时，只要不删除元素，之前保存的所有迭代器和指向元素的指针都始终有效",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "一旦 size() 达到 capacity() 触发扩容搬迁，原有内存块被释放，所有旧迭代器与指针全部悬空失效。"
+        },
+        {
+          "value": "为 std::sort 编写降序比较器时应写 return a >= b; 以确保相等元素保持原位置不被交换",
+          "wrong_idea": "自定义 std::sort / std::set 比较器时把 < 写成 <= 破坏严格弱序，或误用 map::operator[] 查询不存在键导致静默插入",
+          "why": "a == b 时 >= 返回 true，违反严格弱序，在标准库快排/内省排序中可能导致越界访问甚至崩溃；降序应写 a > b。"
+        },
+        {
+          "value": "对 std::vector 调用 clear() 后，size() 与 capacity() 都会立即归零并归还全部内存",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "clear() 仅将 size() 置为 0，capacity() 保持不变。"
+        }
+      ],
+      "hint": "检查 vector 扩容搬家对旧地址的影响，以及比较器遇到相等元素时必须返回什么布尔值。",
+      "source_quote": "[sec-8-1-def] push_back 超出 capacity() 会令全部旧迭代器失效；std::sort 比较器对等价元素须返回 false。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v5",
+      "section": "sec-8-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下面综合类模板、std::vector 安全删除（避免迭代器失效）与 std::map 统计的合法 C++17 程序，请依次求输出的三个整数：(1) v.size()；(2) acc.value()；(3) freq.size()。\n```cpp\n#include <iostream>\n#include <map>\n#include <vector>\ntemplate <typename T>\nclass Acc {\n    T sum_;\npublic:\n    explicit Acc(T init) : sum_(init) {}\n    void add(T v) { sum_ += v; }\n    T value() const { return sum_; }\n};\nint main() {\n    std::vector<int> v = {2, 3, 4, 5, 6};\n    for (auto it = v.begin(); it != v.end(); ) {\n        if (*it % 2 == 0) {\n            it = v.erase(it);\n        } else {\n            ++it;\n        }\n    }\n    Acc<int> acc(0);\n    std::map<int, int> freq;\n    for (int x : v) {\n        acc.add(x);\n        freq[x] += 1;\n    }\n    std::cout << v.size() << ' ' << acc.value() << ' ' << freq.size() << '\\n';\n}\n```",
+      "options": null,
+      "params": {
+        "odd1": 3,
+        "odd2": 5,
+        "cnt": 2
+      },
+      "answers": [
+        "2",
+        "8",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：循环用 it = v.erase(it) 规范接住删除后的下一有效迭代器，依次删去全部偶数 2、4、6，保留奇数 {3, 5}，故 v.size() = 2。",
+          "why": "仅在未删除时执行 ++it，既不遗漏相邻元素也不使用失效迭代器。"
+        },
+        {
+          "step": "求第 (2) 空：类模板 Acc<int> 累加 3 与 5，得 acc.value() = 3 + 5 = 8。",
+          "why": "初始值 0 加 3 加 5 得 8。"
+        },
+        {
+          "step": "求第 (3) 空：freq[3] += 1 与 freq[5] += 1 写入两个不同键，故 freq.size() = 2。",
+          "why": "map 中恰有键 3 和键 5 两条记录。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "第 (1) 空 2、4、6 共 3 个偶数被全部删去，留下的奇数只有 3 和 5 共 2 个。",
+          "slot": 1
+        },
+        {
+          "value": "12",
+          "wrong_idea": "把 vector 的 size() 与 capacity() 混为一谈，或在 push_back 触发扩容后继续使用旧迭代器/指针",
+          "why": "第 (2) 空 12 是被删掉的偶数之和 2+4+6，剩下累加的是奇数 3+5 = 8。",
+          "slot": 2
+        }
+      ],
+      "hint": "逐元素检查奇偶：删去全部偶数 2、4、6 后，再对剩余元素求和并计数。",
+      "source_quote": "[sec-8-1-def] 遍历 std::vector 同时删除元素时，erase(it) 返回指向下一个有效元素的新迭代器，正确写法是 it = v.erase(it)。",
+      "verify": [
+        "cnt",
+        "odd1 + odd2",
+        "cnt"
+      ],
+      "rubric": []
+    }
+  ]
+}

@@ -1,0 +1,2877 @@
+{
+  "format": "ai-laoshi-pack",
+  "version": 2,
+  "meta": {
+    "id": "phys-ch02-07-dynamics-em",
+    "title": "大学物理 · 力学刚体与电磁学",
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "authors": [
+      "艾老师自编初版"
+    ],
+    "contributors": [],
+    "kind": "calculation",
+    "course": {
+      "school": "通用高校（理工类）",
+      "code": "PHYS-102",
+      "textbook": "参照高校通行大学物理大纲自编讲义，与第三方出版社无授权关系",
+      "assessment": "closed",
+      "term": "本科通用学期"
+    },
+    "audience": {
+      "target_score": "85-95",
+      "hours": 14
+    },
+    "syllabus": {
+      "source": "自编，参照高校通行大学物理力学、刚体与电磁学课程大纲",
+      "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+      "license": "CC-BY-4.0",
+      "items": [
+        {
+          "id": "phys-dyn-s2",
+          "title": "牛顿运动定律进阶、向心力与碰撞动能损失"
+        },
+        {
+          "id": "phys-dyn-s3",
+          "title": "变力做功、动能定理与机械能守恒"
+        },
+        {
+          "id": "phys-dyn-s4",
+          "title": "刚体转动惯量、转动定律与角动量守恒"
+        },
+        {
+          "id": "phys-em-s5",
+          "title": "静电场叠加、高斯定理与电势能差"
+        },
+        {
+          "id": "phys-em-s6",
+          "title": "恒定磁场安培环路、毕奥-萨伐尔定律与洛伦兹力"
+        },
+        {
+          "id": "phys-em-s7",
+          "title": "法拉第电磁感应、动生与感生电动势及自感储能"
+        }
+      ]
+    }
+  },
+  "lecture": {
+    "sections": [
+      {
+        "id": "sec-2-1",
+        "title": "2.1 动力学进阶、向心力与碰撞动能损失",
+        "syllabus_ref": "phys-dyn-s2",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-02-07",
+            "chapter": "第二至七章",
+            "title": "力学进阶、刚体转动与电磁学核心",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "2.1",
+                "anchor": "sec-2-1",
+                "title": "动力学进阶、向心力与碰撞动能损失"
+              },
+              {
+                "section": "3.1",
+                "anchor": "sec-3-1",
+                "title": "变力做功、动能定理与机械能守恒"
+              },
+              {
+                "section": "4.1",
+                "anchor": "sec-4-1",
+                "title": "刚体转动惯量、转动定律与角动量守恒"
+              },
+              {
+                "section": "5.1",
+                "anchor": "sec-5-1",
+                "title": "静电场叠加、高斯定理与电势能差"
+              },
+              {
+                "section": "6.1",
+                "anchor": "sec-6-1",
+                "title": "恒定磁场、安培环路定理与洛伦兹力"
+              },
+              {
+                "section": "7.1",
+                "anchor": "sec-7-1",
+                "title": "法拉第电磁感应、动生感生电动势与自感储能"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-2-1-hdr",
+            "section": "2.1",
+            "title": "动力学进阶、向心力与碰撞动能损失"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-2-1-key",
+            "section": "2.1",
+            "text": "圆周运动的向心力由真实外力沿指向圆心方向的合力充当，绝非额外施力；一维碰撞先定正方向套质心动量守恒，再区分完全弹性与完全非弹性计算动能损失。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-2-1-def",
+            "section": "2.1",
+            "terms": [
+              {
+                "term": "向心力",
+                "symbol": "$F_n = m v^2 / R = m \\omega^2 R$",
+                "gloss": "质点做圆周运动时所受全部真实外力在指向圆心方向上的合力，用来提供法向加速度，不是由某个独立施力物体施加的额外力。"
+              },
+              {
+                "term": "质心速度",
+                "symbol": "$\\mathbf{v}_c = \\frac{\\sum m_i \\mathbf{v}_i}{\\sum m_i}$",
+                "gloss": "质点系总动量除以系统总质量；当系统合外力为零时，质心速度在碰撞前后保持恒定。"
+              },
+              {
+                "term": "弹性碰撞与完全非弹性碰撞",
+                "symbol": "$\\Delta E_k = 0$ 或 $\\Delta E_k = \\Delta E_{k,\\max}$",
+                "gloss": "完全弹性碰撞同时满足动量守恒与动能守恒；完全非弹性碰撞中两物体碰后粘合为一体以质心速度共同运动，动量守恒而机械能损失达到最大。"
+              }
+            ],
+            "note": "水平转盘或平直弯道防打滑问题中，提供向心力的最大静摩擦力上限为 $f_{\\max} = \\mu_s N$。碰撞计算务必先规定正方向，迎面运动物体的速度必须带负号代入。"
+          },
+          {
+            "type": "table",
+            "id": "sec-2-1-table",
+            "section": "2.1",
+            "caption": "一维对心碰撞两类极端情形对比",
+            "headers": [
+              "碰撞类型",
+              "守恒量",
+              "碰后速度关系",
+              "系统动能损失"
+            ],
+            "rows": [
+              [
+                "完全弹性碰撞",
+                "总动量守恒且总动能守恒",
+                "相对分离速度等于相对接近速度 $v_2' - v_1' = v_1 - v_2$",
+                "$\\Delta E_k = 0$"
+              ],
+              [
+                "完全非弹性碰撞",
+                "仅总动量守恒",
+                "粘合共速 $v_1' = v_2' = v_c$",
+                "$\\Delta E_k = \\frac{1}{2}\\frac{m_1 m_2}{m_1 + m_2}(v_1 - v_2)^2$"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-2-1-f1",
+            "section": "2.1",
+            "name": "圆周运动向心动力学与防打滑临界条件",
+            "equations": [
+              {
+                "latex": "\\sum F_n = m \\frac{v^2}{R} = m \\omega^2 R"
+              },
+              {
+                "latex": "m \\omega_{\\max}^2 r = \\mu_s m g \\implies \\omega_{\\max} = \\sqrt{\\frac{\\mu_s g}{r}}"
+              }
+            ],
+            "meaning": "沿指向圆心方向列出真实外力的法向合力方程，令静摩擦力达到上限即可解出不打滑的最大转速或最大车速。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-2-1-f2",
+            "section": "2.1",
+            "name": "一维弹性碰撞速度公式与完全非弹性碰撞动能损失",
+            "equations": [
+              {
+                "latex": "v_1' = \\frac{(m_1 - m_2)v_1 + 2m_2 v_2}{m_1 + m_2}, \\quad v_2' = \\frac{(m_2 - m_1)v_2 + 2m_1 v_1}{m_1 + m_2}"
+              },
+              {
+                "latex": "v_c = \\frac{m_1 v_1 + m_2 v_2}{m_1 + m_2}, \\quad \\Delta E_k = E_{k0} - E_{k1} = \\frac{1}{2}\\frac{m_1 m_2}{m_1 + m_2}(v_1 - v_2)^2"
+              }
+            ],
+            "meaning": "两式均以规定正方向后的带符号速度代入，完全非弹性碰撞的动能损失也可以先求初末总动能再相减验算。"
+          },
+          {
+            "type": "example",
+            "id": "sec-2-1-ex",
+            "section": "2.1",
+            "title": "例 2.1　完全非弹性碰撞的共同速度与动能损失",
+            "problem": "光滑水平面上，质量 $m_1 = 2\\,\\mathrm{kg}$ 的滑块甲以 $v_1 = 10\\,\\mathrm{m/s}$ 向右运动，与静止的质量 $m_2 = 3\\,\\mathrm{kg}$ 的滑块乙发生完全非弹性碰撞并粘合为一体。求碰后共同速度 $v_c$ 与碰撞过程中损失的动能 $\\Delta E_k$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "由系统动量守恒求共同速度（质心速度）",
+                "math_latex": "v_c = \\frac{m_1 v_1 + m_2 v_2}{m_1 + m_2} = \\frac{2 \\times 10 + 0}{2 + 3} = 4\\,\\mathrm{m/s}",
+                "reason": "光滑水平面合外力为零，碰撞前后系统总动量保持不变。"
+              },
+              {
+                "step": 2,
+                "action": "分别计算碰前与碰后的系统总动能",
+                "math_latex": "E_{k0} = \\frac{1}{2} \\times 2 \\times 10^2 = 100\\,\\mathrm{J}, \\quad E_{k1} = \\frac{1}{2} \\times (2 + 3) \\times 4^2 = 40\\,\\mathrm{J}",
+                "reason": "碰后两滑块以总质量 $5\\,\\mathrm{kg}$、共同速率 $4\\,\\mathrm{m/s}$ 一起运动。"
+              },
+              {
+                "step": 3,
+                "action": "初末总动能相减求动能损失并作约化质量复核",
+                "math_latex": "\\Delta E_k = 100 - 40 = 60\\,\\mathrm{J} = \\frac{1}{2} \\cdot \\frac{2 \\times 3}{2 + 3}(10 - 0)^2",
+                "reason": "损失的 $60\\,\\mathrm{J}$ 机械能转化为形变与内能。"
+              }
+            ],
+            "result": "碰后共同速度 $v_c = 4\\,\\mathrm{m/s}$，损失动能 $\\Delta E_k = 60\\,\\mathrm{J}$。"
+          }
+        ]
+      },
+      {
+        "id": "sec-3-1",
+        "title": "3.1 变力做功、动能定理与机械能守恒",
+        "syllabus_ref": "phys-dyn-s3",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-3-1-hdr",
+            "section": "3.1",
+            "title": "变力做功、动能定理与机械能守恒"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-3-1-key",
+            "section": "3.1",
+            "text": "变力做功必须沿位移积分，合外力总功等于动能增量；有摩擦力等非保守力时，用功能原理显式写清非保守力做功项，并先声明重力势能零势面。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-3-1-def",
+            "section": "3.1",
+            "terms": [
+              {
+                "term": "变力做功",
+                "symbol": "$W = \\int_{r_1}^{r_2} \\mathbf{F} \\cdot d\\mathbf{r}$",
+                "gloss": "力随位置变化时，将路径拆成微元位移求力与位移微元点积的定积分；一维情形下等于力-位移曲线下的有向面积。"
+              },
+              {
+                "term": "保守力与势能",
+                "symbol": "$W_{\\text{保}} = -\\Delta E_p = E_{p1} - E_{p2}$",
+                "gloss": "做功只取决于初末位置、与具体路径无关的力（如重力、弹性力、静电力），对应存在势能函数。"
+              },
+              {
+                "term": "零势面与功能原理",
+                "symbol": "$W_{\\text{外}} + W_{\\text{非保内}} = E_2 - E_1$",
+                "gloss": "重力势能零点可任选，处于零势面下方时重力势能为负；改变零势面会平移各点势能值，但不改变势能差与末态动能。"
+              }
+            ],
+            "note": "只有在系统外力与非保守内力所做总功为零时，机械能才守恒。存在滑动摩擦力时，摩擦力做负功会消耗机械能，绝不能漏计该非保守力做功项。"
+          },
+          {
+            "type": "table",
+            "id": "sec-3-1-table",
+            "section": "3.1",
+            "caption": "常见力做功与能量转换对照",
+            "headers": [
+              "作用力",
+              "是否保守力",
+              "做功公式",
+              "对应势能表达式"
+            ],
+            "rows": [
+              [
+                "重力 $mg$",
+                "是",
+                "$W_G = mg(y_1 - y_2)$",
+                "$E_p = mgy$（相对选定零势面）"
+              ],
+              [
+                "弹簧弹力 $-kx$",
+                "是",
+                "$W_s = \\frac{1}{2}kx_1^2 - \\frac{1}{2}kx_2^2$",
+                "$E_p = \\frac{1}{2}kx^2$（原长为零点）"
+              ],
+              [
+                "滑动摩擦力 $f$",
+                "否",
+                "$W_f = -f \\Delta s$（与路程相关）",
+                "无势能，转化为热能"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-3-1-f1",
+            "section": "3.1",
+            "name": "一维变力做功与质点动能定理",
+            "equations": [
+              {
+                "latex": "W = \\int_{x_1}^{x_2} F(x)\\,dx"
+              },
+              {
+                "latex": "W_{\\text{合}} = \\Delta E_k = \\frac{1}{2}mv_2^2 - \\frac{1}{2}mv_1^2"
+              }
+            ],
+            "meaning": "将沿路径各力的功代数相加（阻力功带负号），总功直接决定质点末动能与初动能的差值。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-3-1-f2",
+            "section": "3.1",
+            "name": "功能原理与机械能守恒定律",
+            "equations": [
+              {
+                "latex": "W_{\\text{非}} = (E_{k2} + E_{p2}) - (E_{k1} + E_{p1})"
+              },
+              {
+                "latex": "W_{\\text{非}} = 0 \\implies E_{k1} + E_{p1} = E_{k2} + E_{p2}"
+              }
+            ],
+            "meaning": "先画清零势面写明初末势能符号，再把非保守力做功写入左边即可统一处理光滑与粗糙轨道问题。"
+          },
+          {
+            "type": "example",
+            "id": "sec-3-1-ex",
+            "section": "3.1",
+            "title": "例 3.1　变力与恒定阻力共同作用下的动能定理",
+            "problem": "质量 $m = 2\\,\\mathrm{kg}$ 的滑块沿 $x$ 轴从 $x = 0$ 由静止出发，受沿 $+x$ 方向的变力 $F(x) = 3x^2 + 6$（$F$ 单位 $\\mathrm{N}$，$x$ 单位 $\\mathrm{m}$）推动，同时受大小恒为 $f = 2\\,\\mathrm{N}$ 的滑动阻力。求滑块运动到 $x = 2\\,\\mathrm{m}$ 处时变力做功 $W_F$、阻力做功 $W_f$ 以及滑块末速率 $v$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "对变力按位移积分求变力做功",
+                "math_latex": "W_F = \\int_0^2 (3x^2 + 6)\\,dx = \\left[x^3 + 6x\\right]_0^2 = 8 + 12 = 20\\,\\mathrm{J}",
+                "reason": "力随坐标变化不能取单点值乘位移，必须按定积分累积。"
+              },
+              {
+                "step": 2,
+                "action": "计算恒定滑动阻力所做的负功",
+                "math_latex": "W_f = -f \\cdot x = -2 \\times 2 = -4\\,\\mathrm{J}",
+                "reason": "阻力方向始终与位移方向相反，做功为负。"
+              },
+              {
+                "step": 3,
+                "action": "由动能定理求出末速率",
+                "math_latex": "W_F + W_f = \\frac{1}{2}mv^2 - 0 \\implies 16 = \\frac{1}{2} \\times 2 \\times v^2 \\implies v = 4\\,\\mathrm{m/s}",
+                "reason": "总功 $16\\,\\mathrm{J}$ 全部转化为滑块在 $x = 2\\,\\mathrm{m}$ 处的动能。"
+              }
+            ],
+            "result": "变力做功 $W_F = 20\\,\\mathrm{J}$，阻力做功 $W_f = -4\\,\\mathrm{J}$，末速率 $v = 4\\,\\mathrm{m/s}$。"
+          }
+        ]
+      },
+      {
+        "id": "sec-4-1",
+        "title": "4.1 刚体转动惯量、转动定律与角动量守恒",
+        "syllabus_ref": "phys-dyn-s4",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-4-1-hdr",
+            "section": "4.1",
+            "title": "刚体转动惯量、转动定律与角动量守恒"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-4-1-key",
+            "section": "4.1",
+            "text": "算定轴转动先锁定转轴求转动惯量（离质心轴须用平行轴定理），动力学列转动定律 $M = J\\beta$，撞击或质量分布改变时盯合外力矩为零套角动量守恒。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-4-1-def",
+            "section": "4.1",
+            "terms": [
+              {
+                "term": "转动惯量",
+                "symbol": "$J = \\sum m_i r_i^2 = \\int r^2\\,dm$",
+                "gloss": "刚体绕指定转轴的转动惯性量度，不仅取决于总质量，还取决于质量相对该转轴的分布远近。"
+              },
+              {
+                "term": "平行轴定理",
+                "symbol": "$J = J_c + m d^2$",
+                "gloss": "刚体绕任一平行于质心轴且相距 $d$ 的转轴的转动惯量，等于绕质心轴的转动惯量 $J_c$ 加上 $md^2$。"
+              },
+              {
+                "term": "角动量与角动量守恒",
+                "symbol": "$L = J\\omega$",
+                "gloss": "当系统对给定固定转轴所受合外力矩为零时，系统总角动量保持不变；即使铰链轴处存在外力（力臂为零、力矩为零），对轴角动量依然守恒。"
+              }
+            ],
+            "note": "转动定律 $M = J\\beta$ 是定轴转动的牛顿第二定律。带滑轮悬挂重物问题中，绳张力小于重物重力，须把重物平动方程与滑轮转动方程联立求解；系统靠内力改变转动惯量时，角动量守恒但转动动能会因内力做功而改变。"
+          },
+          {
+            "type": "table",
+            "id": "sec-4-1-table",
+            "section": "4.1",
+            "caption": "常见均质刚体转动惯量与平动转动对应表",
+            "headers": [
+              "均质刚体与转轴位置",
+              "转动惯量 $J$",
+              "备注"
+            ],
+            "rows": [
+              [
+                "细杆（长 $L$），过中点垂直杆",
+                "$\\frac{1}{12}mL^2$",
+                "质心轴"
+              ],
+              [
+                "细杆（长 $L$），过一端垂直杆",
+                "$\\frac{1}{3}mL^2$",
+                "由平行轴定理 $\\frac{1}{12}mL^2 + m(L/2)^2$ 得到"
+              ],
+              [
+                "实心圆盘或圆柱（半径 $R$），中心对称轴",
+                "$\\frac{1}{2}mR^2$",
+                "质心轴"
+              ],
+              [
+                "薄圆环或薄圆筒（半径 $R$），中心对称轴",
+                "$mR^2$",
+                "质量全距轴 $R$"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-4-1-f1",
+            "section": "4.1",
+            "name": "平行轴定理与刚体定轴转动定律",
+            "equations": [
+              {
+                "latex": "J = J_c + m d^2"
+              },
+              {
+                "latex": "M = J \\beta, \\quad E_k = \\frac{1}{2} J \\omega^2"
+              }
+            ],
+            "meaning": "平行轴定理必须以过质心的轴 $J_c$ 为基准；合外力矩等于转动惯量乘以角加速度，定轴转动动能为 $\\frac{1}{2}J\\omega^2$。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-4-1-f2",
+            "section": "4.1",
+            "name": "质点-刚体系统对固定轴的角动量守恒",
+            "equations": [
+              {
+                "latex": "m v_0 d_{\\perp} + J_0 \\omega_0 = (J_0 + m r^2) \\omega"
+              },
+              {
+                "latex": "J_1 \\omega_1 = J_2 \\omega_2"
+              }
+            ],
+            "meaning": "碰撞瞬间固定轴提供的冲力穿过转轴、力矩为零，故对转轴总角动量守恒，且末态转动惯量必须包含粘连质点的 $mr^2$。"
+          },
+          {
+            "type": "example",
+            "id": "sec-4-1-ex",
+            "section": "4.1",
+            "title": "例 4.1　细杆绕端轴的平行轴定理与瞬时角加速度",
+            "problem": "质量 $m = 3\\,\\mathrm{kg}$、长 $L = 2\\,\\mathrm{m}$ 的均匀细杆绕过一端且垂直于杆的光滑水平固定轴转动，取 $g = 10\\,\\mathrm{m/s}^2$。求细杆绕端轴的转动惯量 $J$，以及细杆从水平位置由静止释放瞬间的角加速度 $\\beta$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "写出细杆绕质心轴的转动惯量并应用平行轴定理",
+                "math_latex": "J_c = \\frac{1}{12}mL^2 = \\frac{1}{12} \\times 3 \\times 2^2 = 1\\,\\mathrm{kg\\cdot m^2}, \\quad J = J_c + m\\left(\\frac{L}{2}\\right)^2 = 1 + 3 \\times 1^2 = 4\\,\\mathrm{kg\\cdot m^2}",
+                "reason": "端点轴与质心轴平行且间距 $d = L/2 = 1\\,\\mathrm{m}$，须加上偏移项 $md^2$。"
+              },
+              {
+                "step": 2,
+                "action": "求水平位置时重力对端点转轴的力矩",
+                "math_latex": "M = m g \\cdot \\frac{L}{2} = 3 \\times 10 \\times 1 = 30\\,\\mathrm{N\\cdot m}",
+                "reason": "重力等效作用在细杆质心（中点）处，水平位置时力臂为 $L/2$。"
+              },
+              {
+                "step": 3,
+                "action": "代入转动定律求出瞬时角加速度",
+                "math_latex": "\\beta = \\frac{M}{J} = \\frac{30}{4} = 7.5\\,\\mathrm{rad/s^2}",
+                "reason": "该瞬间合外力矩全部由重力提供，轴处支反力过转轴不产生力矩。"
+              }
+            ],
+            "result": "绕端轴转动惯量 $J = 4\\,\\mathrm{kg\\cdot m^2}$，释放瞬间角加速度 $\\beta = 7.5\\,\\mathrm{rad/s^2}$。"
+          }
+        ]
+      },
+      {
+        "id": "sec-5-1",
+        "title": "5.1 静电场叠加、高斯定理与电势能差",
+        "syllabus_ref": "phys-em-s5",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-5-1-hdr",
+            "section": "5.1",
+            "title": "静电场叠加、高斯定理与电势能差"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-5-1-key",
+            "section": "5.1",
+            "text": "电场强度按矢量叠加、电势按带符号标量代数叠加；高斯定理只数闭合面内的净电荷，电势能差与静电力做功互为相反数。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-5-1-def",
+            "section": "5.1",
+            "terms": [
+              {
+                "term": "电场强度叠加原理",
+                "symbol": "$\\mathbf{E} = \\sum \\mathbf{E}_i$",
+                "gloss": "多个点电荷在空间某点激发的总场强等于各点电荷单独存在时在该点产生场强的矢量和，正电荷场强背离自身、负电荷场强指向自身。"
+              },
+              {
+                "term": "静电场高斯定理",
+                "symbol": "$\\Phi_e = \\oint_S \\mathbf{E} \\cdot d\\mathbf{S} = \\frac{1}{\\varepsilon_0} \\sum q_{\\text{内}}$",
+                "gloss": "穿过任意闭合曲面的总电通量仅等于面内包围净电荷代数和除以 $\\varepsilon_0$，与面外电荷无关；但闭合面上各点的场强仍由面内外全部电荷共同决定。"
+              },
+              {
+                "term": "电势、电势差与电势能",
+                "symbol": "$U_{AB} = \\varphi_A - \\varphi_B, \\quad W_{AB} = q U_{AB} = E_{pA} - E_{pB}$",
+                "gloss": "静电场中将单位正电荷从 $A$ 移到 $B$ 静电力所做的功称为电势差 $U_{AB}$；电荷 $q$ 在电势 $\\varphi$ 处的电势能为 $q\\varphi$。"
+              }
+            ],
+            "note": "计算电势与电势能时，源电荷与试探电荷的正负号均须完整带入。均匀带电球壳内部包围电荷为零，由球对称高斯定理可知壳内场强处处为零，壳内各点电势等于球壳表面电势。"
+          },
+          {
+            "type": "table",
+            "id": "sec-5-1-table",
+            "section": "5.1",
+            "caption": "三种高度对称带电体由高斯定理得到的电场强度",
+            "headers": [
+              "对称带电体",
+              "所选高斯面",
+              "电场强度大小 $E$"
+            ],
+            "rows": [
+              [
+                "均匀带电球壳（总电量 $Q$，半径 $R$）",
+                "同心球面",
+                "壳内 $r < R$ 时 $E = 0$；壳外 $r > R$ 时 $E = \\frac{kQ}{r^2}$"
+              ],
+              [
+                "无限长均匀带电直线（线密度 $\\lambda$）",
+                "同轴圆柱面",
+                "$E = \\frac{\\lambda}{2\\pi\\varepsilon_0 r}$"
+              ],
+              [
+                "无限大均匀带电平面（面密度 $\\sigma$）",
+                "垂直平面的圆柱面",
+                "单板 $E = \\frac{|\\sigma|}{2\\varepsilon_0}$；异号双板之间 $E = \\frac{|\\sigma|}{\\varepsilon_0}$"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-5-1-f1",
+            "section": "5.1",
+            "name": "点电荷场强、电势与高斯定理",
+            "equations": [
+              {
+                "latex": "E = k \\frac{|q|}{r^2}, \\quad \\varphi = k \\frac{q}{r} \\quad \\left(k = \\frac{1}{4\\pi\\varepsilon_0} = 9 \\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}\\right)"
+              },
+              {
+                "latex": "\\Phi_e = \\oint_S \\mathbf{E} \\cdot d\\mathbf{S} = \\frac{1}{\\varepsilon_0} \\sum q_{\\text{内}} \\quad \\left(\\varepsilon_0 = 8.85 \\times 10^{-12}\\,\\mathrm{C^2/(N\\cdot m^2)}\\right)"
+              }
+            ],
+            "meaning": "点电荷场强大小与距离平方成反比且须画箭头定方向，电势与距离一次方成反比并带电荷正负号直接代数相加。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-5-1-f2",
+            "section": "5.1",
+            "name": "匀强电场电势差与静电力做功",
+            "equations": [
+              {
+                "latex": "U_{AB} = \\varphi_A - \\varphi_B = \\int_A^B \\mathbf{E} \\cdot d\\mathbf{l} \\quad (\\text{匀强电场沿场线 } U = E d)"
+              },
+              {
+                "latex": "W_{AB} = q(\\varphi_A - \\varphi_B) = -\\Delta E_p"
+              }
+            ],
+            "meaning": "静电力从 $A$ 到 $B$ 所做的功等于试探电荷量乘以起点电势减终点电势，等于电势能的减少量。"
+          },
+          {
+            "type": "example",
+            "id": "sec-5-1-ex",
+            "section": "5.1",
+            "title": "例 5.1　异号两点电荷中点处的合场强与电势",
+            "problem": "真空中 $x = 0$ 处固定点电荷 $q_1 = +4\\,\\mu\\mathrm{C}$，$x = 0.6\\,\\mathrm{m}$ 处固定点电荷 $q_2 = -1\\,\\mu\\mathrm{C}$，$k = 9 \\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}$，以无穷远为电势零点。求中点 $x = 0.3\\,\\mathrm{m}$ 处的合场强大小 $E$ 与电势 $\\varphi$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "分别算出两个点电荷在中点产生的分场强大小与方向",
+                "math_latex": "E_1 = \\frac{9 \\times 10^9 \\times 4 \\times 10^{-6}}{0.3^2} = 400\\,\\mathrm{kN/C}\\ (+x), \\quad E_2 = \\frac{9 \\times 10^9 \\times 1 \\times 10^{-6}}{0.3^2} = 100\\,\\mathrm{kN/C}\\ (+x)",
+                "reason": "正电荷 $q_1$ 场强背离自身向右，负电荷 $q_2$ 场强指向自身也向右。"
+              },
+              {
+                "step": 2,
+                "action": "同向矢量相加求合场强",
+                "math_latex": "E = E_1 + E_2 = 400 + 100 = 500\\,\\mathrm{kN/C}",
+                "reason": "两分场强方向一致，合场强大小等于二者之和。"
+              },
+              {
+                "step": 3,
+                "action": "带电荷正负号按标量代数叠加求中点电势",
+                "math_latex": "\\varphi = \\frac{k q_1}{r_1} + \\frac{k q_2}{r_2} = \\frac{9 \\times 10^9 \\times (4 - 1) \\times 10^{-6}}{0.3} = 90\\,\\mathrm{kV}",
+                "reason": "电势是标量，直接把 $q_1 = +4\\,\\mu\\mathrm{C}$ 与 $q_2 = -1\\,\\mu\\mathrm{C}$ 代入求代数和。"
+              }
+            ],
+            "result": "中点处合场强大小 $E = 500\\,\\mathrm{kN/C}$（沿 $+x$ 方向），电势 $\\varphi = 90\\,\\mathrm{kV}$。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-1",
+        "title": "6.1 恒定磁场、安培环路定理与洛伦兹力",
+        "syllabus_ref": "phys-em-s6",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-1-hdr",
+            "section": "6.1",
+            "title": "恒定磁场、安培环路定理与洛伦兹力"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-1-key",
+            "section": "6.1",
+            "text": "磁场叠加先用右手螺旋定则定方向再合成；对称稳恒电流用安培环路定理按回路包围的净电流求 $B$；带电粒子在匀强磁场中洛伦兹力不做功、充当向心力决定回旋半径。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-1-def",
+            "section": "6.1",
+            "terms": [
+              {
+                "term": "毕奥-萨伐尔定律结论",
+                "symbol": "$d\\mathbf{B} = \\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\mathbf{l} \\times \\mathbf{r}}{r^3}$",
+                "gloss": "电流元在空间某点激发的磁感应强度遵循右手螺旋关系；由此积分可得无限长直导线 $B = \\frac{\\mu_0 I}{2\\pi r}$ 与圆电流中心 $B = \\frac{\\mu_0 I}{2R}$。"
+              },
+              {
+                "term": "安培环路定理",
+                "symbol": "$\\oint_L \\mathbf{B} \\cdot d\\mathbf{l} = \\mu_0 \\sum I_{\\text{内}}$",
+                "gloss": "在恒定磁场中，磁感应强度沿任意闭合路径的线积分等于真空磁导率 $\\mu_0$ 乘以该闭合回路所包围电流的代数和。"
+              },
+              {
+                "term": "洛伦兹力与回旋半径",
+                "symbol": "$\\mathbf{F} = q \\mathbf{v} \\times \\mathbf{B}, \\quad R = \\frac{mv}{qB}$",
+                "gloss": "洛伦兹力始终垂直于粒子速度，对运动电荷永不做功，只改变速度方向；垂直入射匀强磁场时粒子做匀速圆周运动，周期 $T = \\frac{2\\pi m}{qB}$ 与速率无关。"
+              }
+            ],
+            "note": "长直圆柱导体内部距轴 $r < R$ 处的安培环路只包围截面积占比 $(r/R)^2$ 的那部分电流，因此内部磁场随 $r$ 线性增大；只有到导体外部 $r \\ge R$ 才包围全部电流 $I$。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-1-table",
+            "section": "6.1",
+            "caption": "典型稳恒电流磁场公式速查（$\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$）",
+            "headers": [
+              "电流分布",
+              "考察位置",
+              "磁感应强度大小 $B$"
+            ],
+            "rows": [
+              [
+                "无限长直载流导线（电流 $I$）",
+                "距导线垂直距离 $r$",
+                "$B = \\frac{\\mu_0 I}{2\\pi r} = \\frac{2 \\times 10^{-7} I}{r}$"
+              ],
+              [
+                "无限长均匀载流圆柱（半径 $R$）",
+                "内部 $r < R$ / 外部 $r \\ge R$",
+                "内部 $B = \\frac{\\mu_0 I r}{2\\pi R^2}$；外部 $B = \\frac{\\mu_0 I}{2\\pi r}$"
+              ],
+              [
+                "长直密绕螺线管（单位长匝数 $n$）",
+                "管内远离端点处",
+                "$B = \\mu_0 n I$"
+              ],
+              [
+                "圆电流（半径 $R$，电流 $I$）",
+                "圆心处",
+                "$B = \\frac{\\mu_0 I}{2R}$"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-1-f1",
+            "section": "6.1",
+            "name": "长直导线、圆柱内部与螺线管磁场",
+            "equations": [
+              {
+                "latex": "B_{\\text{直}} = \\frac{\\mu_0 I}{2\\pi r}, \\quad B_{\\text{柱内}} = \\frac{\\mu_0 I r}{2\\pi R^2}"
+              },
+              {
+                "latex": "B_{\\text{螺}} = \\mu_0 n I \\quad (\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A})"
+              }
+            ],
+            "meaning": "由安培环路定理直接推出高度对称电流的磁感应强度；多根导线叠加时须先用右手定则标出各磁场方向。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-1-f2",
+            "section": "6.1",
+            "name": "带电粒子经电场加速后进入磁场的回旋半径",
+            "equations": [
+              {
+                "latex": "\\frac{1}{2}mv^2 = qU \\implies v = \\sqrt{\\frac{2qU}{m}}"
+              },
+              {
+                "latex": "q v B = m \\frac{v^2}{R} \\implies R = \\frac{mv}{qB} = \\frac{1}{B}\\sqrt{\\frac{2mU}{q}}"
+              }
+            ],
+            "meaning": "洛伦兹力提供向心力，轨道半径与速率成正比、与加速电压的平方根成正比，且粒子在磁场中动能与速率保持不变。"
+          },
+          {
+            "type": "example",
+            "id": "sec-6-1-ex",
+            "section": "6.1",
+            "title": "例 6.1　两平行同向长直导线中点处的磁场叠加",
+            "problem": "真空中两根平行无限长直导线相距 $d = 0.2\\,\\mathrm{m}$，均通有垂直纸面向里的同向电流 $I_1 = 6\\,\\mathrm{A}$、$I_2 = 4\\,\\mathrm{A}$，取 $\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$。求两导线连线中点处的合磁感应强度大小 $B$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "计算两根导线各自在中点产生的磁感应强度大小",
+                "math_latex": "B_1 = \\frac{2 \\times 10^{-7} \\times 6}{0.1} = 12\\,\\mu\\mathrm{T}, \\quad B_2 = \\frac{2 \\times 10^{-7} \\times 4}{0.1} = 8\\,\\mu\\mathrm{T}",
+                "reason": "中点到两导线距离均为 $r = d/2 = 0.1\\,\\mathrm{m}$，系数 $\\mu_0 / (2\\pi) = 2 \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$。"
+              },
+              {
+                "step": 2,
+                "action": "用右手螺旋定则判定两分磁场在中点处的方向",
+                "math_latex": "\\mathbf{B}_1 \\text{ 向下}, \\quad \\mathbf{B}_2 \\text{ 向上}",
+                "reason": "两导线电流同向（均向里），在二者连线之间一侧顺时针向下、另一侧顺时针向上，方向正好相反。"
+              },
+              {
+                "step": 3,
+                "action": "反向矢量相减得到合磁感应强度大小",
+                "math_latex": "B = |B_1 - B_2| = 12 - 8 = 4\\,\\mu\\mathrm{T}",
+                "reason": "两矢量反向，合磁场大小等于较大值减较小值。"
+              }
+            ],
+            "result": "中点处合磁感应强度大小 $B = 4\\,\\mu\\mathrm{T}$。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-1",
+        "title": "7.1 法拉第电磁感应、动生感生电动势与自感储能",
+        "syllabus_ref": "phys-em-s7",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-7-1-hdr",
+            "section": "7.1",
+            "title": "法拉第电磁感应、动生感生电动势与自感储能"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-1-key",
+            "section": "7.1",
+            "text": "电磁感应电动势取决于磁通量随时间的变化率并乘以匝数 $N$，方向按楞次定律阻碍磁通变化；平动切割为 $Blv$、绕端转动为 $\\frac{1}{2}BL^2\\omega$，自感磁场储能为 $\\frac{1}{2}LI^2$。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-1-def",
+            "section": "7.1",
+            "terms": [
+              {
+                "term": "法拉第电磁感应定律",
+                "symbol": "$\\mathcal{E} = -N \\frac{d\\Phi}{dt}$",
+                "gloss": "闭合回路中感应电动势的大小与穿过单匝回路的磁通量对时间的变化率以及总匝数 $N$ 成正比。"
+              },
+              {
+                "term": "楞次定律",
+                "symbol": "阻碍 $\\Delta\\Phi$ 的变化",
+                "gloss": "感应电流产生的磁场总是阻碍引起它的原磁通量变化：原磁通增加时感应磁场与原磁场反向，原磁通减少时感应磁场与原磁场同向。"
+              },
+              {
+                "term": "动生电动势与自感储能",
+                "symbol": "$\\mathcal{E}_{\\text{动}} = \\int (\\mathbf{v} \\times \\mathbf{B}) \\cdot d\\mathbf{l}, \\quad W_m = \\frac{1}{2}LI^2$",
+                "gloss": "导体在稳恒磁场中切割磁感线产生动生电动势；自感线圈通入电流 $I$ 时在磁场中储存的能量为 $\\frac{1}{2}LI^2$。"
+              }
+            ],
+            "note": "楞次定律是“阻碍变化”而非“阻止变化”，且感应磁场方向并非总是与原磁场相反。计算旋转导体棒动生电动势时，棒上各点线速度从 $0$ 线性增至 $\\omega L$，平均速率为 $\\frac{1}{2}\\omega L$，切勿漏掉系数 $1/2$。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-1-table",
+            "section": "7.1",
+            "caption": "电磁感应四类高频公式对比",
+            "headers": [
+              "物理情境",
+              "电动势或能量公式",
+              "易错提醒"
+            ],
+            "rows": [
+              [
+                "$N$ 匝静止线圈处变磁场中（感生）",
+                "$|\\mathcal{E}| = N S \\left|\\frac{dB}{dt}\\right|$",
+                "别漏匝数 $N$，取导数而非 $B(t)$ 值"
+              ],
+              [
+                "直棒平动垂直切割磁感线（动生）",
+                "$\\mathcal{E} = B l v$",
+                "外力匀速拉动时 $F_{\\text{外}} = F_{\\text{安}} = BIl$"
+              ],
+              [
+                "直棒绕一端垂直匀强磁场匀速转动",
+                "$\\mathcal{E} = \\frac{1}{2} B L^2 \\omega$",
+                "须乘系数 $1/2$ 与长度平方 $L^2$"
+              ],
+              [
+                "自感线圈电流变化与磁场储能",
+                "$|\\mathcal{E}_L| = L\\left|\\frac{dI}{dt}\\right|, \\quad W_m = \\frac{1}{2}LI^2$",
+                "储能增量是 $\\frac{1}{2}L(I_2^2 - I_1^2)$ 而非 $\\frac{1}{2}L(I_2 - I_1)^2$"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-7-1-f1",
+            "section": "7.1",
+            "name": "法拉第定律与动生电动势",
+            "equations": [
+              {
+                "latex": "|\\mathcal{E}| = N \\left|\\frac{d\\Phi}{dt}\\right| = N S \\left|\\frac{dB}{dt}\\right|"
+              },
+              {
+                "latex": "\\mathcal{E}_{\\text{平动}} = B l v, \\quad \\mathcal{E}_{\\text{转动}} = \\frac{1}{2} B L^2 \\omega"
+              }
+            ],
+            "meaning": "先分辨是磁场随时间变化引起的感生电动势，还是导体切割磁感线引起的动生电动势，再对照选用对应表达式。"
+          },
+          {
+            "type": "formula",
+            "id": "sec-7-1-f2",
+            "section": "7.1",
+            "name": "自感电动势与自感磁场储能",
+            "equations": [
+              {
+                "latex": "\\mathcal{E}_L = -L \\frac{dI}{dt}"
+              },
+              {
+                "latex": "W_m = \\frac{1}{2} L I^2, \\quad \\Delta W_m = \\frac{1}{2} L (I_2^2 - I_1^2)"
+              }
+            ],
+            "meaning": "自感电动势正比于电流变化率，磁场储能正比于电流平方；求储能增量时必须分别算末态和初态储能再相减。"
+          },
+          {
+            "type": "example",
+            "id": "sec-7-1-ex",
+            "section": "7.1",
+            "title": "例 7.1　匀变磁场中多匝线圈的感生电动势与电流",
+            "problem": "一匝数 $N = 50$、面积 $S = 0.04\\,\\mathrm{m}^2$ 的矩形平面线圈垂直置于匀强磁场中，总电阻 $R = 2\\,\\Omega$。磁感应强度在 $\\Delta t = 0.2\\,\\mathrm{s}$ 内由 $B_1 = 0.1\\,\\mathrm{T}$ 均匀增至 $B_2 = 0.5\\,\\mathrm{T}$。求感应电动势大小 $|\\mathcal{E}|$ 与感应电流大小 $I$。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "计算单匝线圈的磁通量变化量",
+                "math_latex": "\\Delta \\Phi = (B_2 - B_1) S = (0.5 - 0.1) \\times 0.04 = 0.016\\,\\mathrm{Wb}",
+                "reason": "磁场垂直于线圈平面，单匝磁通量 $\\Phi = BS$。"
+              },
+              {
+                "step": 2,
+                "action": "代入法拉第电磁感应定律求电动势",
+                "math_latex": "|\\mathcal{E}| = N \\frac{\\Delta \\Phi}{\\Delta t} = 50 \\times \\frac{0.016}{0.2} = 4\\,\\mathrm{V}",
+                "reason": "磁场均匀变化，磁通量变化率为常数，且必须乘以线圈总匝数 $N$。"
+              },
+              {
+                "step": 3,
+                "action": "由闭合电路欧姆定律求感应电流",
+                "math_latex": "I = \\frac{|\\mathcal{E}|}{R} = \\frac{4}{2} = 2\\,\\mathrm{A}",
+                "reason": "感生电动势除以回路总电阻即得感应电流大小。"
+              }
+            ],
+            "result": "感应电动势大小 $|\\mathcal{E}| = 4\\,\\mathrm{V}$，感应电流大小 $I = 2\\,\\mathrm{A}$。"
+          }
+        ]
+      }
+    ]
+  },
+  "coach": {
+    "sec-2-1": {
+      "say": "这一节串起圆周动力学和一维碰撞两块高频计算：画圆周运动受力图只画重力、弹力和静摩擦力等真实外力，再沿指向圆心方向列合力等于 $mv^2/R$，绝不多画一个独立的向心力。一维碰撞先在草稿纸上定好正方向，迎面撞来的速度一定带负号；完全非弹性碰撞粘在一起以质心速度共速，动量守恒但动能有明显损失，完全弹性碰撞则动量与动能双守恒。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "detect": "受力分析中在重力、支持力、摩擦力之外又多画一个向心力，或防打滑临界转速计算忘开平方或混用线速度与角速度。",
+          "ask": "汽车在水平路面转弯时，到底是谁在侧向拉着轮胎不让它飞出去？把静摩擦力去掉后，还有额外的向心力存在吗？",
+          "mastered_when": "分析圆周运动时只画真实外力并沿指向圆心方向列合力方程，能由静摩擦上限准确解出防打滑临界角速度或线速度。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "完全非弹性碰撞只用动量守恒却误判机械能无损失，或错用质心速度算动能损失",
+          "detect": "两物体碰撞粘连后写动能损失为 0，或把碰后剩余总动能误填为损失动能。",
+          "ask": "两块滑块撞在一起粘住了，碰撞后总质量变大而共同速率变小，把碰后总动能和碰前总动能各自算出来比一比，它们相等吗？",
+          "mastered_when": "能先由动量守恒求共同速度，再通过初末总动能相减或约化质量公式准确计算完全非弹性碰撞的动能损失。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "一维弹性碰撞忽略速度方向正负号，或误把碰后速度简单取两球平均速度",
+          "detect": "对心迎面碰撞时把反向速度代成正值，或套错弹性碰撞速度公式直接按粘连共速计算。",
+          "ask": "两个钢球一左一右迎面相撞，若规定向右为正，向左运动那个球的初速度应该带什么符号？弹性碰撞后两球会粘在一起同速吗？",
+          "mastered_when": "碰撞列式前必标正方向并带符号代入速度，能准确区分弹性碰撞与完全非弹性碰撞的速度方程。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-3-1": {
+      "say": "做功与能量问题分三步最稳：遇到力随位置变化的变力做功，老老实实对 $F(x)$ 按位移定积分，别拿终点力直接乘路程；再看过程里有没有滑动摩擦力等非保守力，只要有阻力就必须把负功写进功能原理，不能硬套机械能守恒；最后先标清题目选定的零势面，位于零势面下方势能就是负值，而势能差和末速率永远不受零势面平移影响。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把变力直接取端点值乘位移当作功，忽略沿路径积分求变力做功",
+          "detect": "计算 $F(x)$ 做功或弹簧弹力做功时，直接拿最大力或终点力乘以总位移，漏掉积分或 $1/2$ 因子。",
+          "ask": "推力从起点到终点一直在变大，如果全程都按终点那一刻最大的力来乘以位移，算出来的功是偏大还是准确值？",
+          "mastered_when": "遇到随坐标变化的力会主动写成定积分计算功，弹簧势能牢记 $\\frac{1}{2}kx^2$。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "detect": "粗糙轨道上直接令初末机械能相等，或算摩擦力做功时漏写负号导致越滑越快。",
+          "ask": "木块在粗糙平面滑行会慢慢停下，机械能减少到哪儿去了？功能原理左边少写了哪一项功？",
+          "mastered_when": "列能量方程前先排查全部非保守力并标清其做功正负号，熟练区分动能定理、功能原理与机械能守恒的适用边界。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆零势面选取与重力势能正负号，误以为改变零势面会改变势能差或末速度",
+          "detect": "零势面选在轨道顶端时仍把底端重力势能写成正值 $+mgh$，或把 $\\Delta E_p = E_{p2} - E_{p1}$ 写反成初减末。",
+          "ask": "如果把悬崖顶定成海拔零点，崖底的高度是正数还是负数？把零点改到海平面，崖顶和崖底的高度差变了吗？",
+          "mastered_when": "能依据指定零势面正确写出各点势能符号，清晰区分势能增量 $E_{p2}-E_{p1}$ 与重力做功 $E_{p1}-E_{p2}$。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-2-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-4-1": {
+      "say": "刚体定轴转动抓三条主线就能通透：第一步先看转轴过不过质心，不过质心一定从质心轴 $J_c$ 出发用平行轴定理加 $md^2$；第二步列转动定律 $M = J\\beta$，碰到滑轮挂重物别把绳张力当重力，要联立重物平动和滑轮转动一起解；第三步碰到小球撞细杆或物体在转盘上径向移动，先核对固定轴外力过转轴力矩为零，套角动量守恒时别漏把质点的 $mr^2$ 算进总转动惯量。",
+      "misconceptions": [
+        {
+          "wrong_idea": "套用平行轴定理时漏加质心偏移项 md²，或误把非质心轴当成质心轴直接平移",
+          "detect": "绕边缘轴转动时仍直接拿质心轴转动惯量 $J_c$ 代入转动定律，或试图在两条均不过质心的平行轴间直接加 $md^2$。",
+          "ask": "把转轴从圆盘中心挪到盘边缘后，圆盘上的质量平均离转轴更远了还是更近了？转动惯量能保持不变吗？",
+          "mastered_when": "应用平行轴定理前必先确认基准轴过质心，能准确写出 $J = J_c + md^2$ 并用于转动定律计算。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "套用转动定律 M = Jβ 时漏乘力臂或错把绳子张力当成悬挂重物重力",
+          "detect": "滑轮挂重物加速下落时直接写绳张力 $T = mg$ 代入 $TR = J\\beta$，忽略重物向下加速的失重效应。",
+          "ask": "悬挂的重物正在向下加速运动，如果绳子向上的拉力真等于它向下的重力，那它为什么还会往下加速？",
+          "mastered_when": "能对平动重物与转动滑轮分别隔离列式，并结合无滑约束 $a = R\\beta$ 联立解出加速度、角加速度与绳张力。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "detect": "小球撞击铰接细杆粘住后，求角速度只除细杆转动惯量而忘加小球 $mL^2$，或认为系统转动惯量变小时转动动能不变。",
+          "ask": "橡皮泥粘在细杆末端跟着一起转，碰后共同转动的部分里只有细杆吗？转盘靠内力把小车拉近圆心时，这个向心拉力做功了吗？",
+          "mastered_when": "能准确判断铰链轴处冲力力矩为零从而对轴角动量守恒，完整计入系统所有部件的转动惯量，并独立核对转动动能是否变化。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-2-1",
+        "sec-3-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-5-1": {
+      "say": "静电场把“矢量”和“标量”切分干净就不会乱：求电场强度先画每个源电荷的场强箭头，同向加反向减；求电势直接把电荷正负号带进 $kq/r$ 做代数相加，千万别当矢量减来减去。用高斯定理算通量只数闭合面里包住的净电荷，面外电荷不管多大对总通量贡献都是零；最后算静电力做功牢记 $W_{AB} = q(\\varphi_A - \\varphi_B)$，试探电荷和电势差的正负号一个都别丢。",
+      "misconceptions": [
+        {
+          "wrong_idea": "静电场强叠加或库仑力叠加忘记矢量方向，直接对大小做标量相加",
+          "detect": "两个同号正电荷中点求合场强时把两分场强大小相加，或异号平行带电板之间漏叠另一块板的场强。",
+          "ask": "两个正电荷一左一右放着，它们各自在中间那一点推开正试探电荷的方向相同还是相反？",
+          "mastered_when": "计算合场强前必先逐个标出分场强方向再作矢量合成，熟练掌握异号平行板内外场强叠加结果。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "detect": "算高斯面通量时把面外点电荷也加进 $q_{\\text{内}}$，或在均匀带电球壳内部仍误套 $kQ/r^2$。",
+          "ask": "高斯面外的一颗点电荷发出的电场线，从高斯面一侧穿进去之后，最终会不会从另一侧全穿出来？它对净通量的贡献是多少？",
+          "mastered_when": "能严格界定闭合高斯面内的净电荷求电通量，并区分通量决定因素与面上各点场强决定因素。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "detect": "直接把电势值当成电势能漏乘 $q$，或将负电荷移离正电荷时把静电力做的负功错算成正功。",
+          "ask": "正电荷吸引负电荷，把负电荷往远处硬拉时，吸引力和位移方向是同向还是反向？静电力该做正功还是负功？",
+          "mastered_when": "能清晰区分电势 $\\varphi$ 与电势能 $q\\varphi$，并用受力方向与位移方向关系交叉核对 $W_{AB} = q(\\varphi_A - \\varphi_B)$ 的正负号。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-3-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-1": {
+      "say": "恒定磁场抓三把钥匙：多根长直导线叠加时，先拿右手握住每根导线让拇指指电流，四指绕向就是磁场方向，画清同向还是反向再加减；用安培环路定理求粗圆柱导线内部磁场，只计半径 $r$ 圆面内截到的 $(r/R)^2 I$ 电流，螺线管内部记住 $B = \\mu_0 n I$；带电粒子垂直进匀强磁场，洛伦兹力永不做功只管拐弯，半径 $R = mv/(qB)$，经电压加速后半径跟 $\\sqrt{U}$ 成正比。",
+      "misconceptions": [
+        {
+          "wrong_idea": "应用右手螺旋定则判断磁场方向出错，或将两根平行载流导线的磁场直接做标量相加减",
+          "detect": "两根反向平行长直导线之间误把两磁场相减，或算中点磁场时错拿两线全距 $d$ 代替半距 $d/2$。",
+          "ask": "左边导线电流向里、右边导线电流向外，用右手分别握住两根导线，它们在两线中间位置的四指指向是同向还是反向？",
+          "mastered_when": "每遇多导线磁场叠加必先用右手螺旋定则分别标出各分磁场方向，再按矢量法则合成。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "detect": "在均匀载流圆柱内部仍直接把总电流 $I$ 代入 $\\mu_0 I/(2\\pi r)$，或将螺线管内部公式错乘系数 $1/2$。",
+          "ask": "在粗导线内部画一个半径只有导线一半的同心圆，这个小圆截住的横截面积占整根导线截面积的几分之几？",
+          "mastered_when": "能按横截面积比准确求出闭合环路包围的净电流，熟练区分载流圆柱内外与长直螺线管内部磁场表达式。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "detect": "把轨道半径误算为随加速电压 $U$ 线性正比而非 $\\sqrt{U}$，或认为洛伦兹力对粒子做正功增大动能。",
+          "ask": "洛伦兹力始终与速度方向垂直，一个永远垂直于运动方向的力能改变物体的速率吗？加速电压变成 4 倍时速率变成几倍？",
+          "mastered_when": "能熟练联立 $\\frac{1}{2}mv^2 = qU$ 与 $qvB = mv^2/R$ 求解半径及比例变化，明确洛伦兹力不做功、回旋周期与速率无关。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-2-1",
+        "sec-5-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-1": {
+      "say": "电磁感应先判类型再套式子：线圈静止而磁场随时间变化，就对磁通量求导再乘总匝数 $N$，绝别拿某时刻磁通量冒充变化率；导体平动切割磁感线用 $Blv$，绕一端转动时棒上各点速度不均匀必须乘 $1/2$ 写成 $\\frac{1}{2}BL^2\\omega$；判方向紧扣楞次定律“增反减同”四个字；算自感线圈储存的磁场能记住 $\\frac{1}{2}LI^2$，求储能增量时要分别算末态和初态再相减。",
+      "misconceptions": [
+        {
+          "wrong_idea": "算感应电动势时漏乘线圈匝数 N，或误把磁通量绝对值当成磁通量变化率",
+          "detect": "多匝线圈感生电动势漏乘 $N$，或把 $B(t) = B_0 + kt$ 某时刻的 $BS$ 当作 $d\\Phi/dt$。",
+          "ask": "如果磁场很大但始终一动不动，穿过线圈的磁通量很大，此时会产生感应电动势吗？$N$ 匝串联起来的线圈电动势是单匝的几倍？",
+          "mastered_when": "计算感生与自感电动势时总是先对磁通量或电流求变化率，并在多匝线圈中完整乘入匝数 $N$。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "detect": "误以为感应磁场方向总与原磁场相反，或求匀速拉动金属棒所需外力时漏乘导体长度 $l$。",
+          "ask": "当穿过线圈的原磁通量正在变弱时，感应电流要想“留住”它不让它减少，感应磁场应该和原磁场同向还是反向？",
+          "mastered_when": "能按“增反减同”准确应用楞次定律判定感应磁场与感应电流方向，并正确结合安培力 $BIl$ 分析动生回路受力平衡。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "detect": "算绕端转动棒动生电动势写 $BL^2\\omega$，或算自感储能增量误写为 $\\frac{1}{2}L(I_2 - I_1)^2$。",
+          "ask": "导体棒绕一端转动时，靠近转轴那一点的线速度是 0，只有最外端才是 $\\omega L$，整根棒的平均切割速率是 $\\omega L$ 还是它的一半？",
+          "mastered_when": "准确记忆并区分平动 $Blv$ 与转动 $\\frac{1}{2}BL^2\\omega$，熟练使用 $W_m = \\frac{1}{2}LI^2$ 与 $\\Delta W_m = \\frac{1}{2}L(I_2^2 - I_1^2)$。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sec-2-1-m0",
+      "section": "sec-2-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "光滑水平气垫导轨上，质量 $m_1 = 4\\,\\mathrm{kg}$ 的滑块 A 以 $v_1 = 9\\,\\mathrm{m/s}$ 水平向右运动，与迎面以 $v_2 = 3\\,\\mathrm{m/s}$ 水平向左运动、质量 $m_2 = 2\\,\\mathrm{kg}$ 的滑块 B 发生对心完全非弹性碰撞并粘连在一起。取水平向右为正方向，依次求：(1) 碰撞后系统的共同速度（质心速度）$v_c$（单位 $\\mathrm{m/s}$）；(2) 碰撞前系统的总动能 $E_{k0}$（单位 $\\mathrm{J}$）；(3) 碰撞过程中系统损失的机械能 $\\Delta E_k$（单位 $\\mathrm{J}$）。",
+      "options": null,
+      "params": {
+        "m1": 4,
+        "v1": 9,
+        "m2": 2,
+        "v2": -3
+      },
+      "answers": [
+        "5",
+        "171",
+        "96"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：取向右为正，$v_1 = 9\\,\\mathrm{m/s}$、$v_2 = -3\\,\\mathrm{m/s}$，由动量守恒 $v_c = (4 \\times 9 + 2 \\times (-3)) / (4 + 2) = 30 / 6 = 5\\,\\mathrm{m/s}$。",
+          "why": "迎面运动的滑块 B 速度必须带负号，系统合外力为零故总动量守恒。"
+        },
+        {
+          "step": "求第 (2) 空：$E_{k0} = \\frac{1}{2} \\times 4 \\times 9^2 + \\frac{1}{2} \\times 2 \\times (-3)^2 = 162 + 9 = 171\\,\\mathrm{J}$。",
+          "why": "动能是标量，两滑块碰前动能直接相加。"
+        },
+        {
+          "step": "求第 (3) 空：碰后总动能 $E_{k1} = \\frac{1}{2} \\times 6 \\times 5^2 = 75\\,\\mathrm{J}$，损失机械能 $\\Delta E_k = 171 - 75 = 96\\,\\mathrm{J}$。",
+          "why": "也可用约化质量公式 $\\frac{1}{2}\\frac{4 \\times 2}{6}(9 - (-3))^2 = 96\\,\\mathrm{J}$ 复核。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "7",
+          "slot": 1,
+          "wrong_idea": "一维弹性碰撞忽略速度方向正负号，或误把碰后速度简单取两球平均速度",
+          "why": "把迎面向左运动的滑块 B 速度代成了正值，算成 (36 + 6) / 6 = 7；请先按正方向给反向速度加负号。"
+        },
+        {
+          "value": "0",
+          "slot": 3,
+          "wrong_idea": "完全非弹性碰撞只用动量守恒却误判机械能无损失，或错用质心速度算动能损失",
+          "why": "完全非弹性碰撞虽动量守恒，但两滑块粘连伴随显著动能损失，不能误判机械能无损失。"
+        },
+        {
+          "value": "24",
+          "slot": 3,
+          "wrong_idea": "一维弹性碰撞忽略速度方向正负号，或误把碰后速度简单取两球平均速度",
+          "why": "套用约化质量公式时相对速度错写成 9 - 3 = 6 而漏掉负号，实际相对接近速度应为 9 - (-3) = 12 m/s。"
+        }
+      ],
+      "hint": "先定向右为正，把 $v_2 = -3\\,\\mathrm{m/s}$ 代入动量守恒求 $v_c$，再分别算碰前与碰后总动能作差。",
+      "source_quote": "[sec-2-1-f2]",
+      "verify": [
+        "(m1 * v1 + m2 * v2) / (m1 + m2)",
+        "Fraction(1, 2) * m1 * v1**2 + Fraction(1, 2) * m2 * v2**2",
+        "Fraction(1, 2) * (m1 * m2 / (m1 + m2)) * (v1 - v2)**2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v1",
+      "section": "sec-2-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "光滑水平面上，质量 $m_1 = 3\\,\\mathrm{kg}$ 的钢球甲以 $v_1 = 8\\,\\mathrm{m/s}$ 沿 $+x$ 方向运动，与前方同向以 $v_2 = 2\\,\\mathrm{m/s}$ 运动、质量 $m_2 = 1\\,\\mathrm{kg}$ 的钢球乙发生一维完全弹性对心碰撞。依次求：(1) 碰撞后钢球甲的速度 $v_1'$（单位 $\\mathrm{m/s}$）；(2) 碰撞后钢球乙的速度 $v_2'$（单位 $\\mathrm{m/s}$）。",
+      "options": null,
+      "params": {
+        "m1": 3,
+        "v1": 8,
+        "m2": 1,
+        "v2": 2
+      },
+      "answers": [
+        "5",
+        "11"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：代入弹性碰撞公式 $v_1' = \\frac{(m_1 - m_2)v_1 + 2m_2 v_2}{m_1 + m_2} = \\frac{2 \\times 8 + 2 \\times 1 \\times 2}{4} = 5\\,\\mathrm{m/s}$。",
+          "why": "一维完全弹性碰撞同时满足动量守恒与动能守恒。"
+        },
+        {
+          "step": "求第 (2) 空：$v_2' = \\frac{(m_2 - m_1)v_2 + 2m_1 v_1}{m_1 + m_2} = \\frac{(-2) \\times 2 + 2 \\times 3 \\times 8}{4} = 11\\,\\mathrm{m/s}$。",
+          "why": "复核相对分离速度 $11 - 5 = 6 = 8 - 2$，且初末总动能均为 $98\\,\\mathrm{J}$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "6.5",
+          "slot": 1,
+          "wrong_idea": "一维弹性碰撞忽略速度方向正负号，或误把碰后速度简单取两球平均速度",
+          "why": "把完全弹性碰撞错按粘连共速计算得到质心速度 6.5 m/s；弹性碰撞两球会分离，请用弹性碰撞速度公式。"
+        },
+        {
+          "value": "5",
+          "slot": 2,
+          "wrong_idea": "一维弹性碰撞忽略速度方向正负号，或误把碰后速度简单取两球平均速度",
+          "why": "把两球初速度简单取算术平均 (8 + 2) / 2 = 5 当成了碰后速度；被追撞的轻球速度应大于重球。"
+        }
+      ],
+      "hint": "直接套用一维完全弹性碰撞速度公式，并用动量守恒与 $v_2' - v_1' = v_1 - v_2$ 双重验算。",
+      "source_quote": "[sec-2-1-f2]",
+      "verify": [
+        "((m1 - m2) * v1 + 2 * m2 * v2) / (m1 + m2)",
+        "((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v2",
+      "section": "sec-2-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "一水平圆盘绕通过圆心的竖直轴匀速转动，盘面上距转轴 $r = 0.5\\,\\mathrm{m}$ 处放置一质量 $m = 2\\,\\mathrm{kg}$ 的小木块，木块与盘面间的静摩擦因数 $\\mu_s = 0.45$，取 $g = 10\\,\\mathrm{m/s}^2$。为使木块相对圆盘不发生打滑，圆盘允许的最大角速度 $\\omega_{\\max}$ 为多少？（单位 $\\mathrm{rad/s}$）",
+      "options": null,
+      "params": {
+        "r": 0.5,
+        "m": 2,
+        "mu_s": 0.45,
+        "g": 10
+      },
+      "answers": [
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "木块在竖直方向受力平衡 $N = mg$，水平方向仅由静摩擦力提供向心力，临界不打滑条件为 $m\\omega_{\\max}^2 r = \\mu_s mg$。",
+          "why": "当静摩擦力达到最大静摩擦上限 $\\mu_s N$ 时对应允许的最大角速度。"
+        },
+        {
+          "step": "两边消去质量 $m$ 并代入数值：$\\omega_{\\max} = \\sqrt{\\frac{\\mu_s g}{r}} = \\sqrt{\\frac{0.45 \\times 10}{0.5}} = \\sqrt{9} = 3\\,\\mathrm{rad/s}$。",
+          "why": "最大角速度与木块质量无关，只由摩擦因数、重力加速度与半径决定。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "9",
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "算出的是角速度的平方 $\\omega_{\\max}^2 = 9$，忘了开平方。"
+        },
+        {
+          "value": "1.5",
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "求出的 $1.5\\,\\mathrm{m/s}$ 是临界线速率 $v_{\\max} = \\sqrt{\\mu_s g r}$，还需除以半径 $r = 0.5\\,\\mathrm{m}$ 换算为角速度。"
+        }
+      ],
+      "hint": "由最大静摩擦力提供向心力列出 $\\mu_s mg = m\\omega_{\\max}^2 r$，消去 $m$ 后开平方。",
+      "source_quote": "[sec-2-1-f1]",
+      "verify": [
+        "(mu_s * g / r) ** Fraction(1, 2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v3",
+      "section": "sec-2-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "光滑水平桌面上，质量 $m_1 = 2\\,\\mathrm{kg}$ 的小球 A 以 $v_0 = 10\\,\\mathrm{m/s}$ 沿 $+x$ 方向运动，与静止的质量 $m_2 = 3\\,\\mathrm{kg}$ 的小球 B 发生对心完全非弹性碰撞并粘合为一体；粘合后的整体随即滑入半径 $R = 4\\,\\mathrm{m}$ 的光滑水平圆弧导轨做匀速圆周运动。依次求：(1) 碰撞粘合后整体的速率 $v$（单位 $\\mathrm{m/s}$）；(2) 碰撞过程损失的动能 $\\Delta E_k$（单位 $\\mathrm{J}$）；(3) 整体在圆弧导轨上运动时导轨侧壁对它提供的水平向心力大小 $F_n$（单位 $\\mathrm{N}$）。",
+      "options": null,
+      "params": {
+        "m1": 2,
+        "v0": 10,
+        "m2": 3,
+        "R": 4
+      },
+      "answers": [
+        "4",
+        "60",
+        "20"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：由动量守恒 $m_1 v_0 = (m_1 + m_2)v$，得 $v = 20 / 5 = 4\\,\\mathrm{m/s}$。",
+          "why": "碰撞瞬间水平合外力为零，总动量由粘合后的总质量 $5\\,\\mathrm{kg}$ 分担。"
+        },
+        {
+          "step": "求第 (2) 空：碰前动能 $E_{k0} = \\frac{1}{2} \\times 2 \\times 10^2 = 100\\,\\mathrm{J}$，碰后动能 $E_{k1} = \\frac{1}{2} \\times 5 \\times 4^2 = 40\\,\\mathrm{J}$，故 $\\Delta E_k = 100 - 40 = 60\\,\\mathrm{J}$。",
+          "why": "完全非弹性碰撞损失的动能等于初末系统总动能之差。"
+        },
+        {
+          "step": "求第 (3) 空：导轨侧壁水平弹力充当向心力，$F_n = (m_1 + m_2) \\frac{v^2}{R} = 5 \\times \\frac{4^2}{4} = 20\\,\\mathrm{N}$。",
+          "why": "进入圆弧轨道的是粘合后的整体，质量须取 $m_1 + m_2 = 5\\,\\mathrm{kg}$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "40",
+          "slot": 2,
+          "wrong_idea": "完全非弹性碰撞只用动量守恒却误判机械能无损失，或错用质心速度算动能损失",
+          "why": "40 J 是碰撞后剩余的总动能，题目问的是碰撞过程中损失的动能，须用碰前动能减去碰后动能。"
+        },
+        {
+          "value": "5",
+          "slot": 3,
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "算向心力时漏掉了速率的平方，错算成 (m1 + m2)v / R = 5 N。"
+        },
+        {
+          "value": "8",
+          "slot": 3,
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "计算向心力时只代了小球 A 的质量 2 kg，漏掉了粘合在一起的小球 B 质量。"
+        }
+      ],
+      "hint": "先由动量守恒求共同速度 $v$，再用初末动能差求 $\\Delta E_k$，最后用总质量 $(m_1 + m_2)$ 代入 $v^2/R$ 求侧壁弹力。",
+      "source_quote": "[sec-2-1-f1]",
+      "verify": [
+        "m1 * v0 / (m1 + m2)",
+        "Fraction(1, 2) * m1 * v0**2 - Fraction(1, 2) * (m1 + m2) * (m1 * v0 / (m1 + m2))**2",
+        "(m1 + m2) * (m1 * v0 / (m1 + m2))**2 / R"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-c1",
+      "section": "sec-2-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "汽车在水平粗糙路面匀速转弯时，关于提供向心力的受力分析，下列哪一项正确？",
+      "options": [
+        "由路面施加的静摩擦力指向圆心充当向心力，不能在受力图中额外画出一个独立的向心力",
+        "汽车同时受到重力、支持力、静摩擦力和一个额外的向心力共四个力作用",
+        "静摩擦力沿圆弧切线向后，与向心力方向无关",
+        "若车速翻倍且转弯半径不变，所需静摩擦力只需增为原来的两倍"
+      ],
+      "params": {},
+      "answers": [
+        "由路面施加的静摩擦力指向圆心充当向心力，不能在受力图中额外画出一个独立的向心力"
+      ],
+      "solution": [
+        {
+          "step": "水平路面转弯时重力与支持力在竖直方向平衡，指向圆心的静摩擦力提供全部向心力，受力图中绝不额外重复画向心力。",
+          "why": "向心力是真实外力的法向合力效果，且与车速平方成正比，车速翻倍时所需静摩擦力变为原来的四倍。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "B",
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "向心力不是独立施力物体施加的第四个力，而是静摩擦力在法向产生的效果。"
+        },
+        {
+          "value": "D",
+          "wrong_idea": "把向心力当成独立施力物体的额外真实力，或圆周临界计算漏用静摩擦上限",
+          "why": "向心力大小 $mv^2/R$ 与速率平方成正比，车速翻倍时所需向心力应增为原来的四倍而非两倍。"
+        }
+      ],
+      "hint": "检查向心力有没有独立施力物体，再对照 $F_n = mv^2/R$ 核对速率翻倍后的倍数。",
+      "source_quote": "[sec-2-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-c2",
+      "section": "sec-2-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "两物体发生一维对心碰撞后粘合为一体共同运动，这种碰撞称为____，其系统总动量守恒但机械能损失达到最大。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "完全非弹性碰撞",
+        "全非弹性碰撞"
+      ],
+      "solution": [
+        {
+          "step": "碰撞后两物体粘合为一体以共同的质心速度运动，称为完全非弹性碰撞。",
+          "why": "在满足动量守恒的所有碰撞类型中，完全非弹性碰撞的机械能损失最大。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "完全弹性碰撞",
+          "wrong_idea": "完全非弹性碰撞只用动量守恒却误判机械能无损失，或错用质心速度算动能损失",
+          "why": "完全弹性碰撞中机械能无损失且两物体分离，与题干描述的粘合共速和最大动能损失相反。"
+        }
+      ],
+      "hint": "结合题干“粘合为一体共同运动”与“机械能损失达到最大”回顾碰撞分类。",
+      "source_quote": "[sec-2-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-m0",
+      "section": "sec-3-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "质量 $m = 2\\,\\mathrm{kg}$ 的滑块放在粗糙水平轨道上，从 $x = 0$ 处由静止出发，受到沿 $+x$ 方向的变推力 $F(x) = 6x + 13$（$F$ 单位 $\\mathrm{N}$，$x$ 单位 $\\mathrm{m}$）作用，滑块与轨道间滑动摩擦力大小恒为 $f = 9\\,\\mathrm{N}$。在滑块从 $x = 0$ 移动至 $x = 4\\,\\mathrm{m}$ 的过程中，依次求：(1) 变推力做的功 $W_F$（单位 $\\mathrm{J}$）；(2) 摩擦力做的功 $W_f$（单位 $\\mathrm{J}$，保留正负号）；(3) 滑块到达 $x = 4\\,\\mathrm{m}$ 处的速率 $v$（单位 $\\mathrm{m/s}$）。",
+      "options": null,
+      "params": {
+        "m": 2,
+        "f": 9,
+        "x": 4
+      },
+      "answers": [
+        "100",
+        "-36",
+        "8"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：对变力积分得 $W_F = \\int_0^4 (6x + 13)\\,dx = [3x^2 + 13x]_0^4 = 48 + 52 = 100\\,\\mathrm{J}$。",
+          "why": "推力随坐标线性增大，须通过定积分（或梯形面积）计算做功。"
+        },
+        {
+          "step": "求第 (2) 空：$W_f = -f x = -9 \\times 4 = -36\\,\\mathrm{J}$。",
+          "why": "滑动摩擦力方向与位移相反，做负功。"
+        },
+        {
+          "step": "求第 (3) 空：由动能定理 $W_F + W_f = \\frac{1}{2}mv^2 - 0$ 得 $64 = v^2$，故 $v = 8\\,\\mathrm{m/s}$。",
+          "why": "合外力总功 $64\\,\\mathrm{J}$ 全部转化为滑块在 $x = 4\\,\\mathrm{m}$ 处的动能。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "148",
+          "slot": 1,
+          "wrong_idea": "把变力直接取端点值乘位移当作功，忽略沿路径积分求变力做功",
+          "why": "直接拿终点推力 F(4) = 37 N 乘位移 4 m 得到 148 J，忽略了推力是从 13 N 线性增长到 37 N 的变力。"
+        },
+        {
+          "value": "36",
+          "slot": 2,
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "滑动摩擦力与位移方向相反，做功必须带负号。"
+        },
+        {
+          "value": "10",
+          "slot": 3,
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "算末速率时只代了推力做功 100 J 而漏减摩擦力负功 -36 J，导致速率偏大。"
+        }
+      ],
+      "hint": "先对 $F(x)$ 从 0 到 4 积分求 $W_F$，再算带负号的 $W_f = -fx$，最后由 $W_F + W_f = \\frac{1}{2}mv^2$ 解速率。",
+      "source_quote": "[sec-3-1-f1]",
+      "verify": [
+        "3 * x**2 + 13 * x",
+        "-f * x",
+        "(2 * (3 * x**2 + 13 * x - f * x) / m) ** Fraction(1, 2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v1",
+      "section": "sec-3-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "质量 $m = 2\\,\\mathrm{kg}$ 的小球从距水平地面高 $h_1 = 5\\,\\mathrm{m}$ 的平台边缘以初速率 $v_1 = 8\\,\\mathrm{m/s}$ 滑入光滑曲面轨道，最终到达距地面高 $h_2 = 3.2\\,\\mathrm{m}$ 的水平段。以地面为重力势能零点，取 $g = 10\\,\\mathrm{m/s}^2$，忽略空气阻力。依次求：(1) 小球在起点处的重力势能 $E_{p1}$（单位 $\\mathrm{J}$）；(2) 小球从起点到终点的重力势能增量 $\\Delta E_p = E_{p2} - E_{p1}$（单位 $\\mathrm{J}$，保留正负号）；(3) 小球到达 $h_2 = 3.2\\,\\mathrm{m}$ 处时的速率 $v_2$（单位 $\\mathrm{m/s}$）。",
+      "options": null,
+      "params": {
+        "m": 2,
+        "h1": 5,
+        "h2": 3.2,
+        "v1": 8,
+        "g": 10
+      },
+      "answers": [
+        "100",
+        "-36",
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：以地面为零势面，$E_{p1} = m g h_1 = 2 \\times 10 \\times 5 = 100\\,\\mathrm{J}$。",
+          "why": "起点在零势面上方 $5\\,\\mathrm{m}$，重力势能为正。"
+        },
+        {
+          "step": "求第 (2) 空：$E_{p2} = 2 \\times 10 \\times 3.2 = 64\\,\\mathrm{J}$，故 $\\Delta E_p = E_{p2} - E_{p1} = 64 - 100 = -36\\,\\mathrm{J}$。",
+          "why": "高度降低，重力势能减少，增量为负值。"
+        },
+        {
+          "step": "求第 (3) 空：轨道光滑机械能守恒，$\\frac{1}{2}mv_1^2 + E_{p1} = \\frac{1}{2}mv_2^2 + E_{p2}$，即 $64 + 100 = v_2^2 + 64$，解得 $v_2 = 10\\,\\mathrm{m/s}$。",
+          "why": "减少的 $36\\,\\mathrm{J}$ 重力势能全部转化为动能增量，叠加初动能 $64\\,\\mathrm{J}$ 得末动能 $100\\,\\mathrm{J}$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "36",
+          "slot": 2,
+          "wrong_idea": "混淆零势面选取与重力势能正负号，误以为改变零势面会改变势能差或末速度",
+          "why": "把势能增量写成了初态减末态，实际上高度降低时增量 $E_{p2} - E_{p1}$ 应为负值。"
+        },
+        {
+          "value": "6",
+          "slot": 3,
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "算末速率时忘了把初动能 $\\frac{1}{2}mv_1^2 = 64\\,\\mathrm{J}$ 算进去，只用势能减少量 $36\\,\\mathrm{J}$ 开方得到了 6 m/s。"
+        }
+      ],
+      "hint": "先算 $E_{p1}$ 和 $E_{p2}$，注意 $\\Delta E_p = E_{p2} - E_{p1}$ 带负号，再用机械能守恒补上初动能解 $v_2$。",
+      "source_quote": "[sec-3-1-f2]",
+      "verify": [
+        "m * g * h1",
+        "m * g * (h2 - h1)",
+        "(v1**2 + 2 * g * (h1 - h2)) ** Fraction(1, 2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v2",
+      "section": "sec-3-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "一劲度系数 $k = 200\\,\\mathrm{N/m}$ 的轻质弹簧水平放置，一端固定在墙上，另一端与质量 $m = 2\\,\\mathrm{kg}$ 的滑块相连。将弹簧压缩 $x_0 = 0.5\\,\\mathrm{m}$ 后由静止释放，滑块在粗糙水平面上滑行，当弹簧第一次恢复到原长时滑块速率恰好为 $v = 4\\,\\mathrm{m/s}$。反求此过程中滑动摩擦力对滑块做的功 $W_f$（单位 $\\mathrm{J}$，保留正负号）。",
+      "options": null,
+      "params": {
+        "k": 200,
+        "m": 2,
+        "x0": 0.5,
+        "v": 4
+      },
+      "answers": [
+        "-9"
+      ],
+      "solution": [
+        {
+          "step": "计算滑块-弹簧系统的初态与末态机械能：初态静止且弹簧压缩 $0.5\\,\\mathrm{m}$，$E_1 = \\frac{1}{2}k x_0^2 = \\frac{1}{2} \\times 200 \\times 0.25 = 25\\,\\mathrm{J}$；末态弹簧恢复原长，$E_2 = \\frac{1}{2}m v^2 = \\frac{1}{2} \\times 2 \\times 16 = 16\\,\\mathrm{J}$。",
+          "why": "弹簧弹力属于系统保守内力，对应弹性势能 $\\frac{1}{2}kx^2$。"
+        },
+        {
+          "step": "由功能原理反求非保守力摩擦力做功：$W_f = E_2 - E_1 = 16 - 25 = -9\\,\\mathrm{J}$。",
+          "why": "系统机械能减少的 $9\\,\\mathrm{J}$ 正是滑动摩擦力做负功所消耗的能量。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "9",
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "漏掉了负号；滑动摩擦力阻碍滑块运动，对滑块做负功，等于末机械能减初机械能。"
+        },
+        {
+          "value": "-34",
+          "wrong_idea": "把变力直接取端点值乘位移当作功，忽略沿路径积分求变力做功",
+          "why": "算弹性势能时漏掉了系数 $1/2$，把初态弹性势能错算成了 $kx_0^2 = 50\\,\\mathrm{J}$。"
+        },
+        {
+          "value": "0",
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "误以为粗糙水平面上系统机械能依然守恒，实际上末动能小于初弹性势能，差值即摩擦力负功。"
+        }
+      ],
+      "hint": "对滑块与弹簧组成的系统用功能原理：$W_f = \\frac{1}{2}mv^2 - \\frac{1}{2}kx_0^2$。",
+      "source_quote": "[sec-3-1-f2]",
+      "verify": [
+        "Fraction(1, 2) * m * v**2 - Fraction(1, 2) * k * x0**2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v3",
+      "section": "sec-3-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "质量 $m = 4\\,\\mathrm{kg}$ 的木块从高 $h = 5\\,\\mathrm{m}$ 的光滑圆弧槽顶端由静止滑下，底端平滑接一段粗糙水平面，木块与水平面间的动摩擦因数 $\\mu = 0.25$，取 $g = 10\\,\\mathrm{m/s}^2$。现规定圆弧槽顶端所在水平面为重力势能零点（$E_p = 0$）。依次求：(1) 木块滑到粗糙水平面入口处时的重力势能 $E_p$（单位 $\\mathrm{J}$，保留正负号）；(2) 木块进入粗糙水平面瞬间的速率 $v_0$（单位 $\\mathrm{m/s}$）；(3) 木块在粗糙水平面上滑行直至停下的总距离 $s$（单位 $\\mathrm{m}$）。",
+      "options": null,
+      "params": {
+        "m": 4,
+        "h": 5,
+        "mu": 0.25,
+        "g": 10
+      },
+      "answers": [
+        "-200",
+        "10",
+        "20"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：以顶端为零势面，水平面入口坐标为 $y = -5\\,\\mathrm{m}$，故 $E_p = m g (-h) = 4 \\times 10 \\times (-5) = -200\\,\\mathrm{J}$。",
+          "why": "处于选定零势面下方，重力势能为负值。"
+        },
+        {
+          "step": "求第 (2) 空：圆弧槽光滑、机械能守恒，顶端总机械能为 $0$，故 $\\frac{1}{2}m v_0^2 + (-200) = 0$，解得 $2v_0^2 = 200 \\implies v_0 = 10\\,\\mathrm{m/s}$。",
+          "why": "零势面改到顶端后，总机械能变为 0，但动能仍等于势能减少量 $200\\,\\mathrm{J}$。"
+        },
+        {
+          "step": "求第 (3) 空：在粗糙水平面由功能原理 $-\\mu m g s = 0 - \\frac{1}{2}m v_0^2$，即 $-0.25 \\times 40 \\times s = -200$，解得 $s = 20\\,\\mathrm{m}$。",
+          "why": "水平段重力势能不变，初动能 $200\\,\\mathrm{J}$ 全部被滑动摩擦力做负功消耗殆尽。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "200",
+          "slot": 1,
+          "wrong_idea": "混淆零势面选取与重力势能正负号，误以为改变零势面会改变势能差或末速度",
+          "why": "忽略了题干规定顶端为零势面，槽底位于零势面下方 5 m，重力势能应为负值 -200 J。"
+        },
+        {
+          "value": "0",
+          "slot": 2,
+          "wrong_idea": "混淆零势面选取与重力势能正负号，误以为改变零势面会改变势能差或末速度",
+          "why": "把顶端总机械能为 0 误当成了底端动能为 0；底端势能是 -200 J，因此动能恰好为 +200 J。"
+        },
+        {
+          "value": "5",
+          "slot": 3,
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "算滑行距离时漏乘动摩擦因数 $\\mu = 0.25$，错拿 $200 / 40 = 5\\,\\mathrm{m}$ 当成距离。"
+        }
+      ],
+      "hint": "零势面在顶端，槽底 $y = -h$ 势能为负；先用圆弧段机械能守恒求 $v_0$，再用水平段 $-\\mu mgs = -\\frac{1}{2}mv_0^2$ 求 $s$。",
+      "source_quote": "[sec-3-1-def]",
+      "verify": [
+        "-m * g * h",
+        "(2 * g * h) ** Fraction(1, 2)",
+        "h / mu"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-c1",
+      "section": "sec-3-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于保守力、非保守力做功与重力势能零点的选取，下列判断哪一项正确？",
+      "options": [
+        "只要物体所受合外力为零，系统的机械能就一定守恒",
+        "重力势能的数值与零势面选取有关，但两点间的势能差及末态动能与零势面选取无关",
+        "系统内存在摩擦力时，只要合外力不为零，功能原理就不再适用",
+        "变力沿直线做功总可以用起点与终点两处力中较大值乘以总位移来计算"
+      ],
+      "params": {},
+      "answers": [
+        "重力势能的数值与零势面选取有关，但两点间的势能差及末态动能与零势面选取无关"
+      ],
+      "solution": [
+        {
+          "step": "改变零势面只是给所有点的重力势能加上同一个常数，因此各点势能值会改变，但两点间势能差与末态动能完全不变。",
+          "why": "匀速下降的降落伞合外力为零但阻力做负功机械能不守恒；功能原理在存在摩擦力时依然普遍适用；变力做功须按位移积分。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "A",
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "物体在空气阻力下匀速下落时合外力为零，但重力势能不断减小而动能不变，机械能并不守恒。"
+        },
+        {
+          "value": "C",
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "功能原理恰恰是把摩擦力等非保守力做功纳入方程的普适规律，存在摩擦力时机械能不守恒但功能原理依然成立。"
+        },
+        {
+          "value": "D",
+          "wrong_idea": "把变力直接取端点值乘位移当作功，忽略沿路径积分求变力做功",
+          "why": "变力做功必须沿位移作定积分，取端点最大值乘位移会严重高估做功。"
+        }
+      ],
+      "hint": "思考平移零势面给初末势能同时加上同一常数后，它们的差值是否改变。",
+      "source_quote": "[sec-3-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-c2",
+      "section": "sec-3-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "由质点系功能原理，除保守内力外，所有外力与非保守内力所做功的代数和等于系统____的增量。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "机械能",
+        "总机械能"
+      ],
+      "solution": [
+        {
+          "step": "所有外力功与非保守内力功的代数和等于系统机械能（动能与势能之和）的增量。",
+          "why": "保守内力做功已转化为势能变化，剩余非保守项的功对应系统机械能的改变。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "动能",
+          "wrong_idea": "漏计摩擦力等非保守力做功项，在存在耗散力时误套机械能守恒",
+          "why": "动能增量对应的是全部力（含保守内力）所做的总功；扣除保守内力后对应的是系统机械能增量。"
+        }
+      ],
+      "hint": "区分动能定理（全部力做功）与功能原理（外力与非保守内力做功）右边的能量项。",
+      "source_quote": "[sec-3-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-m0",
+      "section": "sec-4-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "一质量 $M = 4\\,\\mathrm{kg}$、半径 $R = 0.5\\,\\mathrm{m}$ 的均质实心圆盘（绕盘心垂直盘面轴的转动惯量 $J_c = \\frac{1}{2}MR^2$），现改为绕盘边缘某一点且垂直于盘面的光滑固定轴转动。依次求：(1) 圆盘绕盘心轴的转动惯量 $J_c$（单位 $\\mathrm{kg\\cdot m^2}$）；(2) 由平行轴定理求圆盘绕边缘轴的转动惯量 $J$（单位 $\\mathrm{kg\\cdot m^2}$）；(3) 若对该边缘轴施加恒定外力矩 $\\tau = 6\\,\\mathrm{N\\cdot m}$，圆盘获得的角加速度大小 $\\beta$（单位 $\\mathrm{rad/s^2}$）。",
+      "options": null,
+      "params": {
+        "M": 4,
+        "R": 0.5,
+        "tau": 6
+      },
+      "answers": [
+        "0.5",
+        "1.5",
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：$J_c = \\frac{1}{2}MR^2 = \\frac{1}{2} \\times 4 \\times 0.5^2 = 0.5\\,\\mathrm{kg\\cdot m^2}$。",
+          "why": "先算出过质心的盘心轴转动惯量，作为平行轴定理的基准。"
+        },
+        {
+          "step": "求第 (2) 空：边缘轴与质心轴平行且间距 $d = R = 0.5\\,\\mathrm{m}$，由平行轴定理 $J = J_c + MR^2 = 0.5 + 4 \\times 0.25 = 1.5\\,\\mathrm{kg\\cdot m^2}$。",
+          "why": "转轴移至边缘后，须在质心轴转动惯量基础上加上偏移项 $MR^2$。"
+        },
+        {
+          "step": "求第 (3) 空：由转动定律 $\\beta = \\tau / J = 6 / 1.5 = 4\\,\\mathrm{rad/s^2}$。",
+          "why": "合外力矩除以绕实际固定转轴的转动惯量即得角加速度。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0.5",
+          "slot": 2,
+          "wrong_idea": "套用平行轴定理时漏加质心偏移项 md²，或误把非质心轴当成质心轴直接平移",
+          "why": "漏加了平行轴定理的偏移项 $MR^2$，仍把绕质心轴的转动惯量当作绕边缘轴的值。"
+        },
+        {
+          "value": "1",
+          "slot": 2,
+          "wrong_idea": "套用平行轴定理时漏加质心偏移项 md²，或误把非质心轴当成质心轴直接平移",
+          "why": "只算了偏移项 $MR^2 = 1$，漏掉了圆盘自身绕质心轴的转动惯量 $J_c = 0.5$。"
+        },
+        {
+          "value": "12",
+          "slot": 3,
+          "wrong_idea": "套用平行轴定理时漏加质心偏移项 md²，或误把非质心轴当成质心轴直接平移",
+          "why": "套用转动定律时误除以了盘心轴转动惯量 $0.5$，应除以边缘轴的 $J = 1.5$。"
+        }
+      ],
+      "hint": "先算 $J_c = \\frac{1}{2}MR^2$，再加 $MR^2$ 得边缘轴 $J$，最后用 $\\beta = \\tau / J$。",
+      "source_quote": "[sec-4-1-f1]",
+      "verify": [
+        "Fraction(1, 2) * M * R**2",
+        "Fraction(1, 2) * M * R**2 + M * R**2",
+        "tau / (Fraction(1, 2) * M * R**2 + M * R**2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v1",
+      "section": "sec-4-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "一定滑轮可视为质量 $M = 4\\,\\mathrm{kg}$、半径 $R = 0.5\\,\\mathrm{m}$ 的均质实心圆盘（$J = \\frac{1}{2}MR^2$），轴处无摩擦。一根不可伸长的轻绳绕在滑轮边缘且不打滑，绳下端竖直悬挂质量 $m = 2\\,\\mathrm{kg}$ 的重物，取 $g = 10\\,\\mathrm{m/s}^2$。系统由静止释放后，依次求：(1) 重物向下的加速度大小 $a$（单位 $\\mathrm{m/s^2}$）；(2) 滑轮的角加速度大小 $\\beta$（单位 $\\mathrm{rad/s^2}$）；(3) 轻绳中的张力大小 $T$（单位 $\\mathrm{N}$）。",
+      "options": null,
+      "params": {
+        "M": 4,
+        "R": 0.5,
+        "m": 2,
+        "g": 10
+      },
+      "answers": [
+        "5",
+        "10",
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "对重物列牛顿第二定律 $mg - T = ma$；对滑轮列转动定律 $TR = J\\beta = \\frac{1}{2}MR^2 \\cdot \\frac{a}{R}$，化简得 $T = \\frac{1}{2}Ma$。",
+          "why": "绳与滑轮不打滑满足运动学约束 $a = R\\beta$，两式消去张力 $T$ 即可解加速度。"
+        },
+        {
+          "step": "求第 (1) 与第 (2) 空：两式相加得 $mg = (m + \\frac{1}{2}M)a$，故 $a = \\frac{2 \\times 10}{2 + 2} = 5\\,\\mathrm{m/s^2}$，滑轮角加速度 $\\beta = a / R = 5 / 0.5 = 10\\,\\mathrm{rad/s^2}$。",
+          "why": "滑轮等效为附加惯性质量 $J/R^2 = M/2 = 2\\,\\mathrm{kg}$。"
+        },
+        {
+          "step": "求第 (3) 空：代回重物方程 $T = m(g - a) = 2 \\times (10 - 5) = 10\\,\\mathrm{N}$。",
+          "why": "复核滑轮转动定律：$TR = 10 \\times 0.5 = 5\\,\\mathrm{N\\cdot m} = J\\beta = 0.5 \\times 10$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "10",
+          "slot": 1,
+          "wrong_idea": "套用转动定律 M = Jβ 时漏乘力臂或错把绳子张力当成悬挂重物重力",
+          "why": "忽略了滑轮转动惯量的阻碍，把重物当成了加速度为 g 的自由落体。"
+        },
+        {
+          "value": "20",
+          "slot": 2,
+          "wrong_idea": "套用转动定律 M = Jβ 时漏乘力臂或错把绳子张力当成悬挂重物重力",
+          "why": "误把绳子张力直接当成了重物重力 20 N 代入转动定律，导致算出的角加速度偏大一倍。"
+        },
+        {
+          "value": "20",
+          "slot": 3,
+          "wrong_idea": "套用转动定律 M = Jβ 时漏乘力臂或错把绳子张力当成悬挂重物重力",
+          "why": "重物向下加速处于失重状态，轻绳张力必小于重力 20 N。"
+        }
+      ],
+      "hint": "联立重物 $mg - T = ma$、滑轮 $TR = J\\beta$ 与无滑约束 $a = R\\beta$，先消去 $T$ 解出 $a$。",
+      "source_quote": "[sec-4-1-f1]",
+      "verify": [
+        "m * g / (m + Fraction(1, 2) * M)",
+        "(m * g / (m + Fraction(1, 2) * M)) / R",
+        "m * (g - m * g / (m + Fraction(1, 2) * M))"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v2",
+      "section": "sec-4-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "一质量 $M = 6\\,\\mathrm{kg}$、长 $L = 2\\,\\mathrm{m}$ 的均匀细杆静止悬挂在光滑水平固定转轴 $O$ 上（轴穿过杆的上端，绕端轴的转动惯量 $J_{\\text{杆}} = \\frac{1}{3}ML^2$）。现有一质量 $m = 1\\,\\mathrm{kg}$ 的橡皮泥小球以水平速度 $v_0 = 12\\,\\mathrm{m/s}$ 垂直击中细杆最下端（距轴 $L = 2\\,\\mathrm{m}$）并粘在杆上，一起绕轴 $O$ 转动。求碰撞后瞬间系统的角速度大小 $\\omega$（单位 $\\mathrm{rad/s}$）。",
+      "options": null,
+      "params": {
+        "M": 6,
+        "L": 2,
+        "m": 1,
+        "v0": 12
+      },
+      "answers": [
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "算碰前小球对转轴 $O$ 的角动量：$L_0 = m v_0 L = 1 \\times 12 \\times 2 = 24\\,\\mathrm{kg\\cdot m^2/s}$。",
+          "why": "碰撞瞬间固定轴 $O$ 的冲力过转轴、力矩为零，系统对轴 $O$ 角动量守恒。"
+        },
+        {
+          "step": "算碰后细杆与粘连小球的总转动惯量：$J_{\\text{总}} = \\frac{1}{3}ML^2 + mL^2 = \\frac{1}{3} \\times 6 \\times 4 + 1 \\times 4 = 8 + 4 = 12\\,\\mathrm{kg\\cdot m^2}$。",
+          "why": "橡皮泥粘在细杆末端共同转动，必须计入其绕轴转动惯量 $mL^2$。"
+        },
+        {
+          "step": "由角动量守恒得 $\\omega = L_0 / J_{\\text{总}} = 24 / 12 = 2\\,\\mathrm{rad/s}$。",
+          "why": "碰前总角动量全部转化为碰后粘合整体的转动角动量。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "求角速度时只除了细杆自身的转动惯量 8，漏加了粘在末端的橡皮泥转动惯量 $mL^2 = 4$。"
+        },
+        {
+          "value": "1",
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "把碰前小球的线动量 $mv_0 = 12$ 当成了角动量，漏乘了撞击点到转轴的垂直距离 $L = 2\\,\\mathrm{m}$。"
+        }
+      ],
+      "hint": "对固定轴 $O$ 列角动量守恒：$mv_0 L = (\\frac{1}{3}ML^2 + mL^2)\\omega$。",
+      "source_quote": "[sec-4-1-f2]",
+      "verify": [
+        "(m * v0 * L) / (Fraction(1, 3) * M * L**2 + m * L**2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v3",
+      "section": "sec-4-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "一水平圆盘平台绕中心竖直光滑固定轴自由转动，平台转动惯量 $J_0 = 10\\,\\mathrm{kg\\cdot m^2}$，半径 $R = 2\\,\\mathrm{m}$。质量 $m = 2\\,\\mathrm{kg}$ 的实验小车静止在平台边缘，此时平台与小车整体以初始角速度 $\\omega_1 = 4\\,\\mathrm{rad/s}$ 匀速转动。随后小车沿径向缓慢向圆心移动，最终停在距轴 $r = 1\\,\\mathrm{m}$ 处（小车视为质点）。依次求：(1) 初始时系统的总角动量 $L$（单位 $\\mathrm{kg\\cdot m^2/s}$）；(2) 小车停在 $r = 1\\,\\mathrm{m}$ 处时系统的新角速度 $\\omega_2$（单位 $\\mathrm{rad/s}$）；(3) 此过程中系统总转动动能的增量 $\\Delta E_k = E_{k2} - E_{k1}$（单位 $\\mathrm{J}$）。",
+      "options": null,
+      "params": {
+        "J0": 10,
+        "R": 2,
+        "m": 2,
+        "omega1": 4,
+        "r": 1
+      },
+      "answers": [
+        "72",
+        "6",
+        "72"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：初态总转动惯量 $J_1 = J_0 + mR^2 = 10 + 2 \\times 4 = 18\\,\\mathrm{kg\\cdot m^2}$，总角动量 $L = J_1 \\omega_1 = 18 \\times 4 = 72\\,\\mathrm{kg\\cdot m^2/s}$。",
+          "why": "总转动惯量由平台与处于边缘的小车两部分叠加构成。"
+        },
+        {
+          "step": "求第 (2) 空：末态总转动惯量 $J_2 = J_0 + mr^2 = 10 + 2 \\times 1 = 12\\,\\mathrm{kg\\cdot m^2}$，系统对竖直轴合外力矩为零，由角动量守恒 $\\omega_2 = L / J_2 = 72 / 12 = 6\\,\\mathrm{rad/s}$。",
+          "why": "小车向圆心移动减小了系统总转动惯量，角速度相应增大。"
+        },
+        {
+          "step": "求第 (3) 空：$E_{k1} = \\frac{1}{2} \\times 18 \\times 4^2 = 144\\,\\mathrm{J}$，$E_{k2} = \\frac{1}{2} \\times 12 \\times 6^2 = 216\\,\\mathrm{J}$，故 $\\Delta E_k = 216 - 144 = 72\\,\\mathrm{J}$。",
+          "why": "小车克服离心趋势向内移动时，系统内力做正功，导致总转动动能增加了 $72\\,\\mathrm{J}$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "40",
+          "slot": 1,
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "只算了平台自身的角动量 $J_0 \\omega_1 = 40$，漏加了边缘小车的转动惯量 $mR^2 = 8$。"
+        },
+        {
+          "value": "4",
+          "slot": 2,
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "总转动惯量从 18 降到 12，为保持角动量守恒，角速度必须增大而非保持 4 rad/s 不变。"
+        },
+        {
+          "value": "0",
+          "slot": 3,
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "角动量守恒并不意味着转动动能守恒；小车沿径向向内移动时内力做正功，转动动能明显增加。"
+        }
+      ],
+      "hint": "先算初末总转动惯量 $J_1 = J_0 + mR^2$ 与 $J_2 = J_0 + mr^2$，用 $J_1\\omega_1 = J_2\\omega_2$ 求新角速度，再算 $\\frac{1}{2}J_2\\omega_2^2 - \\frac{1}{2}J_1\\omega_1^2$。",
+      "source_quote": "[sec-4-1-f2]",
+      "verify": [
+        "(J0 + m * R**2) * omega1",
+        "(J0 + m * R**2) * omega1 / (J0 + m * r**2)",
+        "Fraction(1, 2) * (J0 + m * r**2) * ((J0 + m * R**2) * omega1 / (J0 + m * r**2))**2 - Fraction(1, 2) * (J0 + m * R**2) * omega1**2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-c1",
+      "section": "sec-4-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于刚体绕定轴的平行轴定理 $J = J_c + md^2$ 及细杆受撞击时的守恒规律，下列哪一项正确？",
+      "options": [
+        "任意两条平行轴之间的转动惯量都满足 J₂ = J₁ + md²，无需其中一条过质心",
+        "细杆上端铰接于固定轴，受水平小球撞击时系统总动量与对轴角动量同时守恒",
+        "平行轴定理中 J_c 必须是过质心轴的转动惯量，且细杆绕固定轴受撞击时因轴处存在冲力，线动量通常不守恒但对轴角动量守恒",
+        "质量相同的圆环与实心圆盘半径相等，绕中心轴转动惯量相等"
+      ],
+      "params": {},
+      "answers": [
+        "平行轴定理中 J_c 必须是过质心轴的转动惯量，且细杆绕固定轴受撞击时因轴处存在冲力，线动量通常不守恒但对轴角动量守恒"
+      ],
+      "solution": [
+        {
+          "step": "平行轴定理要求基准轴过质心；铰接细杆受撞击时转轴提供水平外冲力破坏线动量守恒，但该冲力过转轴、力矩为零，故对轴角动量守恒。",
+          "why": "质量与半径相同，圆环质量全在边缘（$J = mR^2$），实心圆盘质量均匀分布（$J = \\frac{1}{2}mR^2$），二者不等。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "A",
+          "wrong_idea": "套用平行轴定理时漏加质心偏移项 md²，或误把非质心轴当成质心轴直接平移",
+          "why": "两条均不过质心的平行轴之间不能直接套 $J_2 = J_1 + md^2$，必须先折回质心轴 $J_c$ 再平移。"
+        },
+        {
+          "value": "B",
+          "wrong_idea": "刚体与质点碰撞混淆线动量与角动量守恒条件，或漏算碰后系统的总转动惯量",
+          "why": "固定铰链轴在撞击瞬间会对细杆施加外冲力，因此系统总动量通常不守恒，但对轴角动量守恒。"
+        }
+      ],
+      "hint": "逐条核对平行轴定理的基准轴要求，以及固定转轴冲力对线动量和角动量的不同影响。",
+      "source_quote": "[sec-4-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-c2",
+      "section": "sec-4-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "刚体绕定轴转动时，所受合外力矩等于转动惯量与角加速度的乘积，即 $M = J\\beta$，这一基本动力学方程称为刚体定轴转动的____。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "转动定律",
+        "刚体转动定律"
+      ],
+      "solution": [
+        {
+          "step": "$M = J\\beta$ 称为刚体定轴转动的转动定律。",
+          "why": "它在定轴转动中的地位对应平动中的牛顿第二定律 $F = ma$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "动量定理",
+          "wrong_idea": "套用转动定律 M = Jβ 时漏乘力臂或错把绳子张力当成悬挂重物重力",
+          "why": "动量定理描述冲量与动量变化的关系，而 $M = J\\beta$ 是瞬时力矩与角加速度关系的转动定律。"
+        }
+      ],
+      "hint": "对应质点平动的牛顿第二定律，写出刚体定轴转动中 $M = J\\beta$ 的定律名称。",
+      "source_quote": "[sec-4-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-m0",
+      "section": "sec-5-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "真空中 $x$ 轴上，$x = 0$ 处固定点电荷 $q_1 = +9\\,\\mu\\mathrm{C}$，$x = 0.6\\,\\mathrm{m}$ 处固定点电荷 $q_2 = +4\\,\\mu\\mathrm{C}$，取静电力常量 $k = 9 \\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}$，以无穷远为电势零点。考察 $x = 0.3\\,\\mathrm{m}$ 处的中点 $P$，依次求：(1) $P$ 点的合电场强度大小 $E_P$（单位 $\\mathrm{kN/C}$）；(2) $P$ 点的电势 $\\varphi_P$（单位 $\\mathrm{kV}$）；(3) 若在 $P$ 点放置试探电荷 $q_0 = +2\\,\\mu\\mathrm{C}$，其在该点具有的电势能 $W_P$（单位 $\\mathrm{J}$，填精确小数）。",
+      "options": null,
+      "params": {
+        "q1_uC": 9,
+        "q2_uC": 4,
+        "q0_uC": 2,
+        "r": 0.3
+      },
+      "answers": [
+        "500",
+        "390",
+        "0.78"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：$q_1$ 在 $P$ 点场强 $E_1 = \\frac{9 \\times 10^9 \\times 9 \\times 10^{-6}}{0.3^2} = 900\\,\\mathrm{kN/C}$（沿 $+x$）；$q_2$ 在 $P$ 点场强 $E_2 = \\frac{9 \\times 10^9 \\times 4 \\times 10^{-6}}{0.3^2} = 400\\,\\mathrm{kN/C}$（沿 $-x$）。两矢量反向，故 $E_P = 900 - 400 = 500\\,\\mathrm{kN/C}$。",
+          "why": "两个正电荷各自产生的场强均背离自身，在中点处方向相反。"
+        },
+        {
+          "step": "求第 (2) 空：电势按标量叠加，$\\varphi_P = \\frac{9 \\times 10^9 \\times (9 + 4) \\times 10^{-6}}{0.3} = 390\\,\\mathrm{kV}$。",
+          "why": "两个正电荷激发的电势均为正值，直接代数相加。"
+        },
+        {
+          "step": "求第 (3) 空：$W_P = q_0 \\varphi_P = 2 \\times 10^{-6} \\times 3.9 \\times 10^5 = 0.78\\,\\mathrm{J}$。",
+          "why": "试探电荷的电势能等于其带电量乘以所在点的电势。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1300",
+          "slot": 1,
+          "wrong_idea": "静电场强叠加或库仑力叠加忘记矢量方向，直接对大小做标量相加",
+          "why": "两个正电荷在中点产生的场强方向相反，不能直接把 900 与 400 做标量相加。"
+        },
+        {
+          "value": "150",
+          "slot": 2,
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "why": "把标量电势错当矢量做了减法 (9 - 4)k/r = 150 kV；两正电荷的电势应直接相加。"
+        },
+        {
+          "value": "390",
+          "slot": 3,
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "why": "390 kV 是 $P$ 点的电势，求电势能必须再乘以试探电荷电量 $q_0 = 2\\,\\mu\\mathrm{C}$。"
+        }
+      ],
+      "hint": "场强先画箭头（两正电荷在中点反向相减），电势是标量直接相加，电势能用 $q_0\\varphi_P$。",
+      "source_quote": "[sec-5-1-f1]",
+      "verify": [
+        "9 * 10**9 * (q1_uC - q2_uC) * 10**(-6) / (r**2) / 1000",
+        "9 * 10**9 * (q1_uC + q2_uC) * 10**(-6) / r / 1000",
+        "q0_uC * 10**(-6) * (9 * 10**9 * (q1_uC + q2_uC) * 10**(-6) / r)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "真空中一半径 $R = 0.2\\,\\mathrm{m}$ 的均匀带电薄球壳，总带电量 $Q = +17.7\\,\\mathrm{nC}$（$1\\,\\mathrm{nC} = 10^{-9}\\,\\mathrm{C}$），球壳外部距球心 $0.8\\,\\mathrm{m}$ 处另有一点电荷 $q_{\\text{外}} = -35.4\\,\\mathrm{nC}$。取 $\\varepsilon_0 = 8.85 \\times 10^{-12}\\,\\mathrm{C^2/(N\\cdot m^2)}$。现作一与球壳同心、半径 $r = 0.5\\,\\mathrm{m}$ 的闭合高斯球面 $S$，依次求：(1) 通过高斯面 $S$ 的总电通量 $\\Phi_e$（单位 $\\mathrm{N\\cdot m^2/C}$）；(2) 若撤去外部点电荷 $q_{\\text{外}}$，仅保留该带电薄球壳，球壳内部距球心 $r_1 = 0.1\\,\\mathrm{m}$ 处的场强大小 $E_{\\text{内}}$（单位 $\\mathrm{N/C}$）。",
+      "options": null,
+      "params": {
+        "Q_nC": 17.7,
+        "eps0_p": 8.85
+      },
+      "answers": [
+        "2000",
+        "0"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：半径 $r = 0.5\\,\\mathrm{m}$ 的高斯球面仅包围带电薄球壳 $Q = +17.7\\,\\mathrm{nC}$，外部点电荷在面外不计入，故 $\\Phi_e = \\frac{17.7 \\times 10^{-9}}{8.85 \\times 10^{-12}} = 2000\\,\\mathrm{N\\cdot m^2/C}$。",
+          "why": "由高斯定理，闭合面总电通量只取决于面内包围的净电荷。"
+        },
+        {
+          "step": "求第 (2) 空：撤去外部点电荷后，在球壳内部作半径 $r_1 = 0.1\\,\\mathrm{m} < R$ 的同心高斯球面，面内包围电荷为零，由球对称性得 $E_{\\text{内}} = 0\\,\\mathrm{N/C}$。",
+          "why": "均匀带电薄球壳内部处处电场强度为零。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "-2000",
+          "slot": 1,
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "把位于高斯面外 $0.8\\,\\mathrm{m}$ 处的负电荷也计入了净电荷；面外电荷对闭合面总电通量的贡献为零。"
+        },
+        {
+          "value": "6000",
+          "slot": 1,
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "把面内外电荷电量取绝对值相加除以 $\\varepsilon_0$，违背了高斯定理只计面内净电荷的规则。"
+        },
+        {
+          "value": "15930",
+          "slot": 2,
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "在球壳内部误套外部点电荷公式 $kQ/r_1^2$；球壳内部不包围任何电荷，场强应为 0。"
+        }
+      ],
+      "hint": "判断哪些电荷在半径 $0.5\\,\\mathrm{m}$ 的球面内部，再对 $r_1 = 0.1\\,\\mathrm{m}$ 的同心球面套用高斯定理。",
+      "source_quote": "[sec-5-1-f1]",
+      "verify": [
+        "(Q_nC * 10**(-9)) / (eps0_p * 10**(-12))",
+        "0"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v2",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "真空中存在一半径 $R = 0.3\\,\\mathrm{m}$ 的均匀带电导体球，总带电量 $Q = +4\\,\\mu\\mathrm{C}$，以无穷远为电势零点，$k = 9 \\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}$。将一电荷量 $q = -2\\,\\mu\\mathrm{C}$ 的带电粒子从距球心 $r_A = 0.6\\,\\mathrm{m}$ 的 $A$ 点移到距球心 $r_B = 1.2\\,\\mathrm{m}$ 的 $B$ 点，求静电力在此过程中所做的功 $W_{AB}$（单位 $\\mathrm{J}$，保留正负号，填精确小数）。",
+      "options": null,
+      "params": {
+        "Q_uC": 4,
+        "q_uC": -2,
+        "rA": 0.6,
+        "rB": 1.2
+      },
+      "answers": [
+        "-0.06"
+      ],
+      "solution": [
+        {
+          "step": "由于 $A$、$B$ 均在导体球外部，球外电势等效于全部电量集中于球心的点电荷：$\\varphi_A = \\frac{9 \\times 10^9 \\times 4 \\times 10^{-6}}{0.6} = 60\\,\\mathrm{kV}$，$\\varphi_B = \\frac{9 \\times 10^9 \\times 4 \\times 10^{-6}}{1.2} = 30\\,\\mathrm{kV}$。",
+          "why": "球对称带电体在外部产生的电势与等效点电荷完全相同。"
+        },
+        {
+          "step": "计算静电力做功：$W_{AB} = q(\\varphi_A - \\varphi_B) = (-2 \\times 10^{-6}) \\times (60000 - 30000) = -0.06\\,\\mathrm{J}$。",
+          "why": "带正电导体球吸引负电荷 $q$，将其移向远处时位移与吸引力反向，故静电力做负功。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0.06",
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "why": "漏掉了试探电荷 $q$ 的负号或把 $U_{AB}$ 写反成了 $\\varphi_B - \\varphi_A$；负电荷远离正球克服引力，静电力必做负功。"
+        },
+        {
+          "value": "-0.12",
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "why": "直接用 $q\\varphi_A = -0.12\\,\\mathrm{J}$ 当作做功，那是粒子移至无穷远而非移至 $B$ 点的结果。"
+        }
+      ],
+      "hint": "先算球外两点的电势 $\\varphi_A = kQ/r_A$ 与 $\\varphi_B = kQ/r_B$，再把负电荷 $q = -2\\,\\mu\\mathrm{C}$ 代入 $W_{AB} = q(\\varphi_A - \\varphi_B)$。",
+      "source_quote": "[sec-5-1-f2]",
+      "verify": [
+        "q_uC * 10**(-6) * (9 * 10**9 * Q_uC * 10**(-6) / rA - 9 * 10**9 * Q_uC * 10**(-6) / rB)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v3",
+      "section": "sec-5-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "真空中两块足够大的平行无限大均匀带电平面相距 $d = 0.05\\,\\mathrm{m}$，面电荷密度分别为 $\\sigma_1 = +3.54 \\times 10^{-7}\\,\\mathrm{C/m^2}$ 和 $\\sigma_2 = -3.54 \\times 10^{-7}\\,\\mathrm{C/m^2}$，取 $\\varepsilon_0 = 8.85 \\times 10^{-12}\\,\\mathrm{C^2/(N\\cdot m^2)}$。依次求：(1) 两带电平面之间区域的合电场强度大小 $E$（单位 $\\mathrm{kV/m}$）；(2) 两平面之间的电势差 $U_{12} = \\varphi_1 - \\varphi_2$（单位 $\\mathrm{V}$）；(3) 若一电荷量 $q = +5\\,\\mu\\mathrm{C}$ 的粒子从正极板静止释放移到负极板（仅受静电力），其到达负极板时的动能 $E_k$（单位 $\\mathrm{mJ}$）。",
+      "options": null,
+      "params": {
+        "sigma_7": 3.54,
+        "eps0_12": 8.85,
+        "d": 0.05,
+        "q_uC": 5
+      },
+      "answers": [
+        "40",
+        "2000",
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：单块无限大均匀带电平面产生场强 $E_1 = \\frac{|\\sigma|}{2\\varepsilon_0} = \\frac{3.54 \\times 10^{-7}}{2 \\times 8.85 \\times 10^{-12}} = 20\\,\\mathrm{kV/m}$。两板带异号电荷，板间两分场强均由正板指向负板，同向叠加得 $E = E_1 + E_2 = \\frac{|\\sigma|}{\\varepsilon_0} = 40\\,\\mathrm{kV/m}$。",
+          "why": "板间合场强是两块带电平面场强的同向矢量和，两板外侧才相互抵消为零。"
+        },
+        {
+          "step": "求第 (2) 空：板间为匀强电场，$U_{12} = E d = 40000 \\times 0.05 = 2000\\,\\mathrm{V}$。",
+          "why": "沿电场线方向电势降低，正板电势高于负板。"
+        },
+        {
+          "step": "求第 (3) 空：由动能定理 $E_k = q U_{12} = 5 \\times 10^{-6} \\times 2000 = 0.01\\,\\mathrm{J} = 10\\,\\mathrm{mJ}$。",
+          "why": "静电力做的正功全部转化为粒子的末动能。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "20",
+          "slot": 1,
+          "wrong_idea": "静电场强叠加或库仑力叠加忘记矢量方向，直接对大小做标量相加",
+          "why": "只算了单块带电平面的场强 $\\sigma/(2\\varepsilon_0) = 20\\,\\mathrm{kV/m}$，漏叠了另一块异号带电平面的同向场强。"
+        },
+        {
+          "value": "0",
+          "slot": 1,
+          "wrong_idea": "静电场强叠加或库仑力叠加忘记矢量方向，直接对大小做标量相加",
+          "why": "两板外侧场强才相互抵消为零，两异号板之间两分场强方向一致应相加。"
+        },
+        {
+          "value": "1000",
+          "slot": 2,
+          "wrong_idea": "静电场强叠加或库仑力叠加忘记矢量方向，直接对大小做标量相加",
+          "why": "沿用了漏叠一半的单板场强 20 kV/m 乘间距 d，导致电势差少算了一半。"
+        }
+      ],
+      "hint": "先算两异号带电平面之间的叠加场强 $E = \\sigma/\\varepsilon_0$，再依次用 $U_{12} = Ed$ 与 $E_k = qU_{12}$ 求解。",
+      "source_quote": "[sec-5-1-f2]",
+      "verify": [
+        "(sigma_7 * 10**(-7)) / (eps0_12 * 10**(-12)) / 1000",
+        "((sigma_7 * 10**(-7)) / (eps0_12 * 10**(-12))) * d",
+        "q_uC * 10**(-6) * ((sigma_7 * 10**(-7)) / (eps0_12 * 10**(-12))) * d * 1000"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-c1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于静电场的高斯定理 $\\oint_S \\mathbf{E} \\cdot d\\mathbf{S} = \\frac{1}{\\varepsilon_0}\\sum q_{\\text{内}}$，下列判断哪一项正确？",
+      "options": [
+        "闭合高斯面上各点的电场强度 E 仅由面内电荷决定，与面外电荷无关",
+        "只要闭合高斯面内净电荷为零，高斯面上每一点的电场强度必为零",
+        "闭合高斯面外的点电荷也会对通过该高斯面的总电通量产生非零贡献",
+        "通过闭合高斯面的总电通量仅由面内净电荷决定，但高斯面上各点的电场强度由面内与面外全部电荷共同决定"
+      ],
+      "params": {},
+      "answers": [
+        "通过闭合高斯面的总电通量仅由面内净电荷决定，但高斯面上各点的电场强度由面内与面外全部电荷共同决定"
+      ],
+      "solution": [
+        {
+          "step": "面外电荷的电场线穿入闭合面必再穿出，对净通量贡献为零，但它确实在闭合面上激发真实电场，因此面上各点的 $\\mathbf{E}$ 由空间全部电荷共同决定。",
+          "why": "总通量为零只能说明面内净电荷为零，并不意味着面上每一点的场强均为零。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "A",
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "只由面内净电荷决定的是闭合面的总电通量，不是面上每一点的电场强度 $\\mathbf{E}$。"
+        },
+        {
+          "value": "B",
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "例如匀强电场中放入一个不含电荷的闭合盒，总通量为零但盒面各点场强处处不为零。"
+        },
+        {
+          "value": "C",
+          "wrong_idea": "套用高斯定理时把高斯面外的电荷也计入通量，或忽略球壳内部场强为零",
+          "why": "面外电荷发出的电场线穿入闭合面多少条就穿出多少条，代数和恒为零。"
+        }
+      ],
+      "hint": "分清“闭合面总通量”与“闭合面上某一点场强”各自的决定因素。",
+      "source_quote": "[sec-5-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-c2",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在静电场中，将单位正电荷从 $A$ 点移到 $B$ 点时静电力所做的功等于 $A$、$B$ 两点的____，即 $U_{AB} = \\varphi_A - \\varphi_B$。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "电势差",
+        "电压"
+      ],
+      "solution": [
+        {
+          "step": "将单位正电荷从 $A$ 移到 $B$ 静电力所做的功定义为 $A$、$B$ 两点的电势差（电压）$U_{AB} = \\varphi_A - \\varphi_B$。",
+          "why": "电势差只取决于电场本身与两点位置，与试探电荷无关。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "电势能",
+          "wrong_idea": "混淆电势与电势能，或把静电力做功正负号与电势差 U_AB = φ_A - φ_B 写反",
+          "why": "电势能是具体试探电荷 $q$ 在某点具有的能量 $q\\varphi$，而单位正电荷移动的静电力功对应的是电势差。"
+        }
+      ],
+      "hint": "注意题干写的是“单位正电荷”及公式 $U_{AB} = \\varphi_A - \\varphi_B$。",
+      "source_quote": "[sec-5-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-m0",
+      "section": "sec-6-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "真空中两根互相平行的无限长直导线垂直穿过纸面，相距 $d = 0.4\\,\\mathrm{m}$，导线 1 通有垂直纸面向里的电流 $I_1 = 10\\,\\mathrm{A}$，导线 2 通有垂直纸面向外的电流 $I_2 = 6\\,\\mathrm{A}$，取 $\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$。在两导线连线中点 $P$ 处，依次求：(1) 导线 1 单独在 $P$ 点产生的磁感应强度大小 $B_1$（单位 $\\mu\\mathrm{T}$）；(2) 导线 2 单独在 $P$ 点产生的磁感应强度大小 $B_2$（单位 $\\mu\\mathrm{T}$）；(3) $P$ 点的合磁感应强度大小 $B_P$（单位 $\\mu\\mathrm{T}$）。",
+      "options": null,
+      "params": {
+        "I1": 10,
+        "I2": 6,
+        "d": 0.4
+      },
+      "answers": [
+        "10",
+        "6",
+        "16"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 与第 (2) 空：中点到两导线距离均为 $r = d/2 = 0.2\\,\\mathrm{m}$，由 $B = \\frac{\\mu_0 I}{2\\pi r} = \\frac{2 \\times 10^{-7} I}{r}$ 得 $B_1 = \\frac{2 \\times 10^{-7} \\times 10}{0.2} = 10\\,\\mu\\mathrm{T}$，$B_2 = \\frac{2 \\times 10^{-7} \\times 6}{0.2} = 6\\,\\mu\\mathrm{T}$。",
+          "why": "利用无限长直导线磁场公式并换算为微特斯拉（$1\\,\\mu\\mathrm{T} = 10^{-6}\\,\\mathrm{T}$）。"
+        },
+        {
+          "step": "求第 (3) 空：两导线通反向电流，由右手螺旋定则可知它们在两导线连线中点 $P$ 处产生的磁场方向相同，故 $B_P = B_1 + B_2 = 10 + 6 = 16\\,\\mu\\mathrm{T}$。",
+          "why": "两平行反向电流之间磁场同向叠加加强，与同向电流之间反向削弱恰好相反。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "5",
+          "slot": 1,
+          "wrong_idea": "应用右手螺旋定则判断磁场方向出错，或将两根平行载流导线的磁场直接做标量相加减",
+          "why": "把两导线间距 $d = 0.4\\,\\mathrm{m}$ 直接当成了中点到导线的距离；中点距每根导线应为 $d/2 = 0.2\\,\\mathrm{m}$。"
+        },
+        {
+          "value": "4",
+          "slot": 3,
+          "wrong_idea": "应用右手螺旋定则判断磁场方向出错，或将两根平行载流导线的磁场直接做标量相加减",
+          "why": "两导线电流反向，用右手螺旋定则比划可知它们在中点处的磁场方向相同，应相加得 16 μT 而非相减。"
+        }
+      ],
+      "hint": "中点到每根导线距离为 $d/2 = 0.2\\,\\mathrm{m}$；先用右手螺旋定则判断两反向电流在中点处磁场是否同向。",
+      "source_quote": "[sec-6-1-f1]",
+      "verify": [
+        "2 * 10**(-7) * I1 / (d / 2) * 10**6",
+        "2 * 10**(-7) * I2 / (d / 2) * 10**6",
+        "2 * 10**(-7) * (I1 + I2) / (d / 2) * 10**6"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "一根半径 $R = 0.04\\,\\mathrm{m}$ 的无限长直圆柱形导体棒，沿轴线方向均匀通有稳恒电流 $I = 20\\,\\mathrm{A}$，取 $\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$。由安培环路定理，依次求：(1) 导体内部距轴线 $r_1 = 0.02\\,\\mathrm{m}$ 处的磁感应强度大小 $B_{\\text{内}}$（单位 $\\mu\\mathrm{T}$）；(2) 导体外部距轴线 $r_2 = 0.1\\,\\mathrm{m}$ 处的磁感应强度大小 $B_{\\text{外}}$（单位 $\\mu\\mathrm{T}$）。",
+      "options": null,
+      "params": {
+        "R": 0.04,
+        "I": 20,
+        "r1": 0.02,
+        "r2": 0.1
+      },
+      "answers": [
+        "50",
+        "40"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：在导体内部取半径 $r_1 = 0.02\\,\\mathrm{m}$ 的同心圆安培环路，包围电流 $I_{\\text{内}} = I (r_1 / R)^2 = 20 \\times (1/2)^2 = 5\\,\\mathrm{A}$，故 $B_{\\text{内}} = \\frac{\\mu_0 I_{\\text{内}}}{2\\pi r_1} = \\frac{2 \\times 10^{-7} \\times 5}{0.02} = 50\\,\\mu\\mathrm{T}$。",
+          "why": "均匀载流圆柱内部电流按截面积比例分布，环路仅包围 $(r_1/R)^2$ 比例的总电流。"
+        },
+        {
+          "step": "求第 (2) 空：在导体外部取半径 $r_2 = 0.1\\,\\mathrm{m}$ 的同心圆环路，包围全部电流 $I = 20\\,\\mathrm{A}$，故 $B_{\\text{外}} = \\frac{2 \\times 10^{-7} \\times 20}{0.1} = 40\\,\\mu\\mathrm{T}$。",
+          "why": "圆柱外部磁感应强度分布与集中于轴线的无限长直导线完全相同。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "200",
+          "slot": 1,
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "why": "在导体内部直接把总电流 20 A 代入了外部公式 $\\mu_0 I / (2\\pi r_1)$；半径 $r_1$ 的内部环路并未包围全部电流。"
+        },
+        {
+          "value": "100",
+          "slot": 1,
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "why": "把内部包围电流按半径一次比 $r_1/R$ 算成了 10 A，忽略了电流按横截面积比 $(r_1/R)^2$ 分布。"
+        }
+      ],
+      "hint": "内部用 $B_{\\text{内}} = \\frac{\\mu_0 I r_1}{2\\pi R^2}$，外部用 $B_{\\text{外}} = \\frac{\\mu_0 I}{2\\pi r_2}$，注意换算成 $\\mu\\mathrm{T}$。",
+      "source_quote": "[sec-6-1-f1]",
+      "verify": [
+        "2 * 10**(-7) * I * r1 / (R**2) * 10**6",
+        "2 * 10**(-7) * I / r2 * 10**6"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "一长直密绕螺线管单位长度匝数 $n = 2000\\,\\mathrm{m}^{-1}$，管内为真空，取 $\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$（计算中取 $\\pi = 3.14$）。为使螺线管内部中心轴线上的磁感应强度达到 $B = 12.56\\,\\mathrm{mT}$，需要通入的稳恒电流 $I$ 为多少？（单位 $\\mathrm{A}$）",
+      "options": null,
+      "params": {
+        "n": 2000,
+        "B_mT": 12.56,
+        "pi_val": 3.14
+      },
+      "answers": [
+        "5"
+      ],
+      "solution": [
+        {
+          "step": "由安培环路定理得长直密绕螺线管内部磁场 $B = \\mu_0 n I$，故 $I = \\frac{B}{\\mu_0 n}$。",
+          "why": "远离端点的密绕长螺线管内部磁场近似均匀，大小等于 $\\mu_0 n I$。"
+        },
+        {
+          "step": "将 $B = 12.56 \\times 10^{-3}\\,\\mathrm{T}$、$\\mu_0 = 4 \\times 3.14 \\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$ 与 $n = 2000\\,\\mathrm{m}^{-1}$ 代入：$I = \\frac{12.56 \\times 10^{-3}}{12.56 \\times 10^{-7} \\times 2000} = 5\\,\\mathrm{A}$。",
+          "why": "注意将毫特斯拉（$\\mathrm{mT}$）统一换算为国际单位特斯拉（$\\mathrm{T}$）后再相除。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "10",
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "why": "把螺线管端点的磁场公式 $\\frac{1}{2}\\mu_0 n I$ 错用在了螺线管内部中心区域。"
+        },
+        {
+          "value": "2.5",
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "why": "分母多乘了因子 2；长直螺线管内部公式为 $B = \\mu_0 n I$，不含 $2\\pi$ 约分后的额外倍数。"
+        }
+      ],
+      "hint": "由 $B = \\mu_0 n I$ 反解电流 $I$，先把 $12.56\\,\\mathrm{mT}$ 换算为 $12.56 \\times 10^{-3}\\,\\mathrm{T}$。",
+      "source_quote": "[sec-6-1-f1]",
+      "verify": [
+        "(B_mT * 10**(-3)) / (4 * pi_val * 10**(-7) * n)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v3",
+      "section": "sec-6-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "一质量 $m = 4 \\times 10^{-26}\\,\\mathrm{kg}$、带电量 $q = +2 \\times 10^{-19}\\,\\mathrm{C}$ 的正离子，经电势差 $U = 4000\\,\\mathrm{V}$ 的加速电场由静止加速后，垂直射入磁感应强度 $B = 0.2\\,\\mathrm{T}$ 的匀强磁场中做匀速圆周运动（忽略重力）。依次求：(1) 离子射入磁场时的速率 $v$（单位 $\\mathrm{km/s}$）；(2) 离子在磁场中做匀速圆周运动的轨道半径 $R$（单位 $\\mathrm{cm}$）；(3) 若仅将加速电压提高为原来的 $4$ 倍（$B$ 不变），离子在磁场中新的轨道半径 $R'$（单位 $\\mathrm{cm}$）。",
+      "options": null,
+      "params": {
+        "m_26": 4,
+        "q_19": 2,
+        "U": 4000,
+        "B": 0.2
+      },
+      "answers": [
+        "200",
+        "20",
+        "40"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：由动能定理 $\\frac{1}{2}mv^2 = qU$，得 $v = \\sqrt{\\frac{2qU}{m}} = \\sqrt{\\frac{2 \\times 2 \\times 10^{-19} \\times 4000}{4 \\times 10^{-26}}} = \\sqrt{4 \\times 10^{10}} = 2 \\times 10^5\\,\\mathrm{m/s} = 200\\,\\mathrm{km/s}$。",
+          "why": "静电力做功 $qU$ 全部转化为离子进入磁场前的动能。"
+        },
+        {
+          "step": "求第 (2) 空：洛伦兹力提供向心力 $qvB = m\\frac{v^2}{R}$，得 $R = \\frac{mv}{qB} = \\frac{4 \\times 10^{-26} \\times 2 \\times 10^5}{2 \\times 10^{-19} \\times 0.2} = 0.2\\,\\mathrm{m} = 20\\,\\mathrm{cm}$。",
+          "why": "洛伦兹力与速度始终垂直、不做功，离子速率保持 $200\\,\\mathrm{km/s}$ 不变。"
+        },
+        {
+          "step": "求第 (3) 空：由 $R = \\frac{1}{B}\\sqrt{\\frac{2mU}{q}} \\propto \\sqrt{U}$，加速电压增为原来的 $4$ 倍时速率变为原来的 $2$ 倍，故新半径 $R' = 2R = 40\\,\\mathrm{cm}$。",
+          "why": "轨道半径与加速电压的平方根成正比，不是与电压成线性正比。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0.8",
+          "slot": 2,
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "why": "把磁场 $B$ 乘到了分子上；磁感应强度越强偏转越剧烈、半径越小，$B$ 必须在分母中。"
+        },
+        {
+          "value": "80",
+          "slot": 3,
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "why": "误以为轨道半径与加速电压成正比而把 20 cm 乘了 4；实际上 $v \\propto \\sqrt{U}$，故 $R \\propto \\sqrt{U}$，应乘以 2。"
+        }
+      ],
+      "hint": "先由 $\\frac{1}{2}mv^2 = qU$ 求 $v$，再由 $R = mv/(qB)$ 求半径，第 (3) 空注意 $R \\propto \\sqrt{U}$。",
+      "source_quote": "[sec-6-1-f2]",
+      "verify": [
+        "((2 * q_19 * 10**(-19) * U) / (m_26 * 10**(-26))) ** Fraction(1, 2) / 1000",
+        "((m_26 * 10**(-26)) * (((2 * q_19 * 10**(-19) * U) / (m_26 * 10**(-26))) ** Fraction(1, 2))) / (q_19 * 10**(-19) * B) * 100",
+        "((m_26 * 10**(-26)) * (((2 * q_19 * 10**(-19) * (4 * U)) / (m_26 * 10**(-26))) ** Fraction(1, 2))) / (q_19 * 10**(-19) * B) * 100"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "带电粒子垂直射入匀强磁场，在仅受洛伦兹力作用下做匀速圆周运动。关于该运动，下列哪一项正确？",
+      "options": [
+        "洛伦兹力对带电粒子持续做正功，使粒子动能不断增大",
+        "洛伦兹力始终与速度垂直、不做功，粒子速率不变且轨道半径为 R = mv/(qB)",
+        "粒子运动的回旋周期 T = 2πm/(qB) 随入射速率增大而线性增大",
+        "若将磁感应强度 B 增大为原来的两倍且入射速度不变，轨道半径也增大为原来的两倍"
+      ],
+      "params": {},
+      "answers": [
+        "洛伦兹力始终与速度垂直、不做功，粒子速率不变且轨道半径为 R = mv/(qB)"
+      ],
+      "solution": [
+        {
+          "step": "洛伦兹力 $\\mathbf{F} = q\\mathbf{v} \\times \\mathbf{B}$ 永与速度垂直，因此不做功、速率恒定，且由 $qvB = mv^2/R$ 得 $R = mv/(qB)$。",
+          "why": "回旋周期 $T = 2\\pi R / v = 2\\pi m / (qB)$ 与速率无关；磁感应强度 $B$ 翻倍时轨道半径减半。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "A",
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "why": "洛伦兹力始终垂直于瞬时速度，瞬时功率 $\\mathbf{F}\\cdot\\mathbf{v} = 0$，永远不改变粒子动能。"
+        },
+        {
+          "value": "C",
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "why": "速率增大时轨道半径按同比例增大，周长除以速率恰好消去 $v$，回旋周期与速率无关。"
+        },
+        {
+          "value": "D",
+          "wrong_idea": "带电粒子在匀强磁场中做圆周运动时错记半径公式 R = mv/(qB) 或误认为洛伦兹力改变粒子速率",
+          "why": "轨道半径 $R = mv/(qB)$ 与 $B$ 成反比，磁场翻倍时半径应缩小为原来的一半。"
+        }
+      ],
+      "hint": "检查洛伦兹力与速度的夹角，并对照 $R = mv/(qB)$ 与 $T = 2\\pi m/(qB)$ 的依赖关系。",
+      "source_quote": "[sec-6-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在恒定磁场中，磁感应强度沿任意闭合路径的线积分等于真空磁导率 $\\mu_0$ 乘以该闭合路径所包围的电流代数和，这一规律称为____。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "安培环路定理",
+        "安培环路定律"
+      ],
+      "solution": [
+        {
+          "step": "$\\oint_L \\mathbf{B} \\cdot d\\mathbf{l} = \\mu_0 \\sum I_{\\text{内}}$ 称为恒定磁场的安培环路定理。",
+          "why": "它揭示了恒定磁场是有旋场（非保守场），常用于求解高度对称电流的磁场分布。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "高斯定理",
+          "wrong_idea": "套用安培环路定理时未按回路包围的净电流计算，混淆圆柱载流导体内部与外部场强公式",
+          "why": "高斯定理研究的是闭合曲面的通量积分，而题干描述的是闭合路径的环流线积分，对应安培环路定理。"
+        }
+      ],
+      "hint": "注意题干强调“闭合路径的线积分”与“包围的电流代数和”。",
+      "source_quote": "[sec-6-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-m0",
+      "section": "sec-7-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "一匝数 $N = 100$、横截面积 $S = 0.05\\,\\mathrm{m}^2$ 的闭合平面线圈垂直于匀强磁场放置，总电阻 $R = 5\\,\\Omega$。磁感应强度随时间线性变化：$B(t) = 0.2 + 0.4t$（$B$ 单位 $\\mathrm{T}$，$t$ 单位 $\\mathrm{s}$）。依次求：(1) 穿过单匝线圈的磁通量随时间的变化率 $\\frac{d\\Phi}{dt}$（单位 $\\mathrm{Wb/s}$，填精确小数）；(2) 线圈中产生的感生电动势大小 $|\\mathcal{E}|$（单位 $\\mathrm{V}$）；(3) 线圈中的感应电流大小 $I$（单位 $\\mathrm{A}$）。",
+      "options": null,
+      "params": {
+        "N": 100,
+        "S": 0.05,
+        "R": 5,
+        "dBdt": 0.4
+      },
+      "answers": [
+        "0.02",
+        "2",
+        "0.4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：单匝磁通量 $\\Phi(t) = B(t) S = (0.2 + 0.4t) \\times 0.05$，对时间求导得 $\\frac{d\\Phi}{dt} = 0.4 \\times 0.05 = 0.02\\,\\mathrm{Wb/s}$。",
+          "why": "常数项 $0.2\\,\\mathrm{T}$ 求导后为零，决定磁通量变化率的只是斜率 $0.4\\,\\mathrm{T/s}$。"
+        },
+        {
+          "step": "求第 (2) 空：由法拉第电磁感应定律 $|\\mathcal{E}| = N \\left|\\frac{d\\Phi}{dt}\\right| = 100 \\times 0.02 = 2\\,\\mathrm{V}$。",
+          "why": "$100$ 匝串联线圈的总电动势等于单匝电动势乘以匝数 $N$。"
+        },
+        {
+          "step": "求第 (3) 空：$I = |\\mathcal{E}| / R = 2 / 5 = 0.4\\,\\mathrm{A}$。",
+          "why": "由闭合电路欧姆定律求得恒定感应电流大小。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0.03",
+          "slot": 1,
+          "wrong_idea": "算感应电动势时漏乘线圈匝数 N，或误把磁通量绝对值当成磁通量变化率",
+          "why": "把 $t = 1\\,\\mathrm{s}$ 时刻的磁通量值 $(0.2 + 0.4) \\times 0.05 = 0.03\\,\\mathrm{Wb}$ 错当成了变化率；请对 $B(t)$ 求时间导数。"
+        },
+        {
+          "value": "0.02",
+          "slot": 2,
+          "wrong_idea": "算感应电动势时漏乘线圈匝数 N，或误把磁通量绝对值当成磁通量变化率",
+          "why": "漏乘了线圈总匝数 $N = 100$，只算出了单匝的感生电动势。"
+        },
+        {
+          "value": "0.004",
+          "slot": 3,
+          "wrong_idea": "算感应电动势时漏乘线圈匝数 N，或误把磁通量绝对值当成磁通量变化率",
+          "why": "沿用了漏乘匝数的单匝电动势 0.02 V 除以电阻 5 Ω，请先核对第 (2) 空总电动势。"
+        }
+      ],
+      "hint": "先对 $B(t)$ 求导乘面积 $S$ 得 $d\\Phi/dt$，再乘匝数 $N$ 求电动势，最后除以电阻 $R$。",
+      "source_quote": "[sec-7-1-f1]",
+      "verify": [
+        "S * dBdt",
+        "N * S * dBdt",
+        "N * S * dBdt / R"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "水平光滑平行金属导轨间距 $l = 0.5\\,\\mathrm{m}$，左端接一阻值 $R = 4\\,\\Omega$ 的定值电阻，导轨电阻不计，整个装置处在竖直向下的匀强磁场 $B = 0.8\\,\\mathrm{T}$ 中。现用水平外力拉着电阻不计的金属棒以恒定速率 $v = 10\\,\\mathrm{m/s}$ 向右匀速切割磁感线。依次求：(1) 金属棒中产生的动生电动势大小 $\\mathcal{E}$（单位 $\\mathrm{V}$）；(2) 回路中的感应电流大小 $I$（单位 $\\mathrm{A}$）；(3) 维持金属棒匀速运动所需水平外力的大小 $F_{\\text{外}}$（单位 $\\mathrm{N}$）。",
+      "options": null,
+      "params": {
+        "l": 0.5,
+        "R": 4,
+        "B": 0.8,
+        "v": 10
+      },
+      "answers": [
+        "4",
+        "1",
+        "0.4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：金属棒各点均以同一速率 $v$ 平动垂直切割磁感线，$\\mathcal{E} = B l v = 0.8 \\times 0.5 \\times 10 = 4\\,\\mathrm{V}$。",
+          "why": "平动切割的动生电动势直接等于 $Blv$。"
+        },
+        {
+          "step": "求第 (2) 空：$I = \\mathcal{E} / R = 4 / 4 = 1\\,\\mathrm{A}$。",
+          "why": "金属棒等效为内阻为零的电源，全部电动势加在定值电阻 $R$ 上。"
+        },
+        {
+          "step": "求第 (3) 空：匀速运动时外力与阻碍运动的安培力平衡，$F_{\\text{外}} = F_{\\text{安}} = B I l = 0.8 \\times 1 \\times 0.5 = 0.4\\,\\mathrm{N}$。",
+          "why": "可用功率守恒复核：$P_{\\text{外}} = F_{\\text{外}} v = 0.4 \\times 10 = 4\\,\\mathrm{W} = I^2 R$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "slot": 1,
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "why": "把绕端旋转棒的系数 $1/2$ 错搬到了平动金属棒上；平动棒各点速度相同，动生电动势为 $Blv$ 而非 $\\frac{1}{2}Blv$。"
+        },
+        {
+          "value": "0.8",
+          "slot": 3,
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "why": "计算安培力 $BIl$ 时漏乘了金属棒有效长度 $l = 0.5\\,\\mathrm{m}$。"
+        }
+      ],
+      "hint": "依次算 $\\mathcal{E} = Blv$、$I = \\mathcal{E}/R$ 和匀速平衡条件 $F_{\\text{外}} = BIl$。",
+      "source_quote": "[sec-7-1-f1]",
+      "verify": [
+        "B * l * v",
+        "B * l * v / R",
+        "B * (B * l * v / R) * l"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v2",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "一长度 $L = 0.5\\,\\mathrm{m}$ 的均匀金属直棒绕其一端 $O$ 在垂直于匀强磁场 $B = 0.4\\,\\mathrm{T}$ 的平面内以恒定角速度 $\\omega = 20\\,\\mathrm{rad/s}$ 匀速转动。求金属棒两端之间的动生电动势大小 $\\mathcal{E}$（单位 $\\mathrm{V}$）。",
+      "options": null,
+      "params": {
+        "L": 0.5,
+        "B": 0.4,
+        "omega": 20
+      },
+      "answers": [
+        "1"
+      ],
+      "solution": [
+        {
+          "step": "距转轴 $r$ 处线元 $dr$ 的线速度为 $v = \\omega r$，对整根棒积分得 $\\mathcal{E} = \\int_0^L B (\\omega r)\\,dr = \\frac{1}{2} B L^2 \\omega$。",
+          "why": "棒上各点速度从转轴处 $0$ 线性增至末端 $\\omega L$，等效平均速率为 $\\frac{1}{2}\\omega L$。"
+        },
+        {
+          "step": "代入数据：$\\mathcal{E} = \\frac{1}{2} \\times 0.4 \\times 0.5^2 \\times 20 = 1\\,\\mathrm{V}$。",
+          "why": "公式中既有系数 $1/2$ 也有棒长的平方 $L^2$。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "why": "漏掉了积分系数 $1/2$，误把末端最大线速度 $\\omega L$ 当成了整根棒的统一速率。"
+        },
+        {
+          "value": "4",
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "why": "漏掉了 $1/2$ 与一次棒长因子，错算成 $BL\\omega = 4\\,\\mathrm{V}$，量纲也不正确。"
+        }
+      ],
+      "hint": "对 $d\\mathcal{E} = B(\\omega r)\\,dr$ 从 $0$ 积到 $L$，套用旋转导体棒动生电动势公式 $\\frac{1}{2}BL^2\\omega$。",
+      "source_quote": "[sec-7-1-f1]",
+      "verify": [
+        "Fraction(1, 2) * B * L**2 * omega"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v3",
+      "section": "sec-7-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "一自感系数 $L = 0.4\\,\\mathrm{H}$ 的电感线圈，当其中的电流在 $\\Delta t = 0.05\\,\\mathrm{s}$ 内由 $I_1 = 2\\,\\mathrm{A}$ 均匀增大到 $I_2 = 6\\,\\mathrm{A}$ 时，依次求：(1) 线圈在此过程中产生的自感电动势大小 $|\\mathcal{E}_L|$（单位 $\\mathrm{V}$）；(2) 电流为 $I_1 = 2\\,\\mathrm{A}$ 时线圈储存的磁场能 $W_{m1}$（单位 $\\mathrm{J}$，填精确小数）；(3) 电流增至 $I_2 = 6\\,\\mathrm{A}$ 时线圈储存的磁场能增量 $\\Delta W_m = W_{m2} - W_{m1}$（单位 $\\mathrm{J}$，填精确小数）。",
+      "options": null,
+      "params": {
+        "L": 0.4,
+        "dt": 0.05,
+        "I1": 2,
+        "I2": 6
+      },
+      "answers": [
+        "32",
+        "0.8",
+        "6.4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：电流均匀变化，$|\\mathcal{E}_L| = L \\frac{I_2 - I_1}{\\Delta t} = 0.4 \\times \\frac{6 - 2}{0.05} = 32\\,\\mathrm{V}$。",
+          "why": "自感电动势正比于电流的变化率 $\\Delta I / \\Delta t$，而非末电流本身。"
+        },
+        {
+          "step": "求第 (2) 空：$W_{m1} = \\frac{1}{2} L I_1^2 = \\frac{1}{2} \\times 0.4 \\times 2^2 = 0.8\\,\\mathrm{J}$。",
+          "why": "自感磁场储能公式为 $\\frac{1}{2}LI^2$。"
+        },
+        {
+          "step": "求第 (3) 空：$W_{m2} = \\frac{1}{2} \\times 0.4 \\times 6^2 = 7.2\\,\\mathrm{J}$，故 $\\Delta W_m = 7.2 - 0.8 = 6.4\\,\\mathrm{J}$。",
+          "why": "也可通过电源克服自感电动势做功 $\\int_0^{0.05} |\\mathcal{E}_L| I(t)\\,dt = 32 \\times 4 \\times 0.05 = 6.4\\,\\mathrm{J}$ 复核。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "48",
+          "slot": 1,
+          "wrong_idea": "算感应电动势时漏乘线圈匝数 N，或误把磁通量绝对值当成磁通量变化率",
+          "why": "分子直接代了末电流 6 A 而忘了减去初电流 2 A，自感电动势取决于电流变化量 $\\Delta I$。"
+        },
+        {
+          "value": "1.6",
+          "slot": 2,
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "why": "计算自感储能漏掉了系数 $1/2$，错算成 $LI_1^2 = 1.6\\,\\mathrm{J}$。"
+        },
+        {
+          "value": "3.2",
+          "slot": 3,
+          "wrong_idea": "计算自感储能时漏掉系数 1/2 错写成 LI²，或旋转导体棒动生电动势漏掉 1/2 错写成 BL²ω",
+          "why": "错把储能增量写成 $\\frac{1}{2}L(I_2 - I_1)^2 = 3.2\\,\\mathrm{J}$；正确应为 $\\frac{1}{2}L(I_2^2 - I_1^2) = 6.4\\,\\mathrm{J}$。"
+        }
+      ],
+      "hint": "第 (1) 空用 $L(I_2 - I_1)/\\Delta t$；第 (2)、(3) 空分别套 $\\frac{1}{2}LI^2$ 再作差，切勿写成 $\\frac{1}{2}L(I_2 - I_1)^2$。",
+      "source_quote": "[sec-7-1-f2]",
+      "verify": [
+        "L * (I2 - I1) / dt",
+        "Fraction(1, 2) * L * I1**2",
+        "Fraction(1, 2) * L * (I2**2 - I1**2)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-c1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "水平导轨上的金属棒在竖直向下的匀强磁场中向右平动切割磁感线，或闭合线圈中原磁通量正在减弱。依据楞次定律与动生电动势规律，下列哪一项正确？",
+      "options": [
+        "感应电流的磁场方向总与原磁场方向相反",
+        "楞次定律表明感应电流的作用是完全阻止原磁通量发生任何变化",
+        "当穿过闭合回路的原磁通量减弱时，感应电流产生的磁场与原磁场方向相同，以阻碍原磁通量减少",
+        "动生电动势中正电荷受洛伦兹力移向低电势端，因此棒内非静电力方向与电势升高方向相反"
+      ],
+      "params": {},
+      "answers": [
+        "当穿过闭合回路的原磁通量减弱时，感应电流产生的磁场与原磁场方向相同，以阻碍原磁通量减少"
+      ],
+      "solution": [
+        {
+          "step": "楞次定律遵循“增反减同”：当原磁通量减少时，感应电流激发的磁场与原磁场同向，以阻碍磁通量减弱。",
+          "why": "感应电流只是阻碍而非完全阻止磁通变化；电源内部非静电力把正电荷推向高电势端，与电势升高方向一致。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "A",
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "why": "只有原磁通量增加时感应磁场才与原磁场反向，原磁通量减少时二者同向。"
+        },
+        {
+          "value": "B",
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "why": "楞次定律是“阻碍”磁通量变化（减缓其变化趋势），而非完全“阻止”变化。"
+        },
+        {
+          "value": "D",
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "why": "切割磁感线的金属棒相当于电源，非静电力（洛伦兹力沿棒分量）推动正电荷移向高电势端，方向指向高电势端。"
+        }
+      ],
+      "hint": "紧扣楞次定律“阻碍变化（增反减同）”四字，并回想电源内部非静电力推动正电荷的去向。",
+      "source_quote": "[sec-7-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-c2",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "判断感应电流方向的核心规律是____：感应电流产生的磁场总是阻碍引起该感应电流的磁通量变化。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "楞次定律"
+      ],
+      "solution": [
+        {
+          "step": "这一规律称为楞次定律，它体现了电磁感应过程中的能量守恒。",
+          "why": "通过判断感应磁场与原磁场是同向还是反向，即可由右手螺旋定则确定感应电流绕向。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "库仑定律",
+          "wrong_idea": "误用楞次定律成“阻止原磁通”而非“阻碍磁通变化”，或混淆动生电动势高电势端",
+          "why": "库仑定律描述静止点电荷间的静电力，与判断感应电流方向无关。"
+        }
+      ],
+      "hint": "回顾电磁感应中用“阻碍磁通量变化”判断感应电流方向的定律名称。",
+      "source_quote": "[sec-7-1-def]",
+      "verify": [],
+      "rubric": []
+    }
+  ]
+}

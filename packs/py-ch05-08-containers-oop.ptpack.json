@@ -1,0 +1,2566 @@
+{
+  "format": "ai-laoshi-pack",
+  "version": 2,
+  "meta": {
+    "id": "py-ch05-08-containers-oop",
+    "title": "Python 基础 · 容器文件与面向对象",
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "authors": [
+      "艾老师自编初版"
+    ],
+    "contributors": [],
+    "kind": "calculation",
+    "course": {
+      "school": "通用高校（理工/经管通识）",
+      "code": "CS-PY-102",
+      "textbook": "参照 Python 3 官方文档与高校通行程序设计大纲自编讲义，与第三方出版社无授权关系",
+      "assessment": "closed",
+      "term": "本科通用学期"
+    },
+    "audience": {
+      "target_score": "85-95",
+      "hours": 10
+    },
+    "syllabus": {
+      "source": "自编，参照 Python 3 官方文档与高校通行程序设计基础课程大纲",
+      "url": "https://docs.python.org/zh-cn/3/tutorial/",
+      "license": "自编",
+      "items": [
+        {
+          "id": "py-oop-s1",
+          "title": "列表与元组方法、嵌套引用共享、浅深拷贝与列表推导式"
+        },
+        {
+          "id": "py-oop-s2",
+          "title": "字典可哈希键、get/setdefault、动态视图、布尔整数键碰撞与集合运算"
+        },
+        {
+          "id": "py-oop-s3",
+          "title": "文件读写模式、指针位置、with 上下文与异常层级及 finally 覆盖规则"
+        },
+        {
+          "id": "py-oop-s4",
+          "title": "类属性与实例属性、可变类属性共享与三种方法绑定规则"
+        },
+        {
+          "id": "py-oop-s5",
+          "title": "继承、super() 与 C3 MRO 解析顺序、魔术方法与鸭子类型多态"
+        },
+        {
+          "id": "py-oop-s6",
+          "title": "闭包延迟绑定、yield 生成器惰性单次消费、高阶排序工具与 Counter"
+        }
+      ]
+    }
+  },
+  "lecture": {
+    "sections": [
+      {
+        "id": "sec-5-1",
+        "title": "5.1 列表与元组：原地修改、拷贝与推导式",
+        "syllabus_ref": "py-oop-s1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-05",
+            "chapter": "容器、文件与面向对象",
+            "title": "Python 基础 · 容器文件与面向对象",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "5.1",
+                "anchor": "sec-5-1",
+                "title": "列表与元组：原地修改、拷贝与推导式"
+              },
+              {
+                "section": "6.1",
+                "anchor": "sec-6-1",
+                "title": "字典键约束、动态视图与集合运算"
+              },
+              {
+                "section": "7.1",
+                "anchor": "sec-7-1",
+                "title": "文件模式、指针与异常处理流程"
+              },
+              {
+                "section": "8.1",
+                "anchor": "sec-8-1",
+                "title": "类属性、实例属性与三种方法"
+              },
+              {
+                "section": "8.2",
+                "anchor": "sec-8-2",
+                "title": "继承、C3 MRO、魔术方法与鸭子类型"
+              },
+              {
+                "section": "8.3",
+                "anchor": "sec-8-3",
+                "title": "闭包延迟绑定、生成器与高阶工具"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-5-1-h",
+            "section": "5.1",
+            "title": "列表与元组：原地修改、拷贝与推导式"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-5-1-key",
+            "section": "5.1",
+            "text": "列表方法如 sort()、append()、extend() 原地改对象并返回 None，sorted() 才返回新列表；序列乘法 [[0]*3]*2 只复制外层引用而不新建内层列表；浅拷贝仅复制最外层容器，嵌套可变对象必须用 copy.deepcopy() 才能彻底隔离。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-5-1-def",
+            "section": "5.1",
+            "terms": [
+              {
+                "term": "原地方法与返回新对象",
+                "symbol": "sort() vs sorted()",
+                "gloss": "list.sort() 直接修改原列表并返回 None；内置函数 sorted(iterable) 接受任意可迭代对象，不改原对象并返回排好序的新列表。同样，append(x) 把 x 当单个元素追加，extend(it) 把可迭代对象拆开逐个追加，两者均返回 None。"
+              },
+              {
+                "term": "元组不可变边界",
+                "symbol": "tuple",
+                "gloss": "元组一旦创建不能增删或重新绑定某个槽位指向的对象，但若槽位里装着列表等可变对象，仍可通过该槽位原地修改列表内部元素。"
+              },
+              {
+                "term": "浅拷贝与深拷贝",
+                "symbol": "[:] / copy() vs deepcopy()",
+                "gloss": "切片 [:]、list(a)、a.copy() 和 copy.copy(a) 都是浅拷贝：新建最外层列表，但内层嵌套子对象仍与原对象共享引用；copy.deepcopy(a) 会递归复制所有嵌套层级，修改副本不会波及原对象。"
+              },
+              {
+                "term": "列表推导式",
+                "symbol": "[expr for x in it if cond]",
+                "gloss": "按从左到右的循环与过滤顺序生成全新列表，常用来替代 [[0]*n]*m 构造独立二维数组，如 [[0] * 4 for _ in range(3)] 每轮都会新建独立行列表。"
+              }
+            ],
+            "note": "判断两个变量是否指向同一底层对象看 id(a) == id(b)（即 a is b）；[[0]*3]*2 的两行满足 mat[0] is mat[1] 为 True。"
+          },
+          {
+            "type": "table",
+            "id": "sec-5-1-table",
+            "section": "5.1",
+            "caption": "列表排序、二维构造与拷贝方式核心对比",
+            "headers": [
+              "写法",
+              "是否修改原对象",
+              "返回值或独立性"
+            ],
+            "rows": [
+              [
+                "nums.sort()",
+                "原地修改 nums",
+                "返回 None"
+              ],
+              [
+                "sorted(nums)",
+                "不修改 nums",
+                "返回排好序的新列表"
+              ],
+              [
+                "[[0] * 3] * 2",
+                "构造含 2 个相同引用的列表",
+                "两行共享同一内层列表，改一行另一行同步变"
+              ],
+              [
+                "[[0] * 3 for _ in range(2)]",
+                "每轮新建内层列表",
+                "两行彼此独立，互不影响"
+              ],
+              [
+                "b = a[:] 或 a.copy()",
+                "外层独立、内层共享",
+                "改 b.append() 不影响 a，改 b[0].append() 会影响 a[0]"
+              ],
+              [
+                "b = copy.deepcopy(a)",
+                "各层级全部独立",
+                "改任意层嵌套元素都不影响 a"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-5-1-ex",
+            "section": "5.1",
+            "title": "例 5.1　追踪浅深拷贝、嵌套乘法与原地排序",
+            "problem": "追踪以下代码的输出：先用 rows = [[1, 2], [3, 4]] 创建浅拷贝 s = rows[:] 和深拷贝 d = copy.deepcopy(rows)，依次向 s 的第 0 行追加 9、向 s 外层追加 [5, 6]、把 d 的第 1 行第 0 个元素改为 30；再通过嵌套乘法把单个 [0, 0] 行复制 3 份得到 mat，把 mat 第 0 行第 1 列改为 8；最后对 rows 的第 0 行调用 sort() 并把返回值赋给 ret。求 len(rows)、rows 的第 0 行、rows 第 1 行第 0 个元素、mat 第 2 行第 1 列与 ret。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "区分浅拷贝 s 的内层修改与外层修改",
+                "reason": "s 是浅拷贝，s 的第 0 行与 rows 的第 0 行指向同一子列表，向 s 第 0 行追加 9 会让 rows 第 0 行变为 [1, 2, 9]；但向 s 外层追加 [5, 6] 只改外层列表 s，rows 长度仍为 2。"
+              },
+              {
+                "step": 2,
+                "action": "判断深拷贝 d 与乘法二维表 mat 的共享关系",
+                "reason": "d 是深拷贝，修改 d 第 1 行第 0 个元素为 30 不影响 rows（仍为 3）；mat 由外层乘法复制同一行引用建成，三行指向同一列表，把第 0 行第 1 列改为 8 后，第 2 行第 1 列也同步变为 8。"
+              },
+              {
+                "step": 3,
+                "action": "核对 sort() 的原地行为与返回值",
+                "reason": "对 rows 第 0 行调用 sort() 会原地排序 [1, 2, 9] 并返回 None，因此 ret 为 None。"
+              }
+            ],
+            "result": "len(rows) 为 2，rows 第 0 行为 [1, 2, 9]，rows 第 1 行第 0 个元素为 3，mat 第 2 行第 1 列为 8，ret 为 None。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-1",
+        "title": "6.1 字典键约束、动态视图与集合运算",
+        "syllabus_ref": "py-oop-s2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-1-h",
+            "section": "6.1",
+            "title": "字典键约束、动态视图与集合运算"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-1-key",
+            "section": "6.1",
+            "text": "字典键与集合元素必须全程可哈希（包含列表的元组不可作键）；bool 继承自 int，True == 1 且哈希相同，插入字典或集合时会发生键碰撞并保留先出现的键对象、覆盖值；get() 只查不写，setdefault() 缺键时写入并返回；字典视图随原字典实时联动。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-1-def",
+            "section": "6.1",
+            "terms": [
+              {
+                "term": "可哈希约束",
+                "symbol": "hashable",
+                "gloss": "对象生命周期内哈希值不变且支持相等比较才能作字典键或集合元素。int、float、str、bool、frozenset 及只含可哈希元素的元组可作键；list、dict、set 以及内部嵌有 list 的元组均会触发 TypeError。"
+              },
+              {
+                "term": "键值相等与哈希碰撞",
+                "symbol": "True == 1, False == 0",
+                "gloss": "Python 中 1 == True == 1.0 且三者哈希相等，0 == False == 0.0 同理。在字典中后写入的碰撞键不会新增条目，而是保留原先的键对象并把对应值更新为新值。"
+              },
+              {
+                "term": "get() 与 setdefault()",
+                "symbol": "d.get vs d.setdefault",
+                "gloss": "d.get(k, default) 在键缺失时返回 default 但绝不把 k 写进字典；d.setdefault(k, default) 在键缺失时把 k: default 写入字典并返回该值，键已存在时直接返回原值且不覆盖。"
+              },
+              {
+                "term": "动态视图与集合运算",
+                "symbol": "keys()/values()/items(), & | - ^",
+                "gloss": "d.keys()、d.values()、d.items() 返回的是动态视图对象，原字典增删键后视图实时同步；空字典写 {}，空集合必须写 set()；集合支持交集 &、并集 |、差集 -、对称差 ^。"
+              }
+            ],
+            "note": "字典键视图 d.keys() 本身也支持与集合做 &、|、-、^ 等类集合运算，无需手动转成 set。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-1-table",
+            "section": "6.1",
+            "caption": "字典查询方法与集合常用运算符速查",
+            "headers": [
+              "操作或运算符",
+              "行为说明",
+              "是否修改原容器"
+            ],
+            "rows": [
+              [
+                "d.get(k, v)",
+                "k 存在返回 d[k]，缺失返回 v",
+                "否"
+              ],
+              [
+                "d.setdefault(k, v)",
+                "k 存在返回 d[k]；缺失则写入 d[k] = v 并返回 v",
+                "仅当 k 缺失时修改"
+              ],
+              [
+                "s1 & s2 / s1 | s2",
+                "交集（共有元素）/ 并集（合并去重）",
+                "否，返回新集合"
+              ],
+              [
+                "s1 - s2 / s1 ^ s2",
+                "差集（在 s1 不在 s2）/ 对称差（只在其中之一）",
+                "否，返回新集合"
+              ],
+              [
+                "{} vs set()",
+                "{} 创建空 dict，set() 才创建空 set",
+                "新建对象"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-6-1-ex",
+            "section": "6.1",
+            "title": "例 6.1　键碰撞、视图联动与 setdefault 分组追踪",
+            "problem": "执行 d = {True: 'a', 1: 'b'}，令 kv = d.keys()，随后调用 x = d.get('k', 9) 与 y = d.setdefault('k', 5)。求 list(d.items())、len(kv)、x 与 y。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "判定 True 与 1 的字典键碰撞结果",
+                "reason": "True 与 1 相等且哈希一致，字典只保留首次插入的键 True，值由 'a' 覆盖为 'b'，得到 {True: 'b'}。"
+              },
+              {
+                "step": 2,
+                "action": "区分 get() 与 setdefault() 对字典长度的影响",
+                "reason": "d.get('k', 9) 返回 9 但不写入键 'k'；随后的 d.setdefault('k', 5) 发现 'k' 仍不存在，于是写入 'k': 5 并返回 5。"
+              },
+              {
+                "step": 3,
+                "action": "核对动态视图 kv 的实时长度",
+                "reason": "kv 绑定于原字典 d，写入 'k' 后 kv 实时包含 True 与 'k' 两个键，len(kv) 为 2。"
+              }
+            ],
+            "result": "list(d.items()) 为 [(True, 'b'), ('k', 5)]，len(kv) 为 2，x 为 9，y 为 5。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-1",
+        "title": "7.1 文件模式、指针与异常处理流程",
+        "syllabus_ref": "py-oop-s3",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-7-1-h",
+            "section": "7.1",
+            "title": "文件模式、指针与异常处理流程"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-1-key",
+            "section": "7.1",
+            "text": "文件对象维护读写指针，read() 读到末尾后再读只返回空串，需用 seek(0) 回绕；with 上下文管理器即使块内抛异常也必自动关闭文件；except 自上而下按继承层级首次匹配，else 只在 try 无异常时运行，finally 恒执行且其中的 return 会覆盖 try/except 的返回值。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-1-def",
+            "section": "7.1",
+            "terms": [
+              {
+                "term": "文件打开模式",
+                "symbol": "r / w / a / x / +",
+                "gloss": "r 只读（文件不存在报 FileNotFoundError）；w 写入并清空原内容（不存在则新建）；a 在末尾追加不清空；x 独占新建（已存在报 FileExistsError）；附加 + 表示同时开放读写。"
+              },
+              {
+                "term": "文件指针与上下文管理",
+                "symbol": "tell() / seek() / with",
+                "gloss": "tell() 返回当前偏移位置，seek(0) 将指针复位到开头。with open(...) as f 在离开代码块时自动调用退出清理关闭文件，即使中途抛出异常，离开后 f.closed 仍为 True。"
+              },
+              {
+                "term": "异常继承层级",
+                "symbol": "BaseException -> Exception",
+                "gloss": "常见程序异常均继承自 Exception，其中 IndexError 与 KeyError 共同继承自 LookupError，ZeroDivisionError 继承自 ArithmeticError，FileNotFoundError 与 FileExistsError 继承自 OSError。捕获顺序必须把子类写在父类之前。"
+              },
+              {
+                "term": "try / except / else / finally",
+                "symbol": "控制流四分支",
+                "gloss": "try 无异常时跳过 except 并执行 else；try 抛异常且被匹配时执行 except 并跳过 else；无论是否异常或提前 return，finally 都会在函数真正返回前执行。若 finally 中出现 return，它会直接覆盖 try 或 except 的返回值。"
+              }
+            ],
+            "note": "工程中不要在 finally 里写 return，否则不仅覆盖正常返回值，还会静默吞掉尚未捕获的异常。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-1-table",
+            "section": "7.1",
+            "caption": "常用文件模式与 try 四分支触发条件对照",
+            "headers": [
+              "模式或分支",
+              "文件不存在时",
+              "文件已存在或触发条件"
+            ],
+            "rows": [
+              [
+                "r / r+",
+                "抛出 FileNotFoundError",
+                "不清空原内容，指针位于开头"
+              ],
+              [
+                "w / w+",
+                "自动创建新文件",
+                "立即清空原有全部内容"
+              ],
+              [
+                "a / a+",
+                "自动创建新文件",
+                "保留原内容，写入固定追加到末尾"
+              ],
+              [
+                "x",
+                "自动创建新文件",
+                "抛出 FileExistsError"
+              ],
+              [
+                "else 分支",
+                "仅当 try 块全程无异常时执行",
+                "若 try 中执行了 return 则不会进入 else"
+              ],
+              [
+                "finally 分支",
+                "无论是否异常或 return 必执行",
+                "其中的 return 会覆盖 try/except 原先的返回值"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-7-1-ex",
+            "section": "7.1",
+            "title": "例 7.1　追踪文件指针回绕与 finally 返回值覆盖",
+            "problem": "先向 notes.txt 写入 'hello'，再以 r 模式读取前 2 个字符后调用 read()，接着再调一次 read() 记为 tail；然后定义函数 f()：try 返回 1，finally 返回 2。求 tail 的长度与 f() 的返回值。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "追踪两次 read() 后的文件指针位置",
+                "reason": "read(2) 读走 'he' 并把指针停在偏移 2；随后的 read() 读走剩余 'llo' 并把指针推到文件末尾 EOF。"
+              },
+              {
+                "step": 2,
+                "action": "判定末尾再次读取的结果",
+                "reason": "未调用 seek(0) 回绕时，在 EOF 再次调用 read() 只返回空串 ''，因此 len(tail) 为 0。"
+              },
+              {
+                "step": 3,
+                "action": "追踪 try 与 finally 同时出现 return 的结果",
+                "reason": "try 准备返回 1 之前必须先运行 finally，而 finally 内的 return 2 会直接取代原返回值，故 f() 返回 2。"
+              }
+            ],
+            "result": "tail 的长度为 0，f() 的返回值为 2。"
+          }
+        ]
+      },
+      {
+        "id": "sec-8-1",
+        "title": "8.1 类属性、实例属性与三种方法",
+        "syllabus_ref": "py-oop-s4",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-8-1-h",
+            "section": "8.1",
+            "title": "类属性、实例属性与三种方法"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-8-1-key",
+            "section": "8.1",
+            "text": "属性查找先查实例 __dict__ 再查类 __dict__；对类属性重新赋值 self.x = v 会在实例上建同名遮蔽属性，但对可变类属性原地修改 self.lst.append(v) 或 self.lst += [v] 会直接污染所有实例共享的同一列表；实例方法绑 self、@classmethod 绑 cls、@staticmethod 无隐式首参。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-8-1-def",
+            "section": "8.1",
+            "terms": [
+              {
+                "term": "类属性与实例属性",
+                "symbol": "Cls.attr vs self.attr",
+                "gloss": "写在类体顶层的变量属于类属性，由类与全体实例共享；在 __init__ 等方法中通过 self.x = ... 赋值的属于实例属性，存放在该实例自己的命名空间中彼此独立。"
+              },
+              {
+                "term": "可变类属性共享陷阱",
+                "symbol": "tags = []",
+                "gloss": "若把空列表、空字典直接定义成类属性，不同实例调用 self.tags.append() 或 += 时会修改同一个底层对象。每个实例独享的可变容器必须在 __init__ 内新建，如 self.tags = []。"
+              },
+              {
+                "term": "实例方法与 self",
+                "symbol": "def f(self, ...)",
+                "gloss": "通过实例 obj.f(a) 调用时，Python 自动把 obj 作为第一个参数 self 传入，等价于 Cls.f(obj, a)。"
+              },
+              {
+                "term": "类方法与静态方法",
+                "symbol": "@classmethod / @staticmethod",
+                "gloss": "@classmethod 自动把调用方对应的类对象作为首参 cls 传入（无论是类名还是实例调用，且子类调用时 cls 为子类），常用于工厂构造；@staticmethod 不自动绑定任何隐式参数，相当于挂在类命名空间下的普通工具函数。"
+              }
+            ],
+            "note": "对不可变类属性执行 self.n += 1 等价于先读类属性再在实例上绑定新值 self.n = Cls.n + 1，不会改类属性；对列表执行 self.arr += [1] 会调用原地 __iadd__，直接改动类属性本身。"
+          },
+          {
+            "type": "table",
+            "id": "sec-8-1-table",
+            "section": "8.1",
+            "caption": "三种方法的首参绑定与典型用途对照",
+            "headers": [
+              "方法类型",
+              "装饰器",
+              "隐式首参",
+              "常见用途"
+            ],
+            "rows": [
+              [
+                "实例方法",
+                "无",
+                "self（当前实例）",
+                "读写实例状态与核心行为"
+              ],
+              [
+                "类方法",
+                "@classmethod",
+                "cls（调用者所属类）",
+                "修改类状态、支持子类继承的工厂构造方法"
+              ],
+              [
+                "静态方法",
+                "@staticmethod",
+                "无",
+                "不依赖类状态或实例状态的纯工具函数"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-8-1-ex",
+            "section": "8.1",
+            "title": "例 8.1　追踪属性遮蔽与可变类属性共享",
+            "problem": "类 Box 定义类属性 rate = 2 和 items = []。创建 b1 = Box()、b2 = Box() 后，依次执行 b1.items.append('x')、b1.rate = 5、Box.rate = 8。求 b2.items、b1.rate 与 b2.rate。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "追踪可变类属性 items 的原地追加",
+                "reason": "b1 自身没有 items 实例属性，b1.items 找到类属性 Box.items 并原地追加 'x'，所以 b2.items 看到的也是 ['x']。"
+              },
+              {
+                "step": 2,
+                "action": "追踪 b1.rate = 5 产生的实例遮蔽",
+                "reason": "赋值语句 b1.rate = 5 在 b1.__dict__ 中新建实例属性 rate = 5，此后读取 b1.rate 不再回退到类属性。"
+              },
+              {
+                "step": 3,
+                "action": "追踪 Box.rate = 8 对两个实例的不同影响",
+                "reason": "修改 Box.rate = 8 后，b1.rate 仍读自身遮蔽值 5，而 b2 没有实例属性 rate，回退读取类属性得 8。"
+              }
+            ],
+            "result": "b2.items 为 ['x']，b1.rate 为 5，b2.rate 为 8。"
+          }
+        ]
+      },
+      {
+        "id": "sec-8-2",
+        "title": "8.2 继承、C3 MRO、魔术方法与鸭子类型",
+        "syllabus_ref": "py-oop-s5",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-8-2-h",
+            "section": "8.2",
+            "title": "继承、C3 MRO、魔术方法与鸭子类型"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-8-2-key",
+            "section": "8.2",
+            "text": "super() 并非固定指向直接父类，而是沿当前实例真实类型 type(self) 的 C3 MRO 列表跳到下一位，确保菱形继承中公共基类仅执行一次；__str__ 服务用户展示，容器打印调用 __repr__，__eq__ 定制值相等而不改变 is，__len__ 同时决定无 __bool__ 时的真假值；鸭子类型只看方法协议不强求继承关系。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-8-2-def",
+            "section": "8.2",
+            "terms": [
+              {
+                "term": "C3 MRO 与 super()",
+                "symbol": "Cls.__mro__",
+                "gloss": "Python 3 使用 C3 线性化计算多继承的方法解析顺序，既遵守子类在父类前的单调性，又遵守类定义括号内从左到右的局部优先序。super() 会按 type(self).__mro__ 中紧邻当前类的下一个类进行协作调用。"
+              },
+              {
+                "term": "__str__ 与 __repr__",
+                "symbol": "str(x) vs repr(x)",
+                "gloss": "print(obj) 和 str(obj) 优先调用 __str__（未定义时回退到 __repr__）；而列表、字典等容器在格式化内部元素时调用的是元素的 __repr__。"
+              },
+              {
+                "term": "__eq__ 与 __len__",
+                "symbol": "== / len() / bool()",
+                "gloss": "__eq__ 自定义 == 的值相等规则，但不影响 is 的内存身份比较。__len__ 返回非负整数供 len() 调用；当类未定义 __bool__ 时，bool(obj) 会自动以 len(obj) != 0 判断真假。"
+              },
+              {
+                "term": "多态与鸭子类型",
+                "symbol": "Duck Typing",
+                "gloss": "只要不同类的对象都实现了调用方期待的方法或协议（例如都支持 len() 或特定方法名），就能传入同一个函数并展现各自行为，无需继承同一个公共父类。"
+              }
+            ],
+            "note": "计算 C3 MRO 时使用 L[C(P1, P2)] = [C] + merge(L[P1], L[P2], [P1, P2])：每次选第一个不出现在任何其他列表尾部（非首元素位置）的头部类，并将其从所有列表头部移除。"
+          },
+          {
+            "type": "table",
+            "id": "sec-8-2-table",
+            "section": "8.2",
+            "caption": "常用魔术方法触发时机与默认行为",
+            "headers": [
+              "魔术方法",
+              "典型触发方式",
+              "易错细节"
+            ],
+            "rows": [
+              [
+                "__str__",
+                "print(obj)、str(obj)",
+                "打印 [obj] 容器时不会调用 __str__，而是调用 __repr__"
+              ],
+              [
+                "__repr__",
+                "repr(obj)、容器内元素打印",
+                "未定义 __str__ 时 str(obj) 也会回退调用它"
+              ],
+              [
+                "__eq__",
+                "a == b",
+                "只改 == 结果，a is b 仍比较对象身份 id"
+              ],
+              [
+                "__len__",
+                "len(obj)、if obj（无 __bool__ 时）",
+                "返回 0 会让对象在布尔上下文中判定为 False"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-8-2-ex",
+            "section": "8.2",
+            "title": "例 8.2　菱形继承的 C3 MRO 与 super() 调用链",
+            "problem": "已知 Left(Base)、Right(Base)、Leaf(Left, Right) 构成菱形继承，四者都重写了 step() 并在方法内调用 super().step() 拼接自身类名。求 Leaf.__mro__（不含 object）以及 Leaf().step() 的执行顺序。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "写出各父类的线性化序列",
+                "reason": "L[Base] = [Base]，L[Left] = [Left, Base]，L[Right] = [Right, Base]。"
+              },
+              {
+                "step": 2,
+                "action": "执行 C3 merge 合并 [Left, Base]、[Right, Base] 与 [Left, Right]",
+                "reason": "先选 Left（未在任何列表尾部），剩余 [Base]、[Right, Base]、[Right]；此时 Base 在 [Right, Base] 尾部故跳过，选出 Right；最后选出 Base。"
+              },
+              {
+                "step": 3,
+                "action": "沿 MRO 顺序展开 super() 协作调用",
+                "reason": "MRO 为 Leaf -> Left -> Right -> Base，因此 Left 中的 super() 会跳到同级的 Right 而非直接跳到 Base，公共基类 Base 只执行一次。"
+              }
+            ],
+            "result": "Leaf.__mro__（不含 object）为 [Leaf, Left, Right, Base]，执行顺序依次为 Leaf、Left、Right、Base。"
+          }
+        ]
+      },
+      {
+        "id": "sec-8-3",
+        "title": "8.3 闭包延迟绑定、生成器与高阶工具",
+        "syllabus_ref": "py-oop-s6",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-8-3-h",
+            "section": "8.3",
+            "title": "闭包延迟绑定、生成器与高阶工具"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-8-3-key",
+            "section": "8.3",
+            "text": "循环里创建的 lambda 闭包按引用延迟查找自由变量，循环结束后全部读到最终值，可用默认参数 i=i 提前冻结；yield 生成器及 Python 3 的 map/filter 都是惰性单次消费迭代器，耗尽后再遍历为空；sorted(key=...) 支持元组多级排序且保持稳定；Counter 查询缺失键返回 0 而非 KeyError。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-8-3-def",
+            "section": "8.3",
+            "terms": [
+              {
+                "term": "闭包延迟绑定",
+                "symbol": "Late Binding",
+                "gloss": "内层函数引用外层循环变量时，Python 记录的是变量绑定单元格而非定义瞬间的数值；真正调用内层函数时才去读取该变量的当前值。给 lambda 增加默认参数（如 lambda x, i=i: x + i）可在定义瞬间冻结当下值。"
+              },
+              {
+                "term": "生成器与惰性单次消费",
+                "symbol": "yield / (x for x in it)",
+                "gloss": "含 yield 的函数被调用时只返回生成器对象，不执行函数体；每次调用 next() 才推进到下一个 yield 暂停。生成器对象和生成器表达式只能完整消费一次，耗尽后再次遍历返回空序列。"
+              },
+              {
+                "term": "高阶迭代器与排序键",
+                "symbol": "map / filter / sorted(key=...)",
+                "gloss": "Python 3 中 map() 与 filter() 返回惰性迭代器，消费一次后即耗尽。sorted(it, key=fn) 对每个元素只计算一次排序键并做稳定排序，常用元组键如 (-freq, name) 实现多级升降序混合排序。"
+              },
+              {
+                "term": "计数容器 Counter",
+                "symbol": "collections.Counter",
+                "gloss": "dict 子类，用于统计可哈希元素频次：访问不存在的键返回 0（不报 KeyError 且不写入字典），most_common(k) 返回前 k 个高频 (元素, 次数) 列表，减法 c1 - c2 只保留结果为正的计数。"
+              }
+            ],
+            "note": "当 map 包裹一个 filter 迭代器时，遍历外层 map 会连带把内层 filter 一并消耗殆尽。"
+          },
+          {
+            "type": "table",
+            "id": "sec-8-3-table",
+            "section": "8.3",
+            "caption": "闭包、迭代器与 Counter 核心行为对照",
+            "headers": [
+              "特性或工具",
+              "关键行为",
+              "常见踩坑点"
+            ],
+            "rows": [
+              [
+                "[lambda x: x+i for i in range(3)]",
+                "全部引用同一个自由变量 i",
+                "调用时 i 已变成 2，三个函数全都加 2"
+              ],
+              [
+                "[lambda x, i=i: x+i for i in range(3)]",
+                "默认参数在定义当下求值",
+                "成功分别冻结 0、1、2"
+              ],
+              [
+                "yield 生成器 / map / filter",
+                "惰性按需计算、单次消费",
+                "先 list() 或 sum() 后再遍历会得到空结果"
+              ],
+              [
+                "collections.Counter",
+                "缺失键返回 0，c1 - c2 丢弃非正计数",
+                "误以为访问缺失键会触发 KeyError"
+              ]
+            ]
+          },
+          {
+            "type": "example",
+            "id": "sec-8-3-ex",
+            "section": "8.3",
+            "title": "例 8.3　追踪延迟绑定、生成器耗尽与 Counter 差集",
+            "problem": "执行 fs = [lambda: i for i in range(4)]，令 g = (x for x in [2, 5]) 并依次算 a = sum(g)、b = sum(g)，再令 c = Counter('aab') - Counter('ab')。求 [f() for f in fs]、a、b 以及 c['b']。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "追踪循环结束后的自由变量 i",
+                "reason": "推导式结束后 i 定格在 3，四个无参 lambda 调用时全都读取 3，得到 [3, 3, 3, 3]。"
+              },
+              {
+                "step": 2,
+                "action": "追踪生成器表达式的单次消费",
+                "reason": "第一次 sum(g) 消费全部元素得 a = 7；此时生成器已耗尽，第二次 sum(g) 读不到任何元素，得 b = 0。"
+              },
+              {
+                "step": 3,
+                "action": "计算 Counter 相减与缺失键查询",
+                "reason": "Counter('aab') - Counter('ab') 仅剩 Counter({'a': 1})，计数归零的 'b' 被丢弃，查询 c['b'] 返回 0 而不报错。"
+              }
+            ],
+            "result": "[f() for f in fs] 为 [3, 3, 3, 3]，a 为 7，b 为 0，c['b'] 为 0。"
+          }
+        ]
+      }
+    ]
+  },
+  "coach": {
+    "sec-5-1": {
+      "say": "这一节考列表和元组，盯死三个高频坑就行：第一，list.sort() 原地排序但返回 None，要拿排好序的新列表必须用 sorted()；第二，用外层乘法重复同一内层列表（例如把单个全零行乘以行数）只是把同一行列表的引用抄了多遍，改一格整列跟着变，独立二维表一定要用列表推导式建；第三，切片 [:] 和 copy() 都是浅拷贝，外层独立但嵌套子列表还绑在一起，要彻底切断联系得用 copy.deepcopy()。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误以为 list.sort() 返回排好序的新列表，直接赋值给变量后得到 None",
+          "detect": "把 res = nums.sort() 的结果当成排好序的列表，或认为 nums 本身没有变化。",
+          "ask": "Python 列表里原地修改自身的方法（如 append、sort）通常返回什么值？要保留原列表并拿到新列表该调哪个内置函数？",
+          "mastered_when": "能准确区分原地方法返回 None 与 sorted() 返回新列表，绝不把 sort() 的返回值当成列表继续使用。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误把 [[0]*n]*m 当成独立二维数组，忽略外层乘法复制的是同一个内层列表引用",
+          "detect": "修改 mat[0][1] 后以为 mat[1][1] 仍保持初值 0，或在选择题里误选外层乘法的写法来建二维数组。",
+          "ask": "执行 mat = [[0] * 3] * 2 时，内层列表 [0, 0, 0] 一共被创建了几次？mat[0] is mat[1] 是 True 还是 False？",
+          "mastered_when": "能一眼识别外层乘法带来的行引用共享，并始终用列表推导式构造独立二维列表。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "detect": "执行 shallow[0].append(x) 后以为原列表内层不变，或反过来以为 shallow.append(x) 也会改变原列表外层长度。",
+          "ask": "浅拷贝新建的是哪一层容器？如果修改副本的外层结构 vs 修改副本某个内层子列表，分别会不会影响原列表？",
+          "mastered_when": "能画清浅拷贝“外层独立、内层共享”与 deepcopy“全层独立”的引用边界并准确追踪输出。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-1": {
+      "say": "这一节看字典和集合，先记住底层全是哈希表：想当键或进集合，对象从里到外都必须可哈希，哪怕元组里藏了一个列表也会直接报 TypeError。第二盯紧布尔和整数的碰撞，True 等于 1、False 等于 0，放进同一个字典时会保留先来的键并把值覆盖成后来的。第三分清 get() 只读不写、setdefault() 缺键写入但不覆盖已有值，还要记住 keys()/values() 是随原字典同步变化的动态视图。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误以为字典把 True 与 1、False 与 0 视为不同键，忽略 bool 继承自 int 且哈希与相等判重碰撞",
+          "detect": "数 {1: 10, True: 25} 的长度写成 2，或认为字典保留的是后出现的键名而不是先出现的键对象。",
+          "ask": "在 Python 里 True == 1 和 hash(True) == hash(1) 分别是什么结果？当哈希表遇到相等的新键时会新增槽位还是覆盖原槽位的值？",
+          "mastered_when": "能准确判断 bool、int、float 相等值的键碰撞，并记住“留旧键、换新值”的规则。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 get() 与 setdefault()，误以为 get() 会把默认值写回字典，或误以为 setdefault() 会覆盖已有键的值",
+          "detect": "调用 d.get('missing', 0) 后把字典长度多算 1，或调用 d.setdefault(existing_key, 99) 后误以为原值被改成了 99。",
+          "ask": "如果一个键本来不在字典里，get() 和 setdefault() 返回默认值后，原字典的 len(d) 分别变不变？如果键已经存在，setdefault() 会覆盖旧值吗？",
+          "mastered_when": "能准确追踪混合调用 get() 与 setdefault() 后的字典长度、返回值与原值状态。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误以为字典视图 keys()/items() 是静态快照，或把包含列表的元组误判为可哈希键",
+          "detect": "在字典增删元素后仍按旧长度算 keys() 视图，或误以为所有元组都能作字典键、{} 是空集合。",
+          "ask": "元组本身不可变，但如果元组里面装了一个可变的列表，这个元组能算出稳定不变的哈希值吗？字典的 keys() 视图是在调用瞬间拷贝一份，还是实时映射原字典？",
+          "mastered_when": "能递归检查复合键的可哈希性，准确区分 {} 与 set()，并追踪字典修改后视图与集合运算的结果。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-1": {
+      "say": "这一节串起文件和异常两大块。操作文件时脑子里要盯着那个隐形指针：w 模式一打开就清空，a 模式永远追在末尾，read() 读完一遍指针就停在文件尾，不 seek(0) 再读只会拿到空串，而且用 with 块哪怕中途抛异常也保证自动关闭文件。看异常处理则要牢记三条铁律：except 从上往下谁先匹配进谁，所以父类不能压在子类头上；else 只在 try 一帆风顺时跑；finally 永远跑，而且如果在 finally 里写了 return，它会直接把 try 或 except 准备好的返回值顶掉。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "detect": "连续两次调用 f.read() 却以为第二次还能读出全部内容，或混淆 w/a/r+ 的清空与指针规则。",
+          "ask": "第一次调用 f.read() 把文件全部内容读出来以后，此时文件读写指针停在哪个位置？如果不调用 seek(0)，第二次 f.read() 还能读到字符吗？",
+          "mastered_when": "能一步步追踪每次 read/write/seek 后的指针偏移位置与读取长度，并准确区分常见文件模式。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误以为 try/except 中执行 return 后就不再运行 finally，或忽略 finally 中的 return 会覆盖先前的返回值",
+          "detect": "看到 try 块里有 return 25 就直接作答 25，忽略后面 finally 里的 return 7 才是最终返回值。",
+          "ask": "当 try 或 except 遇到 return 语句准备离开函数时，finally 块还执行吗？如果 finally 自己也执行了 return，调用者最终收到的是哪一个？",
+          "mastered_when": "能准确判断包含 return 的 try/except/finally 执行路径，并识破 finally 覆盖返回值的陷阱。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆异常执行分支与继承层级，误以为 else 仅在发生异常时运行，或把父类 Exception 写在子类之前导致子类分支永远不可达",
+          "detect": "在 try 未抛异常时跳过 else，或在 except LookupError 排在 except IndexError 之前时误判进入 IndexError 分支。",
+          "ask": "try...except...else 里，else 是跟在谁后面表示“没出事才执行”的？IndexError 和 LookupError 谁是谁的子类，except 从上往下匹配会先命中哪一条？",
+          "mastered_when": "能完整还原 try/except/else/finally 四分支流向，并按异常继承树准确判定命中的 except 分支。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1",
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-8-1": {
+      "say": "面向对象入门先立住两根柱子：命名空间和方法绑定。读属性时先翻实例自己的口袋，翻不到再去翻类的公共架子；写属性时如果是直接赋值 self.x = 5，就是在实例自己口袋里放一份把类的遮住，但如果是对类架子上的列表做 append 或 +=，那是直接改公共架子，所有实例都会跟着遭殃。至于三种方法，看装饰器认首参就行：没装饰器绑实例 self，@classmethod 绑当前类 cls（子类调用就绑子类），@staticmethod 谁都不绑。",
+      "misconceptions": [
+        {
+          "wrong_idea": "在类体中定义可变类属性（如列表），误以为每个实例会自动拿到独立副本",
+          "detect": "类里写了 items = []，分别通过两个实例 append 后，误以为每个实例的列表长度各自为 1。",
+          "ask": "类体顶层的语句是在定义类的时候执行一次，还是每创建一个实例就重新执行一次？两个实例访问 self.items 时指向的是同一个列表吗？",
+          "mastered_when": "能识别类体中的可变对象被全部实例共享，并知道独享可变状态必须在 __init__ 中绑定到 self。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "detect": "把 b1.limit = 5 误判为改掉了类属性 Bag.limit，或者把 n1.log += [10] 误判为在实例上新建了独立列表。",
+          "ask": "对整数执行 self.count += 5 和对列表执行 self.log += [10]，哪一个是原地修改已有对象，哪一个是算出新对象后重新绑定到实例属性上？",
+          "mastered_when": "能准确区分实例属性遮蔽与原地修改类属性在内存绑定上的差异。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆实例方法、@classmethod 与 @staticmethod 的隐式首参规则，漏写 self/cls 或在静态方法中误写 self",
+          "detect": "误以为 @classmethod 不能通过实例调用、子类调用工厂类方法仍返回父类实例，或以为 @staticmethod 会自动传入 cls。",
+          "ask": "当子类 Drill 调用继承自父类 Tool 的 @classmethod 工厂方法时，首参 cls 绑定的是父类 Tool 还是实际调用它的子类 Drill？",
+          "mastered_when": "能准确说明三种方法的隐式首参差异，并正确追踪子类调用 @classmethod 与 @staticmethod 的返回类型和结果。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1",
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-8-2": {
+      "say": "这一节的核心是把“多继承里的 super()”和“魔术方法触发链”彻底打通。记住一句话：super() 不是找你定义括号里的父类，而是找当前对象 type(self) 的 C3 MRO 列表里的下一位，所以在菱形继承里 Left 的 super() 会拐去同级的 Right，公共基类 Base 只跑一次。魔术方法重点分清三件事：打印容器里的元素调的是 __repr__ 不是 __str__；重写 __eq__ 只管 == 不管 is；没写 __bool__ 时，__len__ 返回 0 就代表 False。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "detect": "把 Leaf(Left, Right) 的调用链写成 Leaf-Left-Base-Right-Base，或以为 Left 里的 super() 不会经过 Right。",
+          "ask": "在菱形继承 Leaf(Left, Right) 中，按 C3 MRO 排好队后，紧跟在 Left 后面的是 Base 还是 Right？super() 到底查的是谁的 MRO？",
+          "mastered_when": "能独立手算 C3 MRO 列表，并按 MRO 顺序准确追踪 super() 调用进入与返回展开的完整过程。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 __str__ 与 __repr__ 的触发场景，或误以为定义 __eq__ 会改变 is 的内存身份比较",
+          "detect": "打印 [p1] 时把输出写成 __str__ 的格式，或认为 p1 == p2 为 True 时 p1 is p2 也为 True。",
+          "ask": "print(p1) 和 print([p1]) 分别调用对象的哪个魔术方法？== 比较和 is 比较的底层含义有什么本质区别？",
+          "mastered_when": "能准确区分 __str__ 与 __repr__ 的调用入口，以及 __eq__ 与 is 的判等边界。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把 Python 多态局限为必须继承同一父类，忽略鸭子类型只看方法协议且 __len__ 返回 0 会让对象布尔值为 False",
+          "detect": "认为未继承同一基类的对象不能传入统一接口函数，或对 __len__ 返回 0 的自定义对象仍按默认 True 处理。",
+          "ask": "如果一个类只定义了 __len__ 而没有定义 __bool__，把它放进 if obj: 里时 Python 会怎么判断它是真还是假？",
+          "mastered_when": "能理解鸭子类型对协议的依赖，并准确运用 __len__ 与 bool() 的回退规则。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-8-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-8-3": {
+      "say": "最后一节把函数式和迭代器最爱出坑的四个点一网打尽。第一，循环里造 lambda 不会立刻拷贝循环变量，等循环跑完再去调用时全都读到最后一个值，想当场锁死就写默认参数 i=i。第二，带 yield 的函数一调用根本不跑函数体，只返回一个生成器，而且生成器和 Python 3 的 map、filter 全都是一次性消耗品，读空一次就再也挤不出东西。第三，sorted 用元组作 key 可以一行搞定多级排序，Counter 查不存在的键直接给 0 不会报错。",
+      "misconceptions": [
+        {
+          "wrong_idea": "误以为循环内定义的 lambda 会立刻冻结当下循环变量值，忽略闭包延迟绑定导致全部读到最终值",
+          "detect": "算 [lambda x: x + i for i in range(3)] 时以为三个函数分别加 0、1、2，而不是全都加 2。",
+          "ask": "定义 lambda 的时候函数体里的表达式会立刻执行吗？等循环彻底结束以后再调用它们，自由变量 i 此时指向几？",
+          "mastered_when": "能一眼识破循环闭包的延迟绑定结果，并能用默认参数或工厂函数写出正确的即时绑定。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "detect": "调用 gen() 就以为函数体第一行已经执行，或把一个生成器连续 sum() 两次却以为两次结果相同。",
+          "ask": "调用带 yield 的函数却还没调用 next() 时，函数体里的第一句代码执行了吗？当一个迭代器被 list() 或 sum() 走到底以后，再遍历它还剩多少元素？",
+          "mastered_when": "能准确追踪 yield 暂停恢复时机，并清楚判断生成器与 map/filter 链式消费后的剩余元素。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 Counter 缺省键查询（返回 0）与普通字典（报 KeyError），或忽略 sorted(key=...) 的排序键元组与稳定性",
+          "detect": "以为 Counter 访问缺失键会抛出 KeyError，或做 Counter 相减时忘掉计数非正的键会被自动删除，或排错元组键的次序。",
+          "ask": "Counter 相减 c1 - c2 时，某个键减完等于 0 或负数还会留下来吗？查询 Counter 里不存在的键会报错还是返回 0？",
+          "mastered_when": "能熟练追踪 Counter 差集、most_common()、缺失键返回 0 以及 sorted 多字段元组排序结果。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1",
+        "sec-6-1",
+        "sec-8-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sec-5-1-m0",
+      "section": "sec-5-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，写出程序输出并用空格分隔的三个整数：\n```python\nimport copy\nrows = [[10, 20], [30, 40]]\ndup_shallow = rows.copy()\ndup_deep = copy.deepcopy(rows)\ndup_shallow[0].append(50)\ndup_deep[1].append(60)\nboard = [[0] * 3] * 2\nboard[0][2] = 7\nprint(len(rows[0]), len(rows[1]), board[1][2])\n```\n请依次填写：(1) `len(rows[0])`；(2) `len(rows[1])`；(3) `board[1][2]`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "3",
+        "2",
+        "7"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：dup_shallow = rows.copy() 是浅拷贝，dup_shallow 第 0 行与 rows 第 0 行指向同一内层列表，因此追加 50 后 rows 第 0 行变为 [10, 20, 50]，长度为 3。",
+          "why": "浅拷贝只复制外层列表，不复制嵌套子列表。"
+        },
+        {
+          "step": "求第 (2) 空：dup_deep = copy.deepcopy(rows) 递归复制了所有嵌套列表，向 dup_deep 第 1 行追加 60 不影响 rows 第 1 行，故其长度仍为 2。",
+          "why": "深拷贝实现了内外层完全隔离。"
+        },
+        {
+          "step": "求第 (3) 空：board 由外层乘法把同一全零行引用复制 2 份建成，两行共享同一个内层列表，修改第 0 行索引 2 为 7 会让第 1 行索引 2 同步变为 7。",
+          "why": "序列乘法复制的是内层列表的引用而非独立副本。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "rows.copy() 只是浅拷贝，请检查 dup_shallow[0] 与 rows[0] 是否指向同一个子列表。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "dup_deep 是用 copy.deepcopy() 建的深拷贝，修改副本内层不会波及原列表 rows[1]。",
+          "slot": 2
+        },
+        {
+          "value": "0",
+          "wrong_idea": "误把 [[0]*n]*m 当成独立二维数组，忽略外层乘法复制的是同一个内层列表引用",
+          "why": "[[0] * 3] * 2 并未创建两行独立列表，board[0] 与 board[1] 指向同一对象，请重新核对 board[1][2]。",
+          "slot": 3
+        }
+      ],
+      "hint": "分别判断 rows.copy()（浅拷贝）、deepcopy()（深拷贝）和 [[0]*3]*2（共享行引用）哪几处指向同一内层列表。",
+      "source_quote": "[sec-5-1-key]",
+      "verify": [
+        "2 + 1",
+        "2",
+        "7"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的结果是哪一项？\n```python\nnums = [5, 2, 8]\nout = nums.sort()\nprint(out, nums)\n```",
+      "options": [
+        "[2, 5, 8] [5, 2, 8]",
+        "None [2, 5, 8]",
+        "[2, 5, 8] [2, 5, 8]",
+        "None [5, 2, 8]"
+      ],
+      "params": {},
+      "answers": [
+        "None [2, 5, 8]"
+      ],
+      "solution": [
+        {
+          "step": "nums.sort() 原地把 nums 排成升序 [2, 5, 8]，方法本身的返回值为 None。",
+          "why": "Python 列表的原地修改方法约定返回 None，提醒调用方原对象已被改写。"
+        },
+        {
+          "step": "因此 out 为 None，nums 为 [2, 5, 8]，输出 None [2, 5, 8]。",
+          "why": "若想保留原列表并获得排序后的新列表，应调用内置函数 sorted(nums)。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "[2, 5, 8] [5, 2, 8]",
+          "wrong_idea": "误以为 list.sort() 返回排好序的新列表，直接赋值给变量后得到 None",
+          "why": "把 list.sort() 当成了内置函数 sorted()，sort() 会原地修改原列表且返回 None。"
+        },
+        {
+          "value": "[2, 5, 8] [2, 5, 8]",
+          "wrong_idea": "误以为 list.sort() 返回排好序的新列表，直接赋值给变量后得到 None",
+          "why": "nums 确实被原地排好序了，但 sort() 的返回值并不是排序后的列表本身。"
+        }
+      ],
+      "hint": "回忆 list.sort() 与内置函数 sorted() 在“是否改原列表”与“返回值”上的区别。",
+      "source_quote": "[sec-5-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v2",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "执行下列 Python 代码后，屏幕输出的列表字面量为 ____。\n```python\nsrc = [3, 1, 4, 1, 5]\nres = [x * 2 for x in src if x > 2]\nprint(res)\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "[6, 8, 10]"
+      ],
+      "solution": [
+        {
+          "step": "依次遍历 src 中的元素，满足过滤条件 x > 2 的元素按原顺序为 3、4、5。",
+          "why": "列表推导式先执行 if 过滤，再对通过的元素计算前面表达式。"
+        },
+        {
+          "step": "将 3、4、5 分别乘以 2，生成新列表 [6, 8, 10]。",
+          "why": "推导式保持原迭代顺序并构造全新列表对象。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "[6, 2, 8, 2, 10]",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "漏掉了推导式末尾的过滤条件 if x > 2，元素 1 不满足条件不应进入结果列表。"
+        }
+      ],
+      "hint": "先挑出 src 中严格大于 2 的元素，再逐个乘 2 组成新列表。",
+      "source_quote": "[sec-5-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v3",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nbox = ([2, 4], [6])\nbox[0].extend([8, 10])\nbox[1].append([12, 14])\nvals = sorted(box[0], reverse=True)\nprint(vals[1] + len(box[1]))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "元组 box 本身不可重新赋值槽位，但槽位内的列表可以原地修改：box[0].extend([8, 10]) 拆开追加后 box[0] 变为 [2, 4, 8, 10]。",
+          "why": "extend 逐个追加可迭代对象元素，不破坏元组的槽位绑定。"
+        },
+        {
+          "step": "box[1].append([12, 14]) 把 [12, 14] 当作单个嵌套元素追加，故 box[1] 变为 [6, [12, 14]]，长度为 2。",
+          "why": "append 只增加 1 个元素，不论参数是否为列表。"
+        },
+        {
+          "step": "sorted(box[0], reverse=True) 返回降序新列表 [10, 8, 4, 2]，vals[1] 为 8，故 8 + 2 = 10。",
+          "why": "注意下标从 0 起算，vals[1] 是第二大的元素 8。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "11",
+          "wrong_idea": "误以为 list.sort() 返回排好序的新列表，直接赋值给变量后得到 None",
+          "why": "把 append([12, 14]) 误当成 extend([12, 14])，导致 len(box[1]) 错算成 3 而非 2。"
+        }
+      ],
+      "hint": "分清 extend 拆开追加与 append 整块追加对列表长度的不同影响，再取降序列表的下标 1 元素。",
+      "source_quote": "[sec-5-1-def]",
+      "verify": [
+        "8 + 2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v4",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "为了创建一个 3 行 4 列的全零二维列表 `m`，并且要求修改 `m[0][0] = 1` 后 `m[1][0]` 仍保持为 `0`，下列哪一种写法是正确的？",
+      "options": [
+        "[[0] * 4] * 3",
+        "[[0] * 4].copy() * 3",
+        "[[0] * 4 for _ in range(3)]",
+        "list([[0] * 4]) * 3"
+      ],
+      "params": {},
+      "answers": [
+        "[[0] * 4 for _ in range(3)]"
+      ],
+      "solution": [
+        {
+          "step": "列表推导式 [[0] * 4 for _ in range(3)] 在每一轮迭代都会重新求值 [0] * 4，生成 3 个彼此独立的内层列表。",
+          "why": "内层列表各自拥有不同对象身份，修改第 0 行不会波及其他行。"
+        },
+        {
+          "step": "其余三项最终都对外层单元素列表执行 * 3，只是把同一个内层列表引用复制了 3 份，改 m[0][0] 会同步改掉 m[1][0]。",
+          "why": "对含 1 行的外层列表先做浅拷贝 .copy() 或 list() 再乘 3，依然只复制引用。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "[[0] * 4] * 3",
+          "wrong_idea": "误把 [[0]*n]*m 当成独立二维数组，忽略外层乘法复制的是同一个内层列表引用",
+          "why": "外层 * 3 复制的是同一个 [0, 0, 0, 0] 列表的引用，三行会联动变化。"
+        },
+        {
+          "value": "[[0] * 4].copy() * 3",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "对单行外层列表做 copy() 后再乘 3，三行依旧共享同一内层列表对象。"
+        }
+      ],
+      "hint": "检查哪一种写法在构造 3 行时会真正执行 3 次内层列表创建，而不是把同一引用乘 3。",
+      "source_quote": "[sec-5-1-key]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v5",
+      "section": "sec-5-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nimport copy\norig = [[1, 2], [3, 4]]\nc1 = list(orig)\nc2 = copy.deepcopy(orig)\nc1[0][1] = 20\nc1.append([5, 6])\nc2[1][0] = 30\nflat = [x for row in orig for x in row if x % 2 == 0]\nprint(len(orig), sum(flat), orig[1][0])\n```\n请依次填写：(1) `len(orig)`；(2) `sum(flat)`；(3) `orig[1][0]`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "2",
+        "24",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：c1 = list(orig) 是浅拷贝，外层独立，c1.append([5, 6]) 不会改变 orig 的长度，故 len(orig) 为 2。",
+          "why": "浅拷贝仅共享内层元素引用，外层增删互不影响。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：c1[0][1] = 20 通过共享引用把 orig[0] 改为 [1, 20]；c2 是深拷贝，c2[1][0] = 30 不影响 orig[1]，故 orig 为 [[1, 20], [3, 4]]，orig[1][0] 仍为 3。",
+          "why": "逐层对照浅拷贝与深拷贝的隔离范围。"
+        },
+        {
+          "step": "嵌套推导式按先外层 row 再内层 x 展开 orig，筛选偶数得 flat = [20, 4]，sum(flat) = 24。",
+          "why": "偶数 20 与 4 之和为 24。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "list(orig) 创建了独立的外层列表，c1.append([5, 6]) 只改变 c1，不会让 orig 长度变成 3。",
+          "slot": 1
+        },
+        {
+          "value": "6",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "忽略了浅拷贝内层共享引用，orig[0][1] 已被改为 20 而不再是 2。",
+          "slot": 2
+        },
+        {
+          "value": "30",
+          "wrong_idea": "混淆浅拷贝与深拷贝，误以为切片 [:] 或 copy() 会把嵌套子列表也一并复制",
+          "why": "c2 是深拷贝，修改 c2[1][0] 不会影响 orig[1][0]。",
+          "slot": 3
+        }
+      ],
+      "hint": "先画出 orig、c1、c2 各自的引用关系图：c1 与 orig 共享内层但外层独立，c2 全层独立。",
+      "source_quote": "[sec-5-1-ex]",
+      "verify": [
+        "2",
+        "20 + 4",
+        "3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-m0",
+      "section": "sec-6-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nd = {1: 10, True: 25, 1.0: 40, False: 5, 0: 8}\nv1 = d.get(\"missing\", 100)\nv2 = d.setdefault(\"added\", 3)\nv3 = d.setdefault(1, 99)\nprint(len(d), d[True], v1 + v2 + v3)\n```\n请依次填写：(1) `len(d)`；(2) `d[True]`；(3) `v1 + v2 + v3`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "3",
+        "40",
+        "143"
+      ],
+      "solution": [
+        {
+          "step": "求字典初始内容：1 == True == 1.0 碰撞合并为键 1（最终值 40），False == 0 碰撞合并为键 False（最终值 8），初始字典仅含 2 个条目 {1: 40, False: 8}。",
+          "why": "哈希相等且 == 为 True 的键会合并到同一槽位并以后写值覆盖。"
+        },
+        {
+          "step": "求第 (1) 空：d.get('missing', 100) 返回 100 但不写入字典；d.setdefault('added', 3) 写入新键 'added': 3 并返回 3；d.setdefault(1, 99) 因键 1 已存在而不覆盖，返回原值 40。此时 len(d) = 3。",
+          "why": "区分 get() 只查不写与 setdefault() 缺键写入、有键保留原值。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：d[True] 命中键 1 得 40；v1 + v2 + v3 = 100 + 3 + 40 = 143。",
+          "why": "True 与 1 查找同一槽位。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "混淆 get() 与 setdefault()，误以为 get() 会把默认值写回字典，或误以为 setdefault() 会覆盖已有键的值",
+          "why": "d.get('missing', 100) 不会把键写进字典，请重新数清字典实际新增了几个键。",
+          "slot": 1
+        },
+        {
+          "value": "25",
+          "wrong_idea": "误以为字典把 True 与 1、False 与 0 视为不同键，忽略 bool 继承自 int 且哈希与相等判重碰撞",
+          "why": "True、1 和 1.0 共享同一个字典槽位，后面的 1.0: 40 已经覆盖了 25。",
+          "slot": 2
+        },
+        {
+          "value": "202",
+          "wrong_idea": "混淆 get() 与 setdefault()，误以为 get() 会把默认值写回字典，或误以为 setdefault() 会覆盖已有键的值",
+          "why": "键 1 在字典中已经存在，setdefault(1, 99) 会直接返回原值 40 而不会改成 99。",
+          "slot": 3
+        }
+      ],
+      "hint": "先把 1/True/1.0 与 False/0 归并算出字典初始条目，再逐行追踪 get 与 setdefault 是否改字典。",
+      "source_quote": "[sec-6-1-key]",
+      "verify": [
+        "2 + 1",
+        "40",
+        "100 + 3 + 40"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "下列四个 Python 对象中，哪一个**不能**作为字典的键（尝试插入字典时会抛出 `TypeError`）？",
+      "options": [
+        "(1, [2, 3])",
+        "(1, (2, 3))",
+        "frozenset([1, 2])",
+        "(True, 'ok')"
+      ],
+      "params": {},
+      "answers": [
+        "(1, [2, 3])"
+      ],
+      "solution": [
+        {
+          "step": "元组只有当其全部内部元素都可哈希时才可哈希。(1, [2, 3]) 包含可变列表 [2, 3]，无法计算哈希值，作键会抛出 TypeError: unhashable type: 'list'。",
+          "why": "可哈希性要求复合容器递归满足不可变且可哈希。"
+        },
+        {
+          "step": "其余三项仅由不可变且可哈希的整数、元组、frozenset、布尔值和字符串构成，均可作为字典键。",
+          "why": "frozenset 是不可变集合，专门用于需要作字典键或集合元素的场景。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "frozenset([1, 2])",
+          "wrong_idea": "误以为字典视图 keys()/items() 是静态快照，或把包含列表的元组误判为可哈希键",
+          "why": "frozenset 是不可变且可哈希的，可以作字典键；真正不可哈希的是内部嵌套了 list 的元组。"
+        }
+      ],
+      "hint": "检查哪个选项里嵌套了可变容器（list、dict 或 set）。",
+      "source_quote": "[sec-6-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v2",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "执行下列 Python 代码后，屏幕输出的完整文本为 ____。\n```python\nrecord = {True: \"yes\", 1: \"one\"}\nprint(list(record.items()))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "[(True, 'one')]"
+      ],
+      "solution": [
+        {
+          "step": "True 与 1 满足 True == 1 且哈希值相等，发生键碰撞，字典只保留首次插入的键对象 True。",
+          "why": "键碰撞时遵循“保留先到键、覆盖后到值”规则。"
+        },
+        {
+          "step": "对应值被后面的 'one' 覆盖，因此 record 为 {True: 'one'}，list(record.items()) 输出 [(True, 'one')]。",
+          "why": "注意键仍然是布尔值 True，而不是整数 1。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "[(1, 'one')]",
+          "wrong_idea": "误以为字典把 True 与 1、False 与 0 视为不同键，忽略 bool 继承自 int 且哈希与相等判重碰撞",
+          "why": "键碰撞时只更新值而不替换原有的键对象，先插入的键 True 会保留下来。"
+        },
+        {
+          "value": "[(True, 'yes'), (1, 'one')]",
+          "wrong_idea": "误以为字典把 True 与 1、False 与 0 视为不同键，忽略 bool 继承自 int 且哈希与相等判重碰撞",
+          "why": "True 与 1 在字典里视为同一个键，不会共存为两个条目。"
+        }
+      ],
+      "hint": "回想 True 与 1 碰撞时“谁的键留下、谁的值留下”。",
+      "source_quote": "[sec-6-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v3",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nscores = {\"math\": 80, \"code\": 90}\nk_view = scores.keys()\nscores[\"eng\"] = 85\ndel scores[\"math\"]\nother = {\"code\", \"phy\", \"eng\"}\nprint(len(k_view) * 10 + len(k_view & other) + len(k_view ^ other))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "23"
+      ],
+      "solution": [
+        {
+          "step": "k_view 是动态键视图，随 scores 增删实时更新：加入 'eng'、删除 'math' 后，k_view 包含 {'code', 'eng'}，长度为 2。",
+          "why": "dict.keys() 不是调用瞬间的静态拷贝，而是与原字典联动的视图。"
+        },
+        {
+          "step": "交集 k_view & other 为 {'code', 'eng'}（长度 2）；对称差 k_view ^ other 为 {'phy'}（长度 1）。",
+          "why": "对称差 ^ 保留只在其中一个集合中出现的元素。"
+        },
+        {
+          "step": "代入计算：2 * 10 + 2 + 1 = 23。",
+          "why": "核对三项之和即可得最终输出。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "24",
+          "wrong_idea": "误以为字典视图 keys()/items() 是静态快照，或把包含列表的元组误判为可哈希键",
+          "why": "如果把 k_view 当成修改前的静态快照 {'math', 'code'}，交集与对称差的长度都会算偏。"
+        }
+      ],
+      "hint": "先按修改后的 scores 写出 k_view 当前包含的键，再分别算交集 & 与对称差 ^ 的元素个数。",
+      "source_quote": "[sec-6-1-def]",
+      "verify": [
+        "2 * 10 + 2 + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v4",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的内容是哪一项？\n```python\ns = {0, False, 1, True, 2, 2.0}\nempty = {}\nprint(len(s), type(empty).__name__)\n```",
+      "options": [
+        "6 set",
+        "4 dict",
+        "3 set",
+        "3 dict"
+      ],
+      "params": {},
+      "answers": [
+        "3 dict"
+      ],
+      "solution": [
+        {
+          "step": "在集合去重中，0 == False、1 == True、2 == 2.0 且各自哈希相等，合并后 s 仅剩 {0, 1, 2}，长度为 3。",
+          "why": "集合底层与字典键使用同一套哈希判重机制。"
+        },
+        {
+          "step": "字面量 {} 表示空字典 dict，空集合必须写成 set()，因此输出 3 dict。",
+          "why": "切勿把 {} 误认为空集合。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3 set",
+          "wrong_idea": "误以为字典视图 keys()/items() 是静态快照，或把包含列表的元组误判为可哈希键",
+          "why": "空花括号 {} 的类型是 dict，空集合必须通过 set() 构造。"
+        },
+        {
+          "value": "6 set",
+          "wrong_idea": "误以为字典把 True 与 1、False 与 0 视为不同键，忽略 bool 继承自 int 且哈希与相等判重碰撞",
+          "why": "既忽略了 0/False、1/True、2/2.0 在集合中的去重合并，也误判了 {} 的类型。"
+        }
+      ],
+      "hint": "逐对检查集合中哪几个元素彼此 == 且同哈希，同时确认 {} 是字典还是集合。",
+      "source_quote": "[sec-6-1-key]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v5",
+      "section": "sec-6-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\npairs = [(\"p\", 2), (\"q\", 5), (\"p\", 4), (\"r\", 1)]\ngroups = {}\nvals_view = groups.values()\nfor k, v in pairs:\n    groups.setdefault(k, []).append(v)\ngroups.get(\"s\", []).append(99)\ns1 = set(groups[\"p\"]) | {6}\ns2 = {4, 6, 8}\nprint(len(vals_view), sum(s1 - s2), sum(s1 ^ s2))\n```\n请依次填写：(1) `len(vals_view)`；(2) `sum(s1 - s2)`；(3) `sum(s1 ^ s2)`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "3",
+        "2",
+        "10"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：循环用 setdefault 建组得 groups = {'p': [2, 4], 'q': [5], 'r': [1]}；随后的 groups.get('s', []).append(99) 只改了临时空列表而未写入键 's'，动态视图 vals_view 的长度实时同步为 3。",
+          "why": "get() 绝不向字典插入缺失键，values() 视图实时反映最新条目数。"
+        },
+        {
+          "step": "求第 (2) 空：s1 = {2, 4} | {6} = {2, 4, 6}，差集 s1 - s2 = {2}，元素之和为 2。",
+          "why": "差集保留在 s1 且不在 s2 中的元素。"
+        },
+        {
+          "step": "求第 (3) 空：对称差 s1 ^ s2 = {2, 8}，元素之和为 2 + 8 = 10。",
+          "why": "4 与 6 为两集合共有元素，对称差将其排除。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "混淆 get() 与 setdefault()，误以为 get() 会把默认值写回字典，或误以为 setdefault() 会覆盖已有键的值",
+          "why": "groups.get('s', []).append(99) 只是给返回的临时列表追加了 99，并不会把 's' 存入 groups。",
+          "slot": 1
+        },
+        {
+          "value": "0",
+          "wrong_idea": "误以为字典视图 keys()/items() 是静态快照，或把包含列表的元组误判为可哈希键",
+          "why": "vals_view 不是建在空字典时的静态快照，它会随循环插入实时增长到 3。",
+          "slot": 1
+        }
+      ],
+      "hint": "检查 groups.get('s', []) 是否把键 's' 写进了字典，并算出 s1 = {2, 4, 6} 后核对差集与对称差。",
+      "source_quote": "[sec-6-1-ex]",
+      "verify": [
+        "3",
+        "2",
+        "2 + 8"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-m0",
+      "section": "sec-7-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nwith open(\"demo.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"abcdef\")\nwith open(\"demo.txt\", \"r\", encoding=\"utf-8\") as f:\n    p1 = len(f.read(2))\n    p2 = f.tell()\n    _ = f.read()\n    p3 = len(f.read())\n    f.seek(1)\n    p4 = len(f.read(3))\nprint(p1 + p2, p3, p4)\n```\n请依次填写：(1) `p1 + p2`；(2) `p3`；(3) `p4`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "4",
+        "0",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：以 r 模式打开含 'abcdef' 的文件，f.read(2) 读出 'ab'，p1 = 2，此时文件指针位于偏移 2，故 p2 = f.tell() = 2，p1 + p2 = 4。",
+          "why": "纯 ASCII 文本中每读 1 个字符指针前进 1 字节。"
+        },
+        {
+          "step": "求第 (2) 空：_ = f.read() 读完剩余 'cdef' 后指针停在文件末尾，紧接着再调 f.read() 只返回空串 ''，故 p3 = 0。",
+          "why": "文件指针到达 EOF 后不会自动回绕。"
+        },
+        {
+          "step": "求第 (3) 空：f.seek(1) 把指针定位到字符 'b' 处，f.read(3) 读出 'bcd'，长度为 3。",
+          "why": "seek(1) 从开头偏移 1 字节，后续足够读取 3 个字符。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "6",
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "why": "指针到达文件末尾后再次调用 f.read() 只返回空字符串，不会自动回到文件头重读。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "why": "上一步 _ = f.read() 已经把剩余的 4 个字符读空，紧接着再读长度为 0。",
+          "slot": 2
+        }
+      ],
+      "hint": "把指针位置标在 'a b c d e f' 上一步步移动：读 2 位、读到底、在末尾再读、最后跳回偏移 1 读 3 位。",
+      "source_quote": "[sec-7-1-key]",
+      "verify": [
+        "2 + 2",
+        "0",
+        "3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "需要打开一个已存在的文本文件并**保留原有全部内容**，把新日志自动写入文件末尾（若文件不存在则自动创建），`open()` 的 `mode` 参数应当传入下列哪一个字符串字面量？",
+      "options": [
+        "\"w+\"",
+        "\"a\"",
+        "\"r+\"",
+        "\"x\""
+      ],
+      "params": {},
+      "answers": [
+        "\"a\""
+      ],
+      "solution": [
+        {
+          "step": "模式 \"a\"（append）在文件已存在时保留原有内容并将每次写入追加到末尾，文件不存在时自动新建。",
+          "why": "符合不清空、末尾追加且缺省新建三项要求。"
+        },
+        {
+          "step": "\"w+\" 会立即清空原文件；\"r+\" 在文件不存在时抛 FileNotFoundError 且初始指针在开头会覆盖原内容；\"x\" 在文件已存在时抛 FileExistsError。",
+          "why": "逐项排除其余三种模式。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "\"w+\"",
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "why": "凡是以 w 开头的文件模式（\"w\"、\"w+\"）在打开已存在文件时都会先清空原内容。"
+        },
+        {
+          "value": "\"r+\"",
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "why": "\"r+\" 不会自动创建不存在的文件，且初始指针在文件开头而非末尾。"
+        }
+      ],
+      "hint": "检查哪种模式既不清空旧内容、又自动建新文件、还固定写到末尾。",
+      "source_quote": "[sec-7-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v2",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "执行下列 Python 代码后，屏幕输出的完整文本为 ____。\n```python\ntrace = []\ntry:\n    v = int(\"12\")\n    trace.append(\"try\")\nexcept ValueError:\n    trace.append(\"exc\")\nelse:\n    trace.append(\"else\")\nfinally:\n    trace.append(\"fin\")\nprint(\"-\".join(trace))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "try-else-fin"
+      ],
+      "solution": [
+        {
+          "step": "int('12') 成功转换无异常，执行 trace.append('try') 后跳过 except 分支。",
+          "why": "无异常时不进入任何 except。"
+        },
+        {
+          "step": "try 块正常结束后执行 else 分支追加 'else'，最后必执行 finally 分支追加 'fin'，拼接得 try-else-fin。",
+          "why": "else 仅在 try 无异常时运行，finally 始终运行。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "try-fin",
+          "wrong_idea": "混淆异常执行分支与继承层级，误以为 else 仅在发生异常时运行，或把父类 Exception 写在子类之前导致子类分支永远不可达",
+          "why": "else 分支恰恰在 try 全程未抛出异常时执行，不能漏掉 else。"
+        }
+      ],
+      "hint": "先判断 int('12') 是否抛 ValueError，再确认无异常时 else 与 finally 谁会执行。",
+      "source_quote": "[sec-7-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v3",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\ndef pick(n):\n    try:\n        return 100 // n\n    except ZeroDivisionError:\n        return -5\n    finally:\n        return 7\n\nprint(pick(4) + pick(0))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "14"
+      ],
+      "solution": [
+        {
+          "step": "调用 pick(4) 时，try 准备返回 25，但离开函数前必须先执行 finally，其中的 return 7 覆盖了 25，故 pick(4) 返回 7。",
+          "why": "finally 中的 return 拥有最高优先级。"
+        },
+        {
+          "step": "调用 pick(0) 时，触发 ZeroDivisionError 进入 except 准备返回 -5，离开前同样被 finally 的 return 7 覆盖，故 pick(0) 也返回 7，相加得 14。",
+          "why": "无论正常还是异常路径，finally 的 return 都会顶替先前返回值。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "20",
+          "wrong_idea": "误以为 try/except 中执行 return 后就不再运行 finally，或忽略 finally 中的 return 会覆盖先前的返回值",
+          "why": "25 + (-5) = 20 忽略了 finally 中的 return 7 会覆盖 try 与 except 的返回值。"
+        }
+      ],
+      "hint": "记住函数在 try 或 except 执行 return 之前，一定会先跑完 finally 块。",
+      "source_quote": "[sec-7-1-key]",
+      "verify": [
+        "7 + 7"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v4",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的内容是哪一项？\n```python\nitems = [10, 20]\ntry:\n    val = items[5]\nexcept LookupError:\n    tag = \"lookup\"\nexcept IndexError:\n    tag = \"index\"\nelse:\n    tag = \"ok\"\nprint(tag)\n```",
+      "options": [
+        "index",
+        "ok",
+        "lookup",
+        "抛出未捕获的 IndexError"
+      ],
+      "params": {},
+      "answers": [
+        "lookup"
+      ],
+      "solution": [
+        {
+          "step": "items[5] 越界抛出 IndexError，而 IndexError 是 LookupError 的子类。",
+          "why": "Python 异常层级中 LookupError 统管 IndexError 与 KeyError。"
+        },
+        {
+          "step": "except 从上到下顺序匹配，第一条 except LookupError 直接捕获该异常，令 tag = 'lookup'，后面的 except IndexError 不会被执行。",
+          "why": "父类分支写在前面会遮蔽后面的子类分支。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "index",
+          "wrong_idea": "混淆异常执行分支与继承层级，误以为 else 仅在发生异常时运行，或把父类 Exception 写在子类之前导致子类分支永远不可达",
+          "why": "except 并非找“最精确的子类”，而是严格自上而下命中第一条兼容的父类分支 LookupError。"
+        }
+      ],
+      "hint": "核对 IndexError 与 LookupError 的继承关系，以及 except 的匹配顺序。",
+      "source_quote": "[sec-7-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v5",
+      "section": "sec-7-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nwith open(\"log.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"12345\")\nclosed_flag = 0\nhits = 0\ntry:\n    with open(\"log.txt\", \"a+\", encoding=\"utf-8\") as f:\n        f.write(\"67\")\n        pos_end = f.tell()\n        f.seek(0)\n        total_len = len(f.read())\n        raise KeyError(\"miss\")\nexcept LookupError:\n    hits += 10\nelse:\n    hits += 100\nfinally:\n    if f.closed:\n        closed_flag = 1\n    hits += 2\nprint(pos_end, total_len, hits + closed_flag)\n```\n请依次填写：(1) `pos_end`；(2) `total_len`；(3) `hits + closed_flag`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "7",
+        "7",
+        "13"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：先以 w 写入 '12345'（5 字节），再以 a+ 追加 '67'，内容变为 '1234567'，此时指针在末尾 pos_end = 7；seek(0) 后读全篇得 total_len = 7。",
+          "why": "a+ 保留原内容并在末尾追加，seek(0) 可回绕读取全文。"
+        },
+        {
+          "step": "求第 (3) 空：raise KeyError 退出 with 块时上下文管理器自动关闭文件（f.closed 为 True）；KeyError 属于 LookupError 子类，命中 except 让 hits += 10，跳过 else，finally 中 closed_flag = 1 且 hits += 2，故 hits + closed_flag = 12 + 1 = 13。",
+          "why": "with 块在异常传播前必自动关闭资源，finally 恒执行。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "误以为 read() 读取一次后再次调用仍会从头读起，忽略文件指针已停在文件末尾",
+          "why": "a+ 保留原有的 5 个字符并在末尾追加 2 个字符，总偏移量是 7 而不是 2。",
+          "slot": 1
+        },
+        {
+          "value": "12",
+          "wrong_idea": "混淆异常执行分支与继承层级，误以为 else 仅在发生异常时运行，或把父类 Exception 写在子类之前导致子类分支永远不可达",
+          "why": "即使 with 块内抛出异常，退出 with 后文件仍会自动关闭，f.closed 为 True。",
+          "slot": 3
+        },
+        {
+          "value": "113",
+          "wrong_idea": "混淆异常执行分支与继承层级，误以为 else 仅在发生异常时运行，或把父类 Exception 写在子类之前导致子类分支永远不可达",
+          "why": "try 块抛出了异常，else 分支不会执行，不应加上 100。",
+          "slot": 3
+        }
+      ],
+      "hint": "逐项核对：a+ 追加后文件总长、KeyError 是否被 LookupError 捕获、异常退出 with 后 f.closed 是真还是假。",
+      "source_quote": "[sec-7-1-key]",
+      "verify": [
+        "5 + 2",
+        "5 + 2",
+        "10 + 2 + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-m0",
+      "section": "sec-8-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nclass Bag:\n    items = []\n    limit = 10\n\n    def __init__(self, name):\n        self.name = name\n\nb1 = Bag(\"p1\")\nb2 = Bag(\"p2\")\nb1.items.append(1)\nb2.items.append(2)\nb1.limit = 5\nBag.limit = 20\nprint(len(b1.items), b1.limit, b2.limit)\n```\n请依次填写：(1) `len(b1.items)`；(2) `b1.limit`；(3) `b2.limit`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "2",
+        "5",
+        "20"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：items 定义在类体中是共享可变类属性，b1.items.append(1) 与 b2.items.append(2) 修改的是同一个列表，因此 Bag.items 变为 [1, 2]，len(b1.items) 为 2。",
+          "why": "未在 __init__ 中绑定 self.items = [] 时，所有实例共享类列表。"
+        },
+        {
+          "step": "求第 (2) 空：b1.limit = 5 在 b1 实例命名空间创建了同名属性遮蔽类属性，随后改 Bag.limit = 20 不影响 b1.limit，故仍为 5。",
+          "why": "属性查找先查实例 __dict__，命中即停。"
+        },
+        {
+          "step": "求第 (3) 空：b2 没有自己的实例属性 limit，回退查找类属性 Bag.limit 得 20。",
+          "why": "未遮蔽的实例会实时看到类属性的新值。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "在类体中定义可变类属性（如列表），误以为每个实例会自动拿到独立副本",
+          "why": "items 是类属性而非在 __init__ 中创建的实例属性，b1 与 b2 共享同一个列表。",
+          "slot": 1
+        },
+        {
+          "value": "20",
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "why": "b1.limit = 5 已经在 b1 上建立了实例遮蔽属性，改类属性 Bag.limit 不会覆盖它。",
+          "slot": 2
+        },
+        {
+          "value": "10",
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "why": "b2 自身没有 limit 属性，会读取更新后的类属性 Bag.limit。",
+          "slot": 3
+        }
+      ],
+      "hint": "把类命名空间 Bag.__dict__ 和两个实例的 __dict__ 分开画出来，再逐行落笔。",
+      "source_quote": "[sec-8-1-key]",
+      "verify": [
+        "1 + 1",
+        "5",
+        "20"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v1",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于 Python 类中的实例方法、`@classmethod` 类方法与 `@staticmethod` 静态方法，下列哪一项说法是**正确**的？",
+      "options": [
+        "@staticmethod 调用时会自动把类对象作为第一个参数传入",
+        "@classmethod 只能通过类名调用，不能通过实例对象调用",
+        "普通实例方法省略 self 参数后，通过实例调用仍可正常运行",
+        "@classmethod 的首参绑定调用者所属的类对象，常用于编写工厂方法；@staticmethod 不自动绑定类或实例"
+      ],
+      "params": {},
+      "answers": [
+        "@classmethod 的首参绑定调用者所属的类对象，常用于编写工厂方法；@staticmethod 不自动绑定类或实例"
+      ],
+      "solution": [
+        {
+          "step": "@classmethod 自动把调用方所属的类作为首参 cls 传入，子类调用时 cls 为子类，非常适合写工厂方法；@staticmethod 不自动传入类或实例。",
+          "why": "符合三种方法的描述符绑定机制。"
+        },
+        {
+          "step": "静态方法不传隐式首参；类方法既可由类名调用也可由实例调用；实例方法通过实例调用时 Python 会自动传入 self，漏写形参会报 TypeError。",
+          "why": "逐项排除其余三项错误表述。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "@classmethod 只能通过类名调用，不能通过实例对象调用",
+          "wrong_idea": "混淆实例方法、@classmethod 与 @staticmethod 的隐式首参规则，漏写 self/cls 或在静态方法中误写 self",
+          "why": "通过实例 obj.cls_method() 同样可以调用类方法，Python 会自动传入 type(obj)。"
+        },
+        {
+          "value": "@staticmethod 调用时会自动把类对象作为第一个参数传入",
+          "wrong_idea": "混淆实例方法、@classmethod 与 @staticmethod 的隐式首参规则，漏写 self/cls 或在静态方法中误写 self",
+          "why": "自动传入类对象的是 @classmethod，而不是 @staticmethod。"
+        }
+      ],
+      "hint": "对照三种方法分别绑定的隐式首参：self、cls 和无。",
+      "source_quote": "[sec-8-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v2",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "执行下列 Python 代码后，屏幕输出的完整文本为 ____。\n```python\nclass Counter:\n    total = 0\n\n    def __init__(self, step):\n        self.step = step\n        Counter.total += step\n\n    @classmethod\n    def label(cls):\n        return f\"{cls.__name__}:{cls.total}\"\n\nc1 = Counter(3)\nc2 = Counter(4)\nprint(c2.label())\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "Counter:7"
+      ],
+      "solution": [
+        {
+          "step": "创建 c1 与 c2 时分别执行 Counter.total += 3 和 += 4，类属性 total 累计为 7。",
+          "why": "两个实例通过 Counter.total 累加同一个类属性。"
+        },
+        {
+          "step": "通过实例 c2.label() 调用 @classmethod，自动绑定 cls 为 Counter，返回 'Counter:7'。",
+          "why": "类方法支持通过实例调用并绑定所属类。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "Counter:4",
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "why": "代码写的是 Counter.total += step 累加类属性，两次实例化后总和是 3 + 4 = 7。"
+        }
+      ],
+      "hint": "注意 __init__ 里累加的是类属性 Counter.total，且 c2.label() 会把 Counter 传给 cls。",
+      "source_quote": "[sec-8-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v3",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nclass Node:\n    count = 1\n    log = []\n\nn1 = Node()\nn2 = Node()\nn1.count += 5\nn1.log += [10]\nn2.log = [20, 30]\nprint(Node.count + n2.count + len(n1.log) + len(Node.log))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "count 是不可变整数，n1.count += 5 算出 6 并新建实例属性 n1.count = 6，类属性 Node.count 与 n2.count 仍均为 1。",
+          "why": "不可变对象的 += 会产生新对象并写回实例命名空间。"
+        },
+        {
+          "step": "log 是可变列表，n1.log += [10] 调用列表原地 __iadd__，直接把 Node.log 改为 [10]，因此 len(n1.log) = 1 且 len(Node.log) = 1。",
+          "why": "n2.log = [20, 30] 只是给 n2 绑定新实例属性，不影响 Node.log。"
+        },
+        {
+          "step": "四项相加：1 + 1 + 1 + 1 = 4。",
+          "why": "逐项核对类属性与实例属性的值。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "14",
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "why": "整数不可变，n1.count += 5 不会改掉类属性 Node.count（仍为 1，不是 6）。"
+        },
+        {
+          "value": "3",
+          "wrong_idea": "在类体中定义可变类属性（如列表），误以为每个实例会自动拿到独立副本",
+          "why": "列表的 += 是原地修改，n1.log += [10] 也会让 Node.log 长度变成 1 而不是 0。"
+        }
+      ],
+      "hint": "重点区分整数 +=（重新绑定实例属性）与列表 +=（原地修改共享类属性）的差别。",
+      "source_quote": "[sec-8-1-key]",
+      "verify": [
+        "1 + 1 + 1 + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v4",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的内容是哪一项？\n```python\nclass Tool:\n    def __init__(self, code):\n        self.code = code\n\n    @classmethod\n    def build(cls, code):\n        return cls(code)\n\n    @staticmethod\n    def double(x):\n        return x * 2\n\nclass Drill(Tool):\n    pass\n\nobj = Drill.build(Tool.double(3))\nprint(type(obj).__name__, obj.code)\n```",
+      "options": [
+        "Drill 6",
+        "Tool 6",
+        "Drill 3",
+        "TypeError: build() missing 1 required positional argument"
+      ],
+      "params": {},
+      "answers": [
+        "Drill 6"
+      ],
+      "solution": [
+        {
+          "step": "Tool.double(3) 是静态方法，直接计算 3 * 2 = 6。",
+          "why": "静态方法不接收隐式类或实例参数。"
+        },
+        {
+          "step": "通过子类 Drill.build(6) 调用继承来的类方法，cls 自动绑定为 Drill，执行 Drill(6) 返回 Drill 实例，故输出 Drill 6。",
+          "why": "@classmethod 的 cls 随实际调用类动态变化，支持多态工厂构造。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "Tool 6",
+          "wrong_idea": "混淆实例方法、@classmethod 与 @staticmethod 的隐式首参规则，漏写 self/cls 或在静态方法中误写 self",
+          "why": "由子类 Drill 调用继承来的 @classmethod 时，cls 绑定的是 Drill 而不是父类 Tool。"
+        }
+      ],
+      "hint": "追踪 Drill.build(...) 调用时，@classmethod 的首参 cls 绑定的是父类还是子类。",
+      "source_quote": "[sec-8-1-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v5",
+      "section": "sec-8-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nclass Account:\n    rate = 2\n    shared = [1]\n\n    def __init__(self, bal):\n        self.bal = bal\n        self.history = [bal]\n\n    @classmethod\n    def set_rate(cls, r):\n        cls.rate = r\n\n    @staticmethod\n    def fee(amount):\n        return amount // 10\n\n    def deposit(self, amount):\n        net = amount - self.fee(amount)\n        self.bal += net * self.rate\n        self.history.append(self.bal)\n\na1 = Account(10)\na2 = Account(20)\na1.rate = 3\nAccount.set_rate(4)\na1.deposit(50)\na2.deposit(50)\na1.shared.append(9)\nprint(a1.bal, a2.bal, len(a2.shared) + len(a2.history))\n```\n请依次填写：(1) `a1.bal`；(2) `a2.bal`；(3) `len(a2.shared) + len(a2.history)`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "145",
+        "200",
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：self.fee(50) = 5，净入账 net = 45。a1.rate 已设为实例属性 3，不受 Account.set_rate(4) 影响，故 a1.bal = 10 + 45 * 3 = 145。",
+          "why": "实例属性 rate 遮蔽了类属性 Account.rate。"
+        },
+        {
+          "step": "求第 (2) 空：a2 无实例属性 rate，读取更新后的 Account.rate = 4，故 a2.bal = 20 + 45 * 4 = 200。",
+          "why": "Account.set_rate(4) 修改的是类属性 Account.rate。"
+        },
+        {
+          "step": "求第 (3) 空：shared 是类属性列表，a1.shared.append(9) 后 a2.shared 变为 [1, 9]（长度 2）；history 在 __init__ 中各自新建，a2.history 为 [20, 200]（长度 2），相加得 4。",
+          "why": "区分共享类列表 shared 与实例独享列表 history。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "190",
+          "wrong_idea": "混淆对类属性的重新赋值（self.x = v 创建实例遮蔽属性）与原地修改（self.lst.append(v) 修改共享类属性）",
+          "why": "Account.set_rate(4) 只改类属性，不会覆盖 a1 自己已建立的实例属性 a1.rate = 3。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "在类体中定义可变类属性（如列表），误以为每个实例会自动拿到独立副本",
+          "why": "shared 是类属性，a1.shared.append(9) 同步改变了 a2.shared，长度应为 2 而非 1。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算出 net = 50 - 5 = 45，再分别核对 a1.rate 与 a2.rate，最后分开数类列表 shared 与实例列表 history。",
+      "source_quote": "[sec-8-1-ex]",
+      "verify": [
+        "10 + (50 - 5) * 3",
+        "20 + (50 - 5) * 4",
+        "2 + 2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-m0",
+      "section": "sec-8-2",
+      "level": 0,
+      "kind": "cloze",
+      "stem": "执行下列菱形继承 Python 代码后，屏幕输出的完整字符串为 ____。\n```python\nclass Base:\n    def run(self):\n        return [\"Base\"]\n\nclass Left(Base):\n    def run(self):\n        return [\"Left\"] + super().run()\n\nclass Right(Base):\n    def run(self):\n        return [\"Right\"] + super().run()\n\nclass Leaf(Left, Right):\n    def run(self):\n        return [\"Leaf\"] + super().run()\n\nprint(\"-\".join(Leaf().run()))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "Leaf-Left-Right-Base"
+      ],
+      "solution": [
+        {
+          "step": "按 C3 线性化求 Leaf.__mro__（不含 object）：[Leaf, Left, Right, Base]。",
+          "why": "Left 与 Right 共同继承 Base，公共基类 Base 排在所有子类之后。"
+        },
+        {
+          "step": "Leaf().run() 沿 MRO 依次调用 Leaf -> Left -> Right -> Base，注意 Left 中的 super() 跳往 MRO 下一位 Right 而非直接跳往 Base。",
+          "why": "super() 遵循当前实例类型 Leaf 的 MRO，保证 Base 仅执行一次。"
+        },
+        {
+          "step": "拼接列表 ['Leaf', 'Left', 'Right', 'Base'] 得输出 Leaf-Left-Right-Base。",
+          "why": "与 C3 MRO 顺序严格一致。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "Leaf-Left-Base-Right-Base",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "super() 不是按深度优先直呼父类，而是按 Leaf.__mro__ 依次推进，Base 只会执行一次。"
+        },
+        {
+          "value": "Leaf-Left-Base",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "在 Leaf 的 MRO 中，Left 之后是 Right 而不是 Base，不能跳过 Right。"
+        }
+      ],
+      "hint": "先写出 Leaf.__mro__，再让每一层的 super() 严格跳到 MRO 里的下一位。",
+      "source_quote": "[sec-8-2-ex]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-v1",
+      "section": "sec-8-2",
+      "level": 1,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的内容是哪一项？\n```python\nclass Point:\n    def __init__(self, x):\n        self.x = x\n    def __eq__(self, other):\n        return isinstance(other, Point) and self.x == other.x\n    def __str__(self):\n        return f\"S({self.x})\"\n    def __repr__(self):\n        return f\"R({self.x})\"\n\np1 = Point(5)\np2 = Point(5)\nprint(p1 == p2, p1 is p2, [p1])\n```",
+      "options": [
+        "True True [S(5)]",
+        "True False [R(5)]",
+        "True False [S(5)]",
+        "False False [R(5)]"
+      ],
+      "params": {},
+      "answers": [
+        "True False [R(5)]"
+      ],
+      "solution": [
+        {
+          "step": "p1 == p2 调用 __eq__ 比较 x 属性值相等返回 True；p1 与 p2 是两次实例化得到的不同对象，p1 is p2 为 False。",
+          "why": "定制 __eq__ 不改变 is 的内存身份比较。"
+        },
+        {
+          "step": "打印列表 [p1] 时，列表对其内部元素调用 __repr__ 而非 __str__，因此输出 [R(5)]。",
+          "why": "直接 print(p1) 才调用 __str__，容器内元素统一调用 __repr__。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "True False [S(5)]",
+          "wrong_idea": "混淆 __str__ 与 __repr__ 的触发场景，或误以为定义 __eq__ 会改变 is 的内存身份比较",
+          "why": "列表打印内部元素时调用的是 __repr__（得到 R(5)），而不是 __str__。"
+        },
+        {
+          "value": "True True [S(5)]",
+          "wrong_idea": "混淆 __str__ 与 __repr__ 的触发场景，或误以为定义 __eq__ 会改变 is 的内存身份比较",
+          "why": "两个独立创建的实例身份不同，p1 is p2 必为 False，且容器内调用 __repr__。"
+        }
+      ],
+      "hint": "依次确认：== 看 __eq__，is 看对象身份，打印列表 [p1] 对元素调 __str__ 还是 __repr__。",
+      "source_quote": "[sec-8-2-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-v2",
+      "section": "sec-8-2",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nclass Shelf:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return len(self.items)\n\nclass Packet:\n    def __len__(self):\n        return 0\n\ndef score(obj):\n    return len(obj) + (10 if obj else 0)\n\nprint(score(Shelf([1, 2, 3])) + score(Packet()) + score(\"ab\"))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "25"
+      ],
+      "solution": [
+        {
+          "step": "Shelf([1, 2, 3]) 的 __len__ 返回 3（非零即为真），故 score 得 3 + 10 = 13。",
+          "why": "未定义 __bool__ 时，bool(obj) 按 len(obj) != 0 判断。"
+        },
+        {
+          "step": "Packet() 的 __len__ 返回 0，因此 if obj 为 False，score 得 0 + 0 = 0。",
+          "why": "长度为 0 的对象在布尔判断中为假。"
+        },
+        {
+          "step": "内置字符串 'ab' 虽与前两类无继承关系，但同样满足 len/bool 协议（鸭子类型），score 得 2 + 10 = 12，总和为 13 + 0 + 12 = 25。",
+          "why": "三项求和得 25。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "35",
+          "wrong_idea": "把 Python 多态局限为必须继承同一父类，忽略鸭子类型只看方法协议且 __len__ 返回 0 会让对象布尔值为 False",
+          "why": "Packet 定义了返回 0 的 __len__ 且没有 __bool__，因此 if obj 判定为 False，不会加 10。"
+        }
+      ],
+      "hint": "检查 Packet() 在没有 __bool__ 但 __len__ 返回 0 时，条件判断 if obj 是真还是假。",
+      "source_quote": "[sec-8-2-def]",
+      "verify": [
+        "3 + 10 + 0 + 2 + 10"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-v3",
+      "section": "sec-8-2",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nclass Base:\n    def calc(self, x):\n        return x + 1\n\nclass Mul(Base):\n    def calc(self, x):\n        return super().calc(x * 2)\n\nclass Add(Base):\n    def calc(self, x):\n        return super().calc(x + 3)\n\nclass Pipe(Mul, Add):\n    pass\n\nprint(Pipe().calc(4))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "12"
+      ],
+      "solution": [
+        {
+          "step": "Pipe 的 C3 MRO（不含 object）为 [Pipe, Mul, Add, Base]。",
+          "why": "按从左到右局部优先序，Mul 排在 Add 前面，共同基类 Base 在最后。"
+        },
+        {
+          "step": "Pipe().calc(4) 先入 Mul.calc(4) 计算 4 * 2 = 8 并通过 super() 传给 Add.calc(8)，再算 8 + 3 = 11 传给 Base.calc(11)，最终返回 11 + 1 = 12。",
+          "why": "每次 super() 都沿 Pipe 的 MRO 进入下一类。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "9",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "Mul 中的 super() 会先调同级的 Add.calc，不会直接跳过 Add 去调 Base.calc。"
+        },
+        {
+          "value": "15",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "把 Mul 与 Add 的顺序弄反了，(4 + 3) * 2 + 1 = 15 是先加后乘的结果。"
+        }
+      ],
+      "hint": "先排好 Pipe 的 MRO 顺序，再把参数 4 像流水线一样逐个传下去。",
+      "source_quote": "[sec-8-2-key]",
+      "verify": [
+        "4 * 2 + 3 + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-v4",
+      "section": "sec-8-2",
+      "level": 2,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的类名列表是哪一项？\n```python\nclass Root: pass\nclass Left(Root): pass\nclass Mid(Left): pass\nclass Right(Root): pass\nclass Final(Mid, Right): pass\nprint([cls.__name__ for cls in Final.__mro__[:-1]])\n```",
+      "options": [
+        "['Final', 'Mid', 'Right', 'Left', 'Root']",
+        "['Final', 'Mid', 'Left', 'Root', 'Right']",
+        "['Final', 'Mid', 'Left', 'Right', 'Root']",
+        "['Final', 'Right', 'Mid', 'Left', 'Root']"
+      ],
+      "params": {},
+      "answers": [
+        "['Final', 'Mid', 'Left', 'Right', 'Root']"
+      ],
+      "solution": [
+        {
+          "step": "写出线性化序列：L[Mid] = [Mid, Left, Root]，L[Right] = [Right, Root]，待合并列表为 [Mid, Left, Root]、[Right, Root] 与 [Mid, Right]。",
+          "why": "按 C3 规则逐一选取不出现在任何其他列表尾部的头部元素。"
+        },
+        {
+          "step": "依次选出 Mid、Left（此时 Root 在 [Right, Root] 尾部暂不能选），接着选出 Right，最后选出 Root，得到 ['Final', 'Mid', 'Left', 'Right', 'Root']。",
+          "why": "既保证 Left 在 Root 之前，也保证共享基类 Root 排在所有派生类之后。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "['Final', 'Mid', 'Right', 'Left', 'Root']",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "这是按广度优先逐层排的结果，不是 C3 线性化；选出 Mid 后 Left 不在任何尾部，应先于 Right 被选出。"
+        },
+        {
+          "value": "['Final', 'Mid', 'Left', 'Root', 'Right']",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "把公共基类 Root 放在子类 Right 前面违反了 C3 单调性。"
+        }
+      ],
+      "hint": "用 C3 merge 合并 [Mid, Left, Root]、[Right, Root]、[Mid, Right]，每次只挑没出现在别人尾部的头部。",
+      "source_quote": "[sec-8-2-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-2-v5",
+      "section": "sec-8-2",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nclass Core:\n    def __init__(self, items):\n        self.log = [\"Core\"]\n        self.items = list(items)\n\nclass Scale(Core):\n    def __init__(self, items):\n        super().__init__(items)\n        self.log.append(\"Scale\")\n        self.items = [x * 2 for x in self.items]\n\nclass Filter(Core):\n    def __init__(self, items):\n        super().__init__(items)\n        self.log.append(\"Filter\")\n        self.items = [x for x in self.items if x > 3]\n\nclass Box(Scale, Filter):\n    def __len__(self):\n        return len(self.items)\n    def __eq__(self, other):\n        return self.items == other.items\n\nb1 = Box([2, 4, 5])\nb2 = Box([2, 4, 5])\nprint(sum(b1.items), len(b1), (b1 == b2) * 10 + (b1 is b2) + len(b1.log))\n```\n请依次填写：(1) `sum(b1.items)`；(2) `len(b1)`；(3) `(b1 == b2) * 10 + (b1 is b2) + len(b1.log)`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "18",
+        "2",
+        "13"
+      ],
+      "solution": [
+        {
+          "step": "Box 的 MRO 为 [Box, Scale, Filter, Core, object]。由于 Scale 与 Filter 都是先调 super().__init__ 再执行后半段，调用栈展开顺序为：Core([2, 4, 5]) -> Filter 过滤 x > 3 得 [4, 5] -> Scale 乘 2 得 [8, 10]。",
+          "why": "后进先出返回，Filter 的过滤发生在 Scale 的加倍之前。"
+        },
+        {
+          "step": "求第 (1) 空与第 (2) 空：b1.items 为 [8, 10]，sum(b1.items) = 18，len(b1) = 2。",
+          "why": "元素 2 已在 Filter 阶段被筛除，不会先变成 4 再留下。"
+        },
+        {
+          "step": "求第 (3) 空：b1 == b2 为 True（1），b1 is b2 为 False（0），b1.log 为 ['Core', 'Filter', 'Scale']（长度 3，Core 仅执行一次），故 1 * 10 + 0 + 3 = 13。",
+          "why": "布尔值参与算术运算时 True 当 1、False 当 0。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "22",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "Scale 先调用了 super().__init__，所以 Filter 的过滤先执行、Scale 的乘 2 后执行，元素 2 不会先翻倍成 4 而幸存。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "误把菱形继承中的 super() 当成直接调用当前类的父类，导致按深度优先把公共基类算成执行两次",
+          "why": "经过先过滤后加倍，b1.items 只剩 2 个元素 [8, 10]。",
+          "slot": 2
+        },
+        {
+          "value": "14",
+          "wrong_idea": "混淆 __str__ 与 __repr__ 的触发场景，或误以为定义 __eq__ 会改变 is 的内存身份比较",
+          "why": "b1 is b2 为 False（0）且 Core 只初始化一次（len(log) 为 3），总计为 13。",
+          "slot": 3
+        }
+      ],
+      "hint": "特别注意 super().__init__ 写在方法体第一行，这意味着实际数据处理按 MRO 的逆序（Core -> Filter -> Scale）完成。",
+      "source_quote": "[sec-8-2-ex]",
+      "verify": [
+        "8 + 10",
+        "2",
+        "10 + 0 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-m0",
+      "section": "sec-8-3",
+      "level": 0,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nlate = [lambda x: x + i for i in range(3)]\nearly = [lambda x, i=i: x + i for i in range(3)]\ng = (k * 2 for k in range(1, 4))\ns1 = sum(g)\ns2 = sum(g)\nprint(sum(f(10) for f in late), sum(f(10) for f in early), s1 * 10 + s2)\n```\n请依次填写：(1) `sum(f(10) for f in late)`；(2) `sum(f(10) for f in early)`；(3) `s1 * 10 + s2`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "36",
+        "33",
+        "120"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：late 推导式结束后循环变量 i 最终值为 2，三个 lambda 延迟读取 i 均返回 10 + 2 = 12，总和为 36。",
+          "why": "闭包捕获自由变量绑定而非定义瞬间的数值。"
+        },
+        {
+          "step": "求第 (2) 空：early 利用默认参数 i=i 在每轮冻结了 0、1、2，分别返回 10、11、12，总和为 33。",
+          "why": "默认参数在函数定义时即刻求值。"
+        },
+        {
+          "step": "求第 (3) 空：生成器 g 依次产出 2、4、6，第一次 sum(g) 得 s1 = 12；生成器耗尽后第二次 sum(g) 得 s2 = 0，故 12 * 10 + 0 = 120。",
+          "why": "生成器只能单次消费。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "33",
+          "wrong_idea": "误以为循环内定义的 lambda 会立刻冻结当下循环变量值，忽略闭包延迟绑定导致全部读到最终值",
+          "why": "late 中的 lambda 未做默认参数绑定，调用时 i 已经变成最终值 2。",
+          "slot": 1
+        },
+        {
+          "value": "132",
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "why": "生成器 g 在 s1 = sum(g) 时已耗尽，第二次求 sum(g) 得到的是 0 而不是 12。",
+          "slot": 3
+        }
+      ],
+      "hint": "检查 late 与 early 各自捕获到的 i 值，同时记住生成器表达式 sum 完一遍就空了。",
+      "source_quote": "[sec-8-3-key]",
+      "verify": [
+        "12 * 3",
+        "10 + 11 + 12",
+        "12 * 10 + 0"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-v1",
+      "section": "sec-8-3",
+      "level": 1,
+      "kind": "single",
+      "stem": "运行下列 Python 代码后，屏幕输出的内容是哪一项？\n```python\nlog = []\ndef gen():\n    log.append(\"start\")\n    yield 10\n    log.append(\"mid\")\n    yield 20\n\nit = gen()\nn0 = len(log)\nfirst = next(it)\nn1 = len(log)\nprint(n0, first, n1)\n```",
+      "options": [
+        "0 10 1",
+        "1 10 2",
+        "2 10 2",
+        "0 10 2"
+      ],
+      "params": {},
+      "answers": [
+        "0 10 1"
+      ],
+      "solution": [
+        {
+          "step": "调用 it = gen() 仅构造生成器对象，函数体一句都不执行，因此 n0 = len(log) = 0。",
+          "why": "生成器采用惰性求值，调用时不启动函数体。"
+        },
+        {
+          "step": "调用 next(it) 后，函数体运行到第一条 yield 10 处即刻挂起返回 10，只执行了 log.append('start') 而尚未执行 'mid'，故 first = 10、n1 = 1。",
+          "why": "yield 产出值后立刻暂停，等待下一次 next() 才继续。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0 10 2",
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "why": "第一次 next(it) 在 yield 10 处就暂停了，后面的 log.append('mid') 要等到第二次 next() 才会运行。"
+        },
+        {
+          "value": "1 10 2",
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "why": "执行 it = gen() 时函数体还未开始运行，n0 应为 0。"
+        }
+      ],
+      "hint": "标出生成器在 it = gen() 和第一次 next(it) 时分别停在代码哪一行。",
+      "source_quote": "[sec-8-3-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-v2",
+      "section": "sec-8-3",
+      "level": 1,
+      "kind": "cloze",
+      "stem": "执行下列 Python 代码后，屏幕输出的完整文本为 ____。\n```python\nwords = [\"pear\", \"fig\", \"plum\", \"kiwi\", \"pea\"]\nordered = sorted(words, key=lambda w: (len(w), w))\nprint(\",\".join(ordered[:3]))\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "fig,pea,kiwi"
+      ],
+      "solution": [
+        {
+          "step": "排序键为元组 (len(w), w)，先按单词长度升序排列，长度相同时按字典序升序排列。",
+          "why": "Python 元组逐位从左向右比较大小。"
+        },
+        {
+          "step": "长度为 3 的单词按字典序排得 'fig'、'pea'；长度为 4 的排得 'kiwi'、'pear'、'plum'，取前三个拼接得 fig,pea,kiwi。",
+          "why": "注意 'k' 在 'p' 之前，所以第三位是 'kiwi'。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "fig,pea,pear",
+          "wrong_idea": "混淆 Counter 缺省键查询（返回 0）与普通字典（报 KeyError），或忽略 sorted(key=...) 的排序键元组与稳定性",
+          "why": "长度为 4 的三个单词还会按第二个键 w 的字典序比较，'kiwi' 排在 'pear' 前面。"
+        }
+      ],
+      "hint": "先按长度分出 3 字母组和 4 字母组，每组内部再按字母表顺序排。",
+      "source_quote": "[sec-8-3-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-v3",
+      "section": "sec-8-3",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "阅读下列 Python 代码，写出程序输出的整数值：\n```python\nfrom collections import Counter\nc1 = Counter(\"abacaba\")\nc2 = Counter(\"aac\")\ndiff = c1 - c2\nprint(diff[\"a\"] * 10 + diff[\"z\"] + diff.most_common(1)[0][1])\n```",
+      "options": null,
+      "params": {},
+      "answers": [
+        "22"
+      ],
+      "solution": [
+        {
+          "step": "统计频次：c1 为 {'a': 4, 'b': 2, 'c': 1}，c2 为 {'a': 2, 'c': 1}，相减 diff = c1 - c2 得 Counter({'a': 2, 'b': 2})。",
+          "why": "Counter 减法自动丢弃计数小于等于 0 的键（'c' 归零被移除）。"
+        },
+        {
+          "step": "diff['a'] 为 2，查询缺失键 diff['z'] 返回 0 而不报 KeyError，diff.most_common(1)[0][1] 取出最高频次 2。",
+          "why": "most_common(1) 返回列表 [('a', 2)]，其 [0][1] 为频次 2。"
+        },
+        {
+          "step": "代入计算：2 * 10 + 0 + 2 = 22。",
+          "why": "三项求和得 22。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "42",
+          "wrong_idea": "混淆 Counter 缺省键查询（返回 0）与普通字典（报 KeyError），或忽略 sorted(key=...) 的排序键元组与稳定性",
+          "why": "diff 是 c1 减去 c2 后的计数，'a' 的频次已从 4 减为 2。"
+        }
+      ],
+      "hint": "先算 c1 与 c2 各自字母频次并相减，记住 Counter 查缺失键返回 0。",
+      "source_quote": "[sec-8-3-def]",
+      "verify": [
+        "2 * 10 + 0 + 2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-v4",
+      "section": "sec-8-3",
+      "level": 2,
+      "kind": "single",
+      "stem": "运行下列 Python 3 代码后，屏幕输出的结果是哪一项？\n```python\nevens = filter(lambda x: x % 2 == 0, [1, 2, 3, 4, 6])\ndoubled = map(lambda x: x * 2, evens)\na = list(doubled)\nb = list(evens)\nprint(a, b)\n```",
+      "options": [
+        "[4, 8, 12] [2, 4, 6]",
+        "[2, 4, 6] [4, 8, 12]",
+        "[] [2, 4, 6]",
+        "[4, 8, 12] []"
+      ],
+      "params": {},
+      "answers": [
+        "[4, 8, 12] []"
+      ],
+      "solution": [
+        {
+          "step": "evens 与 doubled 都是惰性迭代器，list(doubled) 逐个从 evens 拉取偶数 2、4、6 并翻倍，得到 a = [4, 8, 12]。",
+          "why": "消费外层 map 会一路拉空底层的 filter 迭代器。"
+        },
+        {
+          "step": "此时 evens 已彻底耗尽，再次执行 list(evens) 得到空列表 []，故输出 [4, 8, 12] []。",
+          "why": "Python 3 的 filter/map 均为单次消费迭代器。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "[4, 8, 12] [2, 4, 6]",
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "why": "doubled 在消费过程中已经把底层的 evens 迭代器全部消耗完毕，list(evens) 不会重新产出偶数。"
+        }
+      ],
+      "hint": "思考 list(doubled) 拉取数据时，底层依赖的 evens 迭代器被消耗完了没有。",
+      "source_quote": "[sec-8-3-def]",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-3-v5",
+      "section": "sec-8-3",
+      "level": 3,
+      "kind": "multi",
+      "stem": "阅读下列 Python 代码，依次写出程序输出的三个整数：\n```python\nfrom collections import Counter\n\ndef powers(n):\n    for k in range(1, n + 1):\n        yield k * k\n\nfuncs = [lambda x, m=m: x * m for m in powers(3)]\nvals = [f(2) for f in funcs]\ncnt = Counter([2, 8, 2, 18, 8, 8])\ntop_val, top_freq = sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[0]\np_gen = powers(3)\nfirst_two = next(p_gen) + next(p_gen)\nrest_sum = sum(p_gen)\nprint(sum(vals), top_val + top_freq, first_two * 10 + rest_sum)\n```\n请依次填写：(1) `sum(vals)`；(2) `top_val + top_freq`；(3) `first_two * 10 + rest_sum`。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "28",
+        "11",
+        "59"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：powers(3) 依次产出 1、4、9；默认参数 m=m 冻结各值，vals = [2, 8, 18]，总和为 28。",
+          "why": "默认参数避免了循环闭包延迟绑定。"
+        },
+        {
+          "step": "求第 (2) 空：cnt 为 {2: 2, 8: 3, 18: 1}，按 (-频次, 数值) 排序首位为 (8, 3)，故 top_val + top_freq = 8 + 3 = 11。",
+          "why": "频次取负实现按频次降序排列。"
+        },
+        {
+          "step": "求第 (3) 空：新生成器 p_gen 前两次 next() 产出 1 和 4（first_two = 5），剩余唯一元素为 9（rest_sum = 9），故 5 * 10 + 9 = 59。",
+          "why": "sum(p_gen) 只消费尚未取出的剩余元素 9，不会重头开始。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "54",
+          "wrong_idea": "误以为循环内定义的 lambda 会立刻冻结当下循环变量值，忽略闭包延迟绑定导致全部读到最终值",
+          "why": "代码使用了默认参数 m=m 提前冻结，三个函数分别乘 1、4、9，而不是全都乘 9。",
+          "slot": 1
+        },
+        {
+          "value": "64",
+          "wrong_idea": "把生成器或 map/filter 迭代器当成可反复遍历的列表，忽略其惰性求值与单次消费特性",
+          "why": "p_gen 前两项已被 next() 消费，sum(p_gen) 只累加剩下的 9 而不是全部 14。",
+          "slot": 3
+        }
+      ],
+      "hint": "逐项拆解：默认参数冻结 1/4/9、按 (-频次, 数值) 找频次最高项、以及 p_gen 被 next() 两次后只剩最后一项。",
+      "source_quote": "[sec-8-3-ex]",
+      "verify": [
+        "2 + 8 + 18",
+        "8 + 3",
+        "(1 + 4) * 10 + 9"
+      ],
+      "rubric": []
+    }
+  ]
+}

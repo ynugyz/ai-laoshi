@@ -106,27 +106,44 @@
         {
           "title": "从均值到共同波动",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch04-05-moments-clt#sec-4-1",
+            "prob-ch04-05-moments-clt#sec-4-2",
+            "prob-ch04-05-moments-clt#sec-4-3",
+            "prob-ch04-05-moments-clt#sec-4-4"
+          ]
         },
         {
           "title": "重复试验的稳定与近似",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch04-05-moments-clt#sec-5-1",
+            "prob-ch04-05-moments-clt#sec-5-2"
+          ]
         },
         {
           "title": "从一组样本读出规律",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch06-08-stats-inference#sec-6-1",
+            "prob-ch06-08-stats-inference#sec-6-2"
+          ]
         },
         {
           "title": "用样本估计总体参数",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch06-08-stats-inference#sec-7-1",
+            "prob-ch06-08-stats-inference#sec-7-2",
+            "prob-ch06-08-stats-inference#sec-7-3"
+          ]
         },
         {
           "title": "数据能否支持一个假设",
           "core": true,
-          "refs": []
+          "refs": [
+            "prob-ch06-08-stats-inference#sec-8-1"
+          ]
         },
         {
           "title": "比较多组差异与拟合趋势",
@@ -196,27 +213,859 @@
         {
           "title": "用导数找趋势和极值",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch03-mvt-extrema#sec-3-1",
+            "calc-ch03-mvt-extrema#sec-3-2",
+            "calc-ch03-mvt-extrema#sec-3-3",
+            "calc-ch03-mvt-extrema#sec-3-4",
+            "calc-ch03-mvt-extrema#sec-3-5"
+          ]
         },
         {
           "title": "从导数反推函数",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch04-05-integrals#sec-4-1",
+            "calc-ch04-05-integrals#sec-4-2",
+            "calc-ch04-05-integrals#sec-4-3"
+          ]
         },
         {
           "title": "从求和到区间累积量",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch04-05-integrals#sec-5-1",
+            "calc-ch04-05-integrals#sec-5-2",
+            "calc-ch04-05-integrals#sec-5-3"
+          ]
         },
         {
           "title": "用积分计算形体和功",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch06-07-app-ode#sec-6-1",
+            "calc-ch06-07-app-ode#sec-6-2"
+          ]
         },
         {
           "title": "从变化关系求未知函数",
           "core": true,
-          "refs": []
+          "refs": [
+            "calc-ch06-07-app-ode#sec-7-1",
+            "calc-ch06-07-app-ode#sec-7-2",
+            "calc-ch06-07-app-ode#sec-7-3",
+            "calc-ch06-07-app-ode#sec-7-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance-cn",
+      "title": "中国金融学",
+      "textbook": "《中国金融学》（西南财经大学编写组，高等教育出版社，2025）",
+      "source": "https://www.hep.com.cn/",
+      "chapters": [
+        {
+          "title": "看清金融功能与融资结构",
+          "core": true,
+          "refs": [
+            "fin-cn-ch01-03-money-credit#sec-1-1"
+          ]
+        },
+        {
+          "title": "从货币职能到货币层次",
+          "core": true,
+          "refs": [
+            "fin-cn-ch01-03-money-credit#sec-1-2",
+            "fin-cn-ch01-03-money-credit#sec-1-3"
+          ]
+        },
+        {
+          "title": "信用工具与信息不对称治理",
+          "core": true,
+          "refs": [
+            "fin-cn-ch01-03-money-credit#sec-1-4",
+            "fin-cn-ch01-03-money-credit#sec-1-5"
+          ]
+        },
+        {
+          "title": "利率定价与期限风险结构",
+          "core": true,
+          "refs": [
+            "fin-cn-ch04-05-rates-fx#sec-4-1",
+            "fin-cn-ch04-05-rates-fx#sec-4-2",
+            "fin-cn-ch04-05-rates-fx#sec-4-3"
+          ]
+        },
+        {
+          "title": "汇率平价与开放宏观约束",
+          "core": true,
+          "refs": [
+            "fin-cn-ch04-05-rates-fx#sec-5-1",
+            "fin-cn-ch04-05-rates-fx#sec-5-2"
+          ]
+        },
+        {
+          "title": "金融中介体系与商业银行经营核算",
+          "core": true,
+          "refs": [
+            "fin-cn-ch06-07-system-markets#sec-6-1",
+            "fin-cn-ch06-07-system-markets#sec-6-2"
+          ]
+        },
+        {
+          "title": "货币市场、资本市场定价与衍生品平价",
+          "core": true,
+          "refs": [
+            "fin-cn-ch06-07-system-markets#sec-7-1",
+            "fin-cn-ch06-07-system-markets#sec-7-2",
+            "fin-cn-ch06-07-system-markets#sec-7-3"
+          ]
+        },
+        {
+          "title": "货币政策目标层级与工具箱搭配",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-8-1"
+          ]
+        },
+        {
+          "title": "政策传导渠道、流动性陷阱与内外时滞",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-9-1"
+          ]
+        },
+        {
+          "title": "宏观审慎框架与双支柱协同治理",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-10-1"
+          ]
+        },
+        {
+          "title": "中国金融监管架构演进与功能穿透监管",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-11-1"
+          ]
+        },
+        {
+          "title": "金融风险传染、最后贷款人与金融安全网",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-12-1"
+          ]
+        },
+        {
+          "title": "金融高水平开放、人民币国际化与金融创新",
+          "core": true,
+          "refs": [
+            "fin-cn-ch08-15-macro-open#sec-14-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accounting-intro",
+      "title": "初级会计学",
+      "textbook": "《初级会计学》第2版（孔庆林等主编，立信会计出版社，2020）",
+      "source": "https://www.lixinaph.com/",
+      "chapters": [
+        {
+          "title": "会计要素与会计等式",
+          "core": true,
+          "refs": [
+            "acct-journal#sec-1-1"
+          ]
+        },
+        {
+          "title": "会计科目与账户结构",
+          "core": true,
+          "refs": [
+            "acct-journal#sec-1-2"
+          ]
+        },
+        {
+          "title": "复式记账、分录与试算查错",
+          "core": true,
+          "refs": [
+            "acct-journal#sec-1-3",
+            "acct-journal#sec-1-4",
+            "acct-journal#sec-1-5",
+            "acct-journal#sec-1-6"
+          ]
+        },
+        {
+          "title": "企业筹供产销与利润核算",
+          "core": true,
+          "refs": [
+            "acct-ch04-06-ops-vouchers#sec-4-1",
+            "acct-ch04-06-ops-vouchers#sec-4-2",
+            "acct-ch04-06-ops-vouchers#sec-4-3",
+            "acct-ch04-06-ops-vouchers#sec-4-4"
+          ]
+        },
+        {
+          "title": "账户分类与备抵调整识别",
+          "core": true,
+          "refs": [
+            "acct-ch04-06-ops-vouchers#sec-5-1"
+          ]
+        },
+        {
+          "title": "原始凭证与收付转记账凭证",
+          "core": true,
+          "refs": [
+            "acct-ch04-06-ops-vouchers#sec-6-1"
+          ]
+        },
+        {
+          "title": "账簿格式与错账更正",
+          "core": true,
+          "refs": [
+            "acct-ch07-10-books-reports#sec-7-1"
+          ]
+        },
+        {
+          "title": "财产清查与资产计价折旧",
+          "core": true,
+          "refs": [
+            "acct-ch07-10-books-reports#sec-8-1",
+            "acct-ch07-10-books-reports#sec-8-2"
+          ]
+        },
+        {
+          "title": "期末账项调整与三大财务报表",
+          "core": true,
+          "refs": [
+            "acct-ch07-10-books-reports#sec-9-1",
+            "acct-ch07-10-books-reports#sec-9-2"
+          ]
+        },
+        {
+          "title": "会计循环与账务处理程序",
+          "core": true,
+          "refs": [
+            "acct-ch07-10-books-reports#sec-10-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python-intro",
+      "title": "Python 程序设计基础",
+      "textbook": "Python 3 官方文档与高校通行程序设计大纲",
+      "source": "https://docs.python.org/zh-cn/3/tutorial/",
+      "chapters": [
+        {
+          "title": "变量引用、数值运算与短路逻辑",
+          "core": true,
+          "refs": [
+            "py-ch01-04-basics-functions#sec-1-1",
+            "py-ch01-04-basics-functions#sec-1-2"
+          ]
+        },
+        {
+          "title": "不可变字符串、切片步长与格式化",
+          "core": true,
+          "refs": [
+            "py-ch01-04-basics-functions#sec-2-1"
+          ]
+        },
+        {
+          "title": "条件分支、循环边界与遍历工具",
+          "core": true,
+          "refs": [
+            "py-ch01-04-basics-functions#sec-3-1"
+          ]
+        },
+        {
+          "title": "函数参数绑定、作用域与递归栈",
+          "core": true,
+          "refs": [
+            "py-ch01-04-basics-functions#sec-4-1",
+            "py-ch01-04-basics-functions#sec-4-2"
+          ]
+        },
+        {
+          "title": "列表与元组的引用和拷贝",
+          "core": true,
+          "refs": [
+            "py-ch05-08-containers-oop#sec-5-1"
+          ]
+        },
+        {
+          "title": "字典键约束与集合运算",
+          "core": true,
+          "refs": [
+            "py-ch05-08-containers-oop#sec-6-1"
+          ]
+        },
+        {
+          "title": "文件读写与异常控制流",
+          "core": true,
+          "refs": [
+            "py-ch05-08-containers-oop#sec-7-1"
+          ]
+        },
+        {
+          "title": "面向对象、MRO与生成器",
+          "core": true,
+          "refs": [
+            "py-ch05-08-containers-oop#sec-8-1",
+            "py-ch05-08-containers-oop#sec-8-2",
+            "py-ch05-08-containers-oop#sec-8-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cpp-intro",
+      "title": "C++ 程序设计基础",
+      "textbook": "ISO C++17 标准与高校通行程序设计大纲",
+      "source": "https://en.cppreference.com/w/cpp",
+      "chapters": [
+        {
+          "title": "基本类型、表达式与位运算",
+          "core": true,
+          "refs": [
+            "cpp-ch01-04-syntax-arrays#sec-1-1",
+            "cpp-ch01-04-syntax-arrays#sec-1-2"
+          ]
+        },
+        {
+          "title": "分支短路与循环控制推演",
+          "core": true,
+          "refs": [
+            "cpp-ch01-04-syntax-arrays#sec-2-1",
+            "cpp-ch01-04-syntax-arrays#sec-2-2"
+          ]
+        },
+        {
+          "title": "函数传参、重载与递归追踪",
+          "core": true,
+          "refs": [
+            "cpp-ch01-04-syntax-arrays#sec-3-1"
+          ]
+        },
+        {
+          "title": "数组行主序与字符串操作",
+          "core": true,
+          "refs": [
+            "cpp-ch01-04-syntax-arrays#sec-4-1"
+          ]
+        },
+        {
+          "title": "指针算术与动态内存管理",
+          "core": true,
+          "refs": [
+            "cpp-ch05-08-pointers-oop-stl#sec-5-1",
+            "cpp-ch05-08-pointers-oop-stl#sec-5-2"
+          ]
+        },
+        {
+          "title": "结构体对齐与强类型枚举",
+          "core": true,
+          "refs": [
+            "cpp-ch05-08-pointers-oop-stl#sec-6-1"
+          ]
+        },
+        {
+          "title": "类封装、继承与动态多态",
+          "core": true,
+          "refs": [
+            "cpp-ch05-08-pointers-oop-stl#sec-7-1",
+            "cpp-ch05-08-pointers-oop-stl#sec-7-2"
+          ]
+        },
+        {
+          "title": "模板编程与标准容器算法",
+          "core": true,
+          "refs": [
+            "cpp-ch05-08-pointers-oop-stl#sec-8-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-structures",
+      "title": "数据结构",
+      "textbook": "高校通行《数据结构》核心大纲",
+      "source": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "chapters": [
+        {
+          "title": "算法复杂度与渐近阶分析",
+          "core": true,
+          "refs": [
+            "ds-ch01-04-linear-string#sec-1-1"
+          ]
+        },
+        {
+          "title": "顺序表移动与单双链表操作",
+          "core": true,
+          "refs": [
+            "ds-ch01-04-linear-string#sec-2-1"
+          ]
+        },
+        {
+          "title": "栈、表达式求值与循环队列",
+          "core": true,
+          "refs": [
+            "ds-ch01-04-linear-string#sec-3-1",
+            "ds-ch01-04-linear-string#sec-3-2"
+          ]
+        },
+        {
+          "title": "串模式匹配 KMP 与特殊矩阵压缩",
+          "core": true,
+          "refs": [
+            "ds-ch01-04-linear-string#sec-4-1",
+            "ds-ch01-04-linear-string#sec-4-2"
+          ]
+        },
+        {
+          "title": "树、二叉树、哈夫曼编码与二叉排序树",
+          "core": true,
+          "refs": [
+            "ds-trees#sec-1-1",
+            "ds-trees#sec-1-2",
+            "ds-trees#sec-1-3",
+            "ds-trees#sec-1-4",
+            "ds-trees#sec-1-5",
+            "ds-trees#sec-1-6"
+          ]
+        },
+        {
+          "title": "图论表示、遍历、生成树与关键路径",
+          "core": true,
+          "refs": [
+            "ds-ch06-08-graph-sort#sec-6-1",
+            "ds-ch06-08-graph-sort#sec-6-2",
+            "ds-ch06-08-graph-sort#sec-6-3"
+          ]
+        },
+        {
+          "title": "折半检索、平衡树与哈希表查找",
+          "core": true,
+          "refs": [
+            "ds-ch06-08-graph-sort#sec-7-1",
+            "ds-ch06-08-graph-sort#sec-7-2"
+          ]
+        },
+        {
+          "title": "内部排序稳定性与划分堆调趟数",
+          "core": true,
+          "refs": [
+            "ds-ch06-08-graph-sort#sec-8-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operating-systems",
+      "title": "操作系统",
+      "textbook": "高校通行《操作系统》核心大纲",
+      "source": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "chapters": [
+        {
+          "title": "进程模型、生命周期与线程机制",
+          "core": true,
+          "refs": [
+            "os-process#sec-1-1",
+            "os-process#sec-1-2",
+            "os-process#sec-1-3"
+          ]
+        },
+        {
+          "title": "处理器调度与进程同步互斥",
+          "core": true,
+          "refs": [
+            "os-process#sec-1-4",
+            "os-process#sec-1-5"
+          ]
+        },
+        {
+          "title": "内存分配、分页分段与虚拟存储",
+          "core": true,
+          "refs": [
+            "os-ch03-05-mem-fs-io#sec-3-1",
+            "os-ch03-05-mem-fs-io#sec-3-2",
+            "os-ch03-05-mem-fs-io#sec-3-3",
+            "os-ch03-05-mem-fs-io#sec-3-4"
+          ]
+        },
+        {
+          "title": "文件系统多级混合索引与链接机制",
+          "core": true,
+          "refs": [
+            "os-ch03-05-mem-fs-io#sec-4-1"
+          ]
+        },
+        {
+          "title": "磁盘调度、输入输出控制与缓冲",
+          "core": true,
+          "refs": [
+            "os-ch03-05-mem-fs-io#sec-5-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-networks",
+      "title": "计算机网络",
+      "textbook": "高校通行《计算机网络》核心大纲",
+      "source": "https://www.ietf.org/standards/",
+      "chapters": [
+        {
+          "title": "性能时延与物理层信道容量",
+          "core": true,
+          "refs": [
+            "net-ch01-04-06-layers#sec-1-1"
+          ]
+        },
+        {
+          "title": "链路成帧校验与以太网交换",
+          "core": true,
+          "refs": [
+            "net-ch01-04-06-layers#sec-3-1",
+            "net-ch01-04-06-layers#sec-3-2"
+          ]
+        },
+        {
+          "title": "IPv4 子网聚合与路由协议",
+          "core": true,
+          "refs": [
+            "net-ch01-04-06-layers#sec-4-1",
+            "net-ch01-04-06-layers#sec-4-2"
+          ]
+        },
+        {
+          "title": "传输层复用分用与 TCP 可靠传输",
+          "core": true,
+          "refs": [
+            "net-transport#sec-1-1",
+            "net-transport#sec-1-2",
+            "net-transport#sec-1-3",
+            "net-transport#sec-1-4",
+            "net-transport#sec-1-5"
+          ]
+        },
+        {
+          "title": "DNS 解析、HTTP 时延与安全握手",
+          "core": true,
+          "refs": [
+            "net-ch01-04-06-layers#sec-6-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microeconomics",
+      "title": "微观经济学",
+      "textbook": "高校通行《微观经济学》核心大纲",
+      "source": "https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2018/",
+      "chapters": [
+        {
+          "title": "供求机制与价格弹性",
+          "core": true,
+          "refs": [
+            "micro-supply#sec-1-1",
+            "micro-supply#sec-1-2",
+            "micro-supply#sec-1-3",
+            "micro-supply#sec-1-4",
+            "micro-supply#sec-1-5",
+            "micro-supply#sec-1-6"
+          ]
+        },
+        {
+          "title": "效用偏好与预算选择",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-2-1"
+          ]
+        },
+        {
+          "title": "短期生产与成本曲线",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-3-1"
+          ]
+        },
+        {
+          "title": "完全竞争的短长期均衡",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-4-1"
+          ]
+        },
+        {
+          "title": "完全垄断定价与福利损失",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-5-1"
+          ]
+        },
+        {
+          "title": "寡头产量竞争与静态博弈",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-6-1"
+          ]
+        },
+        {
+          "title": "外部性矫正与公共物品供给",
+          "core": true,
+          "refs": [
+            "micro-ch02-08-consumer-market#sec-7-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discrete-math",
+      "title": "离散数学",
+      "textbook": "高校通行《离散数学》核心大纲",
+      "source": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+      "chapters": [
+        {
+          "title": "命题逻辑、范式与自然推理",
+          "core": true,
+          "refs": [
+            "disc-logic#sec-1-1",
+            "disc-logic#sec-1-2",
+            "disc-logic#sec-1-3",
+            "disc-logic#sec-1-4",
+            "disc-logic#sec-1-5"
+          ]
+        },
+        {
+          "title": "一阶谓词逻辑、辖域与前束范式",
+          "core": true,
+          "refs": [
+            "disc-ch02-06-sets-graphs#sec-2-1"
+          ]
+        },
+        {
+          "title": "集合运算、幂集笛卡尔积与容斥计数",
+          "core": true,
+          "refs": [
+            "disc-ch02-06-sets-graphs#sec-3-1"
+          ]
+        },
+        {
+          "title": "二元关系、闭包等价划分与偏序映射计数",
+          "core": true,
+          "refs": [
+            "disc-ch02-06-sets-graphs#sec-4-1",
+            "disc-ch02-06-sets-graphs#sec-4-2"
+          ]
+        },
+        {
+          "title": "广义鸽巢原理与齐次线性递推求解",
+          "core": true,
+          "refs": [
+            "disc-ch02-06-sets-graphs#sec-5-1"
+          ]
+        },
+        {
+          "title": "图论握手欧拉公式与有限群拉格朗日定理",
+          "core": true,
+          "refs": [
+            "disc-ch02-06-sets-graphs#sec-6-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "机器学习基础",
+      "textbook": "高校通行《机器学习基础》核心大纲",
+      "source": "https://scikit-learn.org/stable/user_guide.html",
+      "chapters": [
+        {
+          "title": "线性回归与梯度优化",
+          "core": true,
+          "refs": [
+            "ml-linreg#sec-1-1",
+            "ml-linreg#sec-1-2",
+            "ml-linreg#sec-1-3",
+            "ml-linreg#sec-1-4",
+            "ml-linreg#sec-1-5",
+            "ml-linreg#sec-1-6"
+          ]
+        },
+        {
+          "title": "分类评估指标与泛化权衡",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-2-1"
+          ]
+        },
+        {
+          "title": "逻辑回归与稀疏收缩正则",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-3-1"
+          ]
+        },
+        {
+          "title": "决策树纯度度量与分裂",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-4-1"
+          ]
+        },
+        {
+          "title": "最大间隔分类器与核映射",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-5-1"
+          ]
+        },
+        {
+          "title": "聚类迭代与主成分降维",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-6-1"
+          ]
+        },
+        {
+          "title": "反向传播梯度与集成学习",
+          "core": true,
+          "refs": [
+            "ml-ch02-07-models-eval#sec-7-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "university-physics",
+      "title": "大学物理",
+      "textbook": "高校通行《大学物理》核心大纲",
+      "source": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+      "chapters": [
+        {
+          "title": "质点运动与牛顿定律基础",
+          "core": true,
+          "refs": [
+            "phys-kinematics#sec-1-1",
+            "phys-kinematics#sec-1-2",
+            "phys-kinematics#sec-1-3",
+            "phys-kinematics#sec-1-4",
+            "phys-kinematics#sec-1-5"
+          ]
+        },
+        {
+          "title": "向心动力学与碰撞动量守恒",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-2-1"
+          ]
+        },
+        {
+          "title": "变力做功与机械能转换",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-3-1"
+          ]
+        },
+        {
+          "title": "刚体定轴转动与角动量",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-4-1"
+          ]
+        },
+        {
+          "title": "静电场高斯定理与电势能",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-5-1"
+          ]
+        },
+        {
+          "title": "恒定磁场环路与洛伦兹力",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-6-1"
+          ]
+        },
+        {
+          "title": "法拉第电磁感应与自感储能",
+          "core": true,
+          "refs": [
+            "phys-ch02-07-dynamics-em#sec-7-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "database-systems",
+      "title": "数据库系统原理",
+      "textbook": "高校通行《数据库系统原理》核心大纲",
+      "source": "https://www.postgresql.org/docs/current/",
+      "chapters": [
+        {
+          "title": "关系模型约束与关系代数运算",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-1-1"
+          ]
+        },
+        {
+          "title": "SQL 查询执行、连接分组与 NULL 逻辑",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-2-1"
+          ]
+        },
+        {
+          "title": "函数依赖闭包、范式判定与无损分解",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-3-1"
+          ]
+        },
+        {
+          "title": "B+ 树索引结构、树高与磁盘 I/O 开销",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-4-1"
+          ]
+        },
+        {
+          "title": "事务 ACID、冲突可串行化与两段锁",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-5-1"
+          ]
+        },
+        {
+          "title": "WAL 预写日志、检查点与故障恢复",
+          "core": true,
+          "refs": [
+            "db-ch01-06-sql-acid#sec-6-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance-corporate",
+      "title": "公司金融",
+      "textbook": "高校通行《公司金融》核心大纲",
+      "source": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/",
+      "chapters": [
+        {
+          "title": "货币时间价值与现金流折现",
+          "core": true,
+          "refs": [
+            "fin-tvm#sec-1-1",
+            "fin-tvm#sec-1-2",
+            "fin-tvm#sec-1-3",
+            "fin-tvm#sec-1-4",
+            "fin-tvm#sec-1-5"
+          ]
         }
       ]
     }
@@ -268,6 +1117,18 @@
         "prob-ch03-multivar#sec-3-4",
         "prob-ch03-multivar#sec-3-5",
         "prob-ch03-multivar#sec-3-6",
+        "prob-ch04-05-moments-clt#sec-4-1",
+        "prob-ch04-05-moments-clt#sec-4-2",
+        "prob-ch04-05-moments-clt#sec-4-3",
+        "prob-ch04-05-moments-clt#sec-4-4",
+        "prob-ch04-05-moments-clt#sec-5-1",
+        "prob-ch04-05-moments-clt#sec-5-2",
+        "prob-ch06-08-stats-inference#sec-6-1",
+        "prob-ch06-08-stats-inference#sec-6-2",
+        "prob-ch06-08-stats-inference#sec-7-1",
+        "prob-ch06-08-stats-inference#sec-7-2",
+        "prob-ch06-08-stats-inference#sec-7-3",
+        "prob-ch06-08-stats-inference#sec-8-1",
         "calc-limits#sec-1-1",
         "calc-limits#sec-1-2",
         "calc-limits#sec-1-3",
@@ -277,7 +1138,184 @@
         "calc-ch02-derivatives#sec-2-2",
         "calc-ch02-derivatives#sec-2-3",
         "calc-ch02-derivatives#sec-2-4",
-        "calc-ch02-derivatives#sec-2-5"
+        "calc-ch02-derivatives#sec-2-5",
+        "calc-ch03-mvt-extrema#sec-3-1",
+        "calc-ch03-mvt-extrema#sec-3-2",
+        "calc-ch03-mvt-extrema#sec-3-3",
+        "calc-ch03-mvt-extrema#sec-3-4",
+        "calc-ch03-mvt-extrema#sec-3-5",
+        "calc-ch04-05-integrals#sec-4-1",
+        "calc-ch04-05-integrals#sec-4-2",
+        "calc-ch04-05-integrals#sec-4-3",
+        "calc-ch04-05-integrals#sec-5-1",
+        "calc-ch04-05-integrals#sec-5-2",
+        "calc-ch04-05-integrals#sec-5-3",
+        "calc-ch06-07-app-ode#sec-6-1",
+        "calc-ch06-07-app-ode#sec-6-2",
+        "calc-ch06-07-app-ode#sec-7-1",
+        "calc-ch06-07-app-ode#sec-7-2",
+        "calc-ch06-07-app-ode#sec-7-3",
+        "calc-ch06-07-app-ode#sec-7-4",
+        "fin-cn-ch01-03-money-credit#sec-1-1",
+        "fin-cn-ch01-03-money-credit#sec-1-2",
+        "fin-cn-ch01-03-money-credit#sec-1-3",
+        "fin-cn-ch01-03-money-credit#sec-1-4",
+        "fin-cn-ch01-03-money-credit#sec-1-5",
+        "fin-cn-ch04-05-rates-fx#sec-4-1",
+        "fin-cn-ch04-05-rates-fx#sec-4-2",
+        "fin-cn-ch04-05-rates-fx#sec-4-3",
+        "fin-cn-ch04-05-rates-fx#sec-5-1",
+        "fin-cn-ch04-05-rates-fx#sec-5-2",
+        "fin-cn-ch06-07-system-markets#sec-6-1",
+        "fin-cn-ch06-07-system-markets#sec-6-2",
+        "fin-cn-ch06-07-system-markets#sec-7-1",
+        "fin-cn-ch06-07-system-markets#sec-7-2",
+        "fin-cn-ch06-07-system-markets#sec-7-3",
+        "fin-cn-ch08-15-macro-open#sec-8-1",
+        "fin-cn-ch08-15-macro-open#sec-9-1",
+        "fin-cn-ch08-15-macro-open#sec-10-1",
+        "fin-cn-ch08-15-macro-open#sec-11-1",
+        "fin-cn-ch08-15-macro-open#sec-12-1",
+        "fin-cn-ch08-15-macro-open#sec-14-1",
+        "acct-journal#sec-1-1",
+        "acct-journal#sec-1-2",
+        "acct-journal#sec-1-3",
+        "acct-journal#sec-1-4",
+        "acct-journal#sec-1-5",
+        "acct-journal#sec-1-6",
+        "acct-ch04-06-ops-vouchers#sec-4-1",
+        "acct-ch04-06-ops-vouchers#sec-4-2",
+        "acct-ch04-06-ops-vouchers#sec-4-3",
+        "acct-ch04-06-ops-vouchers#sec-4-4",
+        "acct-ch04-06-ops-vouchers#sec-5-1",
+        "acct-ch04-06-ops-vouchers#sec-6-1",
+        "acct-ch07-10-books-reports#sec-7-1",
+        "acct-ch07-10-books-reports#sec-8-1",
+        "acct-ch07-10-books-reports#sec-8-2",
+        "acct-ch07-10-books-reports#sec-9-1",
+        "acct-ch07-10-books-reports#sec-9-2",
+        "acct-ch07-10-books-reports#sec-10-1",
+        "py-ch01-04-basics-functions#sec-1-1",
+        "py-ch01-04-basics-functions#sec-1-2",
+        "py-ch01-04-basics-functions#sec-2-1",
+        "py-ch01-04-basics-functions#sec-3-1",
+        "py-ch01-04-basics-functions#sec-4-1",
+        "py-ch01-04-basics-functions#sec-4-2",
+        "py-ch05-08-containers-oop#sec-5-1",
+        "py-ch05-08-containers-oop#sec-6-1",
+        "py-ch05-08-containers-oop#sec-7-1",
+        "py-ch05-08-containers-oop#sec-8-1",
+        "py-ch05-08-containers-oop#sec-8-2",
+        "py-ch05-08-containers-oop#sec-8-3",
+        "cpp-ch01-04-syntax-arrays#sec-1-1",
+        "cpp-ch01-04-syntax-arrays#sec-1-2",
+        "cpp-ch01-04-syntax-arrays#sec-2-1",
+        "cpp-ch01-04-syntax-arrays#sec-2-2",
+        "cpp-ch01-04-syntax-arrays#sec-3-1",
+        "cpp-ch01-04-syntax-arrays#sec-4-1",
+        "cpp-ch05-08-pointers-oop-stl#sec-5-1",
+        "cpp-ch05-08-pointers-oop-stl#sec-5-2",
+        "cpp-ch05-08-pointers-oop-stl#sec-6-1",
+        "cpp-ch05-08-pointers-oop-stl#sec-7-1",
+        "cpp-ch05-08-pointers-oop-stl#sec-7-2",
+        "cpp-ch05-08-pointers-oop-stl#sec-8-1",
+        "ds-ch01-04-linear-string#sec-1-1",
+        "ds-ch01-04-linear-string#sec-2-1",
+        "ds-ch01-04-linear-string#sec-3-1",
+        "ds-ch01-04-linear-string#sec-3-2",
+        "ds-ch01-04-linear-string#sec-4-1",
+        "ds-ch01-04-linear-string#sec-4-2",
+        "ds-trees#sec-1-1",
+        "ds-trees#sec-1-2",
+        "ds-trees#sec-1-3",
+        "ds-trees#sec-1-4",
+        "ds-trees#sec-1-5",
+        "ds-trees#sec-1-6",
+        "ds-ch06-08-graph-sort#sec-6-1",
+        "ds-ch06-08-graph-sort#sec-6-2",
+        "ds-ch06-08-graph-sort#sec-6-3",
+        "ds-ch06-08-graph-sort#sec-7-1",
+        "ds-ch06-08-graph-sort#sec-7-2",
+        "ds-ch06-08-graph-sort#sec-8-1",
+        "os-process#sec-1-1",
+        "os-process#sec-1-2",
+        "os-process#sec-1-3",
+        "os-process#sec-1-4",
+        "os-process#sec-1-5",
+        "os-ch03-05-mem-fs-io#sec-3-1",
+        "os-ch03-05-mem-fs-io#sec-3-2",
+        "os-ch03-05-mem-fs-io#sec-3-3",
+        "os-ch03-05-mem-fs-io#sec-3-4",
+        "os-ch03-05-mem-fs-io#sec-4-1",
+        "os-ch03-05-mem-fs-io#sec-5-1",
+        "net-ch01-04-06-layers#sec-1-1",
+        "net-ch01-04-06-layers#sec-3-1",
+        "net-ch01-04-06-layers#sec-3-2",
+        "net-ch01-04-06-layers#sec-4-1",
+        "net-ch01-04-06-layers#sec-4-2",
+        "net-transport#sec-1-1",
+        "net-transport#sec-1-2",
+        "net-transport#sec-1-3",
+        "net-transport#sec-1-4",
+        "net-transport#sec-1-5",
+        "net-ch01-04-06-layers#sec-6-1",
+        "micro-supply#sec-1-1",
+        "micro-supply#sec-1-2",
+        "micro-supply#sec-1-3",
+        "micro-supply#sec-1-4",
+        "micro-supply#sec-1-5",
+        "micro-supply#sec-1-6",
+        "micro-ch02-08-consumer-market#sec-2-1",
+        "micro-ch02-08-consumer-market#sec-3-1",
+        "micro-ch02-08-consumer-market#sec-4-1",
+        "micro-ch02-08-consumer-market#sec-5-1",
+        "micro-ch02-08-consumer-market#sec-6-1",
+        "micro-ch02-08-consumer-market#sec-7-1",
+        "disc-logic#sec-1-1",
+        "disc-logic#sec-1-2",
+        "disc-logic#sec-1-3",
+        "disc-logic#sec-1-4",
+        "disc-logic#sec-1-5",
+        "disc-ch02-06-sets-graphs#sec-2-1",
+        "disc-ch02-06-sets-graphs#sec-3-1",
+        "disc-ch02-06-sets-graphs#sec-4-1",
+        "disc-ch02-06-sets-graphs#sec-4-2",
+        "disc-ch02-06-sets-graphs#sec-5-1",
+        "disc-ch02-06-sets-graphs#sec-6-1",
+        "ml-linreg#sec-1-1",
+        "ml-linreg#sec-1-2",
+        "ml-linreg#sec-1-3",
+        "ml-linreg#sec-1-4",
+        "ml-linreg#sec-1-5",
+        "ml-linreg#sec-1-6",
+        "ml-ch02-07-models-eval#sec-2-1",
+        "ml-ch02-07-models-eval#sec-3-1",
+        "ml-ch02-07-models-eval#sec-4-1",
+        "ml-ch02-07-models-eval#sec-5-1",
+        "ml-ch02-07-models-eval#sec-6-1",
+        "ml-ch02-07-models-eval#sec-7-1",
+        "phys-kinematics#sec-1-1",
+        "phys-kinematics#sec-1-2",
+        "phys-kinematics#sec-1-3",
+        "phys-kinematics#sec-1-4",
+        "phys-kinematics#sec-1-5",
+        "phys-ch02-07-dynamics-em#sec-2-1",
+        "phys-ch02-07-dynamics-em#sec-3-1",
+        "phys-ch02-07-dynamics-em#sec-4-1",
+        "phys-ch02-07-dynamics-em#sec-5-1",
+        "phys-ch02-07-dynamics-em#sec-6-1",
+        "phys-ch02-07-dynamics-em#sec-7-1",
+        "db-ch01-06-sql-acid#sec-1-1",
+        "db-ch01-06-sql-acid#sec-2-1",
+        "db-ch01-06-sql-acid#sec-3-1",
+        "db-ch01-06-sql-acid#sec-4-1",
+        "db-ch01-06-sql-acid#sec-5-1",
+        "db-ch01-06-sql-acid#sec-6-1",
+        "fin-tvm#sec-1-1",
+        "fin-tvm#sec-1-2",
+        "fin-tvm#sec-1-3",
+        "fin-tvm#sec-1-4",
+        "fin-tvm#sec-1-5"
       ]
     }
   ]

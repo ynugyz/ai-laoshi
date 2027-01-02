@@ -1,0 +1,2814 @@
+{
+ "format": "ai-laoshi-pack",
+ "version": 2,
+ "meta": {
+  "id": "os-ch03-05-mem-fs-io",
+  "title": "操作系统 · 内存虚拟存储与文件",
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "authors": [
+   "艾老师自编初版"
+  ],
+  "contributors": [],
+  "kind": "calculation",
+  "course": {
+   "school": "通用高校（计算机/理工类）",
+   "code": "CS-OS-102",
+   "textbook": "参照高校通行操作系统大纲自编讲义，与第三方出版社无授权关系",
+   "assessment": "closed",
+   "term": "本科通用学期"
+  },
+  "audience": {
+   "target_score": "85-95",
+   "hours": 8
+  },
+  "syllabus": {
+   "source": "自编，参照高校通行操作系统课程大纲内存、文件系统与输入输出核心章节，与第三方出版社无授权关系",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "license": "自编",
+   "items": [
+    {
+     "id": "os-mem-s31",
+     "title": "连续内存分配策略与内外碎片辨析"
+    },
+    {
+     "id": "os-mem-s32",
+     "title": "基本分页、多级页表结构与快表有效访存时间"
+    },
+    {
+     "id": "os-mem-s33",
+     "title": "分段与段页式地址变换、越界判定及访存次数"
+    },
+    {
+     "id": "os-mem-s34",
+     "title": "请求分页缺页率、页面置换算法与异常判别"
+    },
+    {
+     "id": "os-fs-s41",
+     "title": "多级混合索引节点最大文件容量与链接机制"
+    },
+    {
+     "id": "os-io-s51",
+     "title": "磁盘调度寻道计算、输入输出控制方式与缓冲耗时"
+    }
+   ]
+  }
+ },
+ "lecture": {
+  "sections": [
+   {
+    "id": "sec-3-1",
+    "title": "3.1 连续内存分配与内外碎片辨析",
+    "syllabus_ref": "os-mem-s31",
+    "blocks": [
+     {
+      "type": "chapter_header",
+      "id": "ch-03",
+      "chapter": "第三至五章",
+      "title": "操作系统 · 内存虚拟存储与文件",
+      "toc_collapsible": true,
+      "toc_default_open": false,
+      "toc": [
+       {
+        "section": "3.1",
+        "anchor": "sec-3-1",
+        "title": "连续内存分配与内外碎片辨析"
+       },
+       {
+        "section": "3.2",
+        "anchor": "sec-3-2",
+        "title": "基本分页、多级页表与快表有效访存时间"
+       },
+       {
+        "section": "3.3",
+        "anchor": "sec-3-3",
+        "title": "分段与段页式地址变换"
+       },
+       {
+        "section": "3.4",
+        "anchor": "sec-3-4",
+        "title": "请求分页虚拟存储与页面置换算法"
+       },
+       {
+        "section": "4.1",
+        "anchor": "sec-4-1",
+        "title": "文件系统多级混合索引与链接机制"
+       },
+       {
+        "section": "5.1",
+        "anchor": "sec-5-1",
+        "title": "磁盘调度、输入输出控制与缓冲耗时"
+       }
+      ]
+     },
+     {
+      "type": "section_header",
+      "id": "sec-3-1",
+      "section": "3.1",
+      "title": "连续内存分配与内外碎片辨析"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-3-1-key",
+      "section": "3.1",
+      "text": "固定分区把内存提前切死，装入小作业后会留下内部碎片；动态分区按作业需求切分，不产生内部碎片，但反复分配回收会留下零散的外部碎片，可通过紧凑合并消除。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-3-1-def",
+      "section": "3.1",
+      "terms": [
+       {
+        "term": "内部碎片与外部碎片",
+        "symbol": "Internal / External Fragmentation",
+        "gloss": "内部碎片指已划归某进程的分区（或页框）内部未被用满的闲置空间，别的进程无法借用；外部碎片指空闲内存总量足够，但被拆成多个不相邻的小空闲区，单个区都放不下新作业的现象。"
+       },
+       {
+        "term": "首次适应与邻近适应",
+        "symbol": "FF / NF",
+        "gloss": "首次适应（First Fit）每次都从低地址向高地址扫描空闲链，选用第一个容量不小于请求大小的空闲区。邻近适应（Next Fit，循环首次适应）从上次分配分区的下一个位置起循环向后扫描，找到链尾仍无匹配时回绕到链首继续找。"
+       },
+       {
+        "term": "最佳适应与最坏适应",
+        "symbol": "BF / WF",
+        "gloss": "最佳适应（Best Fit）在所有容量不小于请求的空闲区中挑最小的那一块，最容易留下大量极小、难以再利用的外部碎片。最坏适应（Worst Fit）挑当前容量最大的空闲区切分，有利于减少碎块，但会迅速消耗大块空闲内存。"
+       }
+      ],
+      "note": "动态分区每次分配成功并切出所需容量后，该空闲块剩余的容量会立刻留在原地址位置继续参与后续分配；若外部碎片导致单块装不下新请求但总空闲容量足够，可执行内存紧凑（拼接）把已占分区向一端移动，合并出整块连续空闲区。"
+     },
+     {
+      "type": "table",
+      "id": "sec-3-1-table",
+      "section": "3.1",
+      "caption": "四种动态分区分配算法规则与特征对照",
+      "headers": [
+       "算法",
+       "空闲链扫描或排序规则",
+       "挑选目标",
+       "碎片与性能特点"
+      ],
+      "rows": [
+       [
+        "首次适应（FF）",
+        "按地址递增顺序从头扫描",
+        "第一个足够大的块",
+        "综合性能通常最好，低地址区易产生小碎片"
+       ],
+       [
+        "邻近适应（NF）",
+        "按地址顺序从上次位置的下一块循环扫描",
+        "遇见的第一个足够大的块",
+        "避免反复扫描低地址，容易把高地址大块切碎"
+       ],
+       [
+        "最佳适应（BF）",
+        "按容量递增排序扫描",
+        "满足条件的最小块",
+        "最容易产生大量极小且无法利用的外部碎片"
+       ],
+       [
+        "最坏适应（WF）",
+        "按容量递减排序扫描",
+        "当前容量最大的块",
+        "剩料较大易再用，但后续大作业可能无块可分"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-1-f1",
+      "section": "3.1",
+      "name": "分区切分剩余量、内部碎片与紧凑连续空闲容量",
+      "equations": [
+       {
+        "latex": "R = S_{\\text{block}} - S_{\\text{req}}, \\quad F_{\\text{int}} = \\sum_{i=1}^{n} (P_i - S_i)",
+        "mathml": "<math display=\"block\"><mrow><mi>R</mi><mo>=</mo><msub><mi>S</mi><mtext>block</mtext></msub><mo>−</mo><msub><mi>S</mi><mtext>req</mtext></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>F</mi><mtext>int</mtext></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy=\"false\">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "S_{\\text{compact}} = \\sum_{j} S_{\\text{free}, j}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>S</mi><mtext>compact</mtext></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>S</mi><mrow><mtext>free</mtext><mo>,</mo><mi>j</mi></mrow></msub></mrow></math>"
+       }
+      ],
+      "meaning": "动态分区切分后原块容量立即更新为 $R$；固定分区装入容量为 $S_i$ 的作业时，分区容量 $P_i$ 超出的部分即为内部碎片；当总空闲容量 $S_{\\text{compact}} \\ge S_{\\text{req}}$ 且最大单块小于 $S_{\\text{req}}$ 时存在外部碎片阻塞，执行紧凑可合并全部空闲区为 $S_{\\text{compact}}$。"
+     },
+     {
+      "type": "example",
+      "id": "sec-3-1-ex",
+      "section": "3.1",
+      "title": "例 3.1　首次适应与最佳适应切分过程追踪",
+      "problem": "空闲分区按地址从低到高依次为 180 KB、420 KB、260 KB、350 KB。系统先后收到 240 KB 与 160 KB 两个请求（不释放）。分别按首次适应（FF）与最佳适应（BF）追踪每个请求落在哪一块，并求分配后各块的剩余容量。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "按首次适应（FF）依次从第 1 块开始扫描",
+        "math_latex": "240 \\to 420\\,(420 - 240 = 180), \\quad 160 \\to 180\\,(180 - 160 = 20)",
+        "mathml": "<math display=\"block\"><mrow><mn>240</mn><mo>→</mo><mn>420</mn><mspace width=\"0.3em\"/><mo stretchy=\"false\">(</mo><mn>420</mn><mo>−</mo><mn>240</mn><mo>=</mo><mn>180</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><mn>160</mn><mo>→</mo><mn>180</mn><mspace width=\"0.3em\"/><mo stretchy=\"false\">(</mo><mn>180</mn><mo>−</mo><mn>160</mn><mo>=</mo><mn>20</mn><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "请求 240 KB 跳过 180 KB 选中第 2 块 420 KB（剩 180 KB）；请求 160 KB 重新从第 1 块扫起，命中第 1 块 180 KB（剩 20 KB）。"
+       },
+       {
+        "step": 2,
+        "action": "按最佳适应（BF）每次挑选满足条件的最小块",
+        "math_latex": "240 \\to 260\\,(260 - 240 = 20), \\quad 160 \\to 180\\,(180 - 160 = 20)",
+        "mathml": "<math display=\"block\"><mrow><mn>240</mn><mo>→</mo><mn>260</mn><mspace width=\"0.3em\"/><mo stretchy=\"false\">(</mo><mn>260</mn><mo>−</mo><mn>240</mn><mo>=</mo><mn>20</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><mn>160</mn><mo>→</mo><mn>180</mn><mspace width=\"0.3em\"/><mo stretchy=\"false\">(</mo><mn>180</mn><mo>−</mo><mn>160</mn><mo>=</mo><mn>20</mn><mo stretchy=\"false\">)</mo></mrow></math>",
+        "reason": "不小于 240 KB 的最小块是第 3 块 260 KB（剩 20 KB）；不小于 160 KB 的最小块是第 1 块 180 KB（剩 20 KB）。"
+       }
+      ],
+      "result": "FF 最终剩余分区序列为 [20, 180, 260, 350] KB；BF 最终剩余分区序列为 [20, 420, 20, 350] KB。"
+     }
+    ]
+   },
+   {
+    "id": "sec-3-2",
+    "title": "3.2 基本分页、多级页表与快表有效访存时间",
+    "syllabus_ref": "os-mem-s32",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-3-2",
+      "section": "3.2",
+      "title": "基本分页、多级页表与快表有效访存时间"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-3-2-key",
+      "section": "3.2",
+      "text": "基本分页把物理内存切成等大页框，彻底消除外部碎片，仅在进程最后一页未装满时产生内部碎片；逻辑地址拆成高位页号与低位页内偏移，计算快表 TLB 有效访存时间必须严格按题干标明的串行或并行查询口径执行。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-3-2-def",
+      "section": "3.2",
+      "terms": [
+       {
+        "term": "页号与页内偏移",
+        "symbol": "p, d",
+        "gloss": "页面大小为 $2^k$ 字节时，按字节编址的逻辑地址低 $k$ 位是页内偏移 $d$，剩余高位是页号 $p$。十进制运算直接取整除与余数：$p = \\lfloor A / S_{\\text{page}} \\rfloor$，$d = A \\bmod S_{\\text{page}}$；查页表得到物理块号 $f$ 后，物理地址为 $f \\cdot S_{\\text{page}} + d$。"
+       },
+       {
+        "term": "多级页表",
+        "symbol": "Multi-level Page Table",
+        "gloss": "把庞大的单级页表再次分页，使每张下级页表恰好占满 1 个物理页框，再由顶级页目录索引各下级页表。未使用的虚拟地址区间无需分配下级页表页框，大幅压缩常驻内存的页表开销。"
+       },
+       {
+        "term": "快表串行与并行查询口径",
+        "symbol": "TLB Serial / Parallel EAT",
+        "gloss": "设 TLB 查询耗时 $t$，主存访问耗时 $m$（$t < m$），TLB 命中率 $\\alpha$。在一级页表下，串行口径先查 TLB，未命中再访存查页表与数据，命中耗时 $t+m$、未命中耗时 $t+2m$；并行口径同时启动 TLB 与内存页表查询，命中取消页表访存耗时 $t+m$，未命中因 TLB 查找与查页表重叠，总耗时为 $2m$。"
+       }
+      ],
+      "note": "二级页表无快表时需访问主存 3 次（查一级页目录、查二级页表、取实际数据），因此二级页表串行查 TLB 未命中时耗时为 $t + 3m$，命中时仍为 $t + m$。"
+     },
+     {
+      "type": "table",
+      "id": "sec-3-2-table",
+      "section": "3.2",
+      "caption": "TLB 串行查询与并行查询有效访存时间口径对照（设 t < m）",
+      "headers": [
+       "页表级数与查询口径",
+       "TLB 命中耗时",
+       "TLB 未命中耗时",
+       "有效访存时间 EAT"
+      ],
+      "rows": [
+       [
+        "一级页表 · 串行口径",
+        "t + m",
+        "t + 2m",
+        "α(t + m) + (1 - α)(t + 2m) = t + (2 - α)m"
+       ],
+       [
+        "一级页表 · 并行口径",
+        "t + m",
+        "2m",
+        "α(t + m) + (1 - α)(2m)"
+       ],
+       [
+        "二级页表 · 串行口径",
+        "t + m",
+        "t + 3m",
+        "α(t + m) + (1 - α)(t + 3m) = t + (3 - 2α)m"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-2-f1",
+      "section": "3.2",
+      "name": "分页地址变换、页表容量与快表 EAT 公式",
+      "equations": [
+       {
+        "latex": "p = \\left\\lfloor \\frac{A}{S_{\\text{page}}} \\right\\rfloor, \\quad d = A \\bmod S_{\\text{page}}, \\quad A_{\\text{phys}} = f \\cdot S_{\\text{page}} + d",
+        "mathml": "<math display=\"block\"><mrow><mi>p</mi><mo>=</mo><mrow><mo>⌊</mo><mfrac><mi>A</mi><msub><mi>S</mi><mtext>page</mtext></msub></mfrac><mo>⌋</mo></mrow><mo>,</mo><mspace width=\"1em\"/><mi>d</mi><mo>=</mo><mi>A</mi><mo lspace=\"0.2em\" rspace=\"0.2em\">mod</mo><msub><mi>S</mi><mtext>page</mtext></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>A</mi><mtext>phys</mtext></msub><mo>=</mo><mi>f</mi><mo>·</mo><msub><mi>S</mi><mtext>page</mtext></msub><mo>+</mo><mi>d</mi></mrow></math>"
+       },
+       {
+        "latex": "N_{\\text{PTE}} = \\frac{2^V}{S_{\\text{page}}}, \\quad M_{\\text{PT}} = N_{\\text{PTE}} \\cdot S_{\\text{PTE}}, \\quad \\text{EAT}_{\\text{串}, L} = t + \\bigl(1 + L(1 - \\alpha)\\bigr)m",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>N</mi><mtext>PTE</mtext></msub><mo>=</mo><mfrac><msup><mn>2</mn><mi>V</mi></msup><msub><mi>S</mi><mtext>page</mtext></msub></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi>M</mi><mtext>PT</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>PTE</mtext></msub><mo>·</mo><msub><mi>S</mi><mtext>PTE</mtext></msub><mo>,</mo><mspace width=\"1em\"/><msub><mtext>EAT</mtext><mrow><mtext>串</mtext><mo>,</mo><mi>L</mi></mrow></msub><mo>=</mo><mi>t</mi><mo>+</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mi>m</mi></mrow></math>"
+       }
+      ],
+      "meaning": "用逻辑地址除以页面大小取商得页号、取余得偏移，再把查表得到的物理块号 $f$ 乘以页面大小并加回偏移得物理地址；单级页表需为全部 $2^V / S_{\\text{page}}$ 个虚拟页保留表项；$L$ 级页表串行查快表时，未命中多付出 $L$ 次查表访存。"
+     },
+     {
+      "type": "example",
+      "id": "sec-3-2-ex",
+      "section": "3.2",
+      "title": "例 3.2　基本分页地址变换与串行 TLB 有效访存时间",
+      "problem": "按字节编址系统页面大小为 4 KB（4096 字节），进程页表映射为页 0→块 5、页 1→块 9、页 2→块 3。求逻辑地址 8500 对应的物理地址；若 TLB 查询时间 t = 10 ns，主存访问时间 m = 100 ns，TLB 命中率 α = 0.8，按一级页表串行口径求有效访存时间 EAT。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "拆分逻辑地址 8500 得页号与页内偏移",
+        "math_latex": "p = \\lfloor 8500 / 4096 \\rfloor = 2, \\quad d = 8500 - 2 \\times 4096 = 308",
+        "mathml": "<math display=\"block\"><mrow><mi>p</mi><mo>=</mo><mo>⌊</mo><mn>8500</mn><mo>/</mo><mn>4096</mn><mo>⌋</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width=\"1em\"/><mi>d</mi><mo>=</mo><mn>8500</mn><mo>−</mo><mn>2</mn><mo>×</mo><mn>4096</mn><mo>=</mo><mn>308</mn></mrow></math>",
+        "reason": "8500 包含 2 个完整 4096 字节页，余数 308 为页内偏移。"
+       },
+       {
+        "step": 2,
+        "action": "查页表得块号 3 并拼接物理地址",
+        "math_latex": "A_{\\text{phys}} = 3 \\times 4096 + 308 = 12596",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>A</mi><mtext>phys</mtext></msub><mo>=</mo><mn>3</mn><mo>×</mo><mn>4096</mn><mo>+</mo><mn>308</mn><mo>=</mo><mn>12596</mn></mrow></math>",
+        "reason": "页 2 映射到物理块 3，页内偏移在地址变换前后保持不变。"
+       },
+       {
+        "step": 3,
+        "action": "按一级页表串行口径代入计算 EAT",
+        "math_latex": "\\text{EAT} = 0.8 \\times (10 + 100) + 0.2 \\times (10 + 200) = 88 + 42 = 130\\text{ ns}",
+        "mathml": "<math display=\"block\"><mrow><mtext>EAT</mtext><mo>=</mo><mn>0.8</mn><mo>×</mo><mo stretchy=\"false\">(</mo><mn>10</mn><mo>+</mo><mn>100</mn><mo stretchy=\"false\">)</mo><mo>+</mo><mn>0.2</mn><mo>×</mo><mo stretchy=\"false\">(</mo><mn>10</mn><mo>+</mo><mn>200</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>88</mn><mo>+</mo><mn>42</mn><mo>=</mo><mn>130</mn><mspace width=\"0.2em\"/><mtext>ns</mtext></mrow></math>",
+        "reason": "串行口径下命中耗时 110 ns，未命中耗时 210 ns，加权平均得 130 ns。"
+       }
+      ],
+      "result": "物理地址为 12596；一级页表串行口径下的有效访存时间为 130 ns。"
+     }
+    ]
+   },
+   {
+    "id": "sec-3-3",
+    "title": "3.3 分段与段页式地址变换",
+    "syllabus_ref": "os-mem-s33",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-3-3",
+      "section": "3.3",
+      "title": "分段与段页式地址变换"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-3-3-key",
+      "section": "3.3",
+      "text": "基本分段按程序逻辑模块划分、地址二维可见，变换时必须先后做段号与段内偏移两道严格小于越界检查；段页式先分段再把每段分页，兼顾逻辑共享与物理无外部碎片，无快表时单次读写需 3 次主存访问。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-3-3-def",
+      "section": "3.3",
+      "terms": [
+       {
+        "term": "基本分段与两道越界检查",
+        "symbol": "(s, w)",
+        "gloss": "逻辑地址由段号 s 和段内偏移 w 组成。变换先核对段号 0 <= s < 段表长度 M，再查段表取出该段段长 L_s 与物理基址 Base_s，核对 0 <= w < L_s（偏移从 0 计，w 等于 L_s 即触发越界中断），合法后物理地址为 Base_s + w。"
+       },
+       {
+        "term": "段页式存储管理",
+        "symbol": "(s, p, d)",
+        "gloss": "作业先按逻辑划分成若干段，每段内部再切成等大页面。段表项存放该段的页表长度与页表始址，而不直接存物理段基址；硬件将段内地址 w 拆为段内页号 p 与页内偏移 d，先查段表找到对应页表，再查页表得物理块号 f。"
+       },
+       {
+        "term": "无快表主存访问次数",
+        "symbol": "Memory Access Count",
+        "gloss": "无快表时，基本分段访问一次目标数据需 2 次主存访问（1 次查段表 + 1 次读数据）；基本段页式需 3 次主存访问（1 次查段表 + 1 次查页表 + 1 次读数据）。若快表缓存 (段号, 页号) 到块号的映射并命中，则只需 1 次主存访问。"
+       }
+      ],
+      "note": "基本分页只产生页内内部碎片且逻辑地址对程序员一维透明；基本分段各段长度不等且连续存放，易产生外部碎片但便于按模块共享与保护；段页式结合两者优势，物理上以页框分配消除外部碎片，逻辑上保留分段结构。"
+     },
+     {
+      "type": "table",
+      "id": "sec-3-3-table",
+      "section": "3.3",
+      "caption": "基本分页、基本分段与段页式存储管理对比",
+      "headers": [
+       "存储方式",
+       "地址结构与用户可见性",
+       "碎片类型",
+       "无快表访存次数"
+      ],
+      "rows": [
+       [
+        "基本分页",
+        "一维线性地址（对用户透明）",
+        "仅末页存在内部碎片，无外部碎片",
+        "2 次（查页表 + 取数）"
+       ],
+       [
+        "基本分段",
+        "二维地址（段号、段内偏移显式可见）",
+        "易产生外部碎片，无内部碎片",
+        "2 次（查段表 + 取数）"
+       ],
+       [
+        "段页式",
+        "逻辑二维（段内地址硬件再拆页号与偏移）",
+        "仅每段末页存在内部碎片，无外部碎片",
+        "3 次（查段表 + 查页表 + 取数）"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-3-f1",
+      "section": "3.3",
+      "name": "分段与段页式地址变换及串行快表 EAT 公式",
+      "equations": [
+       {
+        "latex": "0 \\le s < M,\\; 0 \\le w < L_s \\implies A_{\\text{phys}} = \\text{Base}_s + w",
+        "mathml": "<math display=\"block\"><mrow><mn>0</mn><mo>≤</mo><mi>s</mi><mo>&lt;</mo><mi>M</mi><mo>,</mo><mspace width=\"0.6em\"/><mn>0</mn><mo>≤</mo><mi>w</mi><mo>&lt;</mo><msub><mi>L</mi><mi>s</mi></msub><mo>⇒</mo><msub><mi>A</mi><mtext>phys</mtext></msub><mo>=</mo><msub><mtext>Base</mtext><mi>s</mi></msub><mo>+</mo><mi>w</mi></mrow></math>"
+       },
+       {
+        "latex": "p = \\left\\lfloor \\frac{w}{S_{\\text{page}}} \\right\\rfloor, \\quad d = w \\bmod S_{\\text{page}}, \\quad A_{\\text{phys}} = f_{s,p} \\cdot S_{\\text{page}} + d",
+        "mathml": "<math display=\"block\"><mrow><mi>p</mi><mo>=</mo><mrow><mo>⌊</mo><mfrac><mi>w</mi><msub><mi>S</mi><mtext>page</mtext></msub></mfrac><mo>⌋</mo></mrow><mo>,</mo><mspace width=\"1em\"/><mi>d</mi><mo>=</mo><mi>w</mi><mo lspace=\"0.2em\" rspace=\"0.2em\">mod</mo><msub><mi>S</mi><mtext>page</mtext></msub><mo>,</mo><mspace width=\"1em\"/><msub><mi>A</mi><mtext>phys</mtext></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>s</mi><mo>,</mo><mi>p</mi></mrow></msub><mo>·</mo><msub><mi>S</mi><mtext>page</mtext></msub><mo>+</mo><mi>d</mi></mrow></math>"
+       },
+       {
+        "latex": "\\text{EAT}_{\\text{段页,串}} = \\alpha(t + m) + (1 - \\alpha)(t + 3m)",
+        "mathml": "<math display=\"block\"><mrow><msub><mtext>EAT</mtext><mtext>段页,串</mtext></msub><mo>=</mo><mi>α</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo>+</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mi>t</mi><mo>+</mo><mn>3</mn><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "分段变换的两道越界不等号都是严格小于，最大合法偏移为 $L_s - 1$；段页式先由段号定位段内页表，再将段内偏移拆成页号与页内偏移查出物理块号；若快表未命中，串行查询需额外经历段表、页表与数据 3 次主存访问。"
+     },
+     {
+      "type": "example",
+      "id": "sec-3-3-ex",
+      "section": "3.3",
+      "title": "例 3.3　分段越界判定与物理地址求解",
+      "problem": "某分段系统段表有 4 项（段号 0 至 3）：段 0（基址 1200、段长 500）、段 1（基址 3400、段长 280）、段 2（基址 5000、段长 640）、段 3（基址 7200、段长 320）。分别判定逻辑地址 (1, 260) 与 (1, 280) 是否合法，并求合法地址的物理地址。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "检验逻辑地址 (1, 260) 并计算物理地址",
+        "math_latex": "1 < 4,\\; 260 < 280 \\implies A_{\\text{phys}} = 3400 + 260 = 3660",
+        "mathml": "<math display=\"block\"><mrow><mn>1</mn><mo>&lt;</mo><mn>4</mn><mo>,</mo><mspace width=\"0.6em\"/><mn>260</mn><mo>&lt;</mo><mn>280</mn><mo>⇒</mo><msub><mi>A</mi><mtext>phys</mtext></msub><mo>=</mo><mn>3400</mn><mo>+</mo><mn>260</mn><mo>=</mo><mn>3660</mn></mrow></math>",
+        "reason": "段号 1 未超段表长度 4，偏移 260 严格小于段长 280，基址加偏移得 3660。"
+       },
+       {
+        "step": 2,
+        "action": "检验逻辑地址 (1, 280) 的边界条件",
+        "math_latex": "w = 280 \\ge L_1 = 280 \\implies \\text{越界中断}",
+        "mathml": "<math display=\"block\"><mrow><mi>w</mi><mo>=</mo><mn>280</mn><mo>≥</mo><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><mn>280</mn><mo>⇒</mo><mtext>越界中断</mtext></mrow></math>",
+        "reason": "段 1 字节偏移范围是 0 到 279，偏移 280 已经越出段尾 1 字节，触发越界中断。"
+       }
+      ],
+      "result": "(1, 260) 合法，对应物理地址 3660；(1, 280) 触发地址越界中断。"
+     }
+    ]
+   },
+   {
+    "id": "sec-3-4",
+    "title": "3.4 请求分页虚拟存储与页面置换算法",
+    "syllabus_ref": "os-mem-s34",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-3-4",
+      "section": "3.4",
+      "title": "请求分页虚拟存储与页面置换算法"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-3-4-key",
+      "section": "3.4",
+      "text": "缺页率是总缺页次数（含初始空框装入）与总访页次数之比；FIFO 存在增加页框反致缺页上升的 Belady 异常，而具备栈特性的 OPT 与 LRU 绝不会出现该异常。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-3-4-def",
+      "section": "3.4",
+      "terms": [
+       {
+        "term": "缺页次数、缺页率与置换次数",
+        "symbol": "N_fault / f / N_replace",
+        "gloss": "访问页面不在当前物理页框中即计 1 次缺页，包括最初把页面装进空闲页框的冷缺页；缺页率 f = N_fault / N。页面置换次数仅统计物理页框已满时发生淘汰替换的次数，通常比总缺页次数少最初填满的空页框数。"
+       },
+       {
+        "term": "OPT、FIFO 与 LRU 置换规则",
+        "symbol": "OPT / FIFO / LRU",
+        "gloss": "OPT（最佳置换）淘汰未来最长时间不再访问的页面；FIFO（先进先出）淘汰最早装入内存的页面，可能发生 Belady 异常；LRU（最近最久未使用）淘汰过去最长时间未被访问的页面，页面命中时必须刷新其最近访问时间，无 Belady 异常。"
+       },
+       {
+        "term": "简单时钟与改进型时钟算法",
+        "symbol": "Clock / Enhanced Clock",
+        "gloss": "简单 Clock 维护循环队列与访问位 A（装入或命中置 1，命中不移动指针）；缺页时指针依次扫描，遇 A=1 则清 0 并前进，遇首个 A=0 则淘汰该页并将指针移向下一页框。改进型 Clock 结合访问位 A 与修改位 M，按 (A, M) 分四类优先顺序：最优先淘汰 (0, 0)，其次 (0, 1)（本轮将扫过页 A 清 0），第三 (1, 0)（清 0 后成 (0, 0)），最晚淘汰 (1, 1)（清 0 后成 (0, 1)）。"
+       }
+      ],
+      "note": "当分配给进程的物理页框数长期低于其工作集大小时，系统绝大多数时间都在频繁换入换出页面、处理器利用率急剧下降，这种现象称为抖动（颠簸）。"
+     },
+     {
+      "type": "table",
+      "id": "sec-3-4-table",
+      "section": "3.4",
+      "caption": "常见页面置换算法规则与 Belady 异常对照",
+      "headers": [
+       "算法",
+       "淘汰选择依据",
+       "页面命中更新动作",
+       "是否可能出现 Belady 异常"
+      ],
+      "rows": [
+       [
+        "OPT（最佳）",
+        "未来最久不被访问或不再使用",
+        "无额外开销",
+        "否（具备栈特性）"
+       ],
+       [
+        "FIFO（先进先出）",
+        "驻留物理页框时间最长",
+        "不改变队列次序",
+        "是（典型异常算法）"
+       ],
+       [
+        "LRU（最近最久未用）",
+        "过去最长时间未被访问",
+        "刷新为最新访问项",
+        "否（具备栈特性）"
+       ],
+       [
+        "简单 Clock",
+        "循环扫描首个访问位 A=0",
+        "访问位 A 置 1，指针不动",
+        "可能出现（近似 FIFO 队列）"
+       ],
+       [
+        "改进型 Clock",
+        "按 (0,0) -> (0,1) -> (1,0) -> (1,1) 淘汰",
+        "更新 A（写操作同步置 M=1）",
+        "侧重降低脏页写回磁盘开销"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-4-f1",
+      "section": "3.4",
+      "name": "缺页率、置换次数与请求分页有效访存时间",
+      "equations": [
+       {
+        "latex": "f = \\frac{N_{\\text{fault}}}{N}, \\quad N_{\\text{replace}} = N_{\\text{fault}} - N_{\\text{cold}}",
+        "mathml": "<math display=\"block\"><mrow><mi>f</mi><mo>=</mo><mfrac><msub><mi>N</mi><mtext>fault</mtext></msub><mi>N</mi></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi>N</mi><mtext>replace</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>fault</mtext></msub><mo>−</mo><msub><mi>N</mi><mtext>cold</mtext></msub></mrow></math>"
+       },
+       {
+        "latex": "\\text{EAT} = (1 - f) \\cdot m + f \\cdot t_{\\text{fault}}",
+        "mathml": "<math display=\"block\"><mrow><mtext>EAT</mtext><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy=\"false\">)</mo><mo>·</mo><mi>m</mi><mo>+</mo><mi>f</mi><mo>·</mo><msub><mi>t</mi><mtext>fault</mtext></msub></mrow></math>"
+       }
+      ],
+      "meaning": "缺页率 $f$ 用总缺页次数除以总访页次数；去掉最初装入空框的冷缺页数 $N_{\\text{cold}}$ 即为实际页面置换次数；不缺页时耗时主存访问时间 $m$，缺页时付出包含调页与重访在内的总缺页处理时间 $t_{\\text{fault}}$。"
+     },
+     {
+      "type": "example",
+      "id": "sec-3-4-ex",
+      "section": "3.4",
+      "title": "例 3.4　FIFO 与 LRU 缺页次数对比模拟",
+      "problem": "进程分得 3 个初始为空的物理页框，页面访问序列共 8 次：1, 2, 3, 1, 4, 5, 1, 2。分别计算采用 FIFO 与 LRU 时的总缺页次数与缺页率。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "追踪 FIFO 驻留页框变化（括号内按装入先后排序）",
+        "math_latex": "1^*,\\,2^*,\\,3^*,\\,1,\\,4^*[2,3,4],\\,5^*[3,4,5],\\,1^*[4,5,1],\\,2^*[5,1,2] \\implies N_{\\text{FIFO}} = 7",
+        "mathml": "<math display=\"block\"><mrow><msup><mn>1</mn><mo>*</mo></msup><mo>,</mo><msup><mn>2</mn><mo>*</mo></msup><mo>,</mo><msup><mn>3</mn><mo>*</mo></msup><mo>,</mo><mn>1</mn><mo>,</mo><msup><mn>4</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>5</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>1</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>2</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy=\"false\">]</mo><mo>⇒</mo><msub><mi>N</mi><mtext>FIFO</mtext></msub><mo>=</mo><mn>7</mn></mrow></math>",
+        "reason": "第 4 次访问页 1 命中但不改变队首位置，第 5 次来页 4 时仍把最早装入的页 1 淘汰，导致第 7 次访问页 1 再次缺页。"
+       },
+       {
+        "step": 2,
+        "action": "追踪 LRU 驻留页框变化（括号内按最近使用从旧到新排序）",
+        "math_latex": "1^*,\\,2^*,\\,3^*,\\,1[2,3,1],\\,4^*[3,1,4],\\,5^*[1,4,5],\\,1[4,5,1],\\,2^*[5,1,2] \\implies N_{\\text{LRU}} = 6",
+        "mathml": "<math display=\"block\"><mrow><msup><mn>1</mn><mo>*</mo></msup><mo>,</mo><msup><mn>2</mn><mo>*</mo></msup><mo>,</mo><msup><mn>3</mn><mo>*</mo></msup><mo>,</mo><mn>1</mn><mo stretchy=\"false\">[</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>4</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>5</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy=\"false\">]</mo><mo>,</mo><mn>1</mn><mo stretchy=\"false\">[</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mn>2</mn><mo>*</mo></msup><mo stretchy=\"false\">[</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy=\"false\">]</mo><mo>⇒</mo><msub><mi>N</mi><mtext>LRU</mtext></msub><mo>=</mo><mn>6</mn></mrow></math>",
+        "reason": "第 4 次访问页 1 命中并刷新到最新位置，页 4 与页 5 依次淘汰较久未用的页 2 和页 3，页 1 得以保留并在第 7 次命中。"
+       }
+      ],
+      "result": "FIFO 缺页 7 次（缺页率 7/8 = 87.5%），LRU 缺页 6 次（缺页率 6/8 = 75%）。"
+     }
+    ]
+   },
+   {
+    "id": "sec-4-1",
+    "title": "4.1 文件系统多级混合索引与链接机制",
+    "syllabus_ref": "os-fs-s41",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-4-1",
+      "section": "4.1",
+      "title": "文件系统多级混合索引与链接机制"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-4-1-key",
+      "section": "4.1",
+      "text": "多级混合索引节点（i-node）用直接地址项保障小文件单次读盘，用一、二、三级间接索引块按指针数 K 的幂次扩展最大文件容量；硬链接共享同一个 i-node 并递增链接计数，软链接则拥有独立 i-node 并在数据块里存放目标路径名。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-4-1-def",
+      "section": "4.1",
+      "terms": [
+       {
+        "term": "多级混合索引节点",
+        "symbol": "i-node",
+        "gloss": "每个文件对应唯一一个索引节点，存放文件元数据与混合地址表。设盘块大小为 B 字节、每个盘块地址占 P 字节，则单个间接索引块可存 K = B / P 个块地址。含 n0 个直接项、n1 个一级间接、n2 个二级间接、n3 个三级间接时，最多指向 n0 + n1*K + n2*K^2 + n3*K^3 个数据块。"
+       },
+       {
+        "term": "各级索引定位读盘次数",
+        "symbol": "Disk I/O Depth",
+        "gloss": "在文件 i-node 已调入内存的前提下，访问直接地址指向的数据块需 1 次读盘；访问一级间接指向的数据块需 2 次读盘（1 次索引块 + 1 次数据块）；访问二级间接需 3 次读盘；访问三级间接需 4 次读盘。"
+       },
+       {
+        "term": "硬链接与软链接",
+        "symbol": "Hard Link / Symbolic Link",
+        "gloss": "硬链接在目录中新建一条指向相同 i-node 编号的目录项，并把该 i-node 的链接计数加 1；删除原文件名只把计数减 1，只要计数大于 0，其余硬链接仍能正常读出数据，但硬链接不能跨文件系统且通常不能指向目录。软链接（符号链接）拥有自己独立的 i-node 和数据块，数据块只保存目标路径文本，可跨文件系统且可指向目录，但删除原文件后软链接会失效成为悬空链接。"
+       }
+      ],
+      "note": "计算某文件实际占用的额外间接索引块数量时，按逻辑块号顺序先填满直接地址项，再填满一级间接（用 1 个索引块），超出部分进入二级间接（先用 1 个二级主索引块，再按每 K 块向上取整分配对应个数的一级子索引块）。"
+     },
+     {
+      "type": "table",
+      "id": "sec-4-1-table",
+      "section": "4.1",
+      "caption": "硬链接与软链接（符号链接）核心特性对比",
+      "headers": [
+       "对比维度",
+       "硬链接",
+       "软链接（符号链接）"
+      ],
+      "rows": [
+       [
+        "索引节点归属",
+        "与原文件共享同一个 i-node",
+        "拥有独立的新 i-node 与独立数据块"
+       ],
+       [
+        "原文件链接计数",
+        "创建时加 1，删除任一硬链接时减 1",
+        "保持不变"
+       ],
+       [
+        "删除原文件名后",
+        "计数未归零，数据完好仍可正常读取",
+        "目标路径不存在，变为悬空失效链接"
+       ],
+       [
+        "跨文件系统与指目录",
+        "均不支持（普通用户受限防成环）",
+        "均支持"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-4-1-f1",
+      "section": "4.1",
+      "name": "单间接块指针数与多级混合索引最大文件容量",
+      "equations": [
+       {
+        "latex": "K = \\frac{B}{P}, \\quad N_{\\text{blk}} = n_0 + n_1 K + n_2 K^2 + n_3 K^3",
+        "mathml": "<math display=\"block\"><mrow><mi>K</mi><mo>=</mo><mfrac><mi>B</mi><mi>P</mi></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi>N</mi><mtext>blk</mtext></msub><mo>=</mo><msub><mi>n</mi><mn>0</mn></msub><mo>+</mo><msub><mi>n</mi><mn>1</mn></msub><mi>K</mi><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><msup><mi>K</mi><mn>2</mn></msup><mo>+</mo><msub><mi>n</mi><mn>3</mn></msub><msup><mi>K</mi><mn>3</mn></msup></mrow></math>"
+       },
+       {
+        "latex": "S_{\\text{max}} = N_{\\text{blk}} \\times B",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>S</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>blk</mtext></msub><mo>×</mo><mi>B</mi></mrow></math>"
+       }
+      ],
+      "meaning": "先统一把盘块大小 $B$ 换算为字节再除以指针字节数 $P$ 得每块指针数 $K$；将各级间接项数乘以对应的 $K$ 的幂次并与直接块数 $n_0$ 相加得最大数据块总数，最后乘以单块大小 $B$ 得最大文件容量。"
+     },
+     {
+      "type": "example",
+      "id": "sec-4-1-ex",
+      "section": "4.1",
+      "title": "例 4.1　多级混合索引最大文件容量计算",
+      "problem": "某文件系统磁盘块大小 B = 2 KB（2048 字节），每个磁盘块地址占 P = 4 字节。每个 i-node 有 10 个直接地址项、1 个一级间接地址项、1 个二级间接地址项（无三级间接）。求每块指针数 K、最大数据块数及单个文件最大容量（KB）。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "求单个间接索引块可存盘块地址数 K",
+        "math_latex": "K = \\frac{2048}{4} = 512",
+        "mathml": "<math display=\"block\"><mrow><mi>K</mi><mo>=</mo><mfrac><mn>2048</mn><mn>4</mn></mfrac><mo>=</mo><mn>512</mn></mrow></math>",
+        "reason": "先将 2 KB 换算为 2048 字节，除以每指针 4 字节得 512 个块地址。"
+       },
+       {
+        "step": 2,
+        "action": "汇总各级地址项指向的最大数据块数",
+        "math_latex": "N_{\\text{blk}} = 10 + 1 \\times 512 + 1 \\times 512^2 = 10 + 512 + 262144 = 262666",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>N</mi><mtext>blk</mtext></msub><mo>=</mo><mn>10</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>512</mn><mo>+</mo><mn>1</mn><mo>×</mo><msup><mn>512</mn><mn>2</mn></msup><mo>=</mo><mn>10</mn><mo>+</mo><mn>512</mn><mo>+</mo><mn>262144</mn><mo>=</mo><mn>262666</mn></mrow></math>",
+        "reason": "直接块占 10 块，一级间接占 512 块，二级间接占 512 的平方即 262144 块。"
+       },
+       {
+        "step": 3,
+        "action": "乘以单块容量 2 KB 得最大文件容量",
+        "math_latex": "S_{\\text{max}} = 262666 \\times 2\\text{ KB} = 525332\\text{ KB}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>S</mi><mtext>max</mtext></msub><mo>=</mo><mn>262666</mn><mo>×</mo><mn>2</mn><mspace width=\"0.2em\"/><mtext>KB</mtext><mo>=</mo><mn>525332</mn><mspace width=\"0.2em\"/><mtext>KB</mtext></mrow></math>",
+        "reason": "数据块总数乘以每块 2 KB，得到最大文件容量 525332 KB。"
+       }
+      ],
+      "result": "每块可存 512 个块地址，最大支持 262666 个数据块，单文件最大容量为 525332 KB。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-1",
+    "title": "5.1 磁盘调度、输入输出控制与缓冲耗时",
+    "syllabus_ref": "os-io-s51",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-1",
+      "section": "5.1",
+      "title": "磁盘调度、输入输出控制与缓冲耗时"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-1-key",
+      "section": "5.1",
+      "text": "磁盘调度通过重排磁道访问次序缩短平均寻道长度，算 SCAN 与 C-SCAN 必须明确初始移动方向及是否触及物理边界；输入输出控制沿轮询、中断、DMA 到通道逐步减少处理器干预，双缓冲让外设输入与处理器计算充分重叠以缩短总耗时。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-1-def",
+      "section": "5.1",
+      "terms": [
+       {
+        "term": "四种磁盘调度算法",
+        "symbol": "FCFS / SSTF / SCAN / C-SCAN",
+        "gloss": "FCFS 按到达顺序服务；SSTF 每次挑离当前磁头最近的请求，寻道短但远端易饥饿；SCAN（电梯算法）沿当前方向服务完一侧请求后反向服务另一侧（需按题干区分仅到最远请求的 LOOK 折返还是触及物理边界的边界折返）；C-SCAN 仅单向服务，到达该侧尽头后直接回跳到另一端起点再同向扫描。"
+       },
+       {
+        "term": "四种输入输出控制方式",
+        "symbol": "Polling / Interrupt / DMA / Channel",
+        "gloss": "程序查询（轮询）靠处理器循环检测状态且按字/字节传送，忙等严重；中断驱动在数据就绪时打断处理器，仍按字/字节经处理器搬运；DMA（直接存储器存取）以数据块为单位在外设与主存间直接传送，每传完一整块才中断处理器一次；通道拥有专用指令集，能独立执行通道程序管理多块连续输入输出。"
+       },
+       {
+        "term": "单缓冲与双缓冲耗时规律",
+        "symbol": "Single / Double Buffering",
+        "gloss": "设外设读 1 块到缓冲区耗时 T，缓冲区拷到用户工作区耗时 M，处理器处理 1 块耗时 C（同一缓冲区与用户工作区均不能同时读写，常规满足 T >= M）。单缓冲每块稳态周期为 max(C, T) + M；双缓冲交替使用两个缓冲区，在传第 k 块入工作区并计算的同时外设可预读第 k+1 块，每块稳态周期压缩为 max(C + M, T)。"
+       }
+      ],
+      "note": "磁盘单次平均旋转延迟等于盘片旋转半圈的时间，即 $T_{\\text{rot}} = \\frac{1}{2} \\times \\frac{60\\times 1000}{\\text{RPM}}$（毫秒）。计算总寻道距离时务必包含磁头从初始位置移动到第 1 个被服务磁道的距离。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-1-table",
+      "section": "5.1",
+      "caption": "四种输入输出控制方式核心对比",
+      "headers": [
+       "控制方式",
+       "数据传送单位",
+       "处理器干预频率",
+       "主要特点"
+      ],
+      "rows": [
+       [
+        "程序查询（轮询）",
+        "字或字节",
+        "全程忙等轮询",
+        "硬件最简单，处理器利用率最低"
+       ],
+       [
+        "中断驱动方式",
+        "字或字节",
+        "每传 1 字/字节中断一次",
+        "消除忙等，适合低速字符设备"
+       ],
+       [
+        "DMA 方式",
+        "数据块",
+        "仅在块传送开始与结束时干预",
+        "外设与主存直通，适合磁盘等块设备"
+       ],
+       [
+        "通道控制方式",
+        "多块连续数据",
+        "执行完一组通道程序才中断",
+        "独立执行通道指令，处理器负担最轻"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-1-f1",
+      "section": "5.1",
+      "name": "平均寻道长度、平均旋转延迟与单双缓冲总耗时",
+      "equations": [
+       {
+        "latex": "\\bar{L} = \\frac{1}{n}\\sum_{i=1}^{n} |x_i - x_{i-1}|, \\quad T_{\\text{rot}} = \\frac{30000}{\\text{RPM}}\\text{ ms}",
+        "mathml": "<math display=\"block\"><mrow><mover><mi>L</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi>T</mi><mtext>rot</mtext></msub><mo>=</mo><mfrac><mn>30000</mn><mtext>RPM</mtext></mfrac><mspace width=\"0.2em\"/><mtext>ms</mtext></mrow></math>"
+       },
+       {
+        "latex": "T_{\\text{单}}(n) = T + C + nM + (n - 1)\\max(C, T)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>T</mi><mtext>单</mtext></msub><mo stretchy=\"false\">(</mo><mi>n</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>T</mi><mo>+</mo><mi>C</mi><mo>+</mo><mi>n</mi><mi>M</mi><mo>+</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>max</mo><mo stretchy=\"false\">(</mo><mi>C</mi><mo>,</mo><mi>T</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+       },
+       {
+        "latex": "T_{\\text{双}}(n) = T + C + M + (n - 1)\\max(C + M, T) \\quad (T \\ge M)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>T</mi><mtext>双</mtext></msub><mo stretchy=\"false\">(</mo><mi>n</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>T</mi><mo>+</mo><mi>C</mi><mo>+</mo><mi>M</mi><mo>+</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>max</mo><mo stretchy=\"false\">(</mo><mi>C</mi><mo>+</mo><mi>M</mi><mo>,</mo><mi>T</mi><mo stretchy=\"false\">)</mo><mspace width=\"1em\"/><mo stretchy=\"false\">(</mo><mi>T</mi><mo>≥</mo><mi>M</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "寻道距离从初始磁道 $x_0$ 起步累加相邻磁道差的绝对值；转速 RPM 对应的半圈耗时即平均旋转延迟；在 $T \\ge M$ 且单缓冲区与用户工作区均互斥占用的前提下，单缓冲每多处理 1 块增加 $\\max(C, T) + M$，双缓冲每多处理 1 块增加 $\\max(C + M, T)$。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-1-ex",
+      "section": "5.1",
+      "title": "例 5.1　FCFS 与 SSTF 寻道长度对比",
+      "problem": "磁盘磁头初始位于磁道 50，请求队列按到达顺序为 82, 24, 96, 40（共 4 个请求）。分别按 FCFS 与 SSTF 计算总寻道磁道数与平均寻道长度。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "按 FCFS 依次累加相邻磁道距离",
+        "math_latex": "L_{\\text{FCFS}} = |82-50| + |24-82| + |96-24| + |40-96| = 32 + 58 + 72 + 56 = 218, \\quad \\bar{L}_{\\text{FCFS}} = 54.5",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>L</mi><mtext>FCFS</mtext></msub><mo>=</mo><mo>|</mo><mn>82</mn><mo>−</mo><mn>50</mn><mo>|</mo><mo>+</mo><mo>|</mo><mn>24</mn><mo>−</mo><mn>82</mn><mo>|</mo><mo>+</mo><mo>|</mo><mn>96</mn><mo>−</mo><mn>24</mn><mo>|</mo><mo>+</mo><mo>|</mo><mn>40</mn><mo>−</mo><mn>96</mn><mo>|</mo><mo>=</mo><mn>32</mn><mo>+</mo><mn>58</mn><mo>+</mo><mn>72</mn><mo>+</mo><mn>56</mn><mo>=</mo><mn>218</mn><mo>,</mo><mspace width=\"1em\"/><msub><mover><mi>L</mi><mo>¯</mo></mover><mtext>FCFS</mtext></msub><mo>=</mo><mn>54.5</mn></mrow></math>",
+        "reason": "按 50 -> 82 -> 24 -> 96 -> 40 顺序移动，总距离 218，除以 4 得 54.5。"
+       },
+       {
+        "step": 2,
+        "action": "按 SSTF 每步挑选距当前磁头最近的未服务磁道",
+        "math_latex": "50 \\to 40\\,(10) \\to 24\\,(16) \\to 82\\,(58) \\to 96\\,(14), \\quad L_{\\text{SSTF}} = 98, \\quad \\bar{L}_{\\text{SSTF}} = 24.5",
+        "mathml": "<math display=\"block\"><mrow><mn>50</mn><mo>→</mo><mn>40</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mn>10</mn><mo stretchy=\"false\">)</mo><mo>→</mo><mn>24</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mn>16</mn><mo stretchy=\"false\">)</mo><mo>→</mo><mn>82</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mn>58</mn><mo stretchy=\"false\">)</mo><mo>→</mo><mn>96</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mn>14</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi>L</mi><mtext>SSTF</mtext></msub><mo>=</mo><mn>98</mn><mo>,</mo><mspace width=\"1em\"/><msub><mover><mi>L</mi><mo>¯</mo></mover><mtext>SSTF</mtext></msub><mo>=</mo><mn>24.5</mn></mrow></math>",
+        "reason": "从 50 出发先近取 40 与 24，再转向 82 与 96，总移动量大幅降至 98。"
+       }
+      ],
+      "result": "FCFS 总寻道 218 磁道（平均 54.5）；SSTF 总寻道 98 磁道（平均 24.5）。"
+     }
+    ]
+   }
+  ]
+ },
+ "coach": {
+  "sec-3-1": {
+   "say": "学连续内存分配先分清两种碎片：进了固定分区没用完的是内部碎片，散落在动态分区外面合不拢的是外部碎片（依据讲义 sec-3-1-key、sec-3-1-def）。做四种动态分配追踪题，每分完一个请求立刻在草稿纸上改写那一块的剩余容量：首次适应每次从 1 号块重头扫，邻近适应记住上次落点往下一块循环扫，最佳适应挑刚好够装的最小块，最坏适应专切当前最大块（依据讲义 sec-3-1-table、sec-3-1-ex）。遇到单块装不下新作业但空闲总量够大，别慌，这就是外部碎片，靠内存紧凑就能合并出整块连续空闲区（依据讲义 sec-3-1-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "detect": "把最佳适应挑最小剩料算成挑最大块，或第二次分配时仍按初始分区容量而非切分后剩余容量做判断。",
+     "ask": "前面请求切走一段空间后，那个空闲分区的剩余容量变没变？后续请求还能按它最初的容量来算吗？",
+     "mastered_when": "能对同一组空闲分区与请求序列准确追踪 FF、NF、BF、WF 四种算法的落点与每步剩余容量。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆内部碎片与外部碎片的归属及消除手段，误把动态分区的零散空闲块当成内部碎片",
+     "detect": "把动态分区遗留的零散小空闲块错判为内部碎片，或认为改换动态分配算法就能直接消除已有碎片。",
+     "ask": "那些装不下新作业的小空闲块现在归属于某个已运行进程内部，还是游离在所有进程之外？",
+     "mastered_when": "能一眼区分内部碎片与外部碎片的归属来源，并说明紧凑技术只针对外部碎片起作用。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "邻近适应扫描到链尾找不到满足条件的块时忘记回绕到链首，或忘记紧凑操作能合并零散外部碎片",
+     "detect": "邻近适应扫到最后一个空闲块还不满足时误判分配失败，或未把紧凑后的各零散空闲块求和。",
+     "ask": "邻近适应又称循环首次适应，指针走到链尾还没找到合适空闲块时，下一步应该停住还是回到链首继续找？",
+     "mastered_when": "能完整执行带链尾回绕的邻近适应追踪，并能在外部碎片阻塞时准确计算紧凑并分配后的剩余空闲区。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-3-2": {
+   "say": "基本分页最核心的动作就两步：拿逻辑地址除以页面大小，商是页号、余数是偏移；再拿页号去页表换出物理块号，块号乘页面大小加回原偏移就是物理地址（依据讲义 sec-3-2-def、sec-3-2-f1）。算多级页表牢记单张二级页表刚好塞满 1 个物理页框，用页面字节数除以单个页表项字节数立刻得到每张表能管多少页（依据讲义 sec-3-2-def）。快表 EAT 最容易丢分的地方在串行和并行口径：串行未命中要算 t 加访存时间，并行未命中因为查 TLB 与查内存页表同时跑，少加一个 t，做题第一眼先圈出题干写的是串行还是并行（依据讲义 sec-3-2-table）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "混淆页内偏移位宽与页号位宽，或在物理地址拼接时误用逻辑页号而非物理块号乘以页面大小",
+     "detect": "拼物理地址时把逻辑页号直接乘以页面大小，或算错页面大小对应的二进制偏移位数。",
+     "ask": "页表里查出来用来替代逻辑页号的那一栏叫什么？物理地址的高位应该用逻辑页号还是物理块号来乘以页大小？",
+     "mastered_when": "能熟练对任意按字节编址逻辑地址完成页号、偏移拆分及物理地址拼接，零混淆块号与页号。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "detect": "在串行口径里漏掉未命中时的 TLB 查询时间 t，或在命中项里只写了 t 而漏掉真正读主存数据的时间 m。",
+     "ask": "TLB 命中只是帮你省掉了查内存页表的那一次访存，真正要读的数据本身还在哪里？需不需要再访问一次主存？",
+     "mastered_when": "能严格按题干的串行或并行口径写出各级页表的 TLB EAT 表达式，并能正算 EAT 与反解命中率 α。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "计算页表占用字节数时忘记乘以单个页表项大小，或算错多级页表的页目录与二级页表分配页框数",
+     "detect": "算单级页表总容量时直接把页表项个数当成字节数，或算二级页表分配页框数时漏掉顶级页目录那 1 个页框。",
+     "ask": "进程启用了几张二级页表之后，硬件还得先查哪一张顶层表才能找到这些二级页表？它占不占 1 个物理页框？",
+     "mastered_when": "能精确计算单级页表总容量、二级页表项数，以及稀疏映射下页目录加二级页表的最少物理页框数。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-3-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-3-3": {
+   "say": "分段地址变换一定要先过两道越界安检门：第一道看段号是否严格小于段表长度，第二道看段内偏移是否严格小于段长，记住偏移从 0 起算，刚好等于段长就已经越界 1 字节了（依据讲义 sec-3-3-def、sec-3-3-ex）。数主存访问次数时把硬件路线走一遍：基本分段无快表要查段表再取数共 2 次，段页式先查段表找到该段页表、再查页表找物理块、最后取数据一共 3 次（依据讲义 sec-3-3-table）。把这 3 次访存接进串行快表公式，段页式 EAT 一下就写出来了（依据讲义 sec-3-3-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "认为段内偏移等于段长仍然合法，忽略段内偏移从 0 开始编号必须严格小于段长",
+     "detect": "认为段长为 L 时偏移等于 L 仍在段内合法范围，或把最大合法偏移错写成 L 而非 L - 1。",
+     "ask": "如果一个段长 512 字节且偏移从 0 开始编号，从 0 数到第 512 个字节时的偏移编号是多少？",
+     "mastered_when": "能严格用 0 <= w < L_s 判断分段越界，准确识别边界偏移 L_s - 1 与越界点 L_s。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "detect": "把段页式无快表访存次数错写成 2 次，或在段页式 TLB 未命中耗时里只算了 2m 而非 3m。",
+     "ask": "段页式里段表项存的不是物理数据基址而是什么？拿到它之后还要再查一次哪张表才能读到真正的数据？",
+     "mastered_when": "能清晰区分基本分段（2 次）与段页式（3 次）的无快表访存路线，并正确代入段页式 EAT 计算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆基本分页、基本分段与段页式的地址维度或碎片特征，误以为分段没有外部碎片",
+     "detect": "把分页说成二维可见、把分段说成一维透明，或以为基本分段像分页一样没有外部碎片。",
+     "ask": "基本分段里各个段的长度相不相同、段内要求连续存放吗？不同长度的连续段反复分配释放会产生哪类碎片？",
+     "mastered_when": "能闭卷对比分页、分段、段页式在地址维度、碎片类型和访存次数上的全部差异，并完成段页式位宽容量计算。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-3-2"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-3-4": {
+   "say": "算页面置换千万别漏掉开场那几次冷缺页：页框初始是空的，前几次把新页装进来同样触发缺页中断，只有题目专门问“置换次数”时才扣掉最初填满空框的次数（依据讲义 sec-3-4-def、sec-3-4-f1）。模拟四种算法各有诀窍：OPT 往后看谁最晚再来，FIFO 只看谁进门最早不管中不中，LRU 只要命中立刻把该页移到最新位置，Clock 命中把访问位 A 置 1 但指针原地不动、缺页才边扫边把 1 清成 0（依据讲义 sec-3-4-table）。Belady 异常记住一个锚点：FIFO 会翻车，OPT 和 LRU 因为满足栈特性绝不会翻车（依据讲义 sec-3-4-key）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "detect": "计算总缺页次数时漏掉了初始空框装入的 k 次缺页，或者把总缺页次数直接当作页面置换次数填答。",
+     "ask": "进程刚开始运行、物理页框全是空的时候，第一次访问某个页面在内存里能找到吗？它会不会触发缺页中断？又有没有淘汰旧页？",
+     "mastered_when": "能清晰区分总缺页次数与页面置换次数的口径差异，并精确计算缺页率 f。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "detect": "LRU 模拟时页面命中忘记更新访问顺序导致结果退化成 FIFO，或 Clock 算法扫过 A=1 的页框时忘记清 0 或命中时误移指针。",
+     "ask": "LRU 淘汰的是最早装入的页面，还是最近最久没有被访问过的页面？页面命中后它的最近使用次序要不要刷新？",
+     "mastered_when": "能手工无误追踪 OPT、FIFO、LRU 与简单 Clock 的每一步页框状态与指针落点。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "误以为 LRU 或 OPT 也会出现 Belady 异常，或记错改进型 Clock 四轮扫描的 (A, M) 淘汰优先级",
+     "detect": "误认为 LRU 或 OPT 增加页框后也会出现缺页增多，或把改进型 Clock 的淘汰顺序记反。",
+     "ask": "改进型 Clock 希望尽量避免把修改过的脏页写回磁盘、也尽量不淘汰刚被访问过的页，按这个原则 (A, M) 哪一组合最先淘汰、哪一组合最后淘汰？",
+     "mastered_when": "能准确判别哪些算法会出现 Belady 异常，并熟记改进型 Clock 四轮扫描顺序。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-3-2"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-4-1": {
+   "say": "算多级混合索引 i-node 最大容量，第一步永远先把盘块大小换算成字节，除以每个块地址占用的字节数，拿到核心乘数 K（依据讲义 sec-4-1-f1、sec-4-1-ex）。接着逐级展开：直接块数不乘 K，一级间接乘 K，二级间接乘 K 的平方，三级间接乘 K 的立方，加总得到最大数据块数再乘单块容量就是最大文件大小。判读盘次数记住一句话：在 i-node 已经进内存后，几级间接就多读几次索引块，最后加 1 次读数据块（依据讲义 sec-4-1-def）。区分硬链接和软链接只盯 i-node：硬链接共用同一个 i-node、删原名计数减 1 数据仍在；软链接是独立小文件存目标路径、删原名立刻悬空失效（依据讲义 sec-4-1-table）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "detect": "直接拿 KB 数值除以 4 字节得到错误指针数，或把直接地址项个数也乘上了 K。",
+     "ask": "直接地址项里存的直接就是数据块号，中间有没有经过间接索引块展开？算 K 之前盘块大小和指针大小的单位统一成字节了吗？",
+     "mastered_when": "能先统一字节单位求出精确的 K，并严格按 n0 + n1*K + n2*K^2 + n3*K^3 计算最大数据块数与文件容量。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆各级间接索引定位数据块所需的读盘次数，或漏算二级和三级间接索引块的额外占块数",
+     "detect": "算一级或二级间接读盘次数时漏掉了最终读数据块的那 1 次，或统计额外索引块数时漏掉二级主索引块。",
+     "ask": "从内存里的 i-node 出发定位二级间接区里的某一个数据块，沿途一共要从磁盘读出几张索引块，最后还要不要再读目标数据块本身？",
+     "mastered_when": "能根据逻辑块号定位其所属索引级别、准确报出读盘次数，并能精确核算给定块数文件额外占用的索引块数。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆硬链接与软链接的底层结构，误以为软链接共享原文件 i-node 或删原文件后硬链接随之失效",
+     "detect": "认为删除原文件名后硬链接也失效，或误以为软链接会增加原文件 i-node 的链接计数。",
+     "ask": "硬链接和软链接分别有没有自己独立的 i-node？删除原文件名时，文件系统到底检查什么数值归零才真正回收数据块？",
+     "mastered_when": "能清晰对比硬链接与软链接在 i-node 归属、链接计数、删除原文件后果与跨分区能力上的全部区别。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-1": {
+   "say": "做磁盘寻道题先在数轴上标出磁头初始位置，每一步移动都是相邻两磁道之差的绝对值，千万别漏掉从起始磁道走到第一个请求磁道的那一段（依据讲义 sec-5-1-f1、sec-5-1-ex）。算 SCAN 和 C-SCAN 先看两件事：初始往增大还是减小方向走，以及题干要求走到最远请求即折返还是触及物理边界 0 或 199 再折返（依据讲义 sec-5-1-def）。四种 I/O 控制方式记住分水岭：轮询和中断按字/字节搬，DMA 开始按数据块直传主存，通道则自己跑通道程序管多块（依据讲义 sec-5-1-table）。单双缓冲记准两个周期：单缓冲每增一块加 max(C, T) + M，双缓冲把外设输入和拷贝计算重叠起来，每增一块只加 max(C + M, T)（依据讲义 sec-5-1-f1）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "计算磁盘总寻道长度时漏掉磁头从初始位置到首个请求磁道的距离，或在 SSTF 中未动态更新磁头当前位置",
+     "detect": "只把请求序列两两相减而漏算初始磁头到首请求的寻道距离，或在 SSTF 里始终按离初始磁头最近而非当前磁头最近排序。",
+     "ask": "磁头一开始停在初始磁道上，去服务第一个请求磁道要不要走距离？服务完它之后，下一个最近磁道该相对谁来比距离？",
+     "mastered_when": "能完整写出 FCFS、SSTF 的磁头移动轨迹，零遗漏首段距离并准确求得总寻道数与平均寻道长度。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "detect": "在 SCAN 里忽略了初始移动方向，或在 C-SCAN 里走反方向服务返程磁道，或算双缓冲总耗时时误用了单缓冲每块周期 max(C, T) + M。",
+     "ask": "C-SCAN 在回程路上服不服务顺路经过的请求？在双缓冲里，外设向空闲缓冲区预读下一块时，能不能与当前块拷进工作区和计算同时进行？",
+     "mastered_when": "能准确区分 LOOK 折返、边界 SCAN 与 C-SCAN 的轨迹差异，并能精确计算单缓冲与双缓冲处理多块数据的总耗时。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆四种输入输出控制方式的传送单位与处理器干预频率，误以为中断驱动按数据块直接搬运至主存",
+     "detect": "把中断驱动误当成按块传送，或认为 DMA 传输每个字节都要发中断，或混淆 DMA 与通道控制方式。",
+     "ask": "中断驱动、DMA 和通道三种方式里，哪一种仍以字/字节为单位经处理器搬运，哪一种按块直通主存，哪一种能自主执行专用通道程序？",
+     "mastered_when": "能闭卷辨析轮询、中断、DMA、通道四种方式在传送单位与处理器干预频率上的本质区别。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-4-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "sec-3-1-m0",
+   "section": "sec-3-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某动态分区系统当前有 5 个空闲分区，按地址递增顺序依次为：1 号 160 KB、2 号 340 KB、3 号 230 KB、4 号 480 KB、5 号 310 KB。系统先后收到 3 个内存请求：215 KB、295 KB、175 KB（均不释放，切分后剩余空间留在原位继续参与分配）。依次求：(1) 采用首次适应（FF）时，第 3 个请求 175 KB 分配后其所在分区剩余多少 KB；(2) 采用最佳适应（BF）时，第 3 个请求 175 KB 分配后其所在分区剩余多少 KB；(3) 采用最坏适应（WF）时，全部 3 个请求分配完毕后系统中最大的单个空闲分区为多少 KB？",
+   "options": null,
+   "params": {
+    "b1": 160,
+    "b2": 340,
+    "b3": 230,
+    "b4": 480,
+    "b5": 310,
+    "r1": 215,
+    "r2": 295,
+    "r3": 175
+   },
+   "answers": [
+    "55",
+    "165",
+    "265"
+   ],
+   "solution": [
+    {
+     "step": "首次适应（FF）：215 落入 2 号（340 -> 125）；295 落入 4 号（480 -> 185）；175 从头扫描跳过 160 与 125，落入 3 号（230 -> 55）。",
+     "why": "FF 每次都从低地址 1 号块开始寻找第一个容量不小于请求值的分区，第 (1) 空为 55 KB。"
+    },
+    {
+     "step": "最佳适应（BF）：215 落入最小足够块 3 号（230 -> 15）；295 落入 5 号（310 -> 15）；175 落入剩余最小足够块 2 号（340 -> 165）。",
+     "why": "BF 每次挑选容量不小于请求的最小空闲区，此时 1 号 160 不足，2 号 340 小于 4 号 480，第 (2) 空为 165 KB。"
+    },
+    {
+     "step": "最坏适应（WF）：215 落入最大块 4 号（480 -> 265）；295 落入此时最大块 2 号（340 -> 45）；175 落入此时最大块 5 号（310 -> 135），最终各块为 [160, 45, 230, 265, 135]。",
+     "why": "全部分配完成后，剩余最大单块是 4 号区剩余的 265 KB，第 (3) 空为 265 KB。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "165",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "第 (1) 空按最佳适应而非首次适应挑块，忘记 FF 每次从 1 号块起找第一个够大的分区。",
+     "slot": 1
+    },
+    {
+     "value": "305",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "第 (2) 空把 175 错放进了 4 号最大块 480（480 - 175 = 305），混淆了最佳适应与最坏适应。",
+     "slot": 2
+    },
+    {
+     "value": "310",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "第 (3) 空漏算了第 3 个请求 175 从 5 号块 310 中切分，忘记实时更新空闲块剩余容量。",
+     "slot": 3
+    }
+   ],
+   "hint": "对 FF、BF、WF 分别列出一行 5 格的分区余量表，每分完 1 个请求立即划掉旧值写上新余量。",
+   "source_quote": "[sec-3-1-def]",
+   "verify": [
+    "b3 - r3",
+    "b2 - r3",
+    "b4 - r1"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-1-v1",
+   "section": "sec-3-1",
+   "level": 1,
+   "kind": "numeric",
+   "stem": "某固定分区内存管理系统预先划分了 4 个分区，容量依次为 128 KB、256 KB、512 KB、1024 KB。当前有 4 个作业分别需要 96 KB、210 KB、480 KB、860 KB，每个作业各自装入能容纳它的最小固定分区（每分区至多装 1 个作业）。求此时系统产生的内部碎片总量为多少 KB？",
+   "options": null,
+   "params": {
+    "p1": 128,
+    "p2": 256,
+    "p3": 512,
+    "p4": 1024,
+    "s1": 96,
+    "s2": 210,
+    "s3": 480,
+    "s4": 860
+   },
+   "answers": [
+    "274"
+   ],
+   "solution": [
+    {
+     "step": "分别计算 4 个分区内部的未用空间：128 - 96 = 32，256 - 210 = 46，512 - 480 = 32，1024 - 860 = 164。",
+     "why": "固定分区装入作业后，分区容量超出作业实际需求的部分构成内部碎片。"
+    },
+    {
+     "step": "四项求和得内部碎片总量：32 + 46 + 32 + 164 = 274 KB。",
+     "why": "依据固定分区内部碎片公式逐项累加即可。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "164",
+     "wrong_idea": "混淆内部碎片与外部碎片的归属及消除手段，误把动态分区的零散空闲块当成内部碎片",
+     "why": "只算了最大分区 1024 KB 里的内部碎片，漏掉了其余三个分区各自的未用空间。"
+    },
+    {
+     "value": "0",
+     "wrong_idea": "混淆内部碎片与外部碎片的归属及消除手段，误把动态分区的零散空闲块当成内部碎片",
+     "why": "误把固定分区当成按需切分的动态分区，认为没有内部碎片。"
+    }
+   ],
+   "hint": "逐个用固定分区容量减去装入该分区的作业大小，再把 4 个差值相加。",
+   "source_quote": "[sec-3-1-f1]",
+   "verify": [
+    "(p1 - s1) + (p2 - s2) + (p3 - s3) + (p4 - s4)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-1-c1",
+   "section": "sec-3-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "动态分区系统运行一段时间后，内存中剩余 4 个互不相邻的空闲分区（70 KB、90 KB、60 KB、80 KB），此时到达一个 180 KB 的作业却无法直接装入。这一现象及有效解决手段分别是？",
+   "options": [
+    "内部碎片，只能通过增大固定分区容量解决",
+    "外部碎片，可通过内存紧凑技术移动作业合并空闲区解决",
+    "外部碎片，只需将分配算法由首次适应改为最佳适应即可立即消除已有碎片",
+    "内部碎片，可通过回收未满页框末尾字节解决"
+   ],
+   "params": {},
+   "answers": [
+    "外部碎片，可通过内存紧凑技术移动作业合并空闲区解决"
+   ],
+   "solution": [
+    {
+     "step": "四个零散空闲块合计 300 KB 大于 180 KB，但单块最大仅 90 KB 装不下新作业，属于典型的外部碎片现象。",
+     "why": "外部碎片是游离在已分配分区之外的零散空闲区，不属于任何进程内部。"
+    },
+    {
+     "step": "通过内存紧凑（拼接）把已占分区向一端移动，可将 300 KB 合并为一块连续空闲区以装入 180 KB 作业。",
+     "why": "单纯切换分配算法无法合并已经形成的零散空闲块。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "内部碎片，只能通过增大固定分区容量解决",
+     "wrong_idea": "混淆内部碎片与外部碎片的归属及消除手段，误把动态分区的零散空闲块当成内部碎片",
+     "why": "动态分区按需切分不产生内部碎片，题干描述的是分散在进程外部的空闲块。"
+    },
+    {
+     "value": "外部碎片，只需将分配算法由首次适应改为最佳适应即可立即消除已有碎片",
+     "wrong_idea": "邻近适应扫描到链尾找不到满足条件的块时忘记回绕到链首，或忘记紧凑操作能合并零散外部碎片",
+     "why": "换算法不能把已经隔开的空闲块拼到一起，必须依靠内存紧凑移动已占分区。"
+    }
+   ],
+   "hint": "先判断这 4 块空闲区位于进程内部还是外部，再想哪种机制能把隔开的空闲区合拢。",
+   "source_quote": "[sec-3-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-1-v2",
+   "section": "sec-3-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某动态分区系统空闲分区按地址顺序依次为：1 号 145 KB、2 号 260 KB、3 号 190 KB、4 号 320 KB、5 号 120 KB。采用邻近适应（NF，循环首次适应）算法：初始从 1 号区开始扫描，每次分配成功后，下一次请求从刚分配分区的下一个分区起循环向后扫描（到 5 号后回绕至 1 号）。依次收到 4 个请求：200 KB、180 KB、160 KB、130 KB（均不释放）。依次求：(1) 第 4 个请求 130 KB 最终分配在几号分区；(2) 该分区切分后剩余多少 KB？",
+   "options": null,
+   "params": {
+    "b1": 145,
+    "b2": 260,
+    "b3": 190,
+    "b4": 320,
+    "b5": 120,
+    "r4": 130
+   },
+   "answers": [
+    "1",
+    "15"
+   ],
+   "solution": [
+    {
+     "step": "前 3 个请求依次落点：200 从 1 号扫起落入 2 号（260 -> 60，下次从 3 号起）；180 落入 3 号（190 -> 10，下次从 4 号起）；160 落入 4 号（320 -> 160，下次从 5 号起）。",
+     "why": "邻近适应每次顺着上次落点的下一号分区继续向后查找。"
+    },
+    {
+     "step": "第 4 个请求 130 从 5 号扫起：5 号仅 120 KB 不够，回绕至链首 1 号（145 KB >= 130 KB），切分后 1 号区剩余 145 - 130 = 15 KB。",
+     "why": "到达链尾 5 号未命中时必须循环回到 1 号区继续查找，故落在 1 号区剩 15 KB。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "4",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "第 (1) 空没有按题干规则从刚分配的 4 号区的下一号（5 号）开始扫描，而是滞留在 4 号原位复用了其剩料。",
+     "slot": 1
+    },
+    {
+     "value": "30",
+     "wrong_idea": "邻近适应扫描到链尾找不到满足条件的块时忘记回绕到链首，或忘记紧凑操作能合并零散外部碎片",
+     "why": "第 (2) 空用了 4 号区剩料 160 - 130 = 30，忽略了 5 号扫描失败后回绕到 1 号区 145 KB 即可直接满足。",
+     "slot": 2
+    }
+   ],
+   "hint": "逐步记下“本次起始扫描号 -> 落点分区号 -> 剩余容量 -> 下次起始号”，到 5 号不够记得回绕到 1 号。",
+   "source_quote": "[sec-3-1-def]",
+   "verify": [
+    "1",
+    "b1 - r4"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-1-c2",
+   "section": "sec-3-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "在首次适应、邻近适应、最佳适应与最坏适应四种动态分区算法中，由于每次都挑选满足需求的最小空闲块，因此最容易在内存中残留大量极小外部碎片的是____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "最佳适应",
+    "最佳适应算法",
+    "最佳适应法"
+   ],
+   "solution": [
+    {
+     "step": "最佳适应（Best Fit）每次尽量贴合请求大小切分，切完后留下的边角料往往极小、难以满足后续任何请求。",
+     "why": "依据四种动态分配算法的碎片特性，最佳适应最易产生极小外部碎片。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "最坏适应",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "最坏适应挑最大块切分，切完剩料相对较大，恰恰是为了减少极小碎片，而不是最易产生极小碎片。"
+    }
+   ],
+   "hint": "想一想哪一种算法每次都挑“刚好装得下、剩料最少”的那一块，结果满地都是用不上的小碎块。",
+   "source_quote": "[sec-3-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-1-v3",
+   "section": "sec-3-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某动态分区系统当前空闲分区按地址顺序为 130 KB、270 KB、190 KB、240 KB。先采用最佳适应（BF）算法依次装入作业 A（180 KB）和作业 B（120 KB，均不释放），随后到达作业 C（320 KB）。依次求：(1) 装入 A 和 B 后、未做紧凑前，内存中最大单个空闲分区的容量（KB）；(2) 此时未做紧凑前，系统空闲内存总容量（KB）；(3) 若系统执行内存紧凑合并全部空闲区后再为作业 C（320 KB）分配空间，分配后系统剩余的连续空闲区容量（KB）。",
+   "options": null,
+   "params": {
+    "b1": 130,
+    "b2": 270,
+    "b3": 190,
+    "b4": 240,
+    "ra": 180,
+    "rb": 120,
+    "rc": 320
+   },
+   "answers": [
+    "270",
+    "530",
+    "210"
+   ],
+   "solution": [
+    {
+     "step": "按 BF 分配 A（180 KB）：不小于 180 的最小块为 190 KB（剩 10 KB），分区变为 [130, 270, 10, 240]。",
+     "why": "190 是唯一比 240 和 270 更贴近 180 的满足块。"
+    },
+    {
+     "step": "按 BF 分配 B（120 KB）：不小于 120 的最小块为 130 KB（剩 10 KB），分区变为 [10, 270, 10, 240]，此时最大单块为 270 KB，总空闲为 10 + 270 + 10 + 240 = 530 KB。",
+     "why": "最大单块 270 KB 小于 320 KB，无法直接装入 C，但总空闲 530 KB 足以容纳 C。"
+    },
+    {
+     "step": "执行内存紧凑合并得 530 KB 连续空闲区，划出 320 KB 给作业 C 后剩余 530 - 320 = 210 KB。",
+     "why": "紧凑不改变空闲内存总量，只将其合并成一整块连续空间。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "240",
+     "wrong_idea": "把首次适应、最佳适应、最坏适应或邻近适应的挑块规则混淆，或忘记每次分配后更新原空闲块剩余容量",
+     "why": "第 (1) 空把作业 A 或 B 错分给了 270 KB 块，未按最佳适应选择最接近的 190 KB 与 130 KB。",
+     "slot": 1
+    },
+    {
+     "value": "510",
+     "wrong_idea": "邻近适应扫描到链尾找不到满足条件的块时忘记回绕到链首，或忘记紧凑操作能合并零散外部碎片",
+     "why": "第 (2) 空漏加了两个 10 KB 碎片块，误以为紧凑时小碎片不能被合并回收。",
+     "slot": 2
+    },
+    {
+     "value": "50",
+     "wrong_idea": "混淆内部碎片与外部碎片的归属及消除手段，误把动态分区的零散空闲块当成内部碎片",
+     "why": "第 (3) 空错用最大单块与 320 的差值而非紧凑总空闲 530 减去 320。",
+     "slot": 3
+    }
+   ],
+   "hint": "先按 BF 切掉 A 和 B 并保留两块 10 KB 剩料，再核对全部 4 块空闲之和与紧凑后扣除 C 的余额。",
+   "source_quote": "[sec-3-1-f1]",
+   "verify": [
+    "b2",
+    "(b1 - rb) + b2 + (b3 - ra) + b4",
+    "(b1 - rb) + b2 + (b3 - ra) + b4 - rc"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-m0",
+   "section": "sec-3-2",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某按字节编址的基本分页系统，页面大小为 4 KB（4096 字节），某进程页表映射为：页 0 对应块 7、页 1 对应块 4、页 2 对应块 12、页 3 对应块 6。给定十进制逻辑地址 9420，依次求：(1) 逻辑页号 p；(2) 页内偏移量 d（字节）；(3) 对应的十进制物理地址。",
+   "options": null,
+   "params": {
+    "addr": 9420,
+    "page_size": 4096,
+    "frame": 12
+   },
+   "answers": [
+    "2",
+    "1228",
+    "50380"
+   ],
+   "solution": [
+    {
+     "step": "计算页号与页内偏移：9420 = 2 × 4096 + 1228，故逻辑页号 p = 2，页内偏移 d = 1228 字节。",
+     "why": "逻辑地址除以页面大小 4096 的整数商为页号，余数为页内偏移。"
+    },
+    {
+     "step": "查页表得页 2 对应物理块号 f = 12，拼接物理地址：12 × 4096 + 1228 = 49152 + 1228 = 50380。",
+     "why": "地址变换用物理块号替换逻辑页号，页内偏移保持不变。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "9420",
+     "wrong_idea": "混淆页内偏移位宽与页号位宽，或在物理地址拼接时误用逻辑页号而非物理块号乘以页面大小",
+     "why": "第 (3) 空拼接物理地址时误用了逻辑页号 2 而非查表得到的物理块号 12。",
+     "slot": 3
+    },
+    {
+     "value": "1420",
+     "wrong_idea": "混淆页内偏移位宽与页号位宽，或在物理地址拼接时误用逻辑页号而非物理块号乘以页面大小",
+     "why": "第 (2) 空把 4 KB 误按十进制 4000 字节而非二进制 4096 字节取余。",
+     "slot": 2
+    }
+   ],
+   "hint": "1 KB = 1024 字节，先用 9420 除以 4096 得商和余数，再查页 2 的物理块号乘 4096 加上余数。",
+   "source_quote": "[sec-3-2-f1]",
+   "verify": [
+    "2",
+    "addr - 2 * page_size",
+    "frame * page_size + (addr - 2 * page_size)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-v1",
+   "section": "sec-3-2",
+   "level": 1,
+   "kind": "numeric",
+   "stem": "某一级页表分页系统，快表 TLB 查询时间 t = 15 ns，一次主存访问时间 m = 120 ns，TLB 命中率 α = 0.85。系统严格采用串行查询口径（先查 TLB，命中后访存读数据；未命中再访存查页表并访存读数据）。求有效访存时间 EAT（单位 ns）。",
+   "options": null,
+   "params": {
+    "t": 15,
+    "m": 120,
+    "alpha": 0.85
+   },
+   "answers": [
+    "153"
+   ],
+   "solution": [
+    {
+     "step": "串行口径下：命中耗时 t + m = 15 + 120 = 135 ns；未命中耗时 t + 2m = 15 + 240 = 255 ns。",
+     "why": "串行查表无论是否命中都要先完成 15 ns 的 TLB 查找，未命中还需额外查一次内存页表。"
+    },
+    {
+     "step": "加权计算 EAT：0.85 × 135 + 0.15 × 255 = 114.75 + 38.25 = 153 ns（也可直接用 t + (2 - α)m = 15 + 1.15 × 120 = 153）。",
+     "why": "按命中概率 0.85 与未命中概率 0.15 加权求和得精确整数 153 ns。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "150.75",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "按并行口径把未命中耗时算成了 2m = 240 ns，而题干明确规定为串行查询口径。"
+    },
+    {
+     "value": "51",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "命中项只算了 TLB 查询时间 15 ns，漏掉了访问主存读取实际数据的 120 ns。"
+    }
+   ],
+   "hint": "串行一级页表公式为 EAT = α(t + m) + (1 - α)(t + 2m)，代入 t = 15、m = 120、α = 0.85。",
+   "source_quote": "[sec-3-2-f1]",
+   "verify": [
+    "alpha * (t + m) + (1 - alpha) * (t + 2 * m)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-c1",
+   "section": "sec-3-2",
+   "level": 1,
+   "kind": "single",
+   "stem": "在一级页表分页系统中，TLB 查询时间 t = 10 ns，主存访问时间 m = 100 ns。若硬件采用并行查询口径（同时启动 TLB 查询与内存页表访问，命中后立即取消内存页表访问），则发生一次 TLB 未命中时，完成本次访存读取数据的总耗时为？",
+   "options": [
+    "200 ns（页表访问与 TLB 查找重叠完成，再加 1 次主存数据访问）",
+    "210 ns（先完成 10 ns 的 TLB 查找，再串行执行 2 次主存访问）",
+    "110 ns（只需 1 次 TLB 查找加 1 次主存数据访问）",
+    "100 ns（TLB 未命中时直接跳过页表访问数据）"
+   ],
+   "params": {},
+   "answers": [
+    "200 ns（页表访问与 TLB 查找重叠完成，再加 1 次主存数据访问）"
+   ],
+   "solution": [
+    {
+     "step": "并行查询口径下，10 ns 的 TLB 查找完全被同步启动的 100 ns 内存页表访问所掩盖，随后再花 100 ns 读取目标数据，总耗时 100 + 100 = 200 ns。",
+     "why": "因为 t < m 且两者并行启动，未命中时不会额外多出 t 的串行等待时间。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "210 ns（先完成 10 ns 的 TLB 查找，再串行执行 2 次主存访问）",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "210 ns 对应的是串行查询口径，而非并行查询口径。"
+    },
+    {
+     "value": "110 ns（只需 1 次 TLB 查找加 1 次主存数据访问）",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "110 ns 是 TLB 命中时的耗时，不是未命中时的耗时。"
+    }
+   ],
+   "hint": "既然 TLB 查找和内存页表查找在时刻 0 同时发出，未命中时两项并行操作谁耗时更长？",
+   "source_quote": "[sec-3-2-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-v2",
+   "section": "sec-3-2",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某 32 位按字节编址系统，页面大小为 4 KB（2^12 字节），每个页表项占 4 字节，采用二级页表结构且要求每张二级页表刚好占满 1 个物理页框。依次求：(1) 逻辑地址中页内偏移占多少位；(2) 每张二级页表包含多少个页表项；(3) 若改用单级页表覆盖全部 32 位虚拟地址空间，整张单级页表共需占用多少 MB（1 MB = 2^20 字节）？",
+   "options": null,
+   "params": {
+    "v_bits": 32,
+    "page_bits": 12,
+    "page_size": 4096,
+    "pte_size": 4
+   },
+   "answers": [
+    "12",
+    "1024",
+    "4"
+   ],
+   "solution": [
+    {
+     "step": "页面大小为 4 KB = 2^12 字节，故页内偏移占 12 位。",
+     "why": "按字节编址时页内偏移位数等于页面字节数取以 2 为底的对数。"
+    },
+    {
+     "step": "每张二级页表占满 1 页（4096 字节），每项 4 字节，故每张二级页表含 4096 / 4 = 1024 个页表项。",
+     "why": "对应二级页号 10 位，一级页目录号 32 - 12 - 10 = 10 位。"
+    },
+    {
+     "step": "覆盖 32 位虚拟空间共需 2^(32 - 12) = 2^20 个页表项，每项 4 字节，单级页表总容量 = 2^20 × 4 字节 = 4 MB。",
+     "why": "单级页表必须为全部 2^20 个虚页连续分配表项，乘以 4 字节正好 4 MB。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1",
+     "wrong_idea": "计算页表占用字节数时忘记乘以单个页表项大小，或算错多级页表的页目录与二级页表分配页框数",
+     "why": "第 (3) 空只算了页表项个数 2^20，忘记乘以每个页表项占用的 4 字节。",
+     "slot": 3
+    },
+    {
+     "value": "4096",
+     "wrong_idea": "计算页表占用字节数时忘记乘以单个页表项大小，或算错多级页表的页目录与二级页表分配页框数",
+     "why": "第 (2) 空把页面字节数 4096 直接当成了页表项个数，忘记除以每项 4 字节。",
+     "slot": 2
+    }
+   ],
+   "hint": "1 页 4096 字节能放几个 4 字节页表项？覆盖整个 2^32 空间一共有多少个 4 KB 页面？",
+   "source_quote": "[sec-3-2-f1]",
+   "verify": [
+    "page_bits",
+    "page_size / pte_size",
+    "(2**(v_bits - page_bits) * pte_size) / (2**20)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-c2",
+   "section": "sec-3-2",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "基本分页把物理内存划分为等大页框，彻底消除了外部碎片，但在进程最后一页未装满时仍会在该页框末尾产生____（填四个字）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "内部碎片"
+   ],
+   "solution": [
+    {
+     "step": "进程按页分配物理页框时，最后一个页框内未被代码或数据占满的剩余字节无法再分配给其他进程，属于内部碎片。",
+     "why": "分页管理消除外部碎片，但每进程平均会产生半页大小的内部碎片。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "外部碎片",
+     "wrong_idea": "混淆页内偏移位宽与页号位宽，或在物理地址拼接时误用逻辑页号而非物理块号乘以页面大小",
+     "why": "外部碎片出现在不等长连续分区之间，分页页框等大且可离散存放，不会产生外部碎片。"
+    }
+   ],
+   "hint": "这一块闲置空间位于已经划给当前进程的最后一个页框里面，属于“内”还是“外”？",
+   "source_quote": "[sec-3-2-key]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-2-v3",
+   "section": "sec-3-2",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某 32 位按字节编址系统采用二级页表（页面大小 4 KB，页表项 4 字节，每张二级页表恰好占满 1 页），配有快表 TLB 并采用串行查询口径：TLB 查询时间 t = 20 ns，一次主存访问时间 m = 100 ns。依次求：(1) 当 TLB 命中率 α = 0.85 时，该二级页表系统的有效访存时间 EAT（ns）；(2) 若要将上述二级页表串行口径的 EAT 压缩到恰好 140 ns，TLB 命中率 α 需提高到多少（精确小数）；(3) 若某进程仅连续映射了前 12 MB 虚拟空间，至少需为一级页目录与二级页表合计分配多少个物理页框？",
+   "options": null,
+   "params": {
+    "t": 20,
+    "m": 100,
+    "alpha1": 0.85,
+    "target_eat": 140,
+    "used_mb": 12,
+    "per_l2_mb": 4
+   },
+   "answers": [
+    "150",
+    "0.9",
+    "4"
+   ],
+   "solution": [
+    {
+     "step": "二级页表串行查 TLB：命中耗时 20 + 100 = 120 ns；未命中需查一级页表、二级页表与数据共 3 次主存，耗时 20 + 300 = 320 ns。α = 0.85 时 EAT = 0.85 × 120 + 0.15 × 320 = 102 + 48 = 150 ns。",
+     "why": "未命中时相比命中多出 2 次查页表访存（200 ns）。"
+    },
+    {
+     "step": "令 20 + (3 - 2α) × 100 = 140，解得 3 - 2α = 1.2，即 2α = 1.8，α = 0.9。",
+     "why": "由二级页表串行 EAT 公式反解命中率 α。"
+    },
+    {
+     "step": "每张二级页表含 1024 项、覆盖 1024 × 4 KB = 4 MB 虚拟空间，12 MB 需要 12 / 4 = 3 张二级页表，加上常驻的 1 张一级页目录，至少共需 1 + 3 = 4 个物理页框。",
+     "why": "切勿漏算顶级页目录本身占用的 1 个物理页框。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "135",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "第 (1) 空把二级页表未命中误按一级页表 2 次访存（220 ns）算成 0.85×120 + 0.15×220 = 135。",
+     "slot": 1
+    },
+    {
+     "value": "0.8",
+     "wrong_idea": "混淆 TLB 串行查询与并行查询的未命中耗时，或漏加命中时访问实际主存数据的时间",
+     "why": "第 (2) 空反解时按一级页表公式 (2 - α)×100 + 20 = 140 错算出 0.8。",
+     "slot": 2
+    },
+    {
+     "value": "3",
+     "wrong_idea": "计算页表占用字节数时忘记乘以单个页表项大小，或算错多级页表的页目录与二级页表分配页框数",
+     "why": "第 (3) 空只算了 3 张二级页表，漏掉了必须分配的 1 张一级页目录页框。",
+     "slot": 3
+    }
+   ],
+   "hint": "二级页表无快表需要 3 次访存；每张 4 KB 二级页表能管 4 MB 空间，别忘了再加 1 张顶级页目录。",
+   "source_quote": "[sec-3-2-f1]",
+   "verify": [
+    "t + (3 - 2 * alpha1) * m",
+    "(3 - (target_eat - t) / m) / 2",
+    "1 + used_mb / per_l2_mb"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-m0",
+   "section": "sec-3-3",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某基本分段系统进程段表共 4 项（段号 0 至 3）：段 0（基址 2048、段长 600）、段 1（基址 4600、段长 420）、段 2（基址 8192、段长 950）、段 3（基址 12000、段长 300）。依次求：(1) 逻辑地址 (2, 315) 对应的物理地址；(2) 段 1 允许访问的最大合法段内偏移量；(3) 无快表时访问一次合法分段数据共需访问主存几次？",
+   "options": null,
+   "params": {
+    "base2": 8192,
+    "w": 315,
+    "len1": 420
+   },
+   "answers": [
+    "8507",
+    "419",
+    "2"
+   ],
+   "solution": [
+    {
+     "step": "检验 (2, 315)：段号 2 < 4 且偏移 315 < 950，合法；物理地址 = 8192 + 315 = 8507。",
+     "why": "分段变换直接用该段物理基址加上合法段内偏移。"
+    },
+    {
+     "step": "段 1 段长为 420 字节，偏移从 0 开始编号，最大合法偏移为 420 - 1 = 419。",
+     "why": "偏移 420 已经等于段长，会触发越界中断。"
+    },
+    {
+     "step": "无快表时基本分段先访问内存段表（1 次），再按物理地址存取数据（1 次），共 2 次主存访问。",
+     "why": "基本分段只有一级段表，加取数共 2 次访存。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "420",
+     "wrong_idea": "认为段内偏移等于段长仍然合法，忽略段内偏移从 0 开始编号必须严格小于段长",
+     "why": "第 (2) 空忽略了偏移从 0 起算，把段长 420 直接当成最大合法偏移。",
+     "slot": 2
+    },
+    {
+     "value": "3",
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "why": "第 (3) 空混淆了基本分段（2 次）与段页式（3 次）的无快表访存次数。",
+     "slot": 3
+    }
+   ],
+   "hint": "偏移从 0 到段长减 1 才合法；基本分段只有段表，不含页表。",
+   "source_quote": "[sec-3-3-def]",
+   "verify": [
+    "base2 + w",
+    "len1 - 1",
+    "2"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-v1",
+   "section": "sec-3-3",
+   "level": 1,
+   "kind": "numeric",
+   "stem": "某段页式存储管理系统页面大小为 1024 字节。进程段 2 共含 3 页（段长 3072 字节），段 2 对应页表的映射为：页 0 对应块 9、页 1 对应块 14、页 2 对应块 5。求逻辑地址 (段号 2, 段内偏移 2300) 对应的十进制物理地址。",
+   "options": null,
+   "params": {
+    "w": 2300,
+    "page_size": 1024,
+    "frame": 5
+   },
+   "answers": [
+    "5372"
+   ],
+   "solution": [
+    {
+     "step": "检验偏移 2300 < 3072 合法；将段内偏移拆成段内页号与页内偏移：p = ⌊2300 / 1024⌋ = 2，d = 2300 - 2 × 1024 = 252。",
+     "why": "段页式先把段内偏移按页面大小 1024 拆出页号与页内偏移。"
+    },
+    {
+     "step": "查段 2 页表得页 2 对应物理块号 f = 5，物理地址 = 5 × 1024 + 252 = 5120 + 252 = 5372。",
+     "why": "由物理块号乘以页面大小再加上页内偏移得到最终物理地址。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "7420",
+     "wrong_idea": "混淆基本分页、基本分段与段页式的地址维度或碎片特征，误以为分段没有外部碎片",
+     "why": "把段内偏移 2300 直接加到 5 × 1024 = 5120 上，忘记先把段内偏移对 1024 取余得页内偏移 252。"
+    },
+    {
+     "value": "5420",
+     "wrong_idea": "认为段内偏移等于段长仍然合法，忽略段内偏移从 0 开始编号必须严格小于段长",
+     "why": "把页面大小 1024 误按 1000 拆分，算错页内偏移为 300。"
+    }
+   ],
+   "hint": "先拿 2300 除以 1024 算出段内页号和页内偏移，再去段 2 的页表找对应物理块号。",
+   "source_quote": "[sec-3-3-f1]",
+   "verify": [
+    "frame * page_size + (w - 2 * page_size)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-c1",
+   "section": "sec-3-3",
+   "level": 1,
+   "kind": "single",
+   "stem": "某基本分段系统的段表包含段号 0、1、2，其中段 2 的物理基址为 4096、段长为 512 字节。以下哪个逻辑地址 (段号, 段内偏移) 会触发地址越界中断？",
+   "options": [
+    "(2, 0)",
+    "(2, 511)",
+    "(2, 512)",
+    "(2, 256)"
+   ],
+   "params": {},
+   "answers": [
+    "(2, 512)"
+   ],
+   "solution": [
+    {
+     "step": "段 2 段长为 512 字节，合法段内偏移满足 0 <= w < 512，即 0 到 511；(2, 512) 满足 w = 512 >= L_2，触发越界中断。",
+     "why": "偏移从 0 开始编号，等于段长即超出该段末尾 1 字节。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "(2, 511)",
+     "wrong_idea": "认为段内偏移等于段长仍然合法，忽略段内偏移从 0 开始编号必须严格小于段长",
+     "why": "511 恰好是段长 512 的最后一个合法偏移字节，不会越界。"
+    },
+    {
+     "value": "(2, 0)",
+     "wrong_idea": "认为段内偏移等于段长仍然合法，忽略段内偏移从 0 开始编号必须严格小于段长",
+     "why": "偏移 0 是该段的起始首字节，完全合法。"
+    }
+   ],
+   "hint": "数一数从 0 开始连续取 512 个整数，最后一个合法编号是多少？",
+   "source_quote": "[sec-3-3-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-v2",
+   "section": "sec-3-3",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "某段页式存储系统配有快表 TLB，直接缓存 (段号, 页号) 到物理块号的映射。已知 TLB 查询时间 t = 12 ns，一次主存访问时间 m = 80 ns，TLB 命中率 α = 0.8。按串行查询口径（先查 TLB，未命中再依次访存查段表、查页表和取数据），求有效访存时间 EAT（单位 ns）。",
+   "options": null,
+   "params": {
+    "t": 12,
+    "m": 80,
+    "alpha": 0.8
+   },
+   "answers": [
+    "124"
+   ],
+   "solution": [
+    {
+     "step": "命中耗时 t + m = 12 + 80 = 92 ns；未命中耗时 t + 3m = 12 + 240 = 252 ns。",
+     "why": "段页式快表未命中时，必须先后访问主存里的段表、页表和目标数据共 3 次主存。"
+    },
+    {
+     "step": "代入加权公式：EAT = 0.8 × 92 + 0.2 × 252 = 73.6 + 50.4 = 124 ns。",
+     "why": "依据段页式串行快表 EAT 公式精确求得 124 ns。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "108",
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "why": "把段页式未命中误按 2 次主存访问（172 ns）计算，漏掉了查段表或查页表中的一次访存。"
+    },
+    {
+     "value": "121.6",
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "why": "未命中项漏加了串行查询的 TLB 耗时 12 ns，错按 0.8×92 + 0.2×240 计算。"
+    }
+   ],
+   "hint": "段页式无快表访问一次数据要经过段表、页表、数据 3 次主存，未命中耗时为 t + 3m。",
+   "source_quote": "[sec-3-3-f1]",
+   "verify": [
+    "alpha * (t + m) + (1 - alpha) * (t + 3 * m)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-c2",
+   "section": "sec-3-3",
+   "level": 2,
+   "kind": "single",
+   "stem": "关于基本分页、基本分段与段页式存储管理的对比，下列说法完全正确的是哪一项？",
+   "options": [
+    "基本分页的逻辑地址对程序员呈二维可见，基本分段的逻辑地址对程序员呈一维可见",
+    "基本分段不存在外部碎片，但每段末尾平均有半段内部碎片",
+    "无快表时，基本段页式访问一次主存数据只需经过 2 次主存访问",
+    "基本分页只产生页内内部碎片，基本分段易产生外部碎片，段页式在逻辑上满足分段共享同时在物理上消除外部碎片"
+   ],
+   "params": {},
+   "answers": [
+    "基本分页只产生页内内部碎片，基本分段易产生外部碎片，段页式在逻辑上满足分段共享同时在物理上消除外部碎片"
+   ],
+   "solution": [
+    {
+     "step": "基本分页逻辑地址一维透明、只产生内部碎片；基本分段逻辑地址二维可见、易产生外部碎片；段页式把每段再分页，物理上消除外部碎片，无快表需 3 次主存访问。",
+     "why": "前三个选项分别在地址维度、碎片类型、访存次数上与原理相反，第四项全部准确。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "无快表时，基本段页式访问一次主存数据只需经过 2 次主存访问",
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "why": "段页式无快表要查段表、查页表、取数据共 3 次主存访问，2 次是基本分页或基本分段。"
+    },
+    {
+     "value": "基本分段不存在外部碎片，但每段末尾平均有半段内部碎片",
+     "wrong_idea": "混淆基本分页、基本分段与段页式的地址维度或碎片特征，误以为分段没有外部碎片",
+     "why": "基本分段按段实际长度连续分配，没有内部碎片但会产生外部碎片。"
+    }
+   ],
+   "hint": "逐条核对地址维度、碎片类型、无快表访存次数这三个核心对比点。",
+   "source_quote": "[sec-3-3-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-3-v3",
+   "section": "sec-3-3",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某 32 位按字节编址段页式系统，逻辑地址高 8 位为段号，中间 12 位为段内页号，低 12 位为页内偏移。每个页表项占 4 字节，每个段表项占 8 字节。依次求：(1) 单个进程最多可划分多少个段；(2) 单个段的最大容量为多少 MB（1 MB = 2^20 字节）；(3) 若某进程仅启用了 6 个段且每段均占满最大页数，存放该进程全部页表（不含段表）共需多少 KB（1 KB = 2^10 字节）？",
+   "options": null,
+   "params": {
+    "seg_bits": 8,
+    "page_bits": 12,
+    "off_bits": 12,
+    "pte_bytes": 4,
+    "active_segs": 6
+   },
+   "answers": [
+    "256",
+    "16",
+    "96"
+   ],
+   "solution": [
+    {
+     "step": "段号占 8 位，故单进程最多支持 2^8 = 256 个段。",
+     "why": "n 位无符号段号最多编码 2^n 个段。"
+    },
+    {
+     "step": "段内地址由 12 位段内页号与 12 位页内偏移组成，共 24 位，单段最大容量 = 2^24 字节 = 16 MB。",
+     "why": "2^24 / 2^20 = 2^4 = 16 MB。"
+    },
+    {
+     "step": "每段最多 2^12 = 4096 页，每张页表占 4096 × 4 字节 = 16 KB；6 个段共占 6 × 16 = 96 KB。",
+     "why": "段页式为每个启用的段各配一张页表，注意题目要求不含段表且页表项为 4 字节。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "4",
+     "wrong_idea": "混淆基本分页、基本分段与段页式的地址维度或碎片特征，误以为分段没有外部碎片",
+     "why": "第 (2) 空漏掉了 12 位段内页号或 12 位偏移，把单段最大容量算错成 2^12 字节或 4 MB。",
+     "slot": 2
+    },
+    {
+     "value": "192",
+     "wrong_idea": "混淆基本分段与段页式的无快表主存访问次数，误以为段页式只需 2 次主存访问",
+     "why": "第 (3) 空错用段表项 8 字节而非页表项 4 字节去乘以每段页数 4096。",
+     "slot": 3
+    }
+   ],
+   "hint": "单段最大字节数看段内页号位数加页内偏移位数；每段一张页表，页表大小等于每段页数乘以 4 字节。",
+   "source_quote": "[sec-3-3-def]",
+   "verify": [
+    "2**seg_bits",
+    "2**(page_bits + off_bits) / 2**20",
+    "active_segs * (2**page_bits) * pte_bytes / 2**10"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-m0",
+   "section": "sec-3-4",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某进程分得 3 个初始为空的物理页框，页面访问序列共 10 次：2, 1, 3, 2, 4, 2, 5, 2, 1, 3。分别采用 OPT、FIFO、LRU 三种页面置换算法，依次求三种算法的总缺页次数（含初始装入空页框）：(1) OPT 缺页次数；(2) FIFO 缺页次数；(3) LRU 缺页次数。",
+   "options": null,
+   "params": {
+    "frames": 3,
+    "opt_faults": 6,
+    "fifo_faults": 8,
+    "lru_faults": 7
+   },
+   "answers": [
+    "6",
+    "8",
+    "7"
+   ],
+   "solution": [
+    {
+     "step": "OPT：前 3 次 2,1,3 缺页；第 4 次 2 命中；第 5 次 4 缺页，向后看 2@6、1@9、3@10 淘汰最远的 3 得 {2,1,4}；第 6 次 2 命中；第 7 次 5 缺页，4 不再出现淘汰 4 得 {2,1,5}；第 8、9 次 2,1 命中；第 10 次 3 缺页，共 6 次。",
+     "why": "OPT 每次淘汰未来最晚再访问（或不再使用）的页面。"
+    },
+    {
+     "step": "FIFO（队首最早）：2*, 1*, 3*, 2中, 4*淘2[1,3,4], 2*淘1[3,4,2], 5*淘3[4,2,5], 2中, 1*淘4[2,5,1], 3*淘2[5,1,3]，共 8 次。",
+     "why": "FIFO 第 4 次访问 2 命中但不更新顺序，第 5 次来 4 时仍把最早装入的 2 淘汰，导致第 6 次访问 2 再次缺页。"
+    },
+    {
+     "step": "LRU（左侧最久未用）：2*, 1*, 3*, 2中[1,3,2], 4*淘1[3,2,4], 2中[3,4,2], 5*淘3[4,2,5], 2中[4,5,2], 1*淘4[5,2,1], 3*淘5[2,1,3]，共 7 次。",
+     "why": "LRU 每次命中 2 都会将其刷新到最新位置，避免频繁访问的热页 2 被误淘汰，总缺页 7 次。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "3",
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "why": "第 (1) 空只算了置换次数 3 次，漏掉了最初把 2、1、3 装入空页框的 3 次冷缺页。",
+     "slot": 1
+    },
+    {
+     "value": "7",
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "why": "第 (2) 空在 FIFO 中错误地把命中的页面 2 移到队尾，把 FIFO 算成了 LRU 的结果 7 次。",
+     "slot": 2
+    },
+    {
+     "value": "8",
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "why": "第 (3) 空在 LRU 中忘记于第 4 次命中 2 时更新其最近使用时间，误淘汰了热页 2 导致算成 8 次。",
+     "slot": 3
+    }
+   ],
+   "hint": "前 3 次空框装入均计缺页；FIFO 命中不动队序，LRU 命中要把该页刷新为最新，OPT 永远往后看。",
+   "source_quote": "[sec-3-4-def]",
+   "verify": [
+    "opt_faults",
+    "fifo_faults",
+    "lru_faults"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-v1",
+   "section": "sec-3-4",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某进程分得 3 个初始为空的物理页框，采用 FIFO 页面置换算法，页面访问序列共 8 次：5, 6, 7, 5, 8, 6, 9, 5。依次求：(1) 缺页率（填精确小数）；(2) 实际发生的页面置换次数（不含最初装入空页框的 3 次）。",
+   "options": null,
+   "params": {
+    "faults": 6,
+    "total": 8,
+    "cold": 3
+   },
+   "answers": [
+    "0.75",
+    "3"
+   ],
+   "solution": [
+    {
+     "step": "按 FIFO 追踪 8 次访问：5*, 6*, 7*, 5中, 8*淘5[6,7,8], 6中, 9*淘6[7,8,9], 5*淘7[8,9,5]，共缺页 6 次，缺页率 = 6 / 8 = 0.75。",
+     "why": "缺页率等于总缺页次数（含初始空框装入）除以总访页次数。"
+    },
+    {
+     "step": "扣除前 3 次装入空页框的冷缺页，实际发生页面淘汰替换的次数为 6 - 3 = 3 次。",
+     "why": "只有在 3 个页框全部占满后再次缺页才触发页面置换。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.375",
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "why": "第 (1) 空拿置换次数 3 除以 8 得 0.375，漏算了最初装入空页框的 3 次缺页。",
+     "slot": 1
+    },
+    {
+     "value": "6",
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "why": "第 (2) 空把总缺页次数 6 直接填成了页面置换次数，没有扣除最初填满空页框的 3 次装入。",
+     "slot": 2
+    }
+   ],
+   "hint": "先完整标出 8 次访问哪几次缺页，缺页率按总缺页除以 8，置换次数再减掉前 3 次空框装入。",
+   "source_quote": "[sec-3-4-f1]",
+   "verify": [
+    "Fraction(faults, total)",
+    "faults - cold"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-c1",
+   "section": "sec-3-4",
+   "level": 1,
+   "kind": "single",
+   "stem": "以下哪种页面置换算法在增加分配给进程的物理页框数后，仍可能出现缺页次数不降反升的 Belady 异常？",
+   "options": [
+    "先进先出置换算法（FIFO）",
+    "最佳置换算法（OPT）",
+    "最近最久未使用置换算法（LRU）",
+    "以上三种算法均会出现 Belady 异常"
+   ],
+   "params": {},
+   "answers": [
+    "先进先出置换算法（FIFO）"
+   ],
+   "solution": [
+    {
+     "step": "OPT 与 LRU 均满足栈特性（增加页框数后任意时刻原驻留页集合必为新驻留页集合的子集），绝不会出现 Belady 异常；FIFO 不满足栈特性，会出现 Belady 异常。",
+     "why": "依据经典置换算法性质，仅 FIFO 存在 Belady 异常。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "最近最久未使用置换算法（LRU）",
+     "wrong_idea": "误以为 LRU 或 OPT 也会出现 Belady 异常，或记错改进型 Clock 四轮扫描的 (A, M) 淘汰优先级",
+     "why": "LRU 属于栈算法，增加物理页框数时缺页次数单调不增，不会发生 Belady 异常。"
+    },
+    {
+     "value": "以上三种算法均会出现 Belady 异常",
+     "wrong_idea": "误以为 LRU 或 OPT 也会出现 Belady 异常，或记错改进型 Clock 四轮扫描的 (A, M) 淘汰优先级",
+     "why": "OPT 与 LRU 具备包含性栈特性，均免疫 Belady 异常。"
+    }
+   ],
+   "hint": "具备栈特性（大页框集合永远包含小页框集合）的算法免疫该异常，哪一个算法不具备栈特性？",
+   "source_quote": "[sec-3-4-key]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-v2",
+   "section": "sec-3-4",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "某进程采用简单时钟（Clock）页面置换算法，分得 3 个物理页框，当前循环队列中依次驻留：页框 0（页号 10，访问位 A=1）、页框 1（页号 20，访问位 A=1）、页框 2（页号 30，访问位 A=0），扫描指针当前指向页框 0。规定命中时将对应页访问位置 1 且指针原地不动，缺页置换后新页访问位置 1 且指针移向下一页框。若接下来依次访问页 40、页 10、页 50，求访问页 50 时被淘汰出内存的页号。",
+   "options": null,
+   "params": {
+    "evicted_page": 20
+   },
+   "answers": [
+    "20"
+   ],
+   "solution": [
+    {
+     "step": "访问页 40（缺页）：指针从页框 0 扫起，页框 0（10, A=1）清零为 A=0；页框 1（20, A=1）清零为 A=0；页框 2（30, A=0）淘汰页 30 装入（40, A=1），指针移至页框 0。",
+     "why": "扫描遇 A=1 清零继续，遇首个 A=0 淘汰并前移指针。"
+    },
+    {
+     "step": "访问页 10（命中）：页框 0 中页 10 的访问位重新置为 A=1，扫描指针仍停在页框 0。当前状态：(10,1)、(20,0)、(40,1)。",
+     "why": "简单 Clock 命中时只置访问位 A=1，不移动扫描指针。"
+    },
+    {
+     "step": "访问页 50（缺页）：指针从页框 0 扫起，页框 0（10, A=1）清零为 A=0；页框 1（20, A=0）立即命中淘汰条件，淘汰页号 20。",
+     "why": "页框 1 中的页 20 此时访问位为 0，成为首个被扫描到的可淘汰页。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "10",
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "why": "忘记第 2 步访问页 10 命中时会把页 10 的访问位重新置为 1，误以为页 10 仍是 A=0 而将其淘汰。"
+    },
+    {
+     "value": "40",
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "why": "第 1 步淘汰页 30 后未把扫描指针前进到页框 0，或忘记把新装入的页 40 访问位置 1。"
+    }
+   ],
+   "hint": "每一步都写出 3 个页框的 (页号, A) 与指针编号；特别注意访问页 10 命中后页 10 的 A 变回 1 且指针不动。",
+   "source_quote": "[sec-3-4-def]",
+   "verify": [
+    "evicted_page"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-c2",
+   "section": "sec-3-4",
+   "level": 2,
+   "kind": "single",
+   "stem": "改进型时钟（Enhanced Clock）页面置换算法同时考虑访问位 A 与修改位 M，以二元组 (A, M) 表示页框状态。在四轮扫描规则中，最优先被淘汰与最晚（第四优先级）才淘汰的状态组合分别是？",
+   "options": [
+    "最优先 (0, 1)，最晚 (1, 0)",
+    "最优先 (1, 0)，最晚 (0, 1)",
+    "最优先 (0, 0)，最晚 (1, 1)",
+    "最优先 (0, 0)，最晚 (1, 0)"
+   ],
+   "params": {},
+   "answers": [
+    "最优先 (0, 0)，最晚 (1, 1)"
+   ],
+   "solution": [
+    {
+     "step": "改进型 Clock 希望尽量保留最近访问过（A=1）的页，且尽量避免写出修改过的脏页（M=1），因此淘汰优先级从高到低依次为 (0, 0) -> (0, 1) -> (1, 0) -> (1, 1)。",
+     "why": "(0, 0) 最近未访问也未修改，淘汰代价最低；(1, 1) 最近刚用过且需写回磁盘，最后才淘汰。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "最优先 (0, 0)，最晚 (1, 0)",
+     "wrong_idea": "误以为 LRU 或 OPT 也会出现 Belady 异常，或记错改进型 Clock 四轮扫描的 (A, M) 淘汰优先级",
+     "why": "忽略了修改位 M=1 需要写回磁盘的额外 I/O 代价，(1, 1) 比 (1, 0) 更晚淘汰。"
+    },
+    {
+     "value": "最优先 (0, 1)，最晚 (1, 0)",
+     "wrong_idea": "误以为 LRU 或 OPT 也会出现 Belady 异常，或记错改进型 Clock 四轮扫描的 (A, M) 淘汰优先级",
+     "why": "(0, 1) 是修改过的脏页，淘汰前需写回外存，优先级低于未修改的 (0, 0)。"
+    }
+   ],
+   "hint": "既没被访问（A=0）又没被修改不用写盘（M=0）的最省事；反过来既刚用过又得写盘的最不舍得踢。",
+   "source_quote": "[sec-3-4-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-3-4-v3",
+   "section": "sec-3-4",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某请求分页系统使用高速闪存作交换区，一次主存访问时间 m = 100 ns，单次缺页处理总耗时（含调页与重访主存）t_fault = 5100 ns，按 EAT = (1 - f)m + f·t_fault 计算有效访存时间。某进程分得 3 个初始为空的物理页框，运行 10 次页面访问序列：4, 2, 3, 4, 1, 4, 5, 4, 6, 4。依次求：(1) 采用 FIFO 算法时的缺页率（精确小数）；(2) 采用 LRU 算法时的缺页率（精确小数）；(3) 改用 LRU 相比 FIFO，平均每次访存可节省多少 ns 的有效访存时间？",
+   "options": null,
+   "params": {
+    "m": 100,
+    "t_fault": 5100,
+    "fifo_f": 7,
+    "lru_f": 6,
+    "n_refs": 10
+   },
+   "answers": [
+    "0.7",
+    "0.6",
+    "500"
+   ],
+   "solution": [
+    {
+     "step": "模拟 FIFO：4*, 2*, 3*, 4中, 1*淘4[2,3,1], 4*淘2[3,1,4], 5*淘3[1,4,5], 4中, 6*淘1[4,5,6], 4中，共缺页 7 次，缺页率 f_FIFO = 7 / 10 = 0.7。",
+     "why": "FIFO 在第 5 步淘汰了高频页 4，导致第 6 步再次缺页。"
+    },
+    {
+     "step": "模拟 LRU：4*, 2*, 3*, 4中[2,3,4], 1*淘2[3,4,1], 4中[3,1,4], 5*淘3[1,4,5], 4中[1,5,4], 6*淘1[5,4,6], 4中，共缺页 6 次，缺页率 f_LRU = 6 / 10 = 0.6。",
+     "why": "LRU 每次命中 4 都将其保活在最新位，比 FIFO 少 1 次缺页。"
+    },
+    {
+     "step": "计算 EAT 差值：EAT_FIFO = 0.3×100 + 0.7×5100 = 3600 ns，EAT_LRU = 0.4×100 + 0.6×5100 = 3100 ns，节省 3600 - 3100 = 500 ns。",
+     "why": "也可直接由 (0.7 - 0.6) × (5100 - 100) = 0.1 × 5000 = 500 ns 得出。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.6",
+     "wrong_idea": "在 LRU 中忽略页面命中时更新最近使用次序，或在 Clock 扫描时忘记把扫过的访问位清零",
+     "why": "第 (1) 空把 FIFO 算成了 6 次缺页，错误地在命中页 4 时刷新了 FIFO 队尾位置。",
+     "slot": 1
+    },
+    {
+     "value": "0.3",
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "why": "第 (2) 空漏算了初始 3 次冷缺页，只拿置换次数 3 除以 10 得 0.3。",
+     "slot": 2
+    },
+    {
+     "value": "510",
+     "wrong_idea": "把初始空页框装入时的冷缺页漏算进总缺页次数，或把缺页次数与页面置换次数混为一谈",
+     "why": "第 (3) 空直接用 0.1 × 5100 = 510，忘记命中时仍要付出主存时间 m = 100 ns（差值为 t_fault - m）。",
+     "slot": 3
+    }
+   ],
+   "hint": "先分别跑出 FIFO 与 LRU 的缺页次数，再把两个缺页率代入 EAT = (1 - f)m + f·t_fault 作差。",
+   "source_quote": "[sec-3-4-f1]",
+   "verify": [
+    "Fraction(fifo_f, n_refs)",
+    "Fraction(lru_f, n_refs)",
+    "((1 - Fraction(fifo_f, n_refs)) * m + Fraction(fifo_f, n_refs) * t_fault) - ((1 - Fraction(lru_f, n_refs)) * m + Fraction(lru_f, n_refs) * t_fault)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-m0",
+   "section": "sec-4-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某类 Unix 文件系统磁盘块大小 B = 4 KB（4096 字节），每个磁盘块地址项占 P = 4 字节。每个文件的 i-node 包含 12 个直接地址项、1 个一级间接地址项、1 个二级间接地址项（不含三级间接）。依次求：(1) 单个间接索引块可存放多少个盘块地址 K；(2) 该文件系统单个文件最多可包含多少个数据块；(3) 单个文件的最大容量为多少 KB（1 KB = 1024 字节）？",
+   "options": null,
+   "params": {
+    "B_bytes": 4096,
+    "B_kb": 4,
+    "P": 4,
+    "n0": 12,
+    "n1": 1,
+    "n2": 1
+   },
+   "answers": [
+    "1024",
+    "1049612",
+    "4198448"
+   ],
+   "solution": [
+    {
+     "step": "求单间接块指针数：K = 4096 / 4 = 1024。",
+     "why": "先将 4 KB 化为 4096 字节再除以 4 字节指针长度。"
+    },
+    {
+     "step": "求最大数据块数：N_blk = 12 + 1 × 1024 + 1 × 1024^2 = 12 + 1024 + 1048576 = 1049612。",
+     "why": "直接项加一级间接 K 块再加二级间接 K^2 块。"
+    },
+    {
+     "step": "求最大文件容量：S_max = 1049612 × 4 KB = 4198448 KB。",
+     "why": "总数据块数乘以每块容量 4 KB 即得最大容量。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1000",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "第 (1) 空把 4 KB 误按 4000 字节除以 4 得 1000，未按二进制 1 KB = 1024 字节换算。",
+     "slot": 1
+    },
+    {
+     "value": "1061888",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "第 (2) 空误把 12 个直接地址项也乘上了 K（12×1024 + 1024 + 1048576），直接项直接指向数据块。",
+     "slot": 2
+    },
+    {
+     "value": "1049612",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "第 (3) 空直接填了数据块数，忘记乘以每块容量 4 KB。",
+     "slot": 3
+    }
+   ],
+   "hint": "先算 K = 4096 / 4，再把直接块 12、一级间接 K、二级间接 K^2 相加，最后乘以单块 4 KB。",
+   "source_quote": "[sec-4-1-f1]",
+   "verify": [
+    "B_bytes / P",
+    "n0 + n1 * (B_bytes / P) + n2 * (B_bytes / P)**2",
+    "(n0 + n1 * (B_bytes / P) + n2 * (B_bytes / P)**2) * B_kb"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-v1",
+   "section": "sec-4-1",
+   "level": 1,
+   "kind": "numeric",
+   "stem": "某嵌入式文件系统磁盘块大小 B = 1 KB（1024 字节），每个盘块地址占 P = 4 字节。每个 i-node 包含 8 个直接地址项、2 个一级间接地址项、1 个二级间接地址项（无三级间接）。求该文件系统支持单个文件的最大容量为多少 KB？",
+   "options": null,
+   "params": {
+    "B_bytes": 1024,
+    "B_kb": 1,
+    "P": 4,
+    "n0": 8,
+    "n1": 2,
+    "n2": 1
+   },
+   "answers": [
+    "66056"
+   ],
+   "solution": [
+    {
+     "step": "单个间接索引块可存指针数 K = 1024 / 4 = 256。",
+     "why": "每块 1024 字节除以 4 字节地址得 256 个盘块指针。"
+    },
+    {
+     "step": "最大数据块数 N_blk = 8 + 2 × 256 + 1 × 256^2 = 8 + 512 + 65536 = 66056；因每块 1 KB，最大文件容量为 66056 KB。",
+     "why": "注意题中有 2 个一级间接地址项，对应 2 × 256 = 512 块。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "65800",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "漏算了第 2 个一级间接地址项（只算了 8 + 256 + 65536 = 65800）。"
+    },
+    {
+     "value": "68096",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "误把 8 个直接地址项也乘上了 K（8×256 + 2×256 + 65536 = 68096）。"
+    }
+   ],
+   "hint": "留意题干是一级间接有 2 项：总块数 = 8 + 2K + K^2，其中 K = 1024 / 4。",
+   "source_quote": "[sec-4-1-f1]",
+   "verify": [
+    "(n0 + n1 * (B_bytes / P) + n2 * (B_bytes / P)**2) * B_kb"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-c1",
+   "section": "sec-4-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "对普通文件 report.dat 先后建立一个硬链接 hard_rep 和一个软链接 soft_rep，随后删除原文件名 report.dat。此时文件状态与读取结果正确的是？",
+   "options": [
+    "hard_rep 与 soft_rep 均因原文件名被删除而无法读取数据",
+    "hard_rep 仍可正常读取原数据（原 i-node 链接计数减为 1 未释放），soft_rep 变为失效的悬空链接",
+    "soft_rep 仍可正常读取原数据，因为软链接共享了原文件的 i-node",
+    "hard_rep 与 soft_rep 都仍可正常读取原数据，数据块不会被回收"
+   ],
+   "params": {},
+   "answers": [
+    "hard_rep 仍可正常读取原数据（原 i-node 链接计数减为 1 未释放），soft_rep 变为失效的悬空链接"
+   ],
+   "solution": [
+    {
+     "step": "建硬链接后原 i-node 链接计数由 1 增至 2，建软链接不改变原 i-node 计数；删除 report.dat 后计数减为 1，数据块不释放，hard_rep 仍正常可读。",
+     "why": "硬链接共享同一 i-node，只有链接计数归零才回收数据。"
+    },
+    {
+     "step": "软链接 soft_rep 数据块中保存的是目标名 report.dat，原路径名被删后按名解析失败，变成悬空失效链接。",
+     "why": "软链接有独立 i-node 且按路径名间接指向原文件。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "hard_rep 与 soft_rep 均因原文件名被删除而无法读取数据",
+     "wrong_idea": "混淆硬链接与软链接的底层结构，误以为软链接共享原文件 i-node 或删原文件后硬链接随之失效",
+     "why": "删除原文件名只是减少一次目录项与链接计数，只要还有硬链接指向同一 i-node，数据就不会丢失。"
+    },
+    {
+     "value": "soft_rep 仍可正常读取原数据，因为软链接共享了原文件的 i-node",
+     "wrong_idea": "混淆硬链接与软链接的底层结构，误以为软链接共享原文件 i-node 或删原文件后硬链接随之失效",
+     "why": "共享同一 i-node 的是硬链接，软链接拥有自己独立的 i-node。"
+    }
+   ],
+   "hint": "硬链接靠共享 i-node 和链接计数保活数据，软链接靠记录原路径名找文件。",
+   "source_quote": "[sec-4-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-v2",
+   "section": "sec-4-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某文件系统盘块大小 B = 1 KB（1024 字节），盘块地址占 P = 4 字节，每个 i-node 含 10 个直接地址项、1 个一级间接、1 个二级间接、1 个三级间接。已知某大文件的 i-node 已经常驻内存，文件逻辑块号从 0 开始顺序编号（0 至 9 为直接块，10 至 265 为一级间接块，依次类推）。依次求：(1) 仅三级间接索引这一个分支最多可指向多少个数据块；(2) 读取该文件逻辑块号为 300 的数据块时，最少需要访问磁盘几次（不含已在内存的 i-node）？",
+   "options": null,
+   "params": {
+    "B_bytes": 1024,
+    "P": 4
+   },
+   "answers": [
+    "16777216",
+    "3"
+   ],
+   "solution": [
+    {
+     "step": "每块指针数 K = 1024 / 4 = 256；仅三级间接分支最多指向 K^3 = 256^3 = 16777216 个数据块。",
+     "why": "三级间接经过三层索引块展开，每次乘以 K = 256。"
+    },
+    {
+     "step": "直接块覆盖 0 至 9（10 块），一级间接覆盖 10 至 265（256 块），逻辑块 300 落在二级间接区（266 至 65801）。在 i-node 已驻留内存的前提下，需读二级主索引块（1 次）、一级子索引块（1 次）与目标数据块（1 次），共 3 次读盘。",
+     "why": "每多一级间接索引，定位目标数据块就多 1 次读索引块操作。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "65536",
+     "wrong_idea": "混淆各级间接索引定位数据块所需的读盘次数，或漏算二级和三级间接索引块的额外占块数",
+     "why": "第 (1) 空算成了二级间接的 K^2 = 256^2 = 65536，漏乘了一层 K。",
+     "slot": 1
+    },
+    {
+     "value": "2",
+     "wrong_idea": "混淆各级间接索引定位数据块所需的读盘次数，或漏算二级和三级间接索引块的额外占块数",
+     "why": "第 (2) 空漏算了最终读取数据块本身的那 1 次读盘，或把块 300 误判在一级间接区（265 即止）。",
+     "slot": 2
+    }
+   ],
+   "hint": "K = 256，三级间接是 K 的三次方；先划定 0..9（直接）与 10..265（一级间接）边界，再看 300 落在哪一级。",
+   "source_quote": "[sec-4-1-def]",
+   "verify": [
+    "(B_bytes / P)**3",
+    "3"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-c2",
+   "section": "sec-4-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "在类 Unix 文件系统中，若需要创建一个可以跨越不同磁盘文件系统分区且允许指向目录的文件链接，必须使用____（填三个字）。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "软链接",
+    "符号链接"
+   ],
+   "solution": [
+    {
+     "step": "不同文件系统的 i-node 编号彼此独立，硬链接不能跨文件系统且通常禁止对目录建硬链接以防目录成环；软链接通过保存目标路径名实现，既可跨文件系统也可指向目录。",
+     "why": "依据硬链接与软链接的跨分区和目录能力对照得出。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "硬链接",
+     "wrong_idea": "混淆硬链接与软链接的底层结构，误以为软链接共享原文件 i-node 或删原文件后硬链接随之失效",
+     "why": "硬链接直接绑定本分区内的 i-node 编号，无法跨文件系统，也不能随意指向目录。"
+    }
+   ],
+   "hint": "哪一种链接不直接绑定同分区的 i-node 号，而是靠独立小文件里写着目标路径来跳转？",
+   "source_quote": "[sec-4-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-4-1-v3",
+   "section": "sec-4-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某大容量文件系统磁盘块大小 B = 4 KB（4096 字节），每个磁盘块地址项占 P = 8 字节（64 位块号），每个 i-node 含 10 个直接地址项、1 个一级间接、1 个二级间接、1 个三级间接。依次求：(1) 单个间接索引块可存放多少个盘块地址 K；(2) 仅三级间接索引这一个分支能表示的最大容量为多少 GB（按二进制 1 GB = 2^30 字节计）；(3) 若存入一个恰好占满 600 个数据块的文件，除 i-node 本身外，系统还需为该文件额外分配多少个磁盘块来存放各级间接索引块？",
+   "options": null,
+   "params": {
+    "B_bytes": 4096,
+    "P": 8
+   },
+   "answers": [
+    "512",
+    "512",
+    "3"
+   ],
+   "solution": [
+    {
+     "step": "每块指针数 K = 4096 / 8 = 512。",
+     "why": "64 位块号每项占 8 字节，4096 / 8 = 512。"
+    },
+    {
+     "step": "三级间接分支容量 = K^3 × B = 512^3 × 4096 = (2^9)^3 × 2^12 = 2^39 字节；除以 1 GB（2^30 字节）得 2^9 = 512 GB。",
+     "why": "用 2 的幂次换算最清晰，不易算错量级。"
+    },
+    {
+     "step": "600 个数据块的索引分配：前 10 块用直接地址项（0 个索引块）；接着 512 块用满一级间接（需 1 个一级间接索引块），余 600 - 10 - 512 = 78 块；最后 78 块进入二级间接（78 <= 512），需 1 个二级主索引块加 1 个下属的一级子索引块，共 1 + 1 + 1 = 3 个额外索引块。",
+     "why": "只要用到了二级间接区，哪怕仅占 1 块数据，也必须配齐 1 个二级主索引块和至少 1 个二级下属子索引块。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1024",
+     "wrong_idea": "计算单间接块可存指针数 K 时忘记把盘块容量换算为字节，或误把直接地址块数乘进 K",
+     "why": "第 (1) 空习惯性除以 4 字节而非题干给定的 8 字节，错算出 1024。",
+     "slot": 1
+    },
+    {
+     "value": "2",
+     "wrong_idea": "混淆各级间接索引定位数据块所需的读盘次数，或漏算二级和三级间接索引块的额外占块数",
+     "why": "第 (3) 空在二级间接部分只算了 1 个索引块，漏掉了二级主索引块与下属一级子索引块一共要占 2 个块。",
+     "slot": 3
+    }
+   ],
+   "hint": "留意本题每个地址项占 8 字节；第 (3) 空按 10（直接）+ 512（一级间接）+ 78（二级间接）拆解 600 块，逐级清点索引块个数。",
+   "source_quote": "[sec-4-1-def]",
+   "verify": [
+    "B_bytes / P",
+    "((B_bytes / P)**3 * B_bytes) / (2**30)",
+    "1 + 1 + 1"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-m0",
+   "section": "sec-5-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某磁盘当前磁头位于磁道 60，待服务的磁道请求队列按到达顺序依次为：95, 35, 115, 50, 140（共 5 个请求）。分别采用先来先服务（FCFS）与最短寻道时间优先（SSTF）算法，依次求：(1) FCFS 的总寻道磁道数；(2) SSTF 的总寻道磁道数；(3) SSTF 的平均寻道长度（磁道）。",
+   "options": null,
+   "params": {
+    "start": 60,
+    "n": 5
+   },
+   "answers": [
+    "330",
+    "130",
+    "26"
+   ],
+   "solution": [
+    {
+     "step": "FCFS 轨迹 60 -> 95 -> 35 -> 115 -> 50 -> 140，各段距离为 35 + 60 + 80 + 65 + 90 = 330。",
+     "why": "严格按到达顺序逐段累加相邻磁道差的绝对值，含 60 到 95 的首段。"
+    },
+    {
+     "step": "SSTF 轨迹：从 60 选最近 50（10）-> 从 50 选最近 35（15）-> 从 35 选最近 95（60）-> 115（20）-> 140（25），总寻道 = 10 + 15 + 60 + 20 + 25 = 130。",
+     "why": "每服务完一个请求后以新磁道为起点再挑选最近未服务请求。"
+    },
+    {
+     "step": "SSTF 平均寻道长度 = 130 / 5 = 26 磁道。",
+     "why": "总寻道磁道数除以请求个数 5 得 26。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "295",
+     "wrong_idea": "计算磁盘总寻道长度时漏掉磁头从初始位置到首个请求磁道的距离，或在 SSTF 中未动态更新磁头当前位置",
+     "why": "第 (1) 空漏掉了磁头从初始磁道 60 移动到首个请求 95 的 35 磁道距离（330 - 35 = 295）。",
+     "slot": 1
+    },
+    {
+     "value": "120",
+     "wrong_idea": "计算磁盘总寻道长度时漏掉磁头从初始位置到首个请求磁道的距离，或在 SSTF 中未动态更新磁头当前位置",
+     "why": "第 (2) 空漏掉了从初始位置 60 到首个最近磁道 50 的 10 磁道距离。",
+     "slot": 2
+    },
+    {
+     "value": "66",
+     "wrong_idea": "计算磁盘总寻道长度时漏掉磁头从初始位置到首个请求磁道的距离，或在 SSTF 中未动态更新磁头当前位置",
+     "why": "第 (3) 空错把 FCFS 的平均寻道长度 330 / 5 = 66 填成了 SSTF 的平均寻道长度。",
+     "slot": 3
+    }
+   ],
+   "hint": "两种算法都必须从初始位置 60 出发计入第一段移动；SSTF 每走完一步都要以当前新位置重新比较最近距离。",
+   "source_quote": "[sec-5-1-f1]",
+   "verify": [
+    "(95 - 60) + (95 - 35) + (115 - 35) + (115 - 50) + (140 - 50)",
+    "(60 - 50) + (50 - 35) + (95 - 35) + (115 - 95) + (140 - 115)",
+    "((60 - 50) + (50 - 35) + (95 - 35) + (115 - 95) + (140 - 115)) / n"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某磁盘柱面号范围为 0 至 199，磁头当前位于柱面 70，且正沿柱面号增大方向移动。待服务请求为：30, 110, 20, 150, 90（共 5 个）。规定磁头沿增大方向到达当前最远请求柱面 150 后立即转向或回跳（无需空跑到边界 199），且 C-SCAN 的总寻道距离计入从 150 移回 20 的回程距离。依次求：(1) 扫描算法（SCAN）的总寻道磁道数；(2) 循环扫描算法（C-SCAN）的总寻道磁道数。",
+   "options": null,
+   "params": {
+    "start": 70,
+    "max_req": 150,
+    "min_req": 20,
+    "last_cscan": 30
+   },
+   "answers": [
+    "210",
+    "220"
+   ],
+   "solution": [
+    {
+     "step": "SCAN（电梯折返）：先沿增大方向走 70 -> 90 -> 110 -> 150（移动 150 - 70 = 80），到达最远请求 150 后反向走 150 -> 30 -> 20（移动 150 - 20 = 130），总寻道 = 80 + 130 = 210。",
+     "why": "SCAN 反向移动途中依次服务剩余请求 30 和 20，到达最小请求 20 即结束。"
+    },
+    {
+     "step": "C-SCAN（单向循环）：先沿增大方向走 70 -> 90 -> 110 -> 150（移动 80），从 150 直接回跳到最小请求 20（回程 130，途中不服务 30），再沿增大方向走 20 -> 30（移动 10），总寻道 = 80 + 130 + 10 = 220。",
+     "why": "C-SCAN 仅沿增大方向服务，因此回跳到 20 后还需再正向移至 30。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "308",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (1) 空忽视了题干“到达最远请求 150 即折返”的口径，多算了空跑到边界 199 再折返的 2×49 = 98 磁道。",
+     "slot": 1
+    },
+    {
+     "value": "90",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (2) 空漏掉了题干明确要求计入的从 150 回跳到 20 的 130 磁道回程跨距。",
+     "slot": 2
+    }
+   ],
+   "hint": "把请求排好序 20, 30, [70], 90, 110, 150；SCAN 到 150 掉头一路扫完 30、20，C-SCAN 回跳到 20 后再正向扫到 30。",
+   "source_quote": "[sec-5-1-def]",
+   "verify": [
+    "(max_req - start) + (max_req - min_req)",
+    "(max_req - start) + (max_req - min_req) + (last_cscan - min_req)"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-c1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "下列四种输入输出控制方式中，数据以“数据块”为单位在外设与主存之间直接高速传输，且每传送完一整块数据才向处理器发出一次中断信号的是？",
+   "options": [
+    "程序查询（轮询）方式",
+    "程序中断驱动方式",
+    "单字节缓冲轮询方式",
+    "直接存储器存取（DMA）方式"
+   ],
+   "params": {},
+   "answers": [
+    "直接存储器存取（DMA）方式"
+   ],
+   "solution": [
+    {
+     "step": "DMA 控制器在获得总线控制权后，直接按数据块在外设与主存间搬运数据，仅在整块传送开始和结束时各干预处理器一次，极大降低中断开销。",
+     "why": "轮询与中断驱动均以字或字节为单位，且中断驱动每字/字节都中断处理器。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "程序中断驱动方式",
+     "wrong_idea": "混淆四种输入输出控制方式的传送单位与处理器干预频率，误以为中断驱动按数据块直接搬运至主存",
+     "why": "中断驱动按字或字节传送并经处理器寄存器中转，并非按整块直传主存。"
+    },
+    {
+     "value": "程序查询（轮询）方式",
+     "wrong_idea": "混淆四种输入输出控制方式的传送单位与处理器干预频率，误以为中断驱动按数据块直接搬运至主存",
+     "why": "程序查询由处理器循环检测设备状态字，不使用中断也不按块直传主存。"
+    }
+   ],
+   "hint": "抓住两个关键词：“数据块为单位”和“外设与主存直接传输、整块结束才中断一次”。",
+   "source_quote": "[sec-5-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v2",
+   "section": "sec-5-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某设备按块读入数据并交给处理器计算：外设读入 1 块到缓冲区耗时 T = 12 ms，缓冲区数据传送到用户工作区耗时 M = 2 ms，处理器计算处理 1 块数据耗时 C = 8 ms（同一缓冲区与用户工作区均不可同时读写）。系统需连续读取并处理 4 块数据，依次求：(1) 采用单缓冲时的总耗时（ms）；(2) 采用双缓冲时的总耗时（ms）。",
+   "options": null,
+   "params": {
+    "T": 12,
+    "M": 2,
+    "C": 8,
+    "n": 4
+   },
+   "answers": [
+    "64",
+    "58"
+   ],
+   "solution": [
+    {
+     "step": "单缓冲：T_单(4) = T + C + nM + (n - 1)max(C, T) = 12 + 8 + 4×2 + 3×12 = 20 + 8 + 36 = 64 ms（每块稳态周期为 max(8, 12) + 2 = 14 ms）。",
+     "why": "单缓冲必须等当前块从缓冲区拷完（M=2）后外设才能向同一缓冲区读下一块，因此每增加 1 块增加 14 ms。"
+    },
+    {
+     "step": "双缓冲：由于 T = 12 >= C + M = 10，稳态周期由 T 决定，T_双(4) = T + C + M + (n - 1)max(C + M, T) = 12 + 8 + 2 + 3×12 = 22 + 36 = 58 ms。",
+     "why": "双缓冲让外设在时刻 12 立刻向第二个缓冲区预读第 2 块，完全掩盖了第 1 块的拷贝 M 与计算 C，每增 1 块仅增加 12 ms。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "56",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (1) 空直接拿 4 × 14 = 56，漏算了第 1 块完整走完 T+M+C=22 ms 与后续 3 块各加 14 ms 的首尾时间（22 + 42 = 64）。",
+     "slot": 1
+    },
+    {
+     "value": "64",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (2) 空未利用双缓冲的重叠并行，错把双缓冲总耗时按单缓冲算成了 64 ms。",
+     "slot": 2
+    }
+   ],
+   "hint": "首块完成均需 T + M + C = 22 ms；此后每增 1 块，单缓冲加 max(C, T) + M，双缓冲加 max(C + M, T)。",
+   "source_quote": "[sec-5-1-f1]",
+   "verify": [
+    "T + C + n * M + (n - 1) * T",
+    "T + C + M + (n - 1) * T"
+   ],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-c2",
+   "section": "sec-5-1",
+   "level": 2,
+   "kind": "single",
+   "stem": "在四种输入输出控制方式中，配有专用指令系统、能够脱离处理器干预自主执行输入输出程序并连续管理多块数据传送的是？",
+   "options": [
+    "通道控制方式",
+    "程序查询（轮询）方式",
+    "程序中断驱动方式",
+    "单缓冲忙等方式"
+   ],
+   "params": {},
+   "answers": [
+    "通道控制方式"
+   ],
+   "solution": [
+    {
+     "step": "通道是一种专管输入输出的精简处理器，拥有自己的通道指令，只需主机发出启动信号即可自主执行通道程序完成一组多块数据的连续传输，全部完成后才中断处理器。",
+     "why": "通道比 DMA 进一步解放了处理器，将单块传送升级为通道程序控制的多块连续传送。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "程序中断驱动方式",
+     "wrong_idea": "混淆四种输入输出控制方式的传送单位与处理器干预频率，误以为中断驱动按数据块直接搬运至主存",
+     "why": "中断驱动没有专用通道程序，每传一字或一字节都要处理器介入执行中断服务程序。"
+    },
+    {
+     "value": "程序查询（轮询）方式",
+     "wrong_idea": "混淆四种输入输出控制方式的传送单位与处理器干预频率，误以为中断驱动按数据块直接搬运至主存",
+     "why": "程序查询方式需要处理器全程忙等查询设备状态，处理器负担最重。"
+    }
+   ],
+   "hint": "哪一种控制方式相当于一台专门跑 I/O 程序的协处理器，能一次接管一整批多块传输任务？",
+   "source_quote": "[sec-5-1-def]",
+   "verify": [],
+   "rubric": []
+  },
+  {
+   "id": "sec-5-1-v3",
+   "section": "sec-5-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "综合评估某磁盘子系统性能：(1) 磁盘柱面号 0 至 199，磁头当前位于柱面 80 并向柱面号减小方向移动，待服务请求为 25, 135, 60, 175。按触及物理边界 0 后再折返的经典边界 SCAN 规则，求处理完这 4 个请求的总寻道磁道数；(2) 该磁盘转速为 6000 转/分（RPM），求单次读写的平均旋转延迟（ms，按旋转半圈计）；(3) 若双缓冲流水线连续处理 5 块数据，单块外设输入 T = 10 ms、缓冲拷至用户工作区 M = 3 ms、处理器计算 C = 11 ms（同一缓冲区与用户工作区均不可同时读写），求双缓冲处理完 5 块数据的总耗时（ms）。",
+   "options": null,
+   "params": {
+    "start": 80,
+    "max_req": 175,
+    "rpm": 6000,
+    "T": 10,
+    "M": 3,
+    "C": 11,
+    "n": 5
+   },
+   "answers": [
+    "255",
+    "5",
+    "80"
+   ],
+   "solution": [
+    {
+     "step": "经典边界 SCAN（先向减小方向触及边界 0）：80 -> 60 -> 25 -> 0（移动 80），折返 0 -> 135 -> 175（移动 175），总寻道 = 80 + 175 = 255。",
+     "why": "题目明确要求触及物理边界 0 再折返，因此必须走完 25 到 0 再从 0 走到 175。"
+    },
+    {
+     "step": "6000 RPM = 100 转/秒，旋转 1 圈耗时 10 ms，平均旋转延迟为半圈耗时 10 / 2 = 5 ms（即 30000 / 6000 = 5 ms）。",
+     "why": "目标扇区随机落在盘面任意角度，平均需等待半圈到达磁头下方。"
+    },
+    {
+     "step": "双缓冲（此时 C + M = 14 > T = 10，瓶颈在用户工作区拷贝与计算）：T_双(5) = T + C + M + (5 - 1) × max(11 + 3, 10) = 10 + 11 + 3 + 4 × 14 = 24 + 56 = 80 ms。",
+     "why": "逐块验证时刻：块 1 在 24 结束，块 2 在 38 结束，块 3 在 52 结束，块 4 在 66 结束，块 5 读入在 51 完成、工作区拷贝与计算在 [66, 80] 完成，总耗时精确为 80 ms。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "205",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (1) 空按 LOOK 仅走到最小请求 25 即折返（55 + 150 = 205），忽略了题干“触及物理边界 0 后再折返”的规定。",
+     "slot": 1
+    },
+    {
+     "value": "10",
+     "wrong_idea": "计算磁盘总寻道长度时漏掉磁头从初始位置到首个请求磁道的距离，或在 SSTF 中未动态更新磁头当前位置",
+     "why": "第 (2) 空算的是旋转完整一圈的时间 10 ms，忘记平均旋转延迟应取半圈耗时。",
+     "slot": 2
+    },
+    {
+     "value": "68",
+     "wrong_idea": "混淆 SCAN 与 C-SCAN 的折返及回跳口径，或把双缓冲稳态周期错按单缓冲周期计算",
+     "why": "第 (3) 空误把双缓冲稳态周期当成 max(C, T) = 11（24 + 4×11 = 68），忽略了缓冲区拷贝至用户工作区 M = 3 不能与处理器使用该工作区计算 C = 11 重叠。",
+     "slot": 3
+    }
+   ],
+   "hint": "边界 SCAN 必须先走满到 0 再折返；平均旋转延迟取半圈时间；当 C + M > T 时，双缓冲每增 1 块增加 C + M。",
+   "source_quote": "[sec-5-1-f1]",
+   "verify": [
+    "start + max_req",
+    "30000 / rpm",
+    "T + C + M + (n - 1) * (C + M)"
+   ],
+   "rubric": []
+  }
+ ]
+}

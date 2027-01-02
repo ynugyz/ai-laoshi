@@ -1,0 +1,2769 @@
+{
+  "format": "ai-laoshi-pack",
+  "version": 2,
+  "meta": {
+    "id": "ds-ch06-08-graph-sort",
+    "title": "数据结构 · 图论查找与排序",
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "authors": [
+      "艾老师自编初版"
+    ],
+    "contributors": [],
+    "kind": "calculation",
+    "course": {
+      "school": "通用高校（计算机/理工类）",
+      "code": "CS-DS-103",
+      "textbook": "参照高校通行数据结构大纲自编讲义，与第三方出版社无授权关系",
+      "assessment": "closed",
+      "term": "本科通用学期"
+    },
+    "audience": {
+      "target_score": "85-95",
+      "hours": 10
+    },
+    "syllabus": {
+      "source": "自编，参照多份高校公开数据结构课程大纲（图论、查找与排序核心章节）",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "license": "自编",
+      "items": [
+        {
+          "id": "ds-ch6-s1",
+          "title": "图的基础概念、邻接矩阵与邻接表存储及 BFS/DFS 遍历"
+        },
+        {
+          "id": "ds-ch6-s2",
+          "title": "最小生成树（Prim 与 Kruskal）及最短路径（Dijkstra 与 Floyd）"
+        },
+        {
+          "id": "ds-ch6-s3",
+          "title": "有向无环图拓扑排序与 AOE 网关键路径计算"
+        },
+        {
+          "id": "ds-ch7-s1",
+          "title": "折半查找判定树、BST/AVL 旋转平衡与 B 树关键字界限"
+        },
+        {
+          "id": "ds-ch7-s2",
+          "title": "哈希表线性探查与拉链法的装填因子及成功/失败 ASL"
+        },
+        {
+          "id": "ds-ch8-s1",
+          "title": "七大内部排序算法的稳定性、空间开销与典型划分调整趟数"
+        }
+      ]
+    }
+  },
+  "lecture": {
+    "sections": [
+      {
+        "id": "sec-6-1",
+        "title": "6.1 图的基础概念、存储结构与 BFS/DFS 遍历",
+        "syllabus_ref": "ds-ch6-s1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-06",
+            "chapter": "第六章 图论基础与经典算法",
+            "title": "数据结构 · 图论查找与排序",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "6.1",
+                "anchor": "sec-6-1",
+                "title": "图的基础概念、存储结构与 BFS/DFS 遍历"
+              },
+              {
+                "section": "6.2",
+                "anchor": "sec-6-2",
+                "title": "最小生成树与最短路径"
+              },
+              {
+                "section": "6.3",
+                "anchor": "sec-6-3",
+                "title": "拓扑排序与 AOE 网关键路径"
+              },
+              {
+                "section": "7.1",
+                "anchor": "sec-7-1",
+                "title": "折半查找、BST/AVL 旋转与 B 树"
+              },
+              {
+                "section": "7.2",
+                "anchor": "sec-7-2",
+                "title": "哈希表冲突处理与平均查找长度"
+              },
+              {
+                "section": "8.1",
+                "anchor": "sec-8-1",
+                "title": "内部排序算法特性与划分调整趟数"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-6-1",
+            "section": "6.1",
+            "title": "图的基础概念、存储结构与 BFS/DFS 遍历"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-1-key",
+            "section": "6.1",
+            "text": "无向图每条边贡献 2 个度且在邻接矩阵与邻接表中均存 2 份；有向图总入度等于总出度等于弧数；BFS 靠队列按层扩散，DFS 靠栈或递归沿单支深探。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-1-def",
+            "section": "6.1",
+            "terms": [
+              {
+                "term": "度、入度与出度",
+                "symbol": "d(v), d_in, d_out",
+                "gloss": "无向图顶点关联的边数称度；有向图以顶点为终点的弧数称入度，以顶点为起点的弧数称出度。"
+              },
+              {
+                "term": "连通分量与强连通分量",
+                "symbol": "CC, SCC",
+                "gloss": "无向图的极大连通子图叫连通分量；有向图中任意两点互相可达的极大子图叫强连通分量。"
+              },
+              {
+                "term": "邻接矩阵与邻接表",
+                "symbol": "O(n²), O(n+e)",
+                "gloss": "邻接矩阵用 n×n 二维数组记录边关系，适合稠密图；邻接表为每个顶点挂出边链表，适合稀疏图。"
+              },
+              {
+                "term": "广度与深度优先搜索",
+                "symbol": "BFS, DFS",
+                "gloss": "BFS 借队列从起点按跳数由近及远访问（可求无权图最短路径）；DFS 借栈或递归沿未访问邻接点深挖并回溯。"
+              }
+            ],
+            "note": "简单图不含自环和重边。邻接表表示不唯一（同一顶点的边表结点次序可调），因此同一张图的 BFS/DFS 序列随邻接点遍历顺序约定而定。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-1-table",
+            "section": "6.1",
+            "caption": "邻接矩阵与邻接表核心开销对比（顶点数 n，边/弧数 e）",
+            "headers": [
+              "比较维度",
+              "邻接矩阵",
+              "邻接表（有向图仅存出边表）"
+            ],
+            "rows": [
+              [
+                "存储空间复杂度",
+                "O(n²)",
+                "无向图 O(n + 2e)，有向图 O(n + e)"
+              ],
+              [
+                "边表结点总数 / 非零元",
+                "无向图 2e 个非零元，有向图 e 个非零元",
+                "无向图 2e 个边表结点，有向图 e 个边表结点"
+              ],
+              [
+                "BFS / DFS 时间复杂度",
+                "均为 O(n²)",
+                "均为 O(n + e)"
+              ],
+              [
+                "判断两顶点间是否有边",
+                "O(1)",
+                "O(d(u))，需遍历 u 的边表"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-1-f1",
+            "section": "6.1",
+            "name": "图的度数恒等式与连通边数极值",
+            "equations": [
+              {
+                "latex": "\\sum_{v \\in V} d(v) = 2e \\;\\text{（无向图）}, \\quad \\sum_{v \\in V} d_{\\mathrm{in}}(v) = \\sum_{v \\in V} d_{\\mathrm{out}}(v) = e \\;\\text{（有向图）}",
+                "mathml": "<math display=\"block\"><mrow><munder><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow></munder><mi>d</mi><mo stretchy=\"false\">(</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mi>e</mi><mo>,</mo><mspace width=\"1em\"/><munder><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow></munder><msub><mi>d</mi><mi mathvariant=\"normal\">in</mi></msub><mo stretchy=\"false\">(</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow></munder><msub><mi>d</mi><mi mathvariant=\"normal\">out</mi></msub><mo stretchy=\"false\">(</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>e</mi></mrow></math>"
+              },
+              {
+                "latex": "e_{\\text{连通最少}} = n - 1, \\quad e_{\\text{确保连通最少}} = \\binom{n - 1}{2} + 1, \\quad e_{\\text{强连通最少}} = n \\;(n \\ge 2)",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>e</mi><mtext>连通最少</mtext></msub><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><msub><mi>e</mi><mtext>确保连通最少</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy=\"false\">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow><mn>2</mn></mfrac><mo>+</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><msub><mi>e</mi><mtext>强连通最少</mtext></msub><mo>=</mo><mi>n</mi></mrow></math>"
+              }
+            ],
+            "meaning": "无向图连通只需形成一棵生成树（n - 1 条边）；但要保证任意连法都不可能断开，必须先用 (n - 1)(n - 2)/2 条边把前 n - 1 个顶点填成完全图，再加 1 条边强行拉入孤立点。含 k 个连通分量的无向森林有 e = n - k 条边。"
+          },
+          {
+            "type": "example",
+            "id": "sec-6-1-ex",
+            "section": "6.1",
+            "title": "例 6.1　无向图邻接表结点计数与 BFS/DFS 序列追踪",
+            "problem": "已知 6 顶点无向图 V = {0, 1, 2, 3, 4, 5}，边集为 {(0,1), (0,2), (1,3), (2,3), (2,4), (3,5), (4,5)}。求邻接表的边表结点总数，并写出按邻接点编号升序从 0 出发的 BFS 与 DFS 序列。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "数清边数并乘 2 得边表结点总数",
+                "math_latex": "e = 7 \\implies N_{\\text{边表结点}} = 2e = 14",
+                "mathml": "<math display=\"block\"><mrow><mi>e</mi><mo>=</mo><mn>7</mn><mo>⇒</mo><msub><mi>N</mi><mtext>边表结点</mtext></msub><mo>=</mo><mn>2</mn><mi>e</mi><mo>=</mo><mn>14</mn></mrow></math>",
+                "reason": "无向图中每条边 (u, v) 在 u 和 v 的边表中各存 1 个结点。"
+              },
+              {
+                "step": 2,
+                "action": "按队列模拟 BFS 逐层扩展",
+                "math_latex": "0 \\to \\{1, 2\\} \\to \\{3, 4\\} \\to \\{5\\} \\implies 0, 1, 2, 3, 4, 5",
+                "mathml": "<math display=\"block\"><mrow><mn>0</mn><mo>→</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>→</mo><mn>5</mn></mrow></math>",
+                "reason": "0 入队出队后按升序入队 1、2；1 出队入队 3；2 出队入队 4；3 出队入队 5。"
+              },
+              {
+                "step": 3,
+                "action": "按递归栈模拟 DFS 沿最小未访邻接点深探",
+                "math_latex": "0 \\to 1 \\to 3 \\to 2 \\to 4 \\to 5",
+                "mathml": "<math display=\"block\"><mrow><mn>0</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>3</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>4</mn><mo>→</mo><mn>5</mn></mrow></math>",
+                "reason": "0 先去 1，1 去 3，3 的未访邻接点有 2 和 5，按升序先深入 2，再经 4 到 5。"
+              }
+            ],
+            "result": "邻接表共有 14 个边表结点；BFS 序列为 0, 1, 2, 3, 4, 5，DFS 序列为 0, 1, 3, 2, 4, 5。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-2",
+        "title": "6.2 最小生成树与最短路径",
+        "syllabus_ref": "ds-ch6-s2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-2",
+            "section": "6.2",
+            "title": "最小生成树与最短路径"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-2-key",
+            "section": "6.2",
+            "text": "Prim 按顶点扩树适合稠密图，Kruskal 按边权排序并查集判环适合稀疏图；Dijkstra 靠贪心松弛求非负权图单源最短路，Floyd 靠逐点中转求多源最短路。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-2-def",
+            "section": "6.2",
+            "terms": [
+              {
+                "term": "最小生成树",
+                "symbol": "MST",
+                "gloss": "连接带权连通无向图全部 n 个顶点、含 n - 1 条边且边权之和最小的无环子图。"
+              },
+              {
+                "term": "Prim 与 Kruskal 算法",
+                "symbol": "O(n²), O(e log e)",
+                "gloss": "Prim 每步挑连接已选顶点集与未选顶点集的最小跨割边；Kruskal 将全部边升序排列，依次选取不构成回路的边直至选满 n - 1 条。"
+              },
+              {
+                "term": "Dijkstra 算法",
+                "symbol": "dist[v]",
+                "gloss": "维护已确定最短路集合 S，每轮从 V - S 挑当前 dist 最小顶点 u 加入 S，并用 u 的出边松弛其余顶点的距离估计。"
+              },
+              {
+                "term": "Floyd 算法",
+                "symbol": "D^(k)[i][j]",
+                "gloss": "按中转顶点 k = 1, …, n 迭代更新任意两点间最短距离矩阵，时间复杂度 O(n³)，允许负权边但不能有负权回路。"
+              }
+            ],
+            "note": "最小生成树关注整张网的总造价最小，其上两顶点间的唯一路径未必等于原图中这两点间的最短路径；若图中存在相同权值的边，MST 形态可能不唯一，但总权值唯一。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-2-table",
+            "section": "6.2",
+            "caption": "四种图优化算法的核心策略、复杂度与边界条件",
+            "headers": [
+              "算法",
+              "求解目标",
+              "朴素时间复杂度",
+              "边权与图结构边界"
+            ],
+            "rows": [
+              [
+                "Prim",
+                "最小生成树",
+                "O(n²)（稠密图优）",
+                "连通无向带权图（允许负权边）"
+              ],
+              [
+                "Kruskal",
+                "最小生成树",
+                "O(e log e)（稀疏图优）",
+                "连通无向带权图（需并查集判环）"
+              ],
+              [
+                "Dijkstra",
+                "单源最短路径",
+                "O(n²)（堆优化 O(e log n)）",
+                "严格要求所有边权非负"
+              ],
+              [
+                "Floyd",
+                "任意两点最短路径",
+                "O(n³)",
+                "允许负权边，禁止负权回路"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-2-f1",
+            "section": "6.2",
+            "name": "Dijkstra 松弛条件与 Floyd 状态转移方程",
+            "equations": [
+              {
+                "latex": "\\mathrm{dist}[v] \\leftarrow \\min\\bigl(\\mathrm{dist}[v],\\; \\mathrm{dist}[u] + w(u, v)\\bigr)",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mi>v</mi><mo stretchy=\"false\">]</mo><mo>←</mo><mo>min</mo><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mi>v</mi><mo stretchy=\"false\">]</mo><mo>,</mo><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mi>u</mi><mo stretchy=\"false\">]</mo><mo>+</mo><mi>w</mi><mo stretchy=\"false\">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow></math>"
+              },
+              {
+                "latex": "D^{(k)}[i][j] = \\min\\bigl(D^{(k-1)}[i][j],\\; D^{(k-1)}[i][k] + D^{(k-1)}[k][j]\\bigr)",
+                "mathml": "<math display=\"block\"><mrow><msup><mi>D</mi><mrow><mo stretchy=\"false\">(</mo><mi>k</mi><mo stretchy=\"false\">)</mo></mrow></msup><mo stretchy=\"false\">[</mo><mi>i</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">[</mo><mi>j</mi><mo stretchy=\"false\">]</mo><mo>=</mo><mo>min</mo><mo stretchy=\"false\">(</mo><msup><mi>D</mi><mrow><mo stretchy=\"false\">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></msup><mo stretchy=\"false\">[</mo><mi>i</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">[</mo><mi>j</mi><mo stretchy=\"false\">]</mo><mo>,</mo><msup><mi>D</mi><mrow><mo stretchy=\"false\">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></msup><mo stretchy=\"false\">[</mo><mi>i</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">[</mo><mi>k</mi><mo stretchy=\"false\">]</mo><mo>+</mo><msup><mi>D</mi><mrow><mo stretchy=\"false\">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></msup><mo stretchy=\"false\">[</mo><mi>k</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">[</mo><mi>j</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">)</mo></mrow></math>"
+              }
+            ],
+            "meaning": "Dijkstra 依赖非负权保证“一旦选出最小 dist 顶点 u，今后绝不会经由更远顶点再绕回压低 dist[u]”；若有负权边，该贪心不变式会直接失效。"
+          },
+          {
+            "type": "example",
+            "id": "sec-6-2-ex",
+            "section": "6.2",
+            "title": "例 6.2　Kruskal 最小生成树与 Dijkstra 单源最短路对比",
+            "problem": "已知 5 顶点无向带权图 V = {1, 2, 3, 4, 5}，边及权值为 (1,2):2、(1,3):6、(2,3):3、(2,4):5、(3,4):1、(3,5):4、(4,5):2。求最小生成树总权值及顶点 1 到顶点 5 的最短路径长度。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "按边权升序执行 Kruskal 选满 4 条无环边",
+                "math_latex": "(3,4):1,\\;(1,2):2,\\;(4,5):2,\\;(2,3):3 \\implies W_{\\mathrm{MST}} = 1 + 2 + 2 + 3 = 8",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>W</mi><mi mathvariant=\"normal\">MST</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>8</mn></mrow></math>",
+                "reason": "前 4 条边均不构成回路，已连接全部 5 个顶点，算法停止（下一条边 (3,5):4 会形成回路 3-4-5-3）。"
+              },
+              {
+                "step": 2,
+                "action": "以顶点 1 为源点逐步松弛求最短路",
+                "math_latex": "\\mathrm{dist}[1]=0,\\;\\mathrm{dist}[2]=2,\\;\\mathrm{dist}[3]=5,\\;\\mathrm{dist}[4]=6,\\;\\mathrm{dist}[5]=8",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mn>1</mn><mo stretchy=\"false\">]</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=\"0.5em\"/><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mn>2</mn><mo stretchy=\"false\">]</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width=\"0.5em\"/><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mn>3</mn><mo stretchy=\"false\">]</mo><mo>=</mo><mn>5</mn><mo>,</mo><mspace width=\"0.5em\"/><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mn>4</mn><mo stretchy=\"false\">]</mo><mo>=</mo><mn>6</mn><mo>,</mo><mspace width=\"0.5em\"/><mi mathvariant=\"normal\">dist</mi><mo stretchy=\"false\">[</mo><mn>5</mn><mo stretchy=\"false\">]</mo><mo>=</mo><mn>8</mn></mrow></math>",
+                "reason": "经 1->2(2)->3(3)->4(1)->5(2) 不断松弛，1 到 4 从 7 降为 6，1 到 5 从 9 降为 8。"
+              }
+            ],
+            "result": "最小生成树总权值为 8，顶点 1 到顶点 5 的最短路径长度为 8。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-3",
+        "title": "6.3 拓扑排序与 AOE 网关键路径",
+        "syllabus_ref": "ds-ch6-s3",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-3",
+            "section": "6.3",
+            "title": "拓扑排序与 AOE 网关键路径"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-3-key",
+            "section": "6.3",
+            "text": "有向图存在拓扑序列当且仅当它是有向无环图（DAG）；AOE 网中顺推取最大求 ve、逆推取最小求 vl，时间余量 l(k) - e(k) = 0 的活动才是关键活动。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-3-def",
+            "section": "6.3",
+            "terms": [
+              {
+                "term": "AOV 网与拓扑排序",
+                "symbol": "DAG",
+                "gloss": "顶点表活动、弧表先序制约的有向无环图称 AOV 网；每次输出入度为 0 的顶点并删去其出边即得拓扑序列。"
+              },
+              {
+                "term": "AOE 网",
+                "symbol": "ve, vl",
+                "gloss": "带权有向无环图中，顶点表示事件（里程碑），有向边表示活动，边权表示活动耗时；源点入度为 0，汇点出度为 0。"
+              },
+              {
+                "term": "活动最早与最迟开始时间",
+                "symbol": "e(k), l(k)",
+                "gloss": "弧 a_k = <v_i, v_j> 的最早开始时间取决于起点事件 ve(i)，最迟开始时间取决于终点最迟时间扣除本活动工期 vl(j) - w。"
+              },
+              {
+                "term": "关键路径与时间余量",
+                "symbol": "l(k) - e(k)",
+                "gloss": "从源点到汇点总权值最大的路径叫关键路径，其长度即工程最短总工期；余量为 0 的活动称关键活动。"
+              }
+            ],
+            "note": "若 AOE 网存在多条并行关键路径，只缩短其中一条上的某项关键活动无法缩短总工期，必须同时缩短所有关键路径上的公共或并行瓶颈。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-3-table",
+            "section": "6.3",
+            "caption": "AOE 网四类核心时间参数的计算次序与含义",
+            "headers": [
+              "参数",
+              "计算顺序",
+              "计算法则",
+              "工程含义"
+            ],
+            "rows": [
+              [
+                "事件最早时间 ve(j)",
+                "按拓扑序正向递推",
+                "源点取 0，其余取全部入边 ve(i) + w 的最大值",
+                "全部前置活动都完工的最早时刻"
+              ],
+              [
+                "事件最迟时间 vl(i)",
+                "按逆拓扑序反向递推",
+                "汇点取 ve(汇)，其余取全部出边 vl(j) - w 的最小值",
+                "不拖延总工期的最晚发生时刻"
+              ],
+              [
+                "活动最早开始 e(k)",
+                "由 ve 直接读取",
+                "e(k) = ve(i)",
+                "起点事件发生即可立刻开工"
+              ],
+              [
+                "活动最迟开始 l(k)",
+                "由 vl 与边权反推",
+                "l(k) = vl(j) - w(i, j)",
+                "最晚开工以便终点事件不超期"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-3-f1",
+            "section": "6.3",
+            "name": "AOE 网关键路径四组递推式",
+            "equations": [
+              {
+                "latex": "ve(j) = \\max_{\\langle v_i, v_j \\rangle \\in E} \\{ ve(i) + w(i, j) \\}, \\quad vl(i) = \\min_{\\langle v_i, v_j \\rangle \\in E} \\{ vl(j) - w(i, j) \\}",
+                "mathml": "<math display=\"block\"><mrow><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo>max</mo><mo stretchy=\"false\">{</mo><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mi>w</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"1em\"/><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo>min</mo><mo stretchy=\"false\">{</mo><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>w</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">}</mo></mrow></math>"
+              },
+              {
+                "latex": "e(k) = ve(i), \\quad l(k) = vl(j) - w(i, j), \\quad \\text{关键活动} \\iff l(k) - e(k) = 0",
+                "mathml": "<math display=\"block\"><mrow><mi>e</mi><mo stretchy=\"false\">(</mo><mi>k</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><mi>l</mi><mo stretchy=\"false\">(</mo><mi>k</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>w</mi><mo stretchy=\"false\">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><mi>l</mi><mo stretchy=\"false\">(</mo><mi>k</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>e</mi><mo stretchy=\"false\">(</mo><mi>k</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>"
+              }
+            ],
+            "meaning": "注意非关键活动的起点和终点事件即使恰好都满足 ve = vl，该活动本身仍可能有时间余量，因此判定关键活动必须老老实实算 l(k) - e(k) = vl(j) - w(i, j) - ve(i)。"
+          },
+          {
+            "type": "example",
+            "id": "sec-6-3-ex",
+            "section": "6.3",
+            "title": "例 6.3　5 事件 AOE 网的 ve、vl 与活动余量计算",
+            "problem": "某 AOE 网有 5 个事件 v₁ 至 v₅，弧及工期为 (v₁->v₂, 3)、(v₁->v₃, 2)、(v₂->v₄, 4)、(v₃->v₄, 6)、(v₄->v₅, 2)。求最短总工期、关键路径以及活动 (v₁->v₂) 的时间余量。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "按拓扑序正推全部事件最早发生时间 ve",
+                "math_latex": "ve(1)=0,\\;ve(2)=3,\\;ve(3)=2,\\;ve(4)=\\max(3+4,2+6)=8,\\;ve(5)=10",
+                "mathml": "<math display=\"block\"><mrow><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mn>2</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>3</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mn>3</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mn>4</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>8</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>e</mi><mo stretchy=\"false\">(</mo><mn>5</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>10</mn></mrow></math>",
+                "reason": "事件 v₄ 需等待两条汇入活动全部完工，故取较大值 8。"
+              },
+              {
+                "step": 2,
+                "action": "按逆拓扑序反推事件最迟发生时间 vl",
+                "math_latex": "vl(5)=10,\\;vl(4)=8,\\;vl(3)=8-6=2,\\;vl(2)=8-4=4,\\;vl(1)=\\min(4-3,2-2)=0",
+                "mathml": "<math display=\"block\"><mrow><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mn>5</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>10</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mn>4</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>8</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mn>3</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mn>2</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>4</mn><mo>,</mo><mspace width=\"0.4em\"/><mi>v</mi><mi>l</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>",
+                "reason": "反推遇到多条出边时取最小值，确保各条支路都不超期。"
+              },
+              {
+                "step": 3,
+                "action": "求活动 (v₁->v₂) 的 e、l 与余量",
+                "math_latex": "e = ve(1) = 0, \\quad l = vl(2) - 3 = 4 - 3 = 1 \\implies l - e = 1",
+                "mathml": "<math display=\"block\"><mrow><mi>e</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=\"1em\"/><mi>l</mi><mo>=</mo><mn>4</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>1</mn><mo>⇒</mo><mi>l</mi><mo>−</mo><mi>e</mi><mo>=</mo><mn>1</mn></mrow></math>",
+                "reason": "关键路径为 v₁ -> v₃ -> v₄ -> v₅（总工期 10），活动 (v₁->v₂) 拥有 1 单位时间余量。"
+              }
+            ],
+            "result": "最短总工期为 10，关键路径为 v₁ -> v₃ -> v₄ -> v₅，活动 (v₁->v₂) 的时间余量为 1。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-1",
+        "title": "7.1 折半查找、BST/AVL 旋转与 B 树",
+        "syllabus_ref": "ds-ch7-s1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-07",
+            "chapter": "第七章 查找算法与平衡检索树",
+            "title": "数据结构 · 查找结构与平衡树",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "7.1",
+                "anchor": "sec-7-1",
+                "title": "折半查找、BST/AVL 旋转与 B 树"
+              },
+              {
+                "section": "7.2",
+                "anchor": "sec-7-2",
+                "title": "哈希表冲突处理与平均查找长度"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-7-1",
+            "section": "7.1",
+            "title": "折半查找、BST/AVL 旋转与 B 树"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-1-key",
+            "section": "7.1",
+            "text": "折半查找判定树本身是一棵平衡二叉排序树；AVL 树插入失衡时按最小不平衡子树形态执行 LL/RR 单旋或 LR/RL 双旋；m 阶 B 树通过多路平衡把磁盘访问层数压到最低。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-1-def",
+            "section": "7.1",
+            "terms": [
+              {
+                "term": "折半查找判定树",
+                "symbol": "mid = ⌊(low+high)/2⌋",
+                "gloss": "把有序表每次折半取出的中点画为根、左右子表递归画为左右子树得到的二叉排序树；失败查找对应 n + 1 个空链域区间。"
+              },
+              {
+                "term": "平衡二叉树与平衡因子",
+                "symbol": "AVL, BF = h_L - h_R",
+                "gloss": "任意结点左右子树高度差绝对值不超过 1 的二叉排序树；平衡因子只允许取 -1、0、1。"
+              },
+              {
+                "term": "四种平衡旋转",
+                "symbol": "LL, RR, LR, RL",
+                "gloss": "插入引起最小不平衡子树失衡时：LL 右单旋、RR 左单旋；LR 先对左孩子左旋再对失衡根右旋，RL 先对右孩子右旋再对失衡根左旋。"
+              },
+              {
+                "term": "m 阶 B 树",
+                "symbol": "⌈m/2⌉ - 1 ~ m - 1",
+                "gloss": "所有叶结点（外部失败结点）在同一层的多路平衡查找树；非根非叶结点至少有 ⌈m/2⌉ 棵子树（即 ⌈m/2⌉ - 1 个关键字），根若非叶至少有 2 棵子树（1 个关键字）。"
+              }
+            ],
+            "note": "在 BST 中沿合法查找路径下探时，向左转后后续所有关键字都必须小于该转折结点，向右转后后续所有关键字都必须大于该转折结点。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-1-table",
+            "section": "7.1",
+            "caption": "AVL 四种失衡旋转特征与 m 阶 B 树结点约束",
+            "headers": [
+              "失衡类型 / 结点角色",
+              "触发路径 / 位置特征",
+              "调整动作 / 关键字数范围",
+              "调整后新子树根 / 子树数范围"
+            ],
+            "rows": [
+              [
+                "LL 失衡",
+                "在 A 左孩子的左子树插入",
+                "对 A 执行一次右单旋",
+                "原 A 的左孩子 B 升任新根"
+              ],
+              [
+                "RR 失衡",
+                "在 A 右孩子的右子树插入",
+                "对 A 执行一次左单旋",
+                "原 A 的右孩子 B 升任新根"
+              ],
+              [
+                "LR 失衡",
+                "在 A 左孩子 B 的右子树 C 插入",
+                "先对 B 左旋，再对 A 右旋",
+                "孙子结点 C 升任新根"
+              ],
+              [
+                "RL 失衡",
+                "在 A 右孩子 B 的左子树 C 插入",
+                "先对 B 右旋，再对 A 左旋",
+                "孙子结点 C 升任新根"
+              ],
+              [
+                "m 阶 B 树根结点（h ≥ 2）",
+                "整棵树最顶层",
+                "关键字数：1 ~ m - 1",
+                "子树数：2 ~ m"
+              ],
+              [
+                "m 阶 B 树非根内部结点",
+                "第 2 层至第 h 层",
+                "关键字数：⌈m/2⌉ - 1 ~ m - 1",
+                "子树数：⌈m/2⌉ ~ m"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-7-1-f1",
+            "section": "7.1",
+            "name": "折半查找最大比较次数、AVL 最少结点递推与 B 树关键字极值",
+            "equations": [
+              {
+                "latex": "C_{\\max} = \\lfloor \\log_2 n \\rfloor + 1, \\quad N_0 = 0,\\; N_1 = 1,\\; N_2 = 2,\\; N_h = N_{h-1} + N_{h-2} + 1",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>C</mi><mo>max</mo></msub><mo>=</mo><mo stretchy=\"false\">⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo stretchy=\"false\">⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><msub><mi>N</mi><mi>h</mi></msub><mo>=</mo><msub><mi>N</mi><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mi>h</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>+</mo><mn>1</mn></mrow></math>"
+              },
+              {
+                "latex": "K_{\\min}(m, h) = 1 + 2\\bigl(\\lceil m/2 \\rceil^{h-1} - 1\\bigr), \\quad K_{\\max}(m, h) = m^h - 1",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>K</mi><mo>min</mo></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo>,</mo><mi>h</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy=\"false\">(</mo><msup><mrow><mo stretchy=\"false\">⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo stretchy=\"false\">⌉</mo></mrow><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi>K</mi><mo>max</mo></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo>,</mo><mi>h</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msup><mi>m</mi><mi>h</mi></msup><mo>−</mo><mn>1</mn></mrow></math>"
+              }
+            ],
+            "meaning": "m 阶 B 树（高度 h 仅计关键字层）最少含 2·⌈m/2⌉^(h-1) 个外部失败叶结点，而总关键字数恒等于失败叶结点数减 1；最多含 m^h 个失败叶结点，故最多关键字数为 m^h - 1。"
+          },
+          {
+            "type": "example",
+            "id": "sec-7-1-ex",
+            "section": "7.1",
+            "title": "例 7.1　折半判定树 ASL 与 AVL 的 RL 旋转示范",
+            "problem": "(1) 求 7 元素有序表（下标 1 至 7，中点向下取整）折半查找的成功与失败 ASL；(2) 向空 AVL 树依次插入 [20, 40, 30]，指出旋转类型与新根。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "画出 7 元素折半查找判定树并算成功/失败 ASL",
+                "math_latex": "L_1:\\{4\\},\\; L_2:\\{2,6\\},\\; L_3:\\{1,3,5,7\\} \\implies \\mathrm{ASL}_{\\text{成功}} = \\frac{17}{7},\\; \\mathrm{ASL}_{\\text{失败}} = \\frac{8 \\times 3}{8} = 3",
+                "mathml": "<math display=\"block\"><mrow><msub><mi mathvariant=\"normal\">ASL</mi><mtext>成功</mtext></msub><mo>=</mo><mfrac><mn>17</mn><mn>7</mn></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi mathvariant=\"normal\">ASL</mi><mtext>失败</mtext></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mo>×</mo><mn>3</mn></mrow><mn>8</mn></mfrac><mo>=</mo><mn>3</mn></mrow></math>",
+                "reason": "7 个元素形成 3 层满二叉树，8 个失败区间均挂在第 3 层叶结点下，比较次数全为 3。"
+              },
+              {
+                "step": 2,
+                "action": "判断 [20, 40, 30] 失衡类型并执行 RL 双旋",
+                "math_latex": "20 \\xrightarrow{R} 40 \\xrightarrow{L} 30 \\;\\xrightarrow{\\text{RL 双旋}}\\; \\text{根 } 30(\\text{左 } 20,\\; \\text{右 } 40)",
+                "mathml": "<math display=\"block\"><mrow><mn>20</mn><mo>→</mo><mn>40</mn><mo>→</mo><mn>30</mn><mo>⇒</mo><mtext>新根 </mtext><mn>30</mn></mrow></math>",
+                "reason": "30 插在根 20 右孩子 40 的左侧，属 RL 失衡；先对 (40, 30) 右旋再对 (20, 30) 左旋，孙子 30 升任新根。"
+              }
+            ],
+            "result": "7 元素折半查找成功 ASL 为 17/7、失败 ASL 为 3；[20, 40, 30] 触发 RL 双旋，新根为 30。"
+          }
+        ]
+      },
+      {
+        "id": "sec-7-2",
+        "title": "7.2 哈希表冲突处理与平均查找长度",
+        "syllabus_ref": "ds-ch7-s2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-7-2",
+            "section": "7.2",
+            "title": "哈希表冲突处理与平均查找长度"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-7-2-key",
+            "section": "7.2",
+            "text": "哈希表查找效率不直接取决于元素总数 n，而取决于装填因子 α = n / m；算线性探查法失败 ASL 时必须盯紧两点：分母是散列函数模长 p（表长等于模长时即 m，绝非 n），且必须数到首个空槽为止（空槽计 1 次比较）。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-7-2-def",
+            "section": "7.2",
+            "terms": [
+              {
+                "term": "除留余数法与装填因子",
+                "symbol": "H(k) = k mod p, α = n / m",
+                "gloss": "取不大于表长 m 的质数 p 作模长映射初始地址；表内已填记录数 n 与总槽位数 m 之比称装填因子 α。"
+              },
+              {
+                "term": "线性探查法",
+                "symbol": "H_i = (H(k) + i) mod m",
+                "gloss": "发生冲突时从初始地址起逐格向后循环探测空槽（i = 0, 1, …, m - 1）；容易产生不同初始地址争抢连续空槽的聚集现象。"
+              },
+              {
+                "term": "拉链法（链地址法）",
+                "symbol": "Separate Chaining",
+                "gloss": "将所有散列地址相同的同义词挂入同一条单链表，彻底避免非同义词聚集，删除操作无需逻辑墓碑标记。"
+              },
+              {
+                "term": "逻辑删除标记",
+                "symbol": "DELETED",
+                "gloss": "开放定址法删除记录时不能直接把槽位置空，必须打删除标记，否则会截断后续聚集元素的查找链。"
+              }
+            ],
+            "note": "计算拉链法失败 ASL 时需看清口径约定：若约定只计与关键字的比较次数（不计空指针判断），则每条链的失败比较次数等于该链结点数，于是等概率失败 ASL 恰好等于装填因子 α = n / m。"
+          },
+          {
+            "type": "table",
+            "id": "sec-7-2-table",
+            "section": "7.2",
+            "caption": "线性探查法与拉链法的核心差异",
+            "headers": [
+              "对比项目",
+              "线性探查法（开放定址）",
+              "拉链法（链地址法）"
+            ],
+            "rows": [
+              [
+                "冲突解决方式",
+                "在表内循环顺延探测下一空槽",
+                "挂入对应桶位的同义词单链表"
+              ],
+              [
+                "是否产生非同义词聚集",
+                "容易产生一次聚集，查长随 α 急增",
+                "无非同义词聚集，同义词互不影响其他桶"
+              ],
+              [
+                "失败 ASL 分母",
+                "散列函数可能映射到的模长 p（p = m 时为 m）",
+                "散列桶个数 m"
+              ],
+              [
+                "失败停止与计数规则",
+                "探查至首个空槽停止，空槽计 1 次比较",
+                "扫完该桶全部结点遇空指针停止（若仅计关键字比较则为链长）"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-7-2-f1",
+            "section": "7.2",
+            "name": "装填因子与成功/失败平均查找长度公式",
+            "equations": [
+              {
+                "latex": "\\alpha = \\frac{n}{m}, \\qquad \\mathrm{ASL}_{\\text{成功}} = \\frac{1}{n} \\sum_{i=1}^{n} c_i",
+                "mathml": "<math display=\"block\"><mrow><mi>α</mi><mo>=</mo><mfrac><mi>n</mi><mi>m</mi></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi mathvariant=\"normal\">ASL</mi><mtext>成功</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>c</mi><mi>i</mi></msub></mrow></math>"
+              },
+              {
+                "latex": "\\mathrm{ASL}_{\\text{失败（线性探查）}} = \\frac{1}{p} \\sum_{r=0}^{p-1} f(r), \\qquad \\mathrm{ASL}_{\\text{失败（拉链，仅计关键字）}} = \\frac{1}{m} \\sum_{r=0}^{m-1} L_r = \\frac{n}{m}",
+                "mathml": "<math display=\"block\"><mrow><msub><mi mathvariant=\"normal\">ASL</mi><mtext>失败（线性探查）</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>p</mi></mfrac><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>f</mi><mo stretchy=\"false\">(</mo><mi>r</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi mathvariant=\"normal\">ASL</mi><mtext>失败（拉链）</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>L</mi><mi>r</mi></msub><mo>=</mo><mfrac><mi>n</mi><mi>m</mi></mfrac></mrow></math>"
+              }
+            ],
+            "meaning": "f(r) 表示从初始散列地址 r 出发，循环向后探查直至首次遇到空槽所经的槽位个数（包括该空槽本身）；若 r 处本身就是空槽，则 f(r) = 1。当 H(k) = k mod p 且 p < m 时，只有 0 ~ p - 1 是合法初始地址，分母取 p；当 p = m 时分母即表长 m。"
+          },
+          {
+            "type": "example",
+            "id": "sec-7-2-ex",
+            "section": "7.2",
+            "title": "例 7.2　线性探查法建表及成功/失败 ASL 精确计算",
+            "problem": "表长 m = 7（下标 0 至 6），H(k) = k mod 7，用线性探查法依次插入 [10, 17, 21, 14]。求装填因子、成功 ASL 与失败 ASL。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "逐个插入并记录每条记录的成功探查次数",
+                "math_latex": "0:21(1),\\; 1:14(2),\\; 2:\\text{空},\\; 3:10(1),\\; 4:17(2),\\; 5:\\text{空},\\; 6:\\text{空}",
+                "mathml": "<math display=\"block\"><mrow><mn>0</mn><mo>:</mo><mn>21</mn><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mn>1</mn><mo>:</mo><mn>14</mn><mo stretchy=\"false\">(</mo><mn>2</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mn>3</mn><mo>:</mo><mn>10</mn><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mn>4</mn><mo>:</mo><mn>17</mn><mo stretchy=\"false\">(</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></math>",
+                "reason": "10%7=3 放 3；17%7=3 冲突顺延放 4；21%7=0 放 0；14%7=0 冲突顺延放 1。"
+              },
+              {
+                "step": 2,
+                "action": "计算装填因子与成功 ASL",
+                "math_latex": "\\alpha = \\frac{4}{7}, \\qquad \\mathrm{ASL}_{\\text{成功}} = \\frac{1 + 2 + 1 + 2}{4} = \\frac{3}{2}",
+                "mathml": "<math display=\"block\"><mrow><mi>α</mi><mo>=</mo><mfrac><mn>4</mn><mn>7</mn></mfrac><mo>,</mo><mspace width=\"1em\"/><msub><mi mathvariant=\"normal\">ASL</mi><mtext>成功</mtext></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></math>",
+                "reason": "成功 ASL 对已存入的 4 个关键字求均值，分母为 n = 4。"
+              },
+              {
+                "step": 3,
+                "action": "对全部 7 个初始散列地址 0 至 6 数出到空槽的探查步数",
+                "math_latex": "f(0..6) = (3, 2, 1, 3, 2, 1, 1) \\implies \\mathrm{ASL}_{\\text{失败}} = \\frac{3+2+1+3+2+1+1}{7} = \\frac{13}{7}",
+                "mathml": "<math display=\"block\"><mrow><msub><mi mathvariant=\"normal\">ASL</mi><mtext>失败</mtext></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><mn>7</mn></mfrac><mo>=</mo><mfrac><mn>13</mn><mn>7</mn></mfrac></mrow></math>",
+                "reason": "分母取模长 7，每个空槽本身也必须比对 1 次才能确认查找失败。"
+              }
+            ],
+            "result": "装填因子为 4/7，成功 ASL 为 3/2，失败 ASL 为 13/7。"
+          }
+        ]
+      },
+      {
+        "id": "sec-8-1",
+        "title": "8.1 内部排序算法特性与划分调整趟数",
+        "syllabus_ref": "ds-ch8-s1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-08",
+            "chapter": "第八章 内部排序算法",
+            "title": "数据结构 · 内部排序与性能对比",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "8.1",
+                "anchor": "sec-8-1",
+                "title": "内部排序算法特性与划分调整趟数"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-8-1",
+            "section": "8.1",
+            "title": "内部排序算法特性与划分调整趟数"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-8-1-key",
+            "section": "8.1",
+            "text": "七大常见比较类内部排序中，只有直接插入、冒泡、二路归并保持稳定；希尔、简单选择、快速、堆排序均因远距离跳跃交换而不稳定。冒泡、选择、快排、堆排每趟都至少定死一个元素的最终位置。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-8-1-def",
+            "section": "8.1",
+            "terms": [
+              {
+                "term": "排序稳定性",
+                "symbol": "Stable",
+                "gloss": "若任意两个关键字相等的记录在排序前后的相对先后次序保持不变，则称该排序算法稳定，否则不稳定。"
+              },
+              {
+                "term": "快速排序双向划分",
+                "symbol": "Partition",
+                "gloss": "以首元素为枢轴，先从右向左找小于枢轴者填左坑，再从左向右找大于枢轴者填右坑，指针相遇处放入枢轴；每趟后枢轴落入最终有序位置。"
+              },
+              {
+                "term": "大根堆建堆与筛选",
+                "symbol": "Heapify",
+                "gloss": "对 1-based 数组从最后一个非叶结点 ⌊n/2⌋ 向前逐个向下筛选（与较大孩子比较并下沉），可在 O(n) 时间内建成大根堆。"
+              },
+              {
+                "term": "二路归并排序",
+                "symbol": "MergeSort",
+                "gloss": "自底向上每趟将相邻长度翻倍的有序段两两归并，共需 ⌈log₂ n⌉ 趟，时间恒为 O(n log n) 且稳定，但需 O(n) 辅助数组。"
+              }
+            ],
+            "note": "简单选择排序无论初始序列是否有序，关键字比较次数恒为 n(n - 1)/2；直接插入与带标志位的冒泡排序在初始升序时仅需 n - 1 次比较，但以首元素为枢轴的快速排序在初始有序时反而退化为 O(n²) 与 O(n) 递归栈空间。"
+          },
+          {
+            "type": "table",
+            "id": "sec-8-1-table",
+            "section": "8.1",
+            "caption": "七大比较类内部排序核心指标全景对照",
+            "headers": [
+              "算法名称",
+              "平均 / 最坏时间",
+              "辅助空间",
+              "稳定性",
+              "每趟能否必定最终位"
+            ],
+            "rows": [
+              [
+                "直接插入排序",
+                "O(n²) / O(n²)",
+                "O(1)",
+                "稳定",
+                "否"
+              ],
+              [
+                "希尔排序",
+                "依赖增量 / O(n²)",
+                "O(1)",
+                "不稳定",
+                "否"
+              ],
+              [
+                "冒泡排序",
+                "O(n²) / O(n²)",
+                "O(1)",
+                "稳定",
+                "能"
+              ],
+              [
+                "快速排序",
+                "O(n log n) / O(n²)",
+                "O(log n) ~ O(n)",
+                "不稳定",
+                "能（枢轴归位）"
+              ],
+              [
+                "简单选择排序",
+                "O(n²) / O(n²)",
+                "O(1)",
+                "不稳定",
+                "能"
+              ],
+              [
+                "堆排序",
+                "O(n log n) / O(n log n)",
+                "O(1)",
+                "不稳定",
+                "能（堆顶归位）"
+              ],
+              [
+                "二路归并排序",
+                "O(n log n) / O(n log n)",
+                "O(n)",
+                "稳定",
+                "否"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-8-1-f1",
+            "section": "8.1",
+            "name": "建堆起始下标与二路归并趟数公式",
+            "equations": [
+              {
+                "latex": "i_{\\text{建堆起点}} = \\lfloor n / 2 \\rfloor, \\qquad T_{\\text{建堆}} = O(n)",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>i</mi><mtext>建堆起点</mtext></msub><mo>=</mo><mo stretchy=\"false\">⌊</mo><mi>n</mi><mo>/</mo><mn>2</mn><mo stretchy=\"false\">⌋</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi>T</mi><mtext>建堆</mtext></msub><mo>=</mo><mi>O</mi><mo stretchy=\"false\">(</mo><mi>n</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+              },
+              {
+                "latex": "\\text{二路归并总趟数} = \\lceil \\log_2 n \\rceil",
+                "mathml": "<math display=\"block\"><mrow><mtext>二路归并总趟数</mtext><mo>=</mo><mo stretchy=\"false\">⌈</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo stretchy=\"false\">⌉</mo></mrow></math>"
+              }
+            ],
+            "meaning": "1-based 大根堆中结点 i 的左右孩子分别是 2i 与 2i + 1；每输出一次堆顶后，将当前堆尾换至堆顶并把有效堆长减 1，再从下标 1 向下筛选至不再违反父不小于子为止。"
+          },
+          {
+            "type": "example",
+            "id": "sec-8-1-ex",
+            "section": "8.1",
+            "title": "例 8.1　快排首趟划分与自底向上建大根堆示范",
+            "problem": "(1) 对 [35, 62, 28, 45, 19] 以首元素 35 为枢轴做经典双向挖坑划分，写出首趟结果；(2) 对 1-based 数组 [12, 30, 25, 40, 18] 自底向上建大根堆，写出建堆结果。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "交替从右向左、从左向右移动指针填坑完成快排首趟",
+                "math_latex": "[35, 62, 28, 45, 19] \\xrightarrow{19\\text{ 填位 }1,\\;62\\text{ 填位 }5,\\;28\\text{ 填位 }2} [19, 28, 35, 45, 62]",
+                "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">[</mo><mn>35</mn><mo>,</mo><mn>62</mn><mo>,</mo><mn>28</mn><mo>,</mo><mn>45</mn><mo>,</mo><mn>19</mn><mo stretchy=\"false\">]</mo><mo>→</mo><mo stretchy=\"false\">[</mo><mn>19</mn><mo>,</mo><mn>28</mn><mo>,</mo><mn>35</mn><mo>,</mo><mn>45</mn><mo>,</mo><mn>62</mn><mo stretchy=\"false\">]</mo></mrow></math>",
+                "reason": "指针在下标 3（0-based 2）相遇，枢轴 35 归入第 3 位，左侧均小于 35、右侧均大于 35。"
+              },
+              {
+                "step": 2,
+                "action": "从 ⌊5/2⌋ = 2 开始向前执行向下筛选建大根堆",
+                "math_latex": "i=2: [12, 40, 25, 30, 18] \\xrightarrow{i=1\\text{ 连续下沉 }12} [40, 30, 25, 12, 18]",
+                "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">[</mo><mn>12</mn><mo>,</mo><mn>40</mn><mo>,</mo><mn>25</mn><mo>,</mo><mn>30</mn><mo>,</mo><mn>18</mn><mo stretchy=\"false\">]</mo><mo>→</mo><mo stretchy=\"false\">[</mo><mn>40</mn><mo>,</mo><mn>30</mn><mo>,</mo><mn>25</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>18</mn><mo stretchy=\"false\">]</mo></mrow></math>",
+                "reason": "下标 1 的 12 与左孩子 40 交换后，必须继续和下标 4 的 30 比较并再次下沉，直到整棵子树满足父不小于子。"
+              }
+            ],
+            "result": "快排首趟结果为 [19, 28, 35, 45, 62]；建大根堆结果为 [40, 30, 25, 12, 18]。"
+          }
+        ]
+      }
+    ]
+  },
+  "coach": {
+    "sec-6-1": {
+      "say": "学图的第一节先把账算清：无向图一条边牵着两个端点，所以总度数、邻接矩阵非零元、邻接表边表结点数统统是边数的 2 倍，而有向图的入度和、出度和、出边表结点数都恰好等于弧数（依据讲义 sec-6-1-key、sec-6-1-table）。极值题看清问法：“连通最少”只要生成树 n - 1 条边，但“确保任意连法都连通”必须先放任前 n - 1 个点连成完全图，再补第 (n - 1)(n - 2)/2 + 1 条边（依据讲义 sec-6-1-f1）。写 BFS 和 DFS 时一定拿纸画队列和递归栈，别靠直觉跳点（依据讲义 sec-6-1-ex）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "混淆无向图邻接表边表结点数与边数，或漏乘无向边双向存储系数 2",
+          "detect": "算无向图总边数忘除以 2，或把无向图邻接表边表结点数写成 e 而不是 2e，或把有向图出边表结点数误乘 2。",
+          "ask": "无向图里边 (u, v) 没有方向限制，它在邻接表里只挂在 u 后面，还是 u 和 v 两边都要各挂一个结点？",
+          "mastered_when": "能稳定区分无向图的 2e 与有向图的 e，在度数、邻接矩阵非零元与邻接表结点计数间自由互验。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把确保无向图连通所需的最少边数错算成 n-1，忽略最坏情况下前 n-1 个顶点构成完全图的极值",
+          "detect": "见到“至少多少条边才能确保图必然连通”直接答 n - 1，或算强连通有向图最少边数答成 n - 1。",
+          "ask": "如果我把 n - 1 条边故意全连在前几个点里围成一个小团，留一个孤立点在外面，这张图还连通吗？",
+          "mastered_when": "能准确区分“可能连通最少边”、“非连通最多边”、“确保连通最少边”与“强连通最少弧数”四类极值。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 BFS（队列按层扩展）与 DFS（栈/递归沿单支深入）的访问顺序，或误判邻接矩阵/邻接表的遍历时间复杂度",
+          "detect": "求 BFS 序列时一路沿第一个邻接点深挖到底，或把邻接表遍历时间复杂度错记成 O(n²)。",
+          "ask": "从起点出发把第一层邻居全送进先进先出队列后，下一步该先展开队列排头的邻居，还是立刻钻进刚发现的深层结点？",
+          "mastered_when": "能手写队列模拟 BFS、手写栈模拟 DFS，并按存储结构准确判出 O(n + e) 与 O(n²)。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-2": {
+      "say": "这一节四套经典算法两两对照最清晰：求最小生成树，Prim 按顶点集扩边适合稠密图，Kruskal 把边排好序拿并查集判环适合稀疏图，记住选满 n - 1 条无环边就立刻停手（依据讲义 sec-6-2-key、sec-6-2-def）。求最短路径，Dijkstra 每次挑未定集合里 dist 最小的顶点松弛邻边，但它的贪心前提是所有边权非负；一旦出现负权边（无负环），多源最短路要交给按中转点迭代的 Floyd（依据讲义 sec-6-2-table、sec-6-2-f1）。还要牢记：MST 追求全网总权最小，树上两点间的路径不一定是最短路径。",
+      "misconceptions": [
+        {
+          "wrong_idea": "在 Kruskal 选边时忘记判环，把构成回路的较轻边也计入最小生成树权值和",
+          "detect": "按边权从小到大直接累加前 n - 1 条最轻边，未检查新边两端是否已处于同一连通分量。",
+          "ask": "如果选中的这条边两个端点已经能通过前面选好的边连在一起，再把这条边加进来会形成什么结构？",
+          "mastered_when": "执行 Kruskal 时能逐条检查并查集连通性、主动筛除成环边，并能用 Prim 从任意起点互验总权值。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "detect": "未用新加入集合 S 的中转点刷新后续 dist 值，或把 MST 中的路径长度直接当成两点最短路，或认为无负环时 Dijkstra 即可处理负权边。",
+          "ask": "当更近的中间点 u 加入已确定集合后，经由 u 绕一步到达 v 的总路程比原来的估计更短，要不要立刻改写 dist[v]？",
+          "mastered_when": "能逐轮维护集合 S 与 dist 数组完成完整松弛，并能说明负权边破坏 Dijkstra 贪心不变式的原因。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 Prim（适合稠密图，按顶点扩展）与 Kruskal（适合稀疏图，按边排序），或把生成树边数误当成顶点数 n",
+          "detect": "把 n 顶点图的生成树边数填成 n，或在稀疏图选型题里把 Prim 与 Kruskal 适用场景颠倒。",
+          "ask": "把 n 个分散的点连成一棵不含圈的树，需要几条边？当边数很少时，按顶点 O(n²) 扫描还是按边排序 O(e log e) 更省事？",
+          "mastered_when": "能准确区分 Prim 与 Kruskal 的时间复杂度主导项，并牢记生成树边数恒为 n - 1。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-3": {
+      "say": "拓扑排序和 AOE 关键路径一脉相承：先靠入度为 0 剥离顶点排出拓扑序，只要剥不完就说明有环（依据讲义 sec-6-3-key）。算 AOE 网就按固定两趟走：正向按拓扑序算事件最早时间 ve，多条入边汇合取最大值；反向按逆拓扑序算事件最迟时间 vl，多条出边分叉取最小值（依据讲义 sec-6-3-table、sec-6-3-f1）。算活动最迟开始时间 l(k) 最容易手滑，记住一定要拿终点最迟时间 vl(j) 减去活动耗时 w，绝不能直接抄起点最迟时间 vl(i)。",
+      "misconceptions": [
+        {
+          "wrong_idea": "在算事件最早发生时间 ve 时误取最小值，或在算最迟发生时间 vl 时误取最大值",
+          "detect": "多个前置活动汇入同一事件时取较短路径算 ve，或逆推 vl 时取较大值导致某条后续支路超期。",
+          "ask": "一道工序必须等前面两条并行支路全部做完才能开干，它的最早开始时刻是由早完工的那条决定，还是由拖后腿的那条决定？",
+          "mastered_when": "正推 ve 恒取最大、逆推 vl 恒取最小，且最终源点回推必满足 vl(源) = 0。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "把活动最迟开始时间 l(k) 错算成起点最迟时间 vl(i)，而非终点最迟时间减去活动耗时 vl(j)-w",
+          "detect": "看到活动起点事件满足 ve(i) = vl(i) 就直接判该活动余量为 0，忽略该活动终点事件还有富裕时间。",
+          "ask": "起点事件虽然不能推迟（因为还有别的紧迫活要从这里出发），但当前这条非紧迫活动只要在终点截止前做完就行，它的最晚开工时间该从哪一头倒推？",
+          "mastered_when": "每次算活动余量都严格按 l(k) = vl(j) - w(i, j) 与 e(k) = ve(i) 相减，不再用端点事件是否关键替代判断。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "误以为缩短任意一条关键活动就一定能缩短总工期，忽略多条并行关键路径的约束，或把拓扑序列存在性与环判断搞反",
+          "detect": "存在两条等长关键路径时，只压缩其中一条支路上的活动就认为总工期随之缩短；或枚举拓扑序时忽略入度约束。",
+          "ask": "如果两条并行线路都刚好耗时 12 天，你只把第一条线压短到 10 天，第二条线还是 12 天，整个项目第 10 天能交工吗？",
+          "mastered_when": "能先数清全部关键路径再判断压缩方案对总工期的影响，并能严格按前置弧约束验证或枚举拓扑序。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-6-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-1": {
+      "say": "查找树这一节把三种树打通着学：折半查找判定树先按 mid = ⌊(low+high)/2⌋ 画清每层结点，算失败 ASL 别忘分母是 n + 1 个空链域，每个空链域比对次数等于其父结点层号（依据讲义 sec-7-1-def、sec-7-1-ex）。AVL 树插入失衡先找离新结点最近的最小不平衡子树，顺着高度更高的方向往下数两步定出 LL、RR、LR 或 RL，单旋提孩子、双旋提孙子（依据讲义 sec-7-1-table）。B 树记住一条根部特例：除根结点只需至少 1 个关键字、2 棵子树外，其余结点关键字数下界是 ⌈m/2⌉ - 1（依据讲义 sec-7-1-f1）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "算折半查找判定树失败 ASL 时误除以元素数 n 而非失败区间数 n+1，或算错中点取整方向",
+          "detect": "把 10 元素折半查找的失败 ASL 分母写成 10 而不是 11，或把失败比较次数误算成外部失败结点的虚构层号而非其父结点层号。",
+          "ask": "n 个有序数把数轴切成了几个落空区间？查找落空停在叶结点空指针前，最后一次大小比较是和谁比的？",
+          "mastered_when": "能按指定取整规则画出完整判定树，核对 n + 1 个空链域的父结点层号并准确求出成功与失败 ASL。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "detect": "遇到折线形插入（如右孩子的左子树）却只做一次左旋，导致旋转后树仍不平衡或有序性破坏；或算 AVL 最少结点数时漏加根结点的 +1。",
+          "ask": "遇到 RL 折线失衡时，这三个涉及旋转的关键字大小排在中间的那个是原根、右孩子，还是右孩子的左孩子？旋转后谁该坐到新根位置？",
+          "mastered_when": "能准确区分四种失衡路径并一步写出旋转后新根及左右子树归属，同时熟练运用 N_h = N_{h-1} + N_{h-2} + 1。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "计算 m 阶 B 树最少关键字数时忘记根结点只需 1 个关键字的特例，或把子树分支数下界 ceil(m/2) 直接当成关键字数下界",
+          "detect": "算 5 阶 B 树非根结点最少关键字数填成 3 而不是 2，或算高度为 3 的最少关键字数时强行给根塞 2 个关键字和 3 棵子树。",
+          "ask": "在一个 B 树结点里，如果有 k 个关键字，它们把区间切出了几棵子树？反过来，至少 ⌈m/2⌉ 棵子树对应几个关键字？根结点受这个下界约束吗？",
+          "mastered_when": "能分清关键字数与子树数相差 1，并能按根至少 2 叉、非根至少 ⌈m/2⌉ 叉逐层算出 B 树关键字上下界。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-7-2": {
+      "say": "哈希表大题最值钱的踩坑点就在“失败平均查找长度”上（依据讲义 sec-7-2-key）。线性探查法建好表以后，算成功 ASL 是对表里已放进去的 n 个关键字求平均，分母是 n；但算失败 ASL 时，是对散列函数所有可能落点的模长 p 个初始地址（当 p = m 时即表长 m）求平均，分母绝不是 n，而且每个初始地址必须顺着表往后循环数到第一个空槽，空槽本身也算 1 次比较（依据讲义 sec-7-2-f1、sec-7-2-ex）。拉链法则要看清题干对空指针是否计次的口径，以及删除记录为何开放定址不能直接置空（依据讲义 sec-7-2-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "计算线性探查法失败 ASL 时，把分母错写成已存入关键字个数 n 而非散列地址模长 p（或表长 m）",
+          "detect": "把 7 槽哈希表（存 5 个数）的失败 ASL 分母写成 5 而不是 7，导致结果偏大。",
+          "ask": "查找一个不在表里的随机关键字，它通过取模 H(k) = k mod p 可能落到多少个不同的初始槽位上？这和表里已经存了几个数有关吗？",
+          "mastered_when": "能自觉把成功 ASL 的分母（已存记录数 n）与失败 ASL 的分母（散列模长 p，p = m 时即表长 m）严格分开。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "计算线性探查法失败探查次数时，漏算最后一次与空槽的比对（空槽也要计 1 次探查）",
+          "detect": "把本来为空的槽位失败比较次数记作 0 而不是 1，使每个地址少算 1 次、总分子少算 p。",
+          "ask": "就算初始地址本身就是空的，程序不看一眼这个槽位是不是空，怎么知道你要找的关键字不在里面？",
+          "mastered_when": "计算线性探查失败步数时能稳定包含首个空槽本身，并在表尾回绕至下标 0 时不断链不漏步。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆拉链法与线性探查法的失败比较次数口径，或在表长大于模长 p 时把分母错取成表长 m 而非模长 p",
+          "detect": "当 H(k) = k mod 7 且表长 m = 8 时把不可能作为初始地址的下标 7 也算进分母 8；或忽略题干“拉链法仅计关键字比较”的约定多加了空指针次数。",
+          "ask": "模 7 取余的余数范围是从 0 到几？一个待查关键字第一次算完哈希值有没有可能直接落在下标 7 上？",
+          "mastered_when": "能准确识别模长 p 与表长 m 不相等时的合法初始地址集合，并按题干口径精确区分拉链法与线性探查法。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-7-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-8-1": {
+      "say": "内部排序把一张总表和三手实操吃透就稳了：先背清稳定阵营只有直接插入、冒泡、二路归并三家，再记清快排栈空间 O(log n)~O(n)、归并辅助数组 O(n)、其余就地 O(1)（依据讲义 sec-8-1-key、sec-8-1-table）。动手推演趟数题时：快排首趟划分左右交替填坑，只保证枢轴归位且左小右大，左半边内部不一定有序；建大根堆务必从最后一个非叶结点 ⌊n/2⌋ 倒着往前筛选，下沉到底别中途收手；二路归并看每趟合并的块大小翻倍，总趟数是 ⌈log₂ n⌉（依据讲义 sec-8-1-f1、sec-8-1-ex）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "记混排序算法的稳定性（如误把希尔、简单选择、快速或堆排序当成稳定排序），或混淆归并排序与快排的空间复杂度",
+          "detect": "把希尔或简单选择选进稳定排序组合，或误以为快速排序空间复杂度是 O(1)、二路归并空间复杂度是 O(1)。",
+          "ask": "凡是会把元素跨越大段距离直接交换位置的排序，会不会不小心把两个相等元素的前后顺序调反？快排递归调用需要什么额外空间？",
+          "mastered_when": "能不靠死记硬背，从交换跨度与递归/辅助数组机制独立推出七大排序的稳定性与空间复杂度。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "快排首趟划分时忽略枢轴归位后的局部次序，或误以为快排最坏情况（有序表）时间复杂度仍是 O(n log n)",
+          "detect": "做完快排首趟划分后擅自把枢轴左侧或右侧元素再排成有序，导致第 1 个或第 5 个位置填错。",
+          "ask": "快排第一趟划分的目标只是把比枢轴小的全赶到左边、比枢轴大的全赶到右边，左边那几个元素之间在这一趟里互相比较过大小吗？",
+          "mastered_when": "能严格按双向指针交替填坑写出快排首趟完整数组，并能判断初始有序对快排的退化影响。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "detect": "建堆或删顶调整时只交换了一层就停手，未把被换下去的较小元素继续下沉到满足大根堆性质的位置。",
+          "ask": "把较小的根元素换到孩子位置之后，它有没有可能比自己新的左右孩子还要小？此时筛选能直接停下来吗？",
+          "mastered_when": "能从 ⌊n/2⌋ 完整执行建堆与每次删顶后的连续下沉调整，逐位校验父结点不小于子结点。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-7-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sec-6-1-m0",
+      "section": "sec-6-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "某无向简单图共有 9 个顶点，其中度为 4 的顶点有 2 个，度为 3 的顶点有 3 个，度为 2 的顶点有 3 个，度为 1 的顶点有 1 个。请依次求：(1) 该图的总边数 e；(2) 用邻接表存储该图时的边表结点总数；(3) 用邻接矩阵存储该图时的非零元素个数。",
+      "options": null,
+      "params": {
+        "d4": 2,
+        "d3": 3,
+        "d2": 3,
+        "d1": 1
+      },
+      "answers": [
+        "12",
+        "24",
+        "24"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：先算全部顶点的度数之和 4×2 + 3×3 + 2×3 + 1×1 = 8 + 9 + 6 + 1 = 24，由无向图握手定理 2e = 24 得总边数 e = 12。",
+          "why": "每条无向边连接两个端点，对总度数贡献 2。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：无向图中每条边在邻接表中存 2 个边表结点，在对称邻接矩阵中占 2 个非零元，因此两者均为 2e = 24。",
+          "why": "邻接表边表结点总数与邻接矩阵非零元素个数均等于全部顶点度数之和（依据讲义 sec-6-1-table、sec-6-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "24",
+          "wrong_idea": "混淆无向图邻接表边表结点数与边数，或漏乘无向边双向存储系数 2",
+          "why": "第 (1) 空求的是总边数而不是总度数，每条无向边贡献两个端点度数，请除以 2 复核。",
+          "slot": 1
+        },
+        {
+          "value": "12",
+          "wrong_idea": "混淆无向图邻接表边表结点数与边数，或漏乘无向边双向存储系数 2",
+          "why": "第 (2) 空漏乘了无向边双向存储系数 2，无向图每条边在两个端点的边表里各占 1 个结点。",
+          "slot": 2
+        }
+      ],
+      "hint": "先汇总度数之和，除以 2 得边数 e；无向图邻接表边表结点数与邻接矩阵非零元均等于 2e。",
+      "source_quote": "[sec-6-1-f1] 无向图各顶点度之和等于边数的两倍；[sec-6-1-table] 无向图邻接表边表结点数与邻接矩阵非零元均为 2e。",
+      "verify": [
+        "(4*d4 + 3*d3 + 2*d2 + 1*d1) / 2",
+        "4*d4 + 3*d3 + 2*d2 + 1*d1",
+        "4*d4 + 3*d3 + 2*d2 + 1*d1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "某有向图共有 7 个顶点、11 条弧，其中 6 个顶点的入度之和为 9，这 6 个顶点的出度之和为 8。请依次求：(1) 第 7 个顶点的入度；(2) 第 7 个顶点的出度；(3) 用标准邻接表（仅存出边表）存储该有向图时的边表结点总数。",
+      "options": null,
+      "params": {
+        "e": 11,
+        "in6": 9,
+        "out6": 8
+      },
+      "answers": [
+        "2",
+        "3",
+        "11"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：有向图总入度等于总出度等于弧数 11，故第 7 个顶点的入度为 11 - 9 = 2，出度为 11 - 8 = 3。",
+          "why": "每条有向弧恰好贡献 1 个出度和 1 个入度。"
+        },
+        {
+          "step": "求第 (3) 空：有向图出边邻接表中每条弧只在起点边表里存 1 次，故边表结点总数等于弧数 11。",
+          "why": "不要把无向图的 2e 错套到有向图上（依据讲义 sec-6-1-table、sec-6-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "22",
+          "wrong_idea": "混淆无向图邻接表边表结点数与边数，或漏乘无向边双向存储系数 2",
+          "why": "有向图的邻接表只记录各顶点的出边，每条弧只存 1 个边表结点，不需要乘以 2。",
+          "slot": 3
+        }
+      ],
+      "hint": "有向图总入度 = 总出度 = 弧数 e；出边邻接表中每条弧只对应 1 个边表结点。",
+      "source_quote": "[sec-6-1-f1] 有向图总入度等于总出度等于弧数 e；[sec-6-1-table] 有向图邻接表含 e 个边表结点。",
+      "verify": [
+        "e - in6",
+        "e - out6",
+        "e"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "对含 n 个顶点、e 条边的无向图执行 BFS 和 DFS 遍历，采用邻接表与邻接矩阵两种不同存储结构时，时间复杂度分别对应哪一项？",
+      "options": [
+        "邻接表均为 O(n²)，邻接矩阵均为 O(n + e)",
+        "邻接表均为 O(n + e)，邻接矩阵均为 O(n²)",
+        "BFS 均为 O(n + e)，DFS 均为 O(n²)",
+        "邻接表均为 O(n·e)，邻接矩阵均为 O(n²)"
+      ],
+      "params": {},
+      "answers": [
+        "邻接表均为 O(n + e)，邻接矩阵均为 O(n²)"
+      ],
+      "solution": [
+        {
+          "step": "遍历时间取决于扫描全部顶点邻接关系的总代价：邻接表只需扫描 n 个表头与 2e 个边表结点，故 BFS 与 DFS 均为 O(n + e)；邻接矩阵每次找某顶点的全部邻接点都要扫完一整行 n 个元素，总代价为 O(n²)。",
+          "why": "BFS 与 DFS 的时间复杂度由图的存储结构决定，两者在同一存储结构下同阶（依据讲义 sec-6-1-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "邻接表均为 O(n²)，邻接矩阵均为 O(n + e)",
+          "wrong_idea": "混淆 BFS（队列按层扩展）与 DFS（栈/递归沿单支深入）的访问顺序，或误判邻接矩阵/邻接表的遍历时间复杂度",
+          "why": "把邻接表和邻接矩阵的遍历代价记反了，请回想二维矩阵扫描全部元素需要检查多少个格子。"
+        },
+        {
+          "value": "BFS 均为 O(n + e)，DFS 均为 O(n²)",
+          "wrong_idea": "混淆 BFS（队列按层扩展）与 DFS（栈/递归沿单支深入）的访问顺序，或误判邻接矩阵/邻接表的遍历时间复杂度",
+          "why": "BFS 和 DFS 访问每个顶点和每条边的次数相同，决定复杂度差异的是存储结构而非遍历方式。"
+        }
+      ],
+      "hint": "遍历复杂度看“找完所有顶点的全部邻居总共扫描多少单元”，与 BFS 还是 DFS 无关。",
+      "source_quote": "[sec-6-1-table] 邻接矩阵 BFS/DFS 均为 O(n²)，邻接表 BFS/DFS 均为 O(n + e)。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "multi",
+      "stem": "考虑一个含 8 个顶点的简单无向图（无自环、无重边）。请依次求：(1) 该图连通时最少需要的边数；(2) 该图在仍保持非连通状态下最多可含有的边数；(3) 无论边如何分配，至少有多少条边才能确保该图必然连通。",
+      "options": null,
+      "params": {
+        "n": 8
+      },
+      "answers": [
+        "7",
+        "21",
+        "22"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：8 个顶点连成一棵生成树最少需要 n - 1 = 7 条边。",
+          "why": "边数少于 n - 1 时无向图必然不连通。"
+        },
+        {
+          "step": "求第 (2) 空：要让图边尽可能多但仍不连通，把其中 7 个顶点连成完全图 K₇，留第 8 个顶点孤立，最多有 C(7, 2) = 7×6/2 = 21 条边。",
+          "why": "这是含 2 个连通分量的最大边数构造。"
+        },
+        {
+          "step": "求第 (3) 空：在 21 条边基础上再加 1 条边，必然把孤立点拉入连通分量，因此至少 22 条边才能确保图必然连通。",
+          "why": "用非连通最大边数加 1 即可得出必然连通的阈值（依据讲义 sec-6-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "7",
+          "wrong_idea": "把确保无向图连通所需的最少边数错算成 n-1，忽略最坏情况下前 n-1 个顶点构成完全图的极值",
+          "why": "第 (3) 空问的是“无论如何连边都必然连通”的最坏保证值，7 条边完全可以集中连在几个顶点内部而留下孤立点。",
+          "slot": 3
+        },
+        {
+          "value": "21",
+          "wrong_idea": "把确保无向图连通所需的最少边数错算成 n-1，忽略最坏情况下前 n-1 个顶点构成完全图的极值",
+          "why": "21 条边恰好还能让前 7 个顶点组成完全图而第 8 个顶点孤立，还需要再补 1 条边才能彻底打破非连通状态。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算 7 顶点完全图的边数 C(7, 2)，那是“非连通的极限”；再加 1 才是“必定连通的底线”。",
+      "source_quote": "[sec-6-1-f1] e_连通最少 = n - 1，e_确保连通最少 = C(n - 1, 2) + 1。",
+      "verify": [
+        "n - 1",
+        "comb(n - 1, 2)",
+        "comb(n - 1, 2) + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "已知无向图顶点集为 {A, B, C, D, E, F}，边集为 {(A,C), (A,E), (C,B), (C,F), (E,D), (B,D), (F,D)}。约定同一顶点的邻接点均按字母升序访问，从顶点 A 出发执行广度优先搜索（BFS）得到的顶点访问序列为____（大写字母连续书写，不留空格）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "ACEBFD",
+        "A,C,E,B,F,D"
+      ],
+      "solution": [
+        {
+          "step": "起点 A 访问并入队：队列 [A]。A 出队，邻接点按升序为 C、E，均未访问，依次访问并入队 -> 已访 A, C, E，队列 [C, E]。",
+          "why": "BFS 必须先把当前层的全部未访邻居按序送入队列。"
+        },
+        {
+          "step": "C 出队，邻接点为 A(已访)、B、F，按升序访问并入队 B、F -> 已访 A, C, E, B, F，队列 [E, B, F]。",
+          "why": "C 排在 E 之前出队，所以 B、F 先于 E 的邻居 D 被访问。"
+        },
+        {
+          "step": "E 出队，未访邻接点为 D，访问并入队 D；后续 B、F、D 出队均无新未访顶点，最终 BFS 序列为 ACEBFD。",
+          "why": "若误按 DFS 深入则会走出 ACBDEF（依据讲义 sec-6-1-def、sec-6-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "ACBDEF",
+          "wrong_idea": "混淆 BFS（队列按层扩展）与 DFS（栈/递归沿单支深入）的访问顺序，或误判邻接矩阵/邻接表的遍历时间复杂度",
+          "why": "你写出的是从 A 出发的 DFS 序列而非 BFS 序列；BFS 应先访问完 A 的全部邻居 C 和 E，再按队列次序依次展开 C 的邻居。"
+        }
+      ],
+      "hint": "拿队列严格模拟：先出队 A 塞入 C、E；接着出队 C 塞入 B、F；再出队 E 塞入 D。",
+      "source_quote": "[sec-6-1-def] BFS 借队列从起点按跳数由近及远访问；[sec-6-1-ex] 按队列模拟 BFS 逐层扩展。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v3",
+      "section": "sec-6-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "已知一个含 10 个顶点的无向森林（无环，每个连通分量都是一棵树）共有 6 条边，另有一个含 6 个顶点的有向图。请依次求：(1) 该 10 顶点无向森林的连通分量个数；(2) 若要使该无向森林变成单个连通图，最少需再添加几条边；(3) 含 6 个顶点的强连通有向图最少需要多少条有向边。",
+      "options": null,
+      "params": {
+        "n_forest": 10,
+        "e_forest": 6,
+        "n_dir": 6
+      },
+      "answers": [
+        "4",
+        "3",
+        "6"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：含 k 个连通分量的 n 顶点无向森林满足 e = n - k，故 k = 10 - 6 = 4 个连通分量。",
+          "why": "每棵树少 1 条边，k 棵树共少 k 条边。"
+        },
+        {
+          "step": "求第 (2) 空：将 4 个彼此独立的连通分量串成 1 个连通图，最少需补 k - 1 = 3 条桥边。",
+          "why": "把每个连通分量缩成 1 个超点，连成一棵 4 顶点的树需 3 条边。"
+        },
+        {
+          "step": "求第 (3) 空：6 个顶点要两两互相可达，最少连成一个包含全部 6 个顶点的单向有向环，需 6 条有向边。",
+          "why": "有向图只要少于 n 条弧就不可能让每个顶点同时具备至少 1 条入弧和 1 条出弧（依据讲义 sec-6-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "5",
+          "wrong_idea": "把确保无向图连通所需的最少边数错算成 n-1，忽略最坏情况下前 n-1 个顶点构成完全图的极值",
+          "why": "第 (3) 空把无向连通图最少边数 n - 1 错套到了强连通有向图上；强连通要求任意两点双向可达，至少要首尾相接成环。",
+          "slot": 3
+        }
+      ],
+      "hint": "无向森林边数 e = n - k；强连通有向图里每个顶点至少要能“走出去”也能“走回来”，想想最省弧的图形。",
+      "source_quote": "[sec-6-1-f1] 含 k 个连通分量的无向森林有 e = n - k 条边；e_强连通最少 = n。",
+      "verify": [
+        "n_forest - e_forest",
+        "(n_forest - e_forest) - 1",
+        "n_dir"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-m0",
+      "section": "sec-6-2",
+      "level": 0,
+      "kind": "multi",
+      "stem": "给定 6 顶点无向带权连通图 V = {1, 2, 3, 4, 5, 6}，边及权值为：(1,2):4、(1,3):2、(2,3):1、(2,4):5、(3,4):8、(3,5):10、(4,5):2、(4,6):6、(5,6):3。用 Kruskal 算法求该图的最小生成树，请依次求：(1) 最小生成树包含的边数；(2) 按边权升序扫描时，第一条因形成回路而被舍弃的边的权值；(3) 最小生成树的总权值。",
+      "options": null,
+      "params": {
+        "n": 6
+      },
+      "answers": [
+        "5",
+        "4",
+        "13"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：6 个顶点的生成树必然恰好包含 n - 1 = 5 条边。",
+          "why": "任意连通无向图的生成树边数恒为顶点数减 1。"
+        },
+        {
+          "step": "按权值升序扫描各边并用并查集判环：选 (2,3):1、选 (1,3):2、选 (4,5):2、选 (5,6):3；此时 {1,2,3} 与 {4,5,6} 已各成一团，下一条边 (1,2):4 的两端都在 {1,2,3} 内会构成回路 1-3-2-1，因此第一条被舍弃的边权值为 4。",
+          "why": "Kruskal 每次选边必须检查两顶点是否已在同一连通分量中。"
+        },
+        {
+          "step": "求第 (3) 空：继续扫描下一条跨分量边 (2,4):5，接通两团凑满 5 条边；总权值为 1 + 2 + 2 + 3 + 5 = 13。",
+          "why": "切勿把成环的 (1,2):4 算进总权值（依据讲义 sec-6-2-def、sec-6-2-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "6",
+          "wrong_idea": "混淆 Prim（适合稠密图，按顶点扩展）与 Kruskal（适合稀疏图，按边排序），或把生成树边数误当成顶点数 n",
+          "why": "第 (1) 空把顶点数当成了生成树边数，n 个顶点的树只有 n - 1 条边。",
+          "slot": 1
+        },
+        {
+          "value": "12",
+          "wrong_idea": "在 Kruskal 选边时忘记判环，把构成回路的较轻边也计入最小生成树权值和",
+          "why": "第 (3) 空直接加了前 5 条最轻边 1+2+2+3+4=12，忽略了权为 4 的边 (1,2) 会和 (1,3)、(2,3) 构成回路，必须舍弃并改选 (2,4):5。",
+          "slot": 3
+        }
+      ],
+      "hint": "把 9 条边按权值排成升序，每加入一条都标出当前连通块，遇到两端同块立即跳过。",
+      "source_quote": "[sec-6-2-def] Kruskal 将全部边升序排列，依次选取不构成回路的边直至选满 n - 1 条。",
+      "verify": [
+        "n - 1",
+        "4",
+        "1 + 2 + 2 + 3 + 5"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-v1",
+      "section": "sec-6-2",
+      "level": 1,
+      "kind": "multi",
+      "stem": "给定 5 顶点有向带权图 V = {A, B, C, D, E}，弧及权值为：A->B:3、A->C:9、B->C:4、B->D:8、C->D:2、C->E:7、D->E:3。以 A 为源点执行 Dijkstra 算法，请依次求：(1) 第 3 个加入已确定最短路集合 S 的顶点对应的最短路径长度（源点 A 算第 1 个）；(2) A 到 D 的最短路径长度；(3) A 到 E 的最短路径长度。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "7",
+        "9",
+        "12"
+      ],
+      "solution": [
+        {
+          "step": "初始化 dist = {A:0, B:3, C:9, D:∞, E:∞}。第 1 个入 S 为 A(0)；第 2 个选最小未定顶点 B(3) 入 S，经 B 松弛 C：min(9, 3+4) = 7，松弛 D：min(∞, 3+8) = 11。",
+          "why": "经 B 绕行比 A 直达 C 的权值 9 更短，必须立刻更新 dist[C] = 7。"
+        },
+        {
+          "step": "求第 (1) 空：未定顶点中最小为 C(7)，故第 3 个加入 S 的顶点是 C，对应最短路径长度为 7；随后经 C 松弛 D：min(11, 7+2) = 9，松弛 E：min(∞, 7+7) = 14。",
+          "why": "第 2 轮已将 dist[C] 降为 7，因此 C 在 D 之前被确定。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：第 4 个选 D(9) 入 S，经 D 松弛 E：min(14, 9+3) = 12；第 5 个选 E(12) 入 S。故 A 到 D 为 9，A 到 E 为 12。",
+          "why": "每次新顶点入 S 都要检查其全部出边是否能刷新更短距离（依据讲义 sec-6-2-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "9",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "第 (1) 空只看了直达弧 A->C 的权值 9，忘了经由第 2 个入集的 B 可以把 C 的距离松弛得更短。",
+          "slot": 1
+        },
+        {
+          "value": "11",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "第 (2) 空停留在经 B 松弛出的 11，忘了 C 入集后经 C->D 还能把 D 的距离继续压低。",
+          "slot": 2
+        },
+        {
+          "value": "14",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "第 (3) 空忘了在 D 确定之后用弧 D->E 对 E 再做一次松弛。",
+          "slot": 3
+        }
+      ],
+      "hint": "列表记录每轮的 S 与 dist 数组：每次选最小顶点入 S 后，立刻用它的所有出边检查能否把 dist[v] 改小。",
+      "source_quote": "[sec-6-2-f1] dist[v] <- min(dist[v], dist[u] + w(u, v))。",
+      "verify": [
+        "3 + 4",
+        "3 + 4 + 2",
+        "3 + 4 + 2 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-c1",
+      "section": "sec-6-2",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于最小生成树与最短路径算法的适用边界与特性，下列说法正确的是哪一项？",
+      "options": [
+        "只要图中不存在负权回路，Dijkstra 算法就能正确求出含负权边图的单源最短路径",
+        "Kruskal 算法时间复杂度与顶点数平方成正比，最适合边极其稠密的图",
+        "Dijkstra 算法要求所有边权非负，而 Floyd 算法允许存在负权边但不能存在负权回路",
+        "任意带权连通无向图的最小生成树在任何权值分布下都必然唯一"
+      ],
+      "params": {},
+      "answers": [
+        "Dijkstra 算法要求所有边权非负，而 Floyd 算法允许存在负权边但不能存在负权回路"
+      ],
+      "solution": [
+        {
+          "step": "Dijkstra 依赖边权非负来保证已选入集合 S 的顶点距离永不再变小，一旦出现负权边（即便无负环）仍可能算错；Floyd 基于动态规划枚举中转点，允许负权边但要求无负权回路。",
+          "why": "其余三项均错：Kruskal 适合稀疏图（O(e log e)）；若图中存在等权边，最小生成树可能不唯一（依据讲义 sec-6-2-table、sec-6-2-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "只要图中不存在负权回路，Dijkstra 算法就能正确求出含负权边图的单源最短路径",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "反例：A->B(2)、A->C(3)、C->B(-2) 无负环，Dijkstra 会先锁死 dist[B]=2，错过 A->C->B 的长度 1。"
+        },
+        {
+          "value": "Kruskal 算法时间复杂度与顶点数平方成正比，最适合边极其稠密的图",
+          "wrong_idea": "混淆 Prim（适合稠密图，按顶点扩展）与 Kruskal（适合稀疏图，按边排序），或把生成树边数误当成顶点数 n",
+          "why": "O(n²) 且适合稠密图的是 Prim 算法，Kruskal 按边排序复杂度为 O(e log e)，适合稀疏图。"
+        }
+      ],
+      "hint": "逐条核对四个算法在讲义对照表里的“边权边界”与“稠密/稀疏适用性”。",
+      "source_quote": "[sec-6-2-table] Dijkstra 严格要求所有边权非负；Floyd 允许负权边，禁止负权回路。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-v2",
+      "section": "sec-6-2",
+      "level": 2,
+      "kind": "multi",
+      "stem": "对 4 顶点有向带权图 V = {1, 2, 3, 4} 执行 Floyd 算法，直接有向弧为：1->2:5、1->4:12、2->3:3、3->4:2、4->2:1（其余非对角初始距离为 ∞）。请依次求：(1) 仅允许经顶点 1、2 中转（算完矩阵 D^(2)）后，1 到 3 的当前最短距离；(2) 算法全部结束后，1 到 4 的最短路径长度；(3) 算法全部结束后，4 到 3 的最短路径长度。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "8",
+        "10",
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "k = 1 时因顶点 1 无入边，矩阵无变化。k = 2 时允许经 2 中转：D^(2)[1][3] = min(∞, 5 + 3) = 8，D^(2)[4][3] = min(∞, 1 + 3) = 4，故第 (1) 空为 8。",
+          "why": "第 k 轮只检查形如 i -> k -> j 的两段拼接能否缩短当前距离。"
+        },
+        {
+          "step": "k = 3 时允许经 3 中转：D^(3)[1][4] = min(12, D^(2)[1][3] + D^(2)[3][4]) = min(12, 8 + 2) = 10，D^(3)[2][4] = 3 + 2 = 5。",
+          "why": "此时 1 -> 2 -> 3 -> 4 拼出总长 10，优于直达弧 12。"
+        },
+        {
+          "step": "k = 4 时经 4 中转无更短路径产生，最终 D^(4)[1][4] = 10，D^(4)[4][3] = 4。",
+          "why": "4 到 3 的最短路为 4 -> 2 -> 3，总长 1 + 3 = 4（依据讲义 sec-6-2-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "12",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "第 (2) 空只保留了初始直达弧 1->4 的权值 12，漏掉了第 3 轮经 3 中转的松弛更新。",
+          "slot": 2
+        }
+      ],
+      "hint": "按 k = 1, 2, 3, 4 依次只挑该轮能被 k 接通的顶点对做松弛，特别留意 k = 2 打通了 1->2->3 和 4->2->3。",
+      "source_quote": "[sec-6-2-f1] D^(k)[i][j] = min(D^(k-1)[i][j], D^(k-1)[i][k] + D^(k-1)[k][j])。",
+      "verify": [
+        "5 + 3",
+        "5 + 3 + 2",
+        "1 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-c2",
+      "section": "sec-6-2",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在求稀疏带权连通无向图的最小生成树时，通常选用先将全部边按权值升序排列、再借助并查集逐条判环选边的____算法（填英文算法名）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "Kruskal",
+        "克鲁斯卡尔"
+      ],
+      "solution": [
+        {
+          "step": "按边权排序并用并查集判环的最小生成树算法是 Kruskal（克鲁斯卡尔）算法，时间复杂度为 O(e log e)，特别适合稀疏图。",
+          "why": "与之相对，Prim 算法按顶点集合逐步扩张，朴素复杂度为 O(n²)，更适合稠密图（依据讲义 sec-6-2-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "Prim",
+          "wrong_idea": "混淆 Prim（适合稠密图，按顶点扩展）与 Kruskal（适合稀疏图，按边排序），或把生成树边数误当成顶点数 n",
+          "why": "Prim 算法是维护已选顶点集合并挑选最小跨割边，不需要对全部边排序或使用并查集。"
+        }
+      ],
+      "hint": "回忆两种最小生成树算法：P 开头按顶点扩张，K 开头按边排序配并查集。",
+      "source_quote": "[sec-6-2-def] Kruskal 将全部边升序排列，依次选取不构成回路的边；[sec-6-2-table] 稀疏图优。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-2-v3",
+      "section": "sec-6-2",
+      "level": 3,
+      "kind": "multi",
+      "stem": "某 5 顶点无向连通带权图 V = {A, B, C, D, E} 的 7 条边及权值为：(A,B):2、(A,C):5、(B,C):3、(B,D):6、(C,D):4、(C,E):7、(D,E):1。从顶点 A 出发分别执行 Prim 算法和以 A 为源点的 Dijkstra 算法，请依次求：(1) 最小生成树的总权值；(2) Prim 算法从 A 出发加入的第 3 条边的权值；(3) 最小生成树中 A 到 E 的唯一路径长度与原图中 A 到 E 的最短路径长度之差（前者减后者）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "10",
+        "4",
+        "1"
+      ],
+      "solution": [
+        {
+          "step": "执行 Prim（起点 A）：第 1 步选 (A,B):2；第 2 步跨割最小边为 (B,C):3；第 3 步跨割最小边为 (C,D):4；第 4 步选 (D,E):1。总权值为 2 + 3 + 4 + 1 = 10，第 3 条边权值为 4。",
+          "why": "此时 MST 为链 A-B-C-D-E，其上 A 到 E 的唯一路径长度为 2 + 3 + 4 + 1 = 10。"
+        },
+        {
+          "step": "执行 Dijkstra（源点 A）：dist[A]=0, dist[B]=2, dist[C]=min(5,2+3)=5, dist[D]=min(2+6, 5+4)=8, dist[E]=min(5+7, 8+1)=9。",
+          "why": "原图中 A 到 E 的最短路径是 A -> B -> D -> E，总长为 2 + 6 + 1 = 9。"
+        },
+        {
+          "step": "求第 (3) 空：两者之差为 10 - 9 = 1，直接印证了最小生成树上的路径未必等于两点间的最短路径。",
+          "why": "MST 优化的是全局边权总和，而 Dijkstra 优化的是源点到各点的单条路径长度（依据讲义 sec-6-2-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "0",
+          "wrong_idea": "在 Dijkstra 松弛过程中只看直接边权或错误地认为 Dijkstra 适用于含负权边的有向图",
+          "why": "第 (3) 空误以为最小生成树上 A 到 E 的路径就是原图最短路径，请用 Dijkstra 独立检验是否存在绕开 C 直接走 B->D 的更短路径。",
+          "slot": 3
+        }
+      ],
+      "hint": "先用 Prim 依次连出 4 条边算出树上 A 到 E 的距离，再单独跑一遍 Dijkstra 找 A->B->D->E 的最短距离做差。",
+      "source_quote": "[sec-6-2-def] 最小生成树关注整张网的总造价最小，其上两顶点间的唯一路径未必等于原图中这两点间的最短路径。",
+      "verify": [
+        "2 + 3 + 4 + 1",
+        "4",
+        "(2 + 3 + 4 + 1) - (2 + 6 + 1)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-m0",
+      "section": "sec-6-3",
+      "level": 0,
+      "kind": "multi",
+      "stem": "某 AOE 网有 6 个事件 v₁ 至 v₆（v₁ 为源点，v₆ 为汇点），7 条活动弧及耗时如下：a₁=(v₁->v₂, 3)、a₂=(v₁->v₃, 2)、a₃=(v₂->v₄, 4)、a₄=(v₃->v₄, 3)、a₅=(v₂->v₅, 5)、a₆=(v₄->v₆, 6)、a₇=(v₅->v₆, 4)。请依次求：(1) 整个工程的最短总工期 ve(v₆)；(2) 事件 v₃ 的最迟发生时间 vl(v₃)；(3) 活动 a₅（v₂->v₅）的时间余量 l(a₅) - e(a₅)。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "13",
+        "4",
+        "1"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：按拓扑序正推 ve：ve(1)=0，ve(2)=3，ve(3)=2，ve(4)=max(3+4, 2+3)=7，ve(5)=3+5=8，ve(6)=max(7+6, 8+4)=13，故总工期为 13。",
+          "why": "汇点必须等待两条汇入路径全部完工，取较大值 13。"
+        },
+        {
+          "step": "求第 (2) 空：按逆拓扑序反推 vl：vl(6)=13，vl(5)=13-4=9，vl(4)=13-6=7，vl(3)=7-3=4，vl(2)=min(7-4, 9-5)=3，vl(1)=0。",
+          "why": "v₃ 仅有一条出边 a₄(v₃->v₄, 3)，故 vl(3) = 7 - 3 = 4。"
+        },
+        {
+          "step": "求第 (3) 空：活动 a₅(v₂->v₅, 5) 的 e(a₅) = ve(2) = 3，l(a₅) = vl(5) - 5 = 9 - 5 = 4，时间余量为 4 - 3 = 1。",
+          "why": "注意尽管起点 v₂ 满足 ve(2)=vl(2)=3，但 l(a₅) 必须由终点最迟时间 vl(5) 减工期求得（依据讲义 sec-6-3-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "12",
+          "wrong_idea": "在算事件最早发生时间 ve 时误取最小值，或在算最迟发生时间 vl 时误取最大值",
+          "why": "第 (1) 空在汇点 v₆ 汇合时误取了较小路径 12，工程总工期由耗时最长的瓶颈路径决定。",
+          "slot": 1
+        },
+        {
+          "value": "0",
+          "wrong_idea": "把活动最迟开始时间 l(k) 错算成起点最迟时间 vl(i)，而非终点最迟时间减去活动耗时 vl(j)-w",
+          "why": "第 (3) 空误用起点最迟时间 vl(2)=3 当成 l(a₅)；请严格用终点最迟时间 vl(5) 减去活动耗时 5 重算 l(a₅)。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算清全部 6 个顶点的 ve（取大）和 vl（取小）；算 a₅ 余量时牢记 l(a₅) = vl(5) - 5。",
+      "source_quote": "[sec-6-3-f1] ve(j) 取最大值，vl(i) 取最小值，e(k) = ve(i)，l(k) = vl(j) - w(i, j)。",
+      "verify": [
+        "3 + 4 + 6",
+        "(3 + 4 + 6) - 6 - 3",
+        "((3 + 4 + 6) - 4 - 5) - 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-v1",
+      "section": "sec-6-3",
+      "level": 1,
+      "kind": "multi",
+      "stem": "某 AOE 网有 6 个事件 v₁ 至 v₆，7 条活动弧及耗时为：b₁=(v₁->v₂, 4)、b₂=(v₁->v₃, 6)、b₃=(v₂->v₄, 5)、b₄=(v₃->v₄, 2)、b₅=(v₃->v₅, 7)、b₆=(v₄->v₆, 6)、b₇=(v₅->v₆, 3)。请依次求：(1) 工程最短总工期；(2) 关键路径上包含的活动条数；(3) 活动 b₄（v₃->v₄）的最迟开始时间 l(b₄)。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "16",
+        "3",
+        "8"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：正推 ve(1)=0，ve(2)=4，ve(3)=6，ve(4)=max(4+5, 6+2)=9，ve(5)=6+7=13，ve(6)=max(9+6, 13+3)=16。唯一关键路径为 v₁->v₃->v₅->v₆（6+7+3=16），含 3 条活动。",
+          "why": "三条从源到汇的路径长度分别为 15、14、16，最长者为 16。"
+        },
+        {
+          "step": "求第 (3) 空：逆推 vl(6)=16，vl(5)=13，vl(4)=16-6=10，vl(3)=min(10-2, 13-7)=6；因此活动 b₄(v₃->v₄, 2) 的最迟开始时间 l(b₄) = vl(4) - 2 = 10 - 2 = 8。",
+          "why": "切勿把起点事件最迟时间 vl(3) = 6 错当成 l(b₄)（依据讲义 sec-6-3-table、sec-6-3-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "6",
+          "wrong_idea": "把活动最迟开始时间 l(k) 错算成起点最迟时间 vl(i)，而非终点最迟时间减去活动耗时 vl(j)-w",
+          "why": "第 (3) 空直接抄了起点事件 v₃ 的最迟时间 vl(3) = 6；活动 b₄ 只需在事件 v₄ 最迟时刻 10 前完工，应由 vl(4) 减去耗时 2。",
+          "slot": 3
+        },
+        {
+          "value": "15",
+          "wrong_idea": "在算事件最早发生时间 ve 时误取最小值，或在算最迟发生时间 vl 时误取最大值",
+          "why": "第 (1) 空在汇点 v₆ 汇合时漏选了较长路径 13 + 3 = 16。",
+          "slot": 1
+        }
+      ],
+      "hint": "先找出所有从 v₁ 到 v₆ 的路径定出最大工期与关键路径，再从汇点倒推 vl(4) 求出 l(b₄) = vl(4) - 2。",
+      "source_quote": "[sec-6-3-table] 活动最迟开始时间 l(k) = vl(j) - w(i, j)。",
+      "verify": [
+        "6 + 7 + 3",
+        "1 + 1 + 1",
+        "(6 + 7 + 3) - 6 - 2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-c1",
+      "section": "sec-6-3",
+      "level": 1,
+      "kind": "single",
+      "stem": "某 5 顶点有向无环图包含弧 1->2、1->3、2->4、3->5、4->5。下列序列中，哪一项不是该图的合法拓扑排序序列？",
+      "options": [
+        "1, 2, 3, 4, 5",
+        "1, 3, 2, 4, 5",
+        "1, 2, 4, 3, 5",
+        "1, 3, 5, 2, 4"
+      ],
+      "params": {},
+      "answers": [
+        "1, 3, 5, 2, 4"
+      ],
+      "solution": [
+        {
+          "step": "逐项核对全部 5 条有向弧的先后关系：序列 1, 3, 5, 2, 4 中顶点 5 出现在顶点 4 之前，直接违背弧 4->5 的先序约束，因此不合法。",
+          "why": "其余三个序列中每条弧 <u, v> 的起点 u 均排在终点 v 之前，都是合法拓扑序列（依据讲义 sec-6-3-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1, 2, 4, 3, 5",
+          "wrong_idea": "误以为缩短任意一条关键活动就一定能缩短总工期，忽略多条并行关键路径的约束，或把拓扑序列存在性与环判断搞反",
+          "why": "图里并没有 3->4 这条弧，4 只依赖 2，因此 4 完全可以合法地排在 3 之前。"
+        }
+      ],
+      "hint": "逐条检查弧 1->2、1->3、2->4、3->5、4->5：哪个序列里出现了“弧尾排在弧头后面”？",
+      "source_quote": "[sec-6-3-def] 每次输出入度为 0 的顶点并删去其出边即得拓扑序列。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-v2",
+      "section": "sec-6-3",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "已知一个 5 顶点有向无环图 V = {1, 2, 3, 4, 5}，有向弧集合为 {1->2, 1->3, 2->4, 3->4, 3->5}。请计算该图共有多少种不同的合法拓扑排序序列。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "5"
+      ],
+      "solution": [
+        {
+          "step": "顶点 1 入度为 0 且唯一，必然排第 1 位；删去 1 后，2 和 3 同时入度为 0，分两支讨论。",
+          "why": "按当前入度为 0 的可选顶点分情况枚举可做到不重不漏。"
+        },
+        {
+          "step": "若第 2 位选 2，余下 {3, 4, 5} 需满足 3 在 4、5 之前，故第 3 位必为 3，4 与 5 可任排得 2 种：(1,2,3,4,5)、(1,2,3,5,4)；若第 2 位选 3，余下 {2, 4, 5} 仅需 2 在 4 之前，5 可插在 3 个空位得 3 种：(1,3,2,4,5)、(1,3,2,5,4)、(1,3,5,2,4)。合计 2 + 3 = 5 种。",
+          "why": "每一种排列都满足全部 5 条有向弧的先后顺序（依据讲义 sec-6-3-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "误以为缩短任意一条关键活动就一定能缩短总工期，忽略多条并行关键路径的约束，或把拓扑序列存在性与环判断搞反",
+          "why": "只算了先选 2 再选 3 的情况，漏掉了第 2 位先选 3 时 5 立刻变成入度 0、可以自由插在 2 和 4 前中后的 3 种序列。"
+        },
+        {
+          "value": "6",
+          "wrong_idea": "误以为缩短任意一条关键活动就一定能缩短总工期，忽略多条并行关键路径的约束，或把拓扑序列存在性与环判断搞反",
+          "why": "把无约束的 3! = 6 算成了总和，但 2 必须在 4 之前且 3 必须在 4、5 之前，请分两支逐一核验合法序列。"
+        }
+      ],
+      "hint": "1 必定在首位；分“第 2 位选 2”和“第 2 位选 3”两支，数清每种分支下剩余顶点的合法排法。",
+      "source_quote": "[sec-6-3-def] 每次输出入度为 0 的顶点并删去其出边即得拓扑序列。",
+      "verify": [
+        "2 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-c2",
+      "section": "sec-6-3",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在 AOE 网中，某条活动弧成为关键活动的充要条件是其最迟开始时间与最早开始时间之差（即时间余量）等于____（填数字）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "0",
+        "零"
+      ],
+      "solution": [
+        {
+          "step": "时间余量 l(k) - e(k) = 0 表示该活动没有任何可推迟的缓冲空间，一旦延期就会直接推迟整个工程的完工时间，故为关键活动。",
+          "why": "所有时间余量为 0 的活动首尾衔接构成关键路径（依据讲义 sec-6-3-key、sec-6-3-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "把活动最迟开始时间 l(k) 错算成起点最迟时间 vl(i)，而非终点最迟时间减去活动耗时 vl(j)-w",
+          "why": "余量为 1 说明该活动还允许延迟 1 个单位时间而不影响总工期，因此不是关键活动。"
+        }
+      ],
+      "hint": "关键活动容不得一丁点儿拖延，它的最晚开工时间必须和最早开工时间完全重合。",
+      "source_quote": "[sec-6-3-f1] 关键活动当且仅当 l(k) - e(k) = 0。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-3-v3",
+      "section": "sec-6-3",
+      "level": 3,
+      "kind": "multi",
+      "stem": "某 AOE 网有 5 个事件 v₁ 至 v₅，弧及工期为：e₁=(v₁->v₂, 5)、e₂=(v₁->v₃, 4)、e₃=(v₂->v₄, 4)、e₄=(v₃->v₄, 5)、e₅=(v₄->v₅, 3)。请依次求：(1) 该工程的最短总工期；(2) 该 AOE 网共有多少条不同的关键路径；(3) 若仅将活动 e₁ 的工期从 5 压缩至 3（其余活动工期保持不变），新工程的最短总工期变为多少。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "12",
+        "2",
+        "12"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：从 v₁ 到 v₅ 共有两条路径，v₁->v₂->v₄->v₅ 耗时 5+4+3 = 12，v₁->v₃->v₄->v₅ 耗时 4+5+3 = 12；两者并列最长，故总工期为 12，共有 2 条并行关键路径。",
+          "why": "两条支路在 v₄ 处同步汇合且总长相等，全部 5 条活动均为关键活动。"
+        },
+        {
+          "step": "求第 (3) 空：仅把 e₁ 压短为 3 后，第一条路径降至 3+4+3 = 10，但并行支路 v₁->v₃->v₄->v₅ 仍耗时 12，故新总工期 max(10, 12) = 12，毫无缩短。",
+          "why": "多条并行关键路径共存时，单压其中一条支路的非公共活动无法缩短总工期（依据讲义 sec-6-3-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "10",
+          "wrong_idea": "误以为缩短任意一条关键活动就一定能缩短总工期，忽略多条并行关键路径的约束，或把拓扑序列存在性与环判断搞反",
+          "why": "第 (3) 空只盯着被压缩的第一条关键路径，忘了另一条并行的关键路径 v₁->v₃->v₄->v₅ 仍然需要 12 单位时间。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算出从 v₁ 到 v₅ 的全部路径长度；改完 e₁ 后再把所有路径重新比一遍最大值。",
+      "source_quote": "[sec-6-3-def] 若存在多条并行关键路径，只缩短其中一条上的某项关键活动无法缩短总工期。",
+      "verify": [
+        "5 + 4 + 3",
+        "1 + 1",
+        "4 + 5 + 3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-m0",
+      "section": "sec-7-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "对含 10 个有序元素的顺序表（下标 1 至 10）执行折半查找，约定中点取 mid = ⌊(low + high) / 2⌋。请依次求：(1) 查找成功时的最大比较次数；(2) 等概率下的成功平均查找长度 ASL_成功（填最简分数）；(3) 等概率下的失败平均查找长度 ASL_失败（填最简分数）。",
+      "options": null,
+      "params": {
+        "n": 10
+      },
+      "answers": [
+        "4",
+        "29/10",
+        "39/11"
+      ],
+      "solution": [
+        {
+          "step": "构造折半查找判定树：第 1 层 {5}（1 个）；第 2 层 {2, 8}（2 个）；第 3 层 {1, 3, 6, 9}（4 个）；第 4 层 {4, 7, 10}（3 个）。树高为 4，故成功最大比较次数为 4。",
+          "why": "也可用 ⌊log₂ 10⌋ + 1 = 3 + 1 = 4 快速复核树高。"
+        },
+        {
+          "step": "求第 (2) 空：成功总比较次数为 1×1 + 2×2 + 4×3 + 3×4 = 29，除以元素数 10 得 ASL_成功 = 29/10。",
+          "why": "第 k 层结点的成功查找比较次数恰好等于 k。"
+        },
+        {
+          "step": "求第 (3) 空：10 个结点共有 11 个失败空链域：第 3 层的 1 有 2 个空链域，3、6、9 各有 1 个左空链域（共 5 个，父结点在第 3 层）；第 4 层的 4、7、10 各有 2 个空链域（共 6 个，父结点在第 4 层）。总比较次数 5×3 + 6×4 = 39，故 ASL_失败 = 39/11。",
+          "why": "失败查找分母是 n + 1 = 11 个空链域区间，比较次数等于所属父结点的层号（依据讲义 sec-7-1-def、sec-7-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "39/10",
+          "wrong_idea": "算折半查找判定树失败 ASL 时误除以元素数 n 而非失败区间数 n+1，或算错中点取整方向",
+          "why": "第 (3) 空分母误取了元素个数 10，10 个有序数把数轴划分出 11 个失败区间，分母应为 11。",
+          "slot": 3
+        },
+        {
+          "value": "50/11",
+          "wrong_idea": "算折半查找判定树失败 ASL 时误除以元素数 n 而非失败区间数 n+1，或算错中点取整方向",
+          "why": "第 (3) 空把外部失败结点的虚构层号当成了比较次数，每个失败区间多算了 1 次比较，应按其父结点层号累加。",
+          "slot": 3
+        }
+      ],
+      "hint": "先按 mid = ⌊(low+high)/2⌋ 画出 10 结点判定树，再分别清点 10 个内部结点的层号和 11 个空链域的父结点层号。",
+      "source_quote": "[sec-7-1-def] 失败查找对应 n + 1 个空链域区间；[sec-7-1-f1] C_max = ⌊log₂ n⌋ + 1。",
+      "verify": [
+        "3 + 1",
+        "Fraction(1*1 + 2*2 + 4*3 + 3*4, n)",
+        "Fraction(5*3 + 6*4, n + 1)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "向一棵初始为空的平衡二叉树（AVL 树）依次插入关键字 [30, 10, 50, 40, 60, 35]，每出现最小不平衡子树立即按标准 AVL 规则旋转调整。请依次求：(1) 插入哪个关键字时首次触发旋转；(2) 此次旋转属于四类旋转中的编号（输入：1 代表 LL，2 代表 RR，3 代表 LR，4 代表 RL）；(3) 调整完成后整棵 AVL 树的根结点关键字。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "35",
+        "4",
+        "40"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：依次插入 30、10、50、40、60 后，根 30 左高 1 右高 2（BF = -1），全树仍平衡；插入 35 挂在 40 左侧后，根 30 左高 1 右高 3（BF = -2），故插入 35 时首次触发旋转。",
+          "why": "35 是导致最小不平衡子树根 30 的平衡因子绝对值达到 2 的触发关键字。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：35 位于失衡根 30 的右孩子 50 的左子树（40 之下），属于 RL 失衡（编号 4）；先对 (50, 40) 右旋，再对 (30, 40) 左旋，孙子结点 40 升任整棵树的新根。",
+          "why": "RL 双旋后 40 为新根，30(10, 35) 为左子树，50(空, 60) 为右子树，中序仍严格递增（依据讲义 sec-7-1-table、sec-7-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "why": "第 (2) 空把右孩子的左子树失衡误判成了 RR 单旋；请沿失衡根 30 往更高侧连续走两步：先右到 50，再左到 40。",
+          "slot": 2
+        },
+        {
+          "value": "50",
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "why": "第 (3) 空把右孩子 50 提成了根（那是 RR 单旋的结果）；在 RL 双旋中，居中大小的孙子结点 40 才是新根。",
+          "slot": 3
+        }
+      ],
+      "hint": "插入 35 后从失衡根 30 沿较高子树往下走两步：30 -> 右 50 -> 左 40，据此判定旋转类型与新根。",
+      "source_quote": "[sec-7-1-table] RL 失衡：在 A 右孩子 B 的左子树 C 插入，先对 B 右旋再对 A 左旋，孙子结点 C 升任新根。",
+      "verify": [
+        "35",
+        "4",
+        "40"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-c1",
+      "section": "sec-7-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "在一棵合法二叉排序树（BST）中查找关键字 55 时，下列哪一条依次经过的结点关键字序列不可能出现？",
+      "options": [
+        "70, 40, 60, 75, 55",
+        "20, 80, 40, 60, 55",
+        "90, 30, 70, 50, 55",
+        "10, 25, 45, 65, 55"
+      ],
+      "params": {},
+      "answers": [
+        "70, 40, 60, 75, 55"
+      ],
+      "solution": [
+        {
+          "step": "在序列 70, 40, 60, 75, 55 中，比对 70 后因 55 < 70 进入 70 的左子树，因此后续访问的所有关键字都必须严格小于 70，绝不可能再出现 75。",
+          "why": "其余三条序列每一步向左或向右转弯后，所有后续关键字均严格落在不断收窄的上下界区间内（依据讲义 sec-7-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "20, 80, 40, 60, 55",
+          "wrong_idea": "算折半查找判定树失败 ASL 时误除以元素数 n 而非失败区间数 n+1，或算错中点取整方向",
+          "why": "该序列区间依次收窄为 (20, +∞) -> (20, 80) -> (40, 80) -> (40, 60)，55 落在区间内，完全合法。"
+        }
+      ],
+      "hint": "跟踪合法区间 (low, high)：比当前结点小就收紧上界 high，比当前结点大就收紧下界 low，看哪条序列冲出了区间。",
+      "source_quote": "[sec-7-1-def] 在 BST 中向左转后后续所有关键字都必须小于该转折结点，向右转后后续所有关键字都必须大于该转折结点。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v2",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "multi",
+      "stem": "已知一棵 5 阶 B 树的高度为 3（仅计算含关键字的结点层，不含最底层的外部失败叶层）。请依次求：(1) 除根结点外，每个结点至少包含的关键字个数；(2) 该高度为 3 的 5 阶 B 树最少包含的关键字总数；(3) 该高度为 3 的 5 阶 B 树最多包含的关键字总数。",
+      "options": null,
+      "params": {
+        "m": 5,
+        "h": 3
+      },
+      "answers": [
+        "2",
+        "17",
+        "124"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：5 阶 B 树非根结点至少有 ⌈5/2⌉ = 3 棵子树，对应最少关键字个数为 3 - 1 = 2。",
+          "why": "结点内关键字数比子树分支数少 1。"
+        },
+        {
+          "step": "求第 (2) 空：最少情形下，第 1 层根取 1 个关键字（2 棵子树）；第 2 层 2 个结点各取 2 个关键字（共 4 个关键字，2×3 = 6 棵子树）；第 3 层 6 个结点各取 2 个关键字（共 12 个）。总计 1 + 4 + 12 = 17 个（也可由 1 + 2(3² - 1) = 17 核验）。",
+          "why": "根结点不受非根结点的 ⌈m/2⌉ - 1 下界限制，最少只需 1 个关键字。"
+        },
+        {
+          "step": "求第 (3) 空：最多情形下每个结点均填满 m - 1 = 4 个关键字与 5 棵子树，三层合计 4 + 20 + 100 = 124 = 5³ - 1 个关键字。",
+          "why": "满 m 阶 B 树有 m^h 个外部失败叶结点，总关键字数恒为失败叶结点数减 1（依据讲义 sec-7-1-table、sec-7-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "计算 m 阶 B 树最少关键字数时忘记根结点只需 1 个关键字的特例，或把子树分支数下界 ceil(m/2) 直接当成关键字数下界",
+          "why": "第 (1) 空把最少子树数 ⌈5/2⌉ = 3 当成了最少关键字数，关键字数应比子树数少 1。",
+          "slot": 1
+        },
+        {
+          "value": "26",
+          "wrong_idea": "计算 m 阶 B 树最少关键字数时忘记根结点只需 1 个关键字的特例，或把子树分支数下界 ceil(m/2) 直接当成关键字数下界",
+          "why": "第 (2) 空给根结点也强行放了 2 个关键字和 3 棵子树（2 + 6 + 18 = 26），忘了根结点最少只需 1 个关键字、2 棵子树。",
+          "slot": 2
+        }
+      ],
+      "hint": "根最少 1 个键连 2 棵子树，第 2、3 层每结点最少 2 个键连 3 棵子树；最多关键字数直接算 5³ - 1。",
+      "source_quote": "[sec-7-1-f1] K_min(m, h) = 1 + 2(⌈m/2⌉^(h-1) - 1)，K_max(m, h) = m^h - 1。",
+      "verify": [
+        "3 - 1",
+        "1 + 2*(3**(h - 1) - 1)",
+        "m**h - 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-c2",
+      "section": "sec-7-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在平衡二叉树（AVL 树）中，若对最小不平衡子树根结点 A 的左孩子的右子树插入新结点引起失衡，需要执行先左旋再右旋的____旋转（填两位大写字母简称）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "LR",
+        "LR型",
+        "左右"
+      ],
+      "solution": [
+        {
+          "step": "插入路径从失衡根 A 出发先走左（L）再走右（R），称为 LR 失衡，需先对左孩子左旋化为 LL 形态，再对 A 右旋恢复平衡。",
+          "why": "旋转名称的两位字母恰好对应从最小不平衡根向下追踪的两步方向（依据讲义 sec-7-1-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "RL",
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "why": "把两步方向记反了：本题是先左后右（L 再 R），RL 对应的是右孩子的左子树失衡。"
+        }
+      ],
+      "hint": "失衡类型简称的两个字母，顺着“先往哪边孩子、再往哪边子树”直接拼出来。",
+      "source_quote": "[sec-7-1-def] LR 先对左孩子左旋再对失衡根右旋。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-1-v3",
+      "section": "sec-7-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "已知高度为 h 的平衡二叉树（AVL 树）最少结点数满足递推 N₀ = 0、N₁ = 1、N₂ = 2、N_h = N_{h-1} + N_{h-2} + 1。请依次求：(1) 高度为 6 的 AVL 树最少包含的结点数 N₆；(2) 一棵包含 30 个结点的 AVL 树，其可能达到的最大高度；(3) 对含 127 个有序元素的顺序表做折半查找，查找成功时的最大比较次数。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "20",
+        "6",
+        "7"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：依次递推得 N₃ = 2+1+1 = 4，N₄ = 4+2+1 = 7，N₅ = 7+4+1 = 12，N₆ = 12+7+1 = 20。",
+          "why": "每层递增都要记得加上当前根结点自身的 +1。"
+        },
+        {
+          "step": "求第 (2) 空：继续算出 N₇ = 20 + 12 + 1 = 33；因 N₆ = 20 ≤ 30 < 33 = N₇，30 个结点搭不出高度为 7 的 AVL 树，故最大高度为 6。",
+          "why": "高度为 h 至少需要 N_h 个结点，取满足 N_h ≤ 30 的最大整数 h。"
+        },
+        {
+          "step": "求第 (3) 空：2⁶ = 64 ≤ 127 < 128 = 2⁷，故折半查找最大比较次数为 ⌊log₂ 127⌋ + 1 = 7。",
+          "why": "127 = 2⁷ - 1 恰好对应一棵 7 层满二叉判定树（依据讲义 sec-7-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "19",
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "why": "第 (1) 空递推时漏加了根结点本身的 +1，请按 N_h = N_{h-1} + N_{h-2} + 1 逐项重算。",
+          "slot": 1
+        },
+        {
+          "value": "7",
+          "wrong_idea": "混淆 AVL 的 LR/RL 双旋与 LL/RR 单旋，旋转后误把原失衡结点或中间层结点当成新子树根",
+          "why": "第 (2) 空高度为 7 的 AVL 树至少需要 33 个结点，30 个结点不够搭到第 7 层。",
+          "slot": 2
+        }
+      ],
+      "hint": "把 N₁ 至 N₇ 依次写出来（1, 2, 4, 7, 12, 20, 33），用区间夹逼直接读出 30 结点的最大高度。",
+      "source_quote": "[sec-7-1-f1] C_max = ⌊log₂ n⌋ + 1，N_h = N_{h-1} + N_{h-2} + 1。",
+      "verify": [
+        "12 + 7 + 1",
+        "6",
+        "6 + 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-m0",
+      "section": "sec-7-2",
+      "level": 0,
+      "kind": "multi",
+      "stem": "设哈希表表长 m = 7（下标 0 至 6），散列函数为 H(k) = k mod 7，采用线性探查法处理冲突。依次插入关键字序列 [19, 14, 23, 1, 68]。请依次求：(1) 当前装填因子 α（填最简分数）；(2) 等概率下的成功平均查找长度 ASL_成功（填最简分数）；(3) 等概率下的失败平均查找长度 ASL_失败（填最简分数，探查到空槽计 1 次比较）。",
+      "options": null,
+      "params": {
+        "n": 5,
+        "m": 7
+      },
+      "answers": [
+        "5/7",
+        "6/5",
+        "22/7"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：依次插入得 19%7=5->槽 5(1 次)，14%7=0->槽 0(1 次)，23%7=2->槽 2(1 次)，1%7=1->槽 1(1 次)，68%7=5 冲突顺延->槽 6(2 次)。表为 [0:14, 1:1, 2:23, 3:空, 4:空, 5:19, 6:68]。装填因子 α = 5/7；ASL_成功 = (1+1+1+1+2)/5 = 6/5。",
+          "why": "成功 ASL 对表内 5 个已有关键字求均值。"
+        },
+        {
+          "step": "求第 (3) 空：对 0 至 6 共 7 个散列地址逐一数出循环探查至首个空槽的次数：地址 0->4 次(0,1,2,3)，地址 1->3 次，地址 2->2 次，地址 3->1 次，地址 4->1 次，地址 5->6 次(5,6,0,1,2,3)，地址 6->5 次(6,0,1,2,3)。总和 4+3+2+1+1+6+5 = 22，除以模长 7 得 ASL_失败 = 22/7。",
+          "why": "注意地址 5 和 6 在表尾回绕至下标 0 继续探测直至下标 3 遇空槽，且分母必须取模长 m = 7（依据讲义 sec-7-2-f1、sec-7-2-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "22/5",
+          "wrong_idea": "计算线性探查法失败 ASL 时，把分母错写成已存入关键字个数 n 而非散列地址模长 p（或表长 m）",
+          "why": "第 (3) 空把分母错写成了已存记录数 5，失败查找等概率落在 0 至 6 共 7 个散列地址上，分母应为模长 7。",
+          "slot": 3
+        },
+        {
+          "value": "15/7",
+          "wrong_idea": "计算线性探查法失败探查次数时，漏算最后一次与空槽的比对（空槽也要计 1 次探查）",
+          "why": "第 (3) 空漏算了每次失败探查停在空槽时的最后 1 次比对（7 个地址各少 1 次，分子少了 7）。",
+          "slot": 3
+        }
+      ],
+      "hint": "画出 0 至 6 号槽位，数地址 5 和 6 的失败次数时记得绕回 0、1、2 直到 3 号空槽；最后除以模长 7 而不是元素数 5。",
+      "source_quote": "[sec-7-2-f1] α = n / m，ASL_失败(线性探查) = (1/p)∑f(r)，空槽计 1 次比较。",
+      "verify": [
+        "Fraction(n, m)",
+        "Fraction(1 + 1 + 1 + 1 + 2, n)",
+        "Fraction(4 + 3 + 2 + 1 + 1 + 6 + 5, m)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v1",
+      "section": "sec-7-2",
+      "level": 1,
+      "kind": "multi",
+      "stem": "设哈希表表长 m = 11（下标 0 至 10），散列函数为 H(k) = k mod 11，采用线性探查法处理冲突。依次插入关键字 [22, 33, 12, 23, 5, 16, 27]。请依次求：(1) 关键字 23 最终存放的槽位下标；(2) 等概率下的 ASL_成功（填最简分数或整数）；(3) 等概率下的 ASL_失败（填最简分数，探查到空槽计 1 次比较）。",
+      "options": null,
+      "params": {
+        "n": 7,
+        "m": 11
+      },
+      "answers": [
+        "3",
+        "2",
+        "27/11"
+      ],
+      "solution": [
+        {
+          "step": "逐个插入建表：22%11=0->槽 0(1 次)，33%11=0->槽 1(2 次)，12%11=1->槽 2(2 次)，23%11=1->槽 3(3 次)，5%11=5->槽 5(1 次)，16%11=5->槽 6(2 次)，27%11=5->槽 7(3 次)。故关键字 23 存在下标 3。",
+          "why": "下标 0~3 与 5~7 非空，下标 4、8、9、10 为空槽。"
+        },
+        {
+          "step": "求第 (2) 空：ASL_成功 = (1 + 2 + 2 + 3 + 1 + 2 + 3) / 7 = 14 / 7 = 2。",
+          "why": "7 个记录的成功探查总次数恰好为 14。"
+        },
+        {
+          "step": "求第 (3) 空：地址 0 至 10 到首个空槽的探查次数依次为 5, 4, 3, 2, 1, 4, 3, 2, 1, 1, 1，总和为 15 + 10 + 2 = 27，故 ASL_失败 = 27/11。",
+          "why": "分母取模长 11，且空槽本身计 1 次比较（依据讲义 sec-7-2-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "27/7",
+          "wrong_idea": "计算线性探查法失败 ASL 时，把分母错写成已存入关键字个数 n 而非散列地址模长 p（或表长 m）",
+          "why": "第 (3) 空分母误用了记录数 7 而非模长 11。",
+          "slot": 3
+        },
+        {
+          "value": "16/11",
+          "wrong_idea": "计算线性探查法失败探查次数时，漏算最后一次与空槽的比对（空槽也要计 1 次探查）",
+          "why": "第 (3) 空忘了把每个初始地址停在空槽的那 1 次探查计入，导致分子少了 11。",
+          "slot": 3
+        }
+      ],
+      "hint": "标出两段连续占用区间 0~3 和 5~7，按段倒数到空槽的步数再把 11 个地址求和除以 11。",
+      "source_quote": "[sec-7-2-key] 算线性探查法失败 ASL 分母是散列函数模长 p（表长等于模长时即 m），且空槽计 1 次比较。",
+      "verify": [
+        "3",
+        "Fraction(1 + 2 + 2 + 3 + 1 + 2 + 3, n)",
+        "Fraction(5 + 4 + 3 + 2 + 1 + 4 + 3 + 2 + 1 + 1 + 1, m)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-c1",
+      "section": "sec-7-2",
+      "level": 1,
+      "kind": "single",
+      "stem": "在采用线性探查法的开放定址哈希表中，删除一个已有关键字时为何不能直接把该槽位置为空槽（EMPTY）？",
+      "options": [
+        "置空会导致哈希函数取模结果改变",
+        "置空会使装填因子变为负数",
+        "置空会破坏相邻关键字的大小有序性",
+        "置空会截断后续同义词或聚集链的查找路径，导致本存在的后续关键字被误判为查找失败"
+      ],
+      "params": {},
+      "answers": [
+        "置空会截断后续同义词或聚集链的查找路径，导致本存在的后续关键字被误判为查找失败"
+      ],
+      "solution": [
+        {
+          "step": "线性探查查找以遇到首个空槽作为失败终止信号；若把中间某个被删槽位直接清空，排在其后的冲突元素就再也查不到，因此必须做逻辑删除标记。",
+          "why": "拉链法各桶独立成链表，删结点直接改指针即可，不存在这一问题（依据讲义 sec-7-2-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "置空会破坏相邻关键字的大小有序性",
+          "wrong_idea": "混淆拉链法与线性探查法的失败比较次数口径，或在表长大于模长 p 时把分母错取成表长 m 而非模长 p",
+          "why": "哈希表本身并不要求槽位内关键字按大小有序排列，真正的隐患是查找链被空槽提前截断。"
+        }
+      ],
+      "hint": "回想线性探查查找什么时候停下来宣布“没找到”，如果中间凭空多出一个空槽会发生什么？",
+      "source_quote": "[sec-7-2-def] 开放定址法删除记录时不能直接把槽位置空，必须打删除标记，否则会截断后续聚集元素的查找链。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v2",
+      "section": "sec-7-2",
+      "level": 2,
+      "kind": "multi",
+      "stem": "设哈希表表长 m = 8（下标 0 至 7），散列函数为 H(k) = k mod 7（注意模长 p = 7 小于表长 m），采用线性探查法处理冲突。依次插入关键字 [7, 14, 15, 21, 5]。请依次求：(1) 关键字 21 最终落入的槽位下标；(2) 等概率下的 ASL_成功（填最简分数或整数）；(3) 等概率下的 ASL_失败（填最简分数，约定仅统计散列函数可映射到的 0 至 6 共 7 个初始地址，探查到空槽计 1 次比较）。",
+      "options": null,
+      "params": {
+        "n": 5,
+        "p": 7
+      },
+      "answers": [
+        "3",
+        "2",
+        "18/7"
+      ],
+      "solution": [
+        {
+          "step": "建表：7%7=0->槽 0(1 次)，14%7=0->槽 1(2 次)，15%7=1->槽 2(2 次)，21%7=0->依次探测 0,1,2 后落入槽 3(4 次)，5%7=5->槽 5(1 次)。槽 4、6、7 为空。",
+          "why": "关键字 21 初始地址为 0，连跳 3 个已占槽位后落入下标 3，共探查 4 次。"
+        },
+        {
+          "step": "求第 (2) 空：ASL_成功 = (1 + 2 + 2 + 4 + 1) / 5 = 10 / 5 = 2。",
+          "why": "5 个关键字总探查次数为 10。"
+        },
+        {
+          "step": "求第 (3) 空：对 0 至 6 共 7 个合法初始地址分别计数：0->5 次，1->4 次，2->3 次，3->2 次，4->1 次，5->2 次，6->1 次。总和 5+4+3+2+1+2+1 = 18，除以模长 p = 7 得 ASL_失败 = 18/7。",
+          "why": "k mod 7 绝不会直接映射到下标 7，因此失败分母是模长 p = 7 而非表长 8（依据讲义 sec-7-2-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "19/8",
+          "wrong_idea": "混淆拉链法与线性探查法的失败比较次数口径，或在表长大于模长 p 时把分母错取成表长 m 而非模长 p",
+          "why": "第 (3) 空把不可能由 k mod 7 映射到的下标 7 也算了进去并除以表长 8，请仅对 0 至 6 共 7 个初始地址求平均。",
+          "slot": 3
+        },
+        {
+          "value": "18/5",
+          "wrong_idea": "计算线性探查法失败 ASL 时，把分母错写成已存入关键字个数 n 而非散列地址模长 p（或表长 m）",
+          "why": "第 (3) 空分母误取了已存关键字数 5，应取散列函数模长 7。",
+          "slot": 3
+        }
+      ],
+      "hint": "特别留神 21%7 = 0 需要探查 0、1、2、3 共 4 次；算失败 ASL 只统计 0~6 共 7 个初始地址。",
+      "source_quote": "[sec-7-2-f1] 当 H(k) = k mod p 且 p < m 时，只有 0 ~ p - 1 是合法初始地址，分母取 p。",
+      "verify": [
+        "3",
+        "Fraction(1 + 2 + 2 + 4 + 1, n)",
+        "Fraction(5 + 4 + 3 + 2 + 1 + 2 + 1, p)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-c2",
+      "section": "sec-7-2",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在线性探查法处理冲突时，原本不同初始散列地址的关键字为了争夺同一段连续空槽而连成一片、使查找长度急剧变长的现象称为____（填两字或四字规范术语）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "聚集",
+        "堆积",
+        "聚集现象",
+        "堆积现象",
+        "一次聚集"
+      ],
+      "solution": [
+        {
+          "step": "不同散列地址的记录在连续槽位上相互挤占连片，称为聚集（或堆积/一次聚集）现象。",
+          "why": "这是线性探查法的主要缺陷，可改用二次探查、双散列或拉链法缓解（依据讲义 sec-7-2-def、sec-7-2-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "溢出",
+          "wrong_idea": "混淆拉链法与线性探查法的失败比较次数口径，或在表长大于模长 p 时把分母错取成表长 m 而非模长 p",
+          "why": "溢出指表已完全装满放不下新记录；表尚未满但非同义词挤占连成一片导致查长恶化的现象叫聚集（堆积）。"
+        }
+      ],
+      "hint": "表里还有很多空槽，但已占槽位像滚雪球一样“扎堆”连成一片，术语叫什么？",
+      "source_quote": "[sec-7-2-def] 容易产生不同初始地址争抢连续空槽的聚集现象。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-7-2-v3",
+      "section": "sec-7-2",
+      "level": 3,
+      "kind": "multi",
+      "stem": "对关键字序列 [12, 26, 33, 8, 22, 14, 21, 9] 采用拉链法（链地址法，表头数组长度 m = 7，散列函数 H(k) = k mod 7，新元素插在对应链表尾）构造哈希表。请依次求：(1) 冲突后最长单链表的结点个数；(2) 等概率下的成功平均查找长度 ASL_成功（填最简分数）；(3) 等概率下的失败平均查找长度 ASL_失败（约定仅统计与关键字的比较次数，空指针判断不计入，填最简分数）。",
+      "options": null,
+      "params": {
+        "n": 8,
+        "m": 7
+      },
+      "answers": [
+        "3",
+        "13/8",
+        "8/7"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：各桶链表分布为：桶 0 -> [14, 21]（长 2）；桶 1 -> [8, 22]（长 2）；桶 2 -> [9]（长 1）；桶 5 -> [12, 26, 33]（长 3）；桶 3、4、6 为空。最长单链表含 3 个结点。",
+          "why": "12、26、33 模 7 均余 5，构成最长同义词链。"
+        },
+        {
+          "step": "求第 (2) 空：桶 0 比较 1+2=3 次，桶 1 比较 1+2=3 次，桶 2 比较 1 次，桶 5 比较 1+2+3=6 次，合计 13 次；除以 n = 8 得 ASL_成功 = 13/8。",
+          "why": "同一条链里第 j 个结点的成功比较次数为 j。"
+        },
+        {
+          "step": "求第 (3) 空：在仅计关键字比较次数的口径下，7 个桶失败比较次数即各自链长：2 + 2 + 1 + 0 + 0 + 3 + 0 = 8，除以桶数 m = 7 得 ASL_失败 = 8/7（恰好等于装填因子 α）。",
+          "why": "注意拉链法允许 α > 1，且失败分母仍为桶数 m = 7（依据讲义 sec-7-2-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "15/7",
+          "wrong_idea": "混淆拉链法与线性探查法的失败比较次数口径，或在表长大于模长 p 时把分母错取成表长 m 而非模长 p",
+          "why": "第 (3) 空给每个桶额外多加了 1 次空指针判断，但题干已明确约定仅统计与关键字的比较次数。",
+          "slot": 3
+        },
+        {
+          "value": "1",
+          "wrong_idea": "计算线性探查法失败 ASL 时，把分母错写成已存入关键字个数 n 而非散列地址模长 p（或表长 m）",
+          "why": "第 (3) 空把链长总和 8 错除以了关键字数 8；失败查找等概率落在 7 个散列桶上，分母必须是 7。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算出 8 个数模 7 各自掉进哪个桶，再按桶内位置加出成功比较次数；仅计关键字比较时，拉链法失败 ASL 恒等于 n / m。",
+      "source_quote": "[sec-7-2-f1] ASL_失败(拉链，仅计关键字) = (1/m)∑L_r = n / m。",
+      "verify": [
+        "3",
+        "Fraction((1 + 2) + (1 + 2) + 1 + (1 + 2 + 3), n)",
+        "Fraction(n, m)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-m0",
+      "section": "sec-8-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "对关键字序列 [46, 79, 56, 38, 40, 84] 执行升序快速排序，约定取首元素 46 为枢轴，采用经典双向挖坑交替扫描划分（先从右向左找小于枢轴者填左坑，再从左向右找大于枢轴者填右坑，最后枢轴归位）。请依次求：(1) 第 1 趟划分结束后，枢轴 46 所在的 1-based 位序；(2) 第 1 趟划分结束后，第 1 个位置（下标 1）的元素值；(3) 第 1 趟划分结束后，第 5 个位置（下标 5）的元素值。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "3",
+        "40",
+        "79"
+      ],
+      "solution": [
+        {
+          "step": "模拟双向挖坑扫描（1-based 下标 1~6，pivot = 46，初始坑在 1）：右指针从 6(84>=46) 左移至 5(40<46)，40 填入位 1，坑移至位 5；左指针从 1 右移至 2(79>46)，79 填入位 5，坑移至位 2。",
+          "why": "每次搬走元素后，原位置自动变成新坑等待对向指针填补。"
+        },
+        {
+          "step": "右指针继续左移至 4(38<46)，38 填入位 2，坑移至位 4；左指针右移至 3(56>46)，56 填入位 4，坑移至位 3；左右指针在位 3 相遇，枢轴 46 归入位 3。首趟结果为 [40, 38, 46, 56, 79, 84]。",
+          "why": "注意左半边是 [40, 38] 而非已经排好的 [38, 40]。"
+        },
+        {
+          "step": "读取三空答案：枢轴 46 在位序 3，第 1 个位置为 40，第 5 个位置为 79。",
+          "why": "首趟划分仅保证枢轴归位且左小右大，各子表内部将在后续递归趟中再排（依据讲义 sec-8-1-def、sec-8-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "38",
+          "wrong_idea": "快排首趟划分时忽略枢轴归位后的局部次序，或误以为快排最坏情况（有序表）时间复杂度仍是 O(n log n)",
+          "why": "第 (2) 空把枢轴左侧两个元素擅自按升序排成了 [38, 40]；双向挖坑第一步从右向左首先扫到 40 填进第 1 位，40 和 38 在首趟并未互相比较。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "快排首趟划分时忽略枢轴归位后的局部次序，或误以为快排最坏情况（有序表）时间复杂度仍是 O(n log n)",
+          "why": "第 (1) 空数错了比 46 小的元素个数：整个序列只有 38 和 40 两个数小于 46，因此枢轴只能落在第 3 位。",
+          "slot": 1
+        }
+      ],
+      "hint": "拿笔写下 low 和 high 的每一步填坑动作，不要提前把左侧的 40 和 38 排序。",
+      "source_quote": "[sec-8-1-def] 先从右向左找小于枢轴者填左坑，再从左向右找大于枢轴者填右坑，指针相遇处放入枢轴。",
+      "verify": [
+        "2 + 1",
+        "40",
+        "79"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v1",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "对 1-based 数组 [15, 28, 10, 42, 35, 19, 30] 执行自底向上建大根堆（从最后一个非叶结点 ⌊n/2⌋ 依次向前向下筛选）。请依次求：(1) 建堆过程中开始执行向下筛选的第一个结点下标；(2) 建堆完成后的堆顶元素（下标 1）；(3) 建堆完成后下标 2 处的元素值。",
+      "options": null,
+      "params": {
+        "n": 7
+      },
+      "answers": [
+        "3",
+        "42",
+        "35"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：n = 7，最后一个非叶结点下标为 ⌊7/2⌋ = 3，因此按 i = 3, 2, 1 的次序依次向下筛选。",
+          "why": "下标 4~7 均为叶结点，天然满足堆性质，无需筛选。"
+        },
+        {
+          "step": "逐步筛选：i = 3(10) 与较大孩子 7(30) 交换得 [15, 28, 30, 42, 35, 19, 10]；i = 2(28) 与较大孩子 4(42) 交换得 [15, 42, 30, 28, 35, 19, 10]。",
+          "why": "每次向下筛选必须挑左右孩子中值更大者与父结点比较。"
+        },
+        {
+          "step": "i = 1(15) 与较大孩子 2(42) 交换得 [42, 15, 30, 28, 35, 19, 10]，随后 15 落在下标 2 仍小于其孩子 4(28) 和 5(35)，必须继续与 5(35) 交换得最终大根堆 [42, 35, 30, 28, 15, 19, 10]。故堆顶为 42，下标 2 为 35。",
+          "why": "根元素下沉一层后若仍小于新孩子，必须连续下沉到底（依据讲义 sec-8-1-f1、sec-8-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "15",
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "why": "第 (3) 空在把 15 从下标 1 换到下标 2 后就停手了，但 15 比它的两个孩子 28 和 35 都小，必须继续向下筛选。",
+          "slot": 3
+        },
+        {
+          "value": "28",
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "why": "第 (3) 空在下标 2 处 15 的两个孩子 28 和 35 中错选了较小的左孩子 28 上浮，大根堆必须选较大孩子 35 交换。",
+          "slot": 3
+        }
+      ],
+      "hint": "按 i = 3, 2, 1 顺序筛选，i = 1 时 15 换到下标 2 之后别忘继续跟下标 4(28) 和下标 5(35) 比较。",
+      "source_quote": "[sec-8-1-f1] i_建堆起点 = ⌊n/2⌋；[sec-8-1-ex] 交换后必须继续比较并下沉直到满足父不小于子。",
+      "verify": [
+        "3",
+        "42",
+        "35"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-c1",
+      "section": "sec-8-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "下列四组内部排序算法中，全部属于稳定排序的是哪一组？",
+      "options": [
+        "直接插入排序、希尔排序、冒泡排序",
+        "直接插入排序、冒泡排序、二路归并排序",
+        "冒泡排序、快速排序、二路归并排序",
+        "直接插入排序、简单选择排序、堆排序"
+      ],
+      "params": {},
+      "answers": [
+        "直接插入排序、冒泡排序、二路归并排序"
+      ],
+      "solution": [
+        {
+          "step": "直接插入排序与冒泡排序只在相邻元素间比较移动且相等时不交换，二路归并排序合并相等元素时优先取左段元素，三者均保持稳定；希尔、简单选择、快速与堆排序均可能因跨距交换打破相等元素相对次序，皆不稳定。",
+          "why": "记住七大经典比较排序中恰有这三种稳定（依据讲义 sec-8-1-key、sec-8-1-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "直接插入排序、希尔排序、冒泡排序",
+          "wrong_idea": "记混排序算法的稳定性（如误把希尔、简单选择、快速或堆排序当成稳定排序），或混淆归并排序与快排的空间复杂度",
+          "why": "希尔排序把相同关键字分到不同增量分组里各自插入，极易改变相等元素的先后次序，因而不稳定。"
+        },
+        {
+          "value": "直接插入排序、简单选择排序、堆排序",
+          "wrong_idea": "记混排序算法的稳定性（如误把希尔、简单选择、快速或堆排序当成稳定排序），或混淆归并排序与快排的空间复杂度",
+          "why": "简单选择排序（如对 [2a, 2b, 1] 首趟把 2a 与 1 交换）和堆排序均为不稳定排序。"
+        }
+      ],
+      "hint": "用一句话排除法：凡是存在“隔着几个位置远距离直接换位”的排序（希尔、选择、快排、堆排）都不稳定。",
+      "source_quote": "[sec-8-1-key] 七大常见比较类内部排序中，只有直接插入、冒泡、二路归并保持稳定。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v2",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "multi",
+      "stem": "对初始序列 [52, 24, 68, 15, 41, 30, 77, 19] 分别执行以下两种升序排序的第 1 趟：方法一为增量 d₁ = 4 的希尔排序；方法二为自底向上的二路归并排序。请依次求：(1) 希尔排序完成增量 d₁ = 4 一趟后，第 1 个位置（1-based）的元素值；(2) 二路归并排序完成第 1 趟后，第 3 个位置（1-based）的元素值；(3) 对该 8 元素序列完成全部二路归并排序共需执行几趟归并。",
+      "options": null,
+      "params": {
+        "n": 8
+      },
+      "answers": [
+        "41",
+        "15",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：增量 d₁ = 4 将 8 个元素分成 4 组：(位 1, 位 5)=(52, 41) 排为 (41, 52)，(2, 6)=(24, 30) 不变，(3, 7)=(68, 77) 不变，(4, 8)=(15, 19) 不变；首趟后序列为 [41, 24, 68, 15, 52, 30, 77, 19]，第 1 位为 41。",
+          "why": "希尔排序每组只对下标间隔为 d₁ 的元素做直接插入排序，不同分组之间互不比较。"
+        },
+        {
+          "step": "求第 (2) 空：二路归并第 1 趟将相邻单元素两两合并为 4 个长 2 有序段：(52,24)->(24,52)，(68,15)->(15,68)，(41,30)->(30,41)，(77,19)->(19,77)，序列变为 [24, 52, 15, 68, 30, 41, 19, 77]，第 3 位为 15。",
+          "why": "第 1 趟只合并相邻 1+1 段，不跨段比较。"
+        },
+        {
+          "step": "求第 (3) 空：8 个元素经段长 1->2->4->8 共需 ⌈log₂ 8⌉ = 3 趟归并。",
+          "why": "二路归并总趟数为 ⌈log₂ n⌉（依据讲义 sec-8-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "15",
+          "wrong_idea": "记混排序算法的稳定性（如误把希尔、简单选择、快速或堆排序当成稳定排序），或混淆归并排序与快排的空间复杂度",
+          "why": "第 (1) 空误把整段前 4 个元素做了排序，增量 d₁ = 4 时位 1 只和位 5（41）同组比较，不会和位 4（15）比较。",
+          "slot": 1
+        },
+        {
+          "value": "4",
+          "wrong_idea": "记混排序算法的稳定性（如误把希尔、简单选择、快速或堆排序当成稳定排序），或混淆归并排序与快排的空间复杂度",
+          "why": "第 (3) 空多算了 1 趟；8 个单元素合并成 4 段（第 1 趟）-> 2 段（第 2 趟）-> 1 段（第 3 趟），只需 3 趟。",
+          "slot": 3
+        }
+      ],
+      "hint": "希尔增量 d=4 是隔 4 个配对：(1,5)、(2,6)、(3,7)、(4,8)；二路归并第 1 趟是紧邻配对：(1,2)、(3,4)、(5,6)、(7,8)。",
+      "source_quote": "[sec-8-1-def] 自底向上每趟将相邻长度翻倍的有序段两两归并；[sec-8-1-f1] 二路归并总趟数 = ⌈log₂ n⌉。",
+      "verify": [
+        "41",
+        "15",
+        "3"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-c2",
+      "section": "sec-8-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在冒泡、简单选择、堆排与直接插入这四种排序中，每趟排序不能保证至少将一个元素放到其最终有序位置的是____（填完整六字中文算法名）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "直接插入排序",
+        "直接插入",
+        "插入排序"
+      ],
+      "solution": [
+        {
+          "step": "冒泡排序每趟把极值冒到边界、简单选择排序每趟挑出极值放到边界、堆排序每趟把堆顶交换到当前末尾，三者每趟都至少定死一个元素的最终位置；只有直接插入排序在最后一趟处理完最后一个元素之前，前面已排好的前缀元素仍可能整体后移，因此不能保证有元素已到最终位置。",
+          "why": "同理，希尔排序与二路归并排序也不能保证每趟定死最终位置（依据讲义 sec-8-1-table）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "堆排序",
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "why": "堆排序每趟把堆顶最大值换到当前无序区末尾，该最大值从此不再移动，已落入最终位置。"
+        }
+      ],
+      "hint": "假设全表最小的元素藏在最后一个位置，思考哪一种排序在前几趟里一直没动过它，导致前面所有数都还没定死最终位置。",
+      "source_quote": "[sec-8-1-key] 冒泡、选择、快排、堆排每趟都至少定死一个元素的最终位置。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-8-1-v3",
+      "section": "sec-8-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "给定 1-based 大根堆 [90, 75, 80, 40, 60, 50, 30]（共 7 个元素）。执行堆排序第 1 趟：将堆顶 90 与堆尾下标 7 的 30 交换，并对前 6 个元素重新向下筛选恢复大根堆。请依次求：(1) 第 1 趟调整后的新堆顶元素（下标 1）；(2) 第 1 趟调整结束后，元素 30 最终落入的 1-based 下标；(3) 紧接着执行第 2 趟（将新堆顶与下标 6 交换并对前 5 个元素重新调整为大根堆）后的新堆顶元素。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "80",
+        "6",
+        "75"
+      ],
+      "solution": [
+        {
+          "step": "第 1 趟交换堆顶 90 与堆尾 30 后前 6 个有效堆元素为 [30, 75, 80, 40, 60, 50]（90 已在下标 7 归位）。从下标 1 向下筛选：30 与较大孩子下标 3(80) 交换得 [80, 75, 30, 40, 60, 50]；接着在下标 3 仅有一个有效左孩子下标 6(50)（右孩子 7 已出堆），30 < 50 再次交换得 [80, 75, 50, 40, 60, 30]。",
+          "why": "第 1 趟结束后新堆顶为 80，元素 30 下沉至下标 6。"
+        },
+        {
+          "step": "第 2 趟交换新堆顶 80 与当前堆尾下标 6(30)，前 5 个有效堆元素为 [30, 75, 50, 40, 60]（80 在下标 6 归位）。从下标 1 向下筛选：30 先与较大孩子 2(75) 交换，再与 5(60) 交换，得 [75, 60, 50, 40, 30]，故第 2 趟后的新堆顶为 75。",
+          "why": "每趟输出堆顶后有效堆长减 1，绝不可把已归位元素再拉回参与比较（依据讲义 sec-8-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "why": "第 (2) 空在 30 换到下标 3 后就停止了筛选，忘了下标 3 还有一个在有效堆内的左孩子下标 6（值 50），30 必须继续下沉至下标 6。",
+          "slot": 2
+        },
+        {
+          "value": "75",
+          "wrong_idea": "建大根堆时从根向下扫描而非从最后一个非叶结点 floor(n/2) 向上筛选，或混淆堆顶输出后向下调整的次数与比较次数",
+          "why": "第 (1) 空把较小的左孩子 75 提上了堆顶，请比较下标 2(75) 与下标 3(80)，大根堆必须提较大孩子 80 上位。",
+          "slot": 1
+        }
+      ],
+      "hint": "第 1 趟有效堆长缩为 6，30 先换到下标 3 后别漏掉它的左孩子下标 6(50)；第 2 趟有效堆长再缩为 5。",
+      "source_quote": "[sec-8-1-f1] 将当前堆尾换至堆顶并把有效堆长减 1，再从下标 1 向下筛选至不再违反父不小于子为止。",
+      "verify": [
+        "80",
+        "6",
+        "75"
+      ],
+      "rubric": []
+    }
+  ]
+}

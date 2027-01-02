@@ -30,19 +30,23 @@ Regular practice includes worked examples, a handwriting board and closed-book q
 
 ## Coverage
 
-**12 courses, 18 course packs, 95 sections, 572 questions, 251 misconceptions and 908 traps.**
+**16 courses, 42 course packs, 235 sections, 1,412 questions, 672 misconceptions and 2,619 traps.**
 
 | Course | Textbook reference | Available now |
 |---|---|---|
 | Linear Algebra | Tongji, Engineering Mathematics – Linear Algebra, 7th edition | All five core chapters (1–5), 19 sections. Optional Chapter 6 is unavailable |
-| Probability and Mathematical Statistics | Sheng Zhou et al., Zhejiang University, 5th edition | Chapters 1–3, 17 sections |
-| Calculus | Tongji, Advanced Mathematics, 8th edition, Volume 1 | Chapters 1–2, 10 sections |
+| Probability and Mathematical Statistics | Sheng Zhou et al., Zhejiang University, 5th edition | All eight core chapters (1–8), 29 sections. Optional Chapters 9–15 are unavailable |
+| Calculus | Tongji, Advanced Mathematics, 8th edition, Volume 1 | All seven chapters of Volume 1 (1–7), 27 sections |
 
-Nine other subjects cover selected topics in data structures, computer networks, operating systems, microeconomics, accounting, corporate finance, machine learning, discrete mathematics and college physics.
+Across all 16 courses, 111 of the 119 chapters in the catalog are available. The other 13 courses fall into three groups.
+
+- Economics and business courses cover finance in China, introductory accounting, microeconomics and corporate finance.
+- Computing courses cover introductory Python and C++ programming, data structures, operating systems, computer networks, machine learning fundamentals and database systems.
+- Mathematics and science courses also include discrete mathematics and college physics.
 
 The book directory shows unavailable chapters too. It uses chapter numbers for orientation and original headings. There is no university or publisher endorsement. Only documented school adoptions qualify for a school default. The current default is general. The syllabi are self-compiled, so check exam coverage with your instructor. See the [catalog notes](catalog/README.md).
 
-AI drafted the misconceptions and traps in batches. All 251 misconceptions remain marked `pending` and need validation with real students. This release was tested in desktop Chrome and mobile-emulated Chrome. We have not retested it on physical phones or in Safari.
+AI drafted the misconceptions and traps in batches. All 672 misconceptions remain marked `pending` and need validation with real students. This release was tested in desktop Chrome and mobile-emulated Chrome. We have not retested it on physical phones or in Safari.
 
 ## Feedback, privacy and backups
 
@@ -110,8 +114,8 @@ npm run verify
 
 ```text
 .
-├── packs/                 # Source ai-laoshi-pack v2 JSON files (18 course packs)
-│   └── prob-ch01-events-probability.ptpack.json  # example, plus 17 other packs
+├── packs/                 # Source ai-laoshi-pack v2 JSON files (42 course packs)
+│   └── prob-ch01-events-probability.ptpack.json  # example, plus 41 other packs
 ├── catalog/               # Book, syllabus and section mappings
 ├── public/packs/          # Generated static packs (.ai-laoshi.json) and index.json
 ├── scripts/
@@ -133,6 +137,6 @@ npm run verify
 
 ## License
 
-- **Course packs:** All 18 course packs (across 12 courses) under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
+- **Course packs:** All 42 course packs (across 16 courses) under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
 - **Community course pack policy:** Packs submitted to this repository must use a redistribution-friendly license (`MIT`, `CC-BY-4.0`, `CC0-1.0`, or `Apache-2.0`). Syllabus sources with `NC` or `SA` restrictions are not accepted.
 - **Application source code:** MIT, see [LICENSE](./LICENSE) in the repository root.

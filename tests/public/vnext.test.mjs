@@ -38,23 +38,27 @@ function snapshot(){
   return {notebook:{id:'nb-default',isDefault:false,name:'练习本',createdAt:now,updatedAt:now,allowDemoSeed:false},
     workspace:createDefaultWorkspace(now),docs:[],chunks:[],cacheKeys:[]}
 }
-test('18 包合成 12 门，三本目录所有节均可达且跨包同名节不串',()=>{
-  assert.equal(packs.length,18)
+test('42 包合成 16 门，十六本目录所有节均可达且跨包同名节不串',()=>{
+  assert.equal(packs.length,42)
   assert.deepEqual(packsFor(linear,packs).map(p=>p.id),[
     'linalg-matrix','linalg-ch12-perm-cramer','linalg-ch34-systems-vectors','linalg-ch05-eigen-quadratic',
   ])
   assert.equal(packsFor(c.books[2],packs)[0].id,'calc-limits')
-  assert.equal(books.reduce((n,b)=>n+b.study.ptpack.items.length,0),572)
-  assert.equal(books.flatMap(b=>Object.values(b.study.ptpack.coach)).flatMap(c=>c.misconceptions).length,251)
-  assert.equal(books.flatMap(b=>b.study.ptpack.items).flatMap(q=>q.traps).length,908)
-  assert.equal(c.books.length,12)
+  assert.equal(books.reduce((n,b)=>n+b.study.ptpack.items.length,0),1412)
+  assert.equal(books.flatMap(b=>Object.values(b.study.ptpack.coach)).flatMap(c=>c.misconceptions).length,672)
+  assert.equal(books.flatMap(b=>b.study.ptpack.items).flatMap(q=>q.traps).length,2619)
+  assert.equal(c.books.length,16)
+  const chapters=c.books.flatMap(b=>b.chapters)
+  assert.equal(chapters.length,119)
+  assert.equal(chapters.filter(ch=>ch.refs.length).length,111)
+  assert.ok(chapters.every(ch=>!ch.extra))
   assert.deepEqual(c.books.slice(0,3).map(b=>b.chapters.length),[6,15,7])
   assert.deepEqual(linear.chapters.map(ch=>ch.refs.length),[3,4,3,3,6,0])
   const refs=c.books.flatMap(b=>b.chapters.flatMap(ch=>ch.refs))
-  assert.equal(new Set(refs).size,95)
+  assert.equal(new Set(refs).size,235)
   assert.equal(refs.length,Object.keys(c.sections).length)
-  assert.deepEqual(c.books.slice(0,3).map(b=>b.chapters.map((ch,i)=>ch.refs.length?i+1:0).filter(Boolean)),[[1,2,3,4,5],[1,2,3],[1,2]])
-  assert.deepEqual(c.syllabi.find(s=>s.id==='focus').refs,c.books.slice(0,3).flatMap(b=>b.chapters.filter(ch=>ch.core).flatMap(ch=>ch.refs)))
+  assert.deepEqual(c.books.slice(0,3).map(b=>b.chapters.map((ch,i)=>ch.refs.length?i+1:0).filter(Boolean)),[[1,2,3,4,5],[1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7]])
+  assert.deepEqual(c.syllabi.find(s=>s.id==='focus').refs,c.books.flatMap(b=>b.chapters.filter(ch=>ch.core).flatMap(ch=>ch.refs)))
   for(const b of books){
     const pt=b.study.ptpack
     for(const [section,coach] of Object.entries(pt.coach)){
@@ -78,11 +82,12 @@ test('未核学校不进目录，个人选择优先于公开条目，恢复后�
   assert.equal(preferences(example,linear,{school:'测试'}).syllabus,'focus')
   assert.equal(preferences(example,linear,{school:'测试',syllabus:'final'}).syllabus,'final')
   assert.equal(preferences(c,linear,{}).book,'linear')
-  assert.equal(preferences(c,c.books.at(-1),{}).book,'pack')
+  assert.equal(preferences(c,c.books.at(-1),{}).book,'finance-corporate')
+  assert.equal(preferences(c,{...c.books.at(-1),textbook:undefined},{}).book,'pack')
 })
 test('教材和考核等五项均只置顶，不过滤到空页',()=>{
   for(const filters of [{school:'不存在'},{textbook:'同济'},{assessment:'open'},{hours:'2'},{target_score:'60'}])
-    assert.equal(shelves(c,packs,filters,'default').length,12)
+    assert.equal(shelves(c,packs,filters,'default').length,16)
   assert.equal(shelves(c,packs,{textbook:'浙大'},'default')[0].b.id,'probability')
 })
 test('所有课包可从错因单选进入同节异题及闭卷两问',()=>{
@@ -191,10 +196,12 @@ test('整站拒绝错版、改写、重复本、越权键与缺失活动本',t=>
   }
 })
 
-test('新增五包的公式字段和行内公式均可排版',()=>{
-  const ids=['linalg-ch12-perm-cramer','linalg-ch34-systems-vectors','linalg-ch05-eigen-quadratic',
-    'prob-ch03-multivar','calc-ch02-derivatives']
-  for(const id of ids){
+test('42 个源包中 15,882 条公式字段和行内公式均可排版',()=>{
+  const files=fs.readdirSync('packs').filter(f=>f.endsWith('.ptpack.json')).sort()
+  assert.deepEqual(files,packs.map(p=>p.id+'.ptpack.json').sort())
+  const withoutMath=[]
+  let total=0
+  for(const file of files){
     let count=0
     function check(value,key){
       if(typeof value==='string'){
@@ -207,7 +214,10 @@ test('新增五包的公式字段和行内公式均可排版',()=>{
         for(const [name,v] of Object.entries(value))if(!['verify','mathml'].includes(name))check(v,name)
       }
     }
-    check(json('packs/'+id+'.ptpack.json'))
-    assert.ok(count>0,id)
+    check(json('packs/'+file))
+    if(!count)withoutMath.push(file)
+    total+=count
   }
+  assert.deepEqual(withoutMath,['fin-cn-ch08-15-macro-open.ptpack.json','py-ch05-08-containers-oop.ptpack.json'])
+  assert.equal(total,15882)
 })

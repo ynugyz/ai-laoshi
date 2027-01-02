@@ -1,0 +1,3048 @@
+{
+ "format": "ai-laoshi-pack",
+ "version": 2,
+ "meta": {
+  "id": "ml-ch02-07-models-eval",
+  "title": "机器学习 · 分类集成与模型评估",
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "authors": [
+   "艾老师自编初版"
+  ],
+  "contributors": [],
+  "kind": "calculation",
+  "course": {
+   "school": "通用高校（计算机/人工智能/数据科学）",
+   "code": "CS-ML-102",
+   "textbook": "参照高校通行机器学习基础大纲自编讲义，与第三方出版社无授权关系",
+   "assessment": "closed",
+   "term": "本科通用学期"
+  },
+  "audience": {
+   "target_score": "85-95",
+   "hours": 8
+  },
+  "syllabus": {
+   "source": "自编，参照高校通行机器学习基础课程的分类、集成、无监督与模型评估章节",
+   "url": "",
+   "license": "自编",
+   "items": [
+    {
+     "id": "ml-eval-s1",
+     "title": "混淆矩阵、精确率/召回率/F1、ROC/AUC 与偏差-方差权衡"
+    },
+    {
+     "id": "ml-logreg-s2",
+     "title": "逻辑回归 Sigmoid 导数、二元交叉熵梯度与 L1/L2 正则化"
+    },
+    {
+     "id": "ml-tree-s3",
+     "title": "决策树信息熵、条件熵、信息增益、增益率与基尼分裂"
+    },
+    {
+     "id": "ml-svm-s4",
+     "title": "SVM 硬间隔几何间隔、支持向量、软间隔松弛与核技巧对偶"
+    },
+    {
+     "id": "ml-unsup-s5",
+     "title": "K-Means 质心迭代与 SSE、PCA 协方差特征值与方差贡献率"
+    },
+    {
+     "id": "ml-nn-ens-s6",
+     "title": "单隐藏层反向传播链式梯度与 Bagging/AdaBoost 集成学习"
+    }
+   ]
+  }
+ },
+ "lecture": {
+  "sections": [
+   {
+    "id": "sec-2-1",
+    "title": "2.1 分类评估指标、ROC/AUC 与偏差-方差权衡",
+    "syllabus_ref": "ml-eval-s1",
+    "blocks": [
+     {
+      "type": "chapter_header",
+      "id": "ch-02-07",
+      "chapter": "第二至七章",
+      "title": "分类、集成、无监督与模型评估",
+      "toc_collapsible": true,
+      "toc_default_open": false,
+      "toc": [
+       {
+        "section": "2.1",
+        "anchor": "sec-2-1",
+        "title": "分类评估指标、ROC/AUC 与偏差-方差权衡"
+       },
+       {
+        "section": "3.1",
+        "anchor": "sec-3-1",
+        "title": "逻辑回归、交叉熵梯度与 L1/L2 正则化"
+       },
+       {
+        "section": "4.1",
+        "anchor": "sec-4-1",
+        "title": "决策树信息熵、增益率与基尼分裂"
+       },
+       {
+        "section": "5.1",
+        "anchor": "sec-5-1",
+        "title": "支持向量机、几何间隔与核技巧"
+       },
+       {
+        "section": "6.1",
+        "anchor": "sec-6-1",
+        "title": "K-Means 聚类迭代与 PCA 主成分降维"
+       },
+       {
+        "section": "7.1",
+        "anchor": "sec-7-1",
+        "title": "单隐藏层反向传播与集成学习"
+       }
+      ]
+     },
+     {
+      "type": "section_header",
+      "id": "sec-2-1-hdr",
+      "section": "2.1",
+      "title": "分类评估指标、ROC/AUC 与偏差-方差权衡"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-2-1-key",
+      "section": "2.1",
+      "text": "分类评估先盯住混淆矩阵四格（TP、FP、FN、TN）的分母口径，用调和平均 F1 与排序指标 AUC 克服类别不平衡，再用偏差-方差分解定位欠拟合与过拟合。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-2-1-def",
+      "section": "2.1",
+      "terms": [
+       {
+        "term": "精确率与召回率",
+        "symbol": "P, R",
+        "gloss": "精确率 P = TP/(TP+FP) 衡量预测为正的样本中有多少真为正；召回率 R = TP/(TP+FN) 衡量全部真阳性中被找回的比例。"
+       },
+       {
+        "term": "F1 分数",
+        "symbol": "F1",
+        "gloss": "精确率与召回率的调和平均 2PR/(P+R)，只有两者同时较高时 F1 才会高，对短板指标更敏感。"
+       },
+       {
+        "term": "真正例率与假正例率",
+        "symbol": "TPR, FPR",
+        "gloss": "TPR = TP/(TP+FN) 与召回率同式；FPR = FP/(FP+TN) 是全部真实负例中被误报为正例的比例。"
+       },
+       {
+        "term": "AUC 排序解释",
+        "symbol": "AUC",
+        "gloss": "ROC 曲线下面积，等价于随机抽取一对正负样本时，模型给正例打分高于负例的概率（打分并列记 0.5 分）。"
+       }
+      ],
+      "note": "在正负样本极度不平衡时（例如正例仅占 1%），将全部样本预测为负例也能取得 99% 准确率，但召回率为 0。泛化均方误差可分解为偏差平方、估计方差与不可约噪声三项之和：欠拟合对应高偏差，过拟合对应高方差。"
+     },
+     {
+      "type": "table",
+      "id": "sec-2-1-table",
+      "section": "2.1",
+      "caption": "二分类核心评估指标分母对照",
+      "headers": [
+       "指标",
+       "计算公式",
+       "分母含义",
+       "典型误区"
+      ],
+      "rows": [
+       [
+        "精确率 P",
+        "TP / (TP + FP)",
+        "全部预测正例",
+        "与召回率分母互换"
+       ],
+       [
+        "召回率 R / TPR",
+        "TP / (TP + FN)",
+        "全部真实正例",
+        "类别不平衡时仅看准确率"
+       ],
+       [
+        "假正例率 FPR",
+        "FP / (FP + TN)",
+        "全部真实负例",
+        "误把分母写成 TP + FP"
+       ],
+       [
+        "调和平均 F1",
+        "2PR / (P + R)",
+        "精确率与召回率之和",
+        "误用算术平均 (P + R)/2"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-1-f1",
+      "section": "2.1",
+      "name": "混淆矩阵指标与调和平均 F1",
+      "equations": [
+       {
+        "latex": "P = \\frac{TP}{TP + FP},\\qquad R = \\mathrm{TPR} = \\frac{TP}{TP + FN},\\qquad \\mathrm{FPR} = \\frac{FP}{FP + TN}",
+        "mathml": "<math display=\"block\"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow></mfrac><mo>,</mo><mspace width=\"0.8em\"/><mi>R</mi><mo>=</mo><mi>TPR</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac><mo>,</mo><mspace width=\"0.8em\"/><mi>FPR</mi><mo>=</mo><mfrac><mrow><mi>F</mi><mi>P</mi></mrow><mrow><mi>F</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi></mrow></mfrac></mrow></math>"
+       },
+       {
+        "latex": "F_1 = \\frac{2 P R}{P + R} = \\frac{2 TP}{2 TP + FP + FN}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>T</mi><mi>P</mi></mrow><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow></math>"
+       }
+      ],
+      "meaning": "先确认分母属于预测正例、真实正例还是真实负例；F1 用调和平均压低偏科模型的得分，若已知 P 与 F1 也可直接解一次方程反求 R。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-2-1-f2",
+      "section": "2.1",
+      "name": "AUC 排序对计算与偏差-方差分解",
+      "equations": [
+       {
+        "latex": "\\mathrm{AUC} = \\frac{1}{m^+ m^-}\\sum_{x^+ \\in D^+}\\sum_{x^- \\in D^-}\\left(\\mathbb{I}(s(x^+) > s(x^-)) + \\frac{1}{2}\\mathbb{I}(s(x^+) = s(x^-))\\right)",
+        "mathml": "<math display=\"block\"><mrow><mi>AUC</mi><mo>=</mo><mfrac><mn>1</mn><mrow><msup><mi>m</mi><mo>+</mo></msup><msup><mi>m</mi><mo>−</mo></msup></mrow></mfrac><munder><mo>∑</mo><mrow><msup><mi>x</mi><mo>+</mo></msup></mrow></munder><munder><mo>∑</mo><mrow><msup><mi>x</mi><mo>−</mo></msup></mrow></munder><mrow><mo>(</mo><mi>I</mi><mo>(</mo><msub><mi>s</mi><mo>+</mo></msub><mo>&gt;</mo><msub><mi>s</mi><mo>−</mo></msub><mo>)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>I</mi><mo>(</mo><msub><mi>s</mi><mo>+</mo></msub><mo>=</mo><msub><mi>s</mi><mo>−</mo></msub><mo>)</mo><mo>)</mo></mrow></mrow></math>"
+       },
+       {
+        "latex": "\\mathbb{E}[(\\hat{f}(x) - y)^2] = \\mathrm{Bias}^2(\\hat{f}(x)) + \\mathrm{Var}(\\hat{f}(x)) + \\sigma^2",
+        "mathml": "<math display=\"block\"><mrow><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mover accent=\"true\"><mi>f</mi><mo>^</mo></mover><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>y</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo><mo>=</mo><msup><mi>Bias</mi><mn>2</mn></msup><mo>+</mo><mi>Var</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></math>"
+       }
+      ],
+      "meaning": "枚举全部 m+·m- 个正负样本对：正分高于负分记 1，相等记 0.5，低于记 0，等价于 1 减去加权逆序对占比；回归泛化均方误差等于偏差平方、方差与不可约噪声三项之和。"
+     },
+     {
+      "type": "example",
+      "id": "sec-2-1-ex",
+      "section": "2.1",
+      "title": "例 2.1　混淆矩阵指标与 F1 核算",
+      "problem": "某二分类测试集混淆矩阵为 TP = 30、FP = 10、FN = 20、TN = 40。求精确率 P、召回率 R（TPR）、假正例率 FPR 与 F1 分数。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "分别按预测正例与真实正例口径求 P 与 R",
+        "math_latex": "P = \\frac{30}{30+10} = 0.75,\\qquad R = \\mathrm{TPR} = \\frac{30}{30+20} = 0.6",
+        "mathml": "<math display=\"block\"><mrow><mi>P</mi><mo>=</mo><mfrac><mn>30</mn><mn>40</mn></mfrac><mo>=</mo><mn>0.75</mn><mo>,</mo><mspace width=\"1em\"/><mi>R</mi><mo>=</mo><mfrac><mn>30</mn><mn>50</mn></mfrac><mo>=</mo><mn>0.6</mn></mrow></math>",
+        "reason": "精确率分母是预测正例 40，召回率分母是真实正例 50。"
+       },
+       {
+        "step": 2,
+        "action": "按全部真实负例口径求假正例率 FPR",
+        "math_latex": "\\mathrm{FPR} = \\frac{10}{10+40} = 0.2",
+        "mathml": "<math display=\"block\"><mrow><mi>FPR</mi><mo>=</mo><mfrac><mn>10</mn><mn>50</mn></mfrac><mo>=</mo><mn>0.2</mn></mrow></math>",
+        "reason": "真实负例共 FP + TN = 50 条，其中 10 条被误报。"
+       },
+       {
+        "step": 3,
+        "action": "代入调和平均公式求 F1",
+        "math_latex": "F_1 = \\frac{2 \\times 0.75 \\times 0.6}{0.75 + 0.6} = \\frac{0.9}{1.35} = \\frac{2}{3}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mn>0.75</mn><mo>×</mo><mn>0.6</mn></mrow><mrow><mn>0.75</mn><mo>+</mo><mn>0.6</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow></math>",
+        "reason": "调和平均 2/3 低于算术平均 0.675，体现对偏低指标的惩罚。"
+       }
+      ],
+      "result": "P = 0.75，R = TPR = 0.6，FPR = 0.2，F1 = 2/3。"
+     }
+    ]
+   },
+   {
+    "id": "sec-3-1",
+    "title": "3.1 逻辑回归、交叉熵梯度与 L1/L2 正则化",
+    "syllabus_ref": "ml-logreg-s2",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-3-1-hdr",
+      "section": "3.1",
+      "title": "逻辑回归、交叉熵梯度与 L1/L2 正则化"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-3-1-key",
+      "section": "3.1",
+      "text": "逻辑回归用 Sigmoid 把线性得分压成 (0, 1) 概率，配二元交叉熵损失后梯度化简为简洁的 (p̂ − y)x，再配合 L1 稀疏或 L2 收缩抑制过拟合。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-3-1-def",
+      "section": "3.1",
+      "terms": [
+       {
+        "term": "Sigmoid 函数",
+        "symbol": "σ(z)",
+        "gloss": "将实数线性得分 z = wᵀx + b 映射到 (0, 1) 区间的 S 型函数 1/(1 + e^(-z))，其导数恒满足 σ'(z) = σ(z)(1 − σ(z))。"
+       },
+       {
+        "term": "二元交叉熵损失",
+        "symbol": "BCE",
+        "gloss": "单样本对数似然损失 L = −[y ln p̂ + (1 − y) ln(1 − p̂)]，关于参数 w, b 是凸函数，保证梯度下降无额外局部极小陷阱。"
+       },
+       {
+        "term": "L1 正则化（Lasso）",
+        "symbol": "λ ∑|w_j|",
+        "gloss": "按权重绝对值之和施加惩罚；菱形可行域在坐标轴顶点处易与损失等高线相切，倾向于把冗余权重精确压成 0（稀疏性）。"
+       },
+       {
+        "term": "L2 正则化（岭收缩）",
+        "symbol": "(λ/2) ∑w_j²",
+        "gloss": "按权重平方和施加惩罚；圆形可行域处处光滑可导，在每步更新中将各权重按比例向零收缩。"
+       }
+      ],
+      "note": "Sigmoid 导数在 z = 0 处取最大值 0.25，当 |z| 很大进入两端饱和区时导数趋近于 0。正则化惩罚项只作用于权重向量 w，不惩罚偏置项 b。"
+     },
+     {
+      "type": "table",
+      "id": "sec-3-1-table",
+      "section": "3.1",
+      "caption": "L1 与 L2 正则化核心对比",
+      "headers": [
+       "维度",
+       "L1 正则化",
+       "L2 正则化"
+      ],
+      "rows": [
+       [
+        "惩罚项形式",
+        "λ ∑|w_j|（不罚 b）",
+        "(λ/2) ∑w_j²（不罚 b）"
+       ],
+       [
+        "零点可导性",
+        "w_j = 0 处不可导，需次梯度",
+        "处处光滑可导，导数为 λ w_j"
+       ],
+       [
+        "参数效果",
+        "产生稀疏解，自动完成特征筛选",
+        "平滑缩小所有权重幅度，抗共线性强"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-1-f1",
+      "section": "3.1",
+      "name": "Sigmoid 概率映射与导数恒等式",
+      "equations": [
+       {
+        "latex": "\\hat{p} = \\sigma(z) = \\frac{1}{1 + e^{-z}},\\qquad z = \\mathbf{w}^\\top \\mathbf{x} + b",
+        "mathml": "<math display=\"block\"><mrow><mover accent=\"true\"><mi>p</mi><mo>^</mo></mover><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac><mo>,</mo><mspace width=\"1em\"/><mi>z</mi><mo>=</mo><msup><mi mathvariant=\"bold\">w</mi><mo>⊤</mo></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi></mrow></math>"
+       },
+       {
+        "latex": "\\sigma'(z) = \\sigma(z)\\bigl(1 - \\sigma(z)\\bigr),\\qquad \\sigma(\\ln k) = \\frac{k}{k+1}",
+        "mathml": "<math display=\"block\"><mrow><mi>σ</mi><mo>'</mo><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo><mo>,</mo><mspace width=\"1em\"/><mi>σ</mi><mo>(</mo><mi>ln</mi><mi>k</mi><mo>)</mo><mo>=</mo><mfrac><mi>k</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+       }
+      ],
+      "meaning": "特别地，当 z = 0 时 σ(0) = 0.5 且 σ'(0) = 0.25；当 z = ln k 时可直接化简为有理数 k/(k+1)，无需查表。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-3-1-f2",
+      "section": "3.1",
+      "name": "二元交叉熵损失与 L2 正则化梯度",
+      "equations": [
+       {
+        "latex": "\\frac{\\partial J}{\\partial w_j} = \\frac{1}{m}\\sum_{i=1}^{m}(\\hat{p}_i - y_i)x_{ij},\\qquad \\frac{\\partial J}{\\partial b} = \\frac{1}{m}\\sum_{i=1}^{m}(\\hat{p}_i - y_i)",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><mi>J</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo>(</mo><msub><mover accent=\"true\"><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width=\"1em\"/><mfrac><mrow><mo>∂</mo><mi>J</mi></mrow><mrow><mo>∂</mo><mi>b</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo>(</mo><msub><mover accent=\"true\"><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow></math>"
+       },
+       {
+        "latex": "J_{\\text{reg}} = \\frac{1}{m}\\sum_{i=1}^{m} L_i + \\frac{\\lambda}{2m}\\sum_{j} w_j^2 \\implies \\frac{\\partial J_{\\text{reg}}}{\\partial w_j} = \\frac{1}{m}\\sum_{i=1}^{m}(\\hat{p}_i - y_i)x_{ij} + \\frac{\\lambda}{m}w_j",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><msub><mi>J</mi><mtext>reg</mtext></msub></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo>(</mo><msub><mover accent=\"true\"><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><mi>λ</mi><mi>m</mi></mfrac><msub><mi>w</mi><mi>j</mi></msub></mrow></math>"
+       }
+      ],
+      "meaning": "交叉熵对 p̂ 求导与 Sigmoid 导数中的 p̂(1−p̂) 恰好约消，梯度只剩概率误差乘特征；加 L2 正则化后仅权重梯度多出 (λ/m)w_j，偏置梯度不变。"
+     },
+     {
+      "type": "example",
+      "id": "sec-3-1-ex",
+      "section": "3.1",
+      "title": "例 3.1　单样本逻辑回归梯度与一步更新",
+      "problem": "单特征逻辑回归当前参数 w = 0、b = 0，给定样本 (x = 2, y = 1)，学习率 α = 0.5（无正则化）。求预测概率 p̂、Sigmoid 导数 σ'(z) 及一步梯度下降后的 w₁ 与 b₁。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "计算线性得分、Sigmoid 概率与导数",
+        "math_latex": "z = 0 \\implies \\hat{p} = \\sigma(0) = 0.5,\\qquad \\sigma'(0) = 0.5 \\times 0.5 = 0.25",
+        "mathml": "<math display=\"block\"><mrow><mi>z</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=\"0.8em\"/><mover accent=\"true\"><mi>p</mi><mo>^</mo></mover><mo>=</mo><mn>0.5</mn><mo>,</mo><mspace width=\"0.8em\"/><mi>σ</mi><mo>'</mo><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0.25</mn></mrow></math>",
+        "reason": "得分 z = 0 时概率恰为 0.5，导数为 p̂(1 − p̂)。"
+       },
+       {
+        "step": 2,
+        "action": "计算交叉熵损失对 w 与 b 的梯度",
+        "math_latex": "\\frac{\\partial L}{\\partial w} = (0.5 - 1)\\times 2 = -1,\\qquad \\frac{\\partial L}{\\partial b} = 0.5 - 1 = -0.5",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>w</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>",
+        "reason": "公式为 (p̂ − y)x 与 (p̂ − y)，注意被减数是预测概率 p̂。"
+       },
+       {
+        "step": 3,
+        "action": "沿负梯度方向同步更新参数",
+        "math_latex": "w_1 = 0 - 0.5\\times(-1) = 0.5,\\qquad b_1 = 0 - 0.5\\times(-0.5) = 0.25",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mn>0.5</mn><mo>,</mo><mspace width=\"1em\"/><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mn>0.25</mn></mrow></math>",
+        "reason": "减去负梯度使正类样本的线性得分升高。"
+       }
+      ],
+      "result": "p̂ = 0.5，σ'(0) = 0.25，一步更新后 w₁ = 0.5、b₁ = 0.25。"
+     }
+    ]
+   },
+   {
+    "id": "sec-4-1",
+    "title": "4.1 决策树信息熵、增益率与基尼分裂",
+    "syllabus_ref": "ml-tree-s3",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-4-1-hdr",
+      "section": "4.1",
+      "title": "决策树信息熵、增益率与基尼分裂"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-4-1-key",
+      "section": "4.1",
+      "text": "决策树分裂的本质是挑出让子节点最纯的特征：ID3 最大化信息增益，C4.5 除以固有值 IV 惩罚多分支，CART 最小化加权基尼指数。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-4-1-def",
+      "section": "4.1",
+      "terms": [
+       {
+        "term": "信息熵",
+        "symbol": "H(D)",
+        "gloss": "衡量样本集合类别混乱程度的指标 −∑ p_k log₂ p_k；节点越纯熵越小，全属同一类时熵为 0。"
+       },
+       {
+        "term": "条件熵与信息增益",
+        "symbol": "H(D|A), Gain",
+        "gloss": "按特征 A 划分后，各分支信息熵按样本占比 |D_v|/|D| 加权求和得条件熵；父节点熵减条件熵即信息增益。"
+       },
+       {
+        "term": "固有值与增益率",
+        "symbol": "IV(A), Gain_ratio",
+        "gloss": "固有值 IV(A) = −∑ (|D_v|/|D|) log₂(|D_v|/|D|) 衡量特征自身分支散度；增益率为 Gain(D, A) / IV(A)，用于抑制多取值特征偏好。"
+       },
+       {
+        "term": "基尼系数与基尼指数",
+        "symbol": "Gini(D), Gini_index",
+        "gloss": "Gini(D) = 1 − ∑ p_k² 表示随机抽两条样本类别不同的概率；CART 挑选使分支加权基尼指数最小的特征切分。"
+       }
+      ],
+      "note": "计算条件熵或分裂基尼指数时，必须以各分支样本数占总样本数的比例 |D_v|/|D| 作为权重，不能直接对各分支求算术平均。信息增益会明显偏爱“样本编号”这类取值极多的列，C4.5 用增益率加以校正。"
+     },
+     {
+      "type": "table",
+      "id": "sec-4-1-table",
+      "section": "4.1",
+      "caption": "三种经典决策树分裂准则对照",
+      "headers": [
+       "算法",
+       "分裂指标",
+       "择优方向",
+       "特点"
+      ],
+      "rows": [
+       [
+        "ID3",
+        "信息增益 Gain(D, A)",
+        "越大越好",
+        "偏向取值数目多的离散特征"
+       ],
+       [
+        "C4.5",
+        "增益率 Gain(D, A) / IV(A)",
+        "越大越好",
+        "除以固有值校正多分支偏好"
+       ],
+       [
+        "CART 分类",
+        "基尼指数 Gini_index(D, A)",
+        "越小越好",
+        "二叉树划分，无需对数运算"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-4-1-f1",
+      "section": "4.1",
+      "name": "信息熵、条件熵、信息增益与增益率",
+      "equations": [
+       {
+        "latex": "H(D) = -\\sum_{k=1}^{K} p_k \\log_2 p_k,\\qquad H(D \\mid A) = \\sum_{v=1}^{V}\\frac{|D_v|}{|D|}H(D_v)",
+        "mathml": "<math display=\"block\"><mrow><mi>H</mi><mo>(</mo><mi>D</mi><mo>)</mo><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>p</mi><mi>k</mi></msub><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mi>k</mi></msub><mo>,</mo><mspace width=\"1em\"/><mi>H</mi><mo>(</mo><mi>D</mi><mo>|</mo><mi>A</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><mi>V</mi></munderover><mfrac><mrow><mo>|</mo><msub><mi>D</mi><mi>v</mi></msub><mo>|</mo></mrow><mrow><mo>|</mo><mi>D</mi><mo>|</mo></mrow></mfrac><mi>H</mi><mo>(</mo><msub><mi>D</mi><mi>v</mi></msub><mo>)</mo></mrow></math>"
+       },
+       {
+        "latex": "\\mathrm{Gain}(D, A) = H(D) - H(D \\mid A),\\qquad \\mathrm{Gain\\_ratio}(D, A) = \\frac{\\mathrm{Gain}(D, A)}{\\mathrm{IV}(A)},\\qquad \\mathrm{IV}(A) = -\\sum_{v=1}^{V}\\frac{|D_v|}{|D|}\\log_2\\frac{|D_v|}{|D|}",
+        "mathml": "<math display=\"block\"><mrow><mi>Gain</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>D</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>D</mi><mo>|</mo><mi>A</mi><mo>)</mo><mo>,</mo><mspace width=\"1em\"/><mi>Gain_ratio</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>Gain</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo></mrow><mrow><mi>IV</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mfrac></mrow></math>"
+       }
+      ],
+      "meaning": "先求父节点熵 H(D)，再对每个分支的熵按样本占比加权求和得 H(D|A)，两者之差为信息增益，再除以分支占比自身的熵 IV(A) 即为增益率。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-4-1-f2",
+      "section": "4.1",
+      "name": "基尼系数与分裂基尼指数",
+      "equations": [
+       {
+        "latex": "\\mathrm{Gini}(D) = 1 - \\sum_{k=1}^{K} p_k^2,\\qquad \\mathrm{Gini\\_index}(D, A) = \\sum_{v=1}^{V}\\frac{|D_v|}{|D|}\\mathrm{Gini}(D_v)",
+        "mathml": "<math display=\"block\"><mrow><mi>Gini</mi><mo>(</mo><mi>D</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msubsup><mi>p</mi><mi>k</mi><mn>2</mn></msubsup><mo>,</mo><mspace width=\"1em\"/><mi>Gini_index</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><mi>V</mi></munderover><mfrac><mrow><mo>|</mo><msub><mi>D</mi><mi>v</mi></msub><mo>|</mo></mrow><mrow><mo>|</mo><mi>D</mi><mo>|</mo></mrow></mfrac><mi>Gini</mi><mo>(</mo><msub><mi>D</mi><mi>v</mi></msub><mo>)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "纯节点某类占比为 1，1 − 1² = 0；二分类五五开时基尼系数取最大值 0.5。分裂时选择基尼指数最小、即基尼下降量最大的特征。"
+     },
+     {
+      "type": "example",
+      "id": "sec-4-1-ex",
+      "section": "4.1",
+      "title": "例 4.1　信息熵、信息增益与增益率演算",
+      "problem": "节点 D 共 8 条样本，三类频数为 (4, 2, 2)。按特征 A 分为 D₁（4 条：(4, 0, 0)）与 D₂（4 条：(0, 2, 2)）。求 H(D)、H(D|A)、Gain(D, A) 与 Gain_ratio(D, A)。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "求父节点信息熵 H(D)",
+        "math_latex": "H(D) = -\\left(\\frac{1}{2}\\log_2\\frac{1}{2} + \\frac{1}{4}\\log_2\\frac{1}{4} + \\frac{1}{4}\\log_2\\frac{1}{4}\\right) = 0.5 + 0.5 + 0.5 = 1.5",
+        "mathml": "<math display=\"block\"><mrow><mi>H</mi><mo>(</mo><mi>D</mi><mo>)</mo><mo>=</mo><mn>0.5</mn><mo>+</mo><mn>0.5</mn><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>1.5</mn></mrow></math>",
+        "reason": "各类概率分别为 1/2、1/4、1/4，对应负对数为 1、2、2。"
+       },
+       {
+        "step": 2,
+        "action": "按分支样本占比加权求条件熵与信息增益",
+        "math_latex": "H(D \\mid A) = \\frac{4}{8}\\times 0 + \\frac{4}{8}\\times 1 = 0.5,\\qquad \\mathrm{Gain}(D, A) = 1.5 - 0.5 = 1",
+        "mathml": "<math display=\"block\"><mrow><mi>H</mi><mo>(</mo><mi>D</mi><mo>|</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>0.5</mn><mo>,</mo><mspace width=\"1em\"/><mi>Gain</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>",
+        "reason": "D₁ 全为一类故熵为 0，D₂ 两类各半故熵为 1。"
+       },
+       {
+        "step": 3,
+        "action": "计算特征固有值 IV(A) 与增益率",
+        "math_latex": "\\mathrm{IV}(A) = -\\left(\\frac{1}{2}\\log_2\\frac{1}{2} + \\frac{1}{2}\\log_2\\frac{1}{2}\\right) = 1,\\qquad \\mathrm{Gain\\_ratio}(D, A) = \\frac{1}{1} = 1",
+        "mathml": "<math display=\"block\"><mrow><mi>IV</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><mi>Gain_ratio</mi><mo>(</mo><mi>D</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>",
+        "reason": "两分支各占一半样本，固有值为 1，增益率等于信息增益除以固有值。"
+       }
+      ],
+      "result": "H(D) = 1.5，H(D|A) = 0.5，Gain(D, A) = 1，Gain_ratio(D, A) = 1。"
+     }
+    ]
+   },
+   {
+    "id": "sec-5-1",
+    "title": "5.1 支持向量机、几何间隔与核技巧",
+    "syllabus_ref": "ml-svm-s4",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-5-1-hdr",
+      "section": "5.1",
+      "title": "支持向量机、几何间隔与核技巧"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-5-1-key",
+      "section": "5.1",
+      "text": "硬间隔 SVM 通过最小化 ||w||² 最大化几何间隔 2/||w||，超平面只由极少数支持向量决定；软间隔用非负松弛变量容忍越界，核技巧在对偶形式里免显式映射算高维内积。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-5-1-def",
+      "section": "5.1",
+      "terms": [
+       {
+        "term": "函数间隔与几何间隔",
+        "symbol": "γ̂, γ",
+        "gloss": "样本函数间隔为 y_i(wᵀx_i + b)；除以法向量欧氏范数 ||w||₂ 得到不受参数同比例缩放影响的真实几何间隔。"
+       },
+       {
+        "term": "支持向量",
+        "symbol": "SV (α_i > 0)",
+        "gloss": "满足 y_i(wᵀx_i + b) = 1 且对偶乘子 α_i > 0 的边界样本；移除其余非支持向量不改变最优超平面。"
+       },
+       {
+        "term": "软间隔松弛变量",
+        "symbol": "ξ_i ≥ 0",
+        "gloss": "允许样本进入间隔带或被错分的非负越界量 ξ_i = max(0, 1 − y_i(wᵀx_i + b))，惩罚系数 C 控制容错与间隔宽度的权衡。"
+       },
+       {
+        "term": "核技巧",
+        "symbol": "K(x, z) = φ(x)ᵀφ(z)",
+        "gloss": "在对偶优化和预测式里，样本只以内积形式出现，直接用低维核函数 K(x, z) 代替高维映射后的显式内积。"
+       }
+      ],
+      "note": "满足规范化条件 y_i(wᵀx_i + b) ≥ 1 时，最近样本到超平面的单侧几何间隔为 1/||w||₂，两异类支撑超平面之间的总间隔宽度为 2/||w||₂。对偶权重由 w = ∑ α_i y_i x_i 直接给出。"
+     },
+     {
+      "type": "table",
+      "id": "sec-5-1-table",
+      "section": "5.1",
+      "caption": "软间隔松弛变量 ξ_i 的三类几何位置",
+      "headers": [
+       "函数间隔范围",
+       "松弛变量 ξ_i",
+       "样本几何位置"
+      ],
+      "rows": [
+       [
+        "y_i(wᵀx_i + b) ≥ 1",
+        "ξ_i = 0",
+        "正确分类且落在间隔边界上或边界之外"
+       ],
+       [
+        "0 < y_i(wᵀx_i + b) < 1",
+        "0 < ξ_i < 1",
+        "分类正确但侵入间隔带内部"
+       ],
+       [
+        "y_i(wᵀx_i + b) ≤ 0",
+        "ξ_i ≥ 1",
+        "落在超平面上或被误分类到异侧"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-1-f1",
+      "section": "5.1",
+      "name": "几何间隔、总间隔宽度与软间隔松弛变量",
+      "equations": [
+       {
+        "latex": "\\gamma_i = \\frac{y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b)}{\\|\\mathbf{w}\\|_2},\\qquad \\gamma_{\\text{单侧}} = \\frac{1}{\\|\\mathbf{w}\\|_2},\\qquad \\gamma_{\\text{总}} = \\frac{2}{\\|\\mathbf{w}\\|_2}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>γ</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>(</mo><msup><mi mathvariant=\"bold\">w</mi><mo>⊤</mo></msup><msub><mi mathvariant=\"bold\">x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>)</mo></mrow><mrow><mo>‖</mo><mi mathvariant=\"bold\">w</mi><msub><mo>‖</mo><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>γ</mi><mtext>单侧</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo>‖</mo><mi mathvariant=\"bold\">w</mi><msub><mo>‖</mo><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>γ</mi><mtext>总</mtext></msub><mo>=</mo><mfrac><mn>2</mn><mrow><mo>‖</mo><mi mathvariant=\"bold\">w</mi><msub><mo>‖</mo><mn>2</mn></msub></mrow></mfrac></mrow></math>"
+       },
+       {
+        "latex": "\\xi_i = \\max\\bigl(0,\\; 1 - y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b)\\bigr)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>ξ</mi><mi>i</mi></msub><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>(</mo><msup><mi mathvariant=\"bold\">w</mi><mo>⊤</mo></msup><msub><mi mathvariant=\"bold\">x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>)</mo><mo>)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "先求法向量范数 ||w||₂，再区分单侧与总间隔；软间隔的松弛变量满足非负截断，函数间隔大于等于 1 时松弛量为 0。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-5-1-f2",
+      "section": "5.1",
+      "name": "对偶权重还原与多项式核函数",
+      "equations": [
+       {
+        "latex": "\\mathbf{w} = \\sum_{i=1}^{m} \\alpha_i y_i \\mathbf{x}_i,\\qquad \\sum_{i=1}^{m} \\alpha_i y_i = 0",
+        "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"bold\">w</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi mathvariant=\"bold\">x</mi><mi>i</mi></msub><mo>,</mo><mspace width=\"1em\"/><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow></math>"
+       },
+       {
+        "latex": "K(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + c)^d = \\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z})",
+        "mathml": "<math display=\"block\"><mrow><mi>K</mi><mo>(</mo><mi mathvariant=\"bold\">x</mi><mo>,</mo><mi mathvariant=\"bold\">z</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>(</mo><msup><mi mathvariant=\"bold\">x</mi><mo>⊤</mo></msup><mi mathvariant=\"bold\">z</mi><mo>+</mo><mi>c</mi><mo>)</mo></mrow><mi>d</mi></msup><mo>=</mo><mi>φ</mi><msup><mrow><mo>(</mo><mi mathvariant=\"bold\">x</mi><mo>)</mo></mrow><mo>⊤</mo></msup><mi>φ</mi><mo>(</mo><mi mathvariant=\"bold\">z</mi><mo>)</mo></mrow></math>"
+       }
+      ],
+      "meaning": "只有 α_i > 0 的支持向量对 w 有非零贡献，算出 w 后任取一个边界支持向量代入 y_s(wᵀx_s + b) = 1 即可解出偏置 b；多项式核直接用原空间内积算出高维内积。"
+     },
+     {
+      "type": "example",
+      "id": "sec-5-1-ex",
+      "section": "5.1",
+      "title": "例 5.1　硬间隔几何间隔与支持向量判定",
+      "problem": "规范化硬间隔超平面为 3x₁ + 4x₂ − 5 = 0。求单侧几何间隔、总间隔宽度，并判断正例点 P₁(2, 0) 与 P₂(3, 1) 是否为支持向量。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "求法向量范数与单侧/总几何间隔",
+        "math_latex": "\\|\\mathbf{w}\\|_2 = \\sqrt{3^2 + 4^2} = 5,\\qquad \\gamma_{\\text{单侧}} = \\frac{1}{5} = 0.2,\\qquad \\gamma_{\\text{总}} = \\frac{2}{5} = 0.4",
+        "mathml": "<math display=\"block\"><mrow><mo>‖</mo><mi mathvariant=\"bold\">w</mi><msub><mo>‖</mo><mn>2</mn></msub><mo>=</mo><mn>5</mn><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>γ</mi><mtext>单侧</mtext></msub><mo>=</mo><mn>0.2</mn><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>γ</mi><mtext>总</mtext></msub><mo>=</mo><mn>0.4</mn></mrow></math>",
+        "reason": "单侧间隔为 1/||w||₂，两边界间总宽为 2/||w||₂。"
+       },
+       {
+        "step": 2,
+        "action": "检验两样本的函数间隔",
+        "math_latex": "\\hat{\\gamma}_1 = (+1)(3\\times 2 + 4\\times 0 - 5) = 1,\\qquad \\hat{\\gamma}_2 = (+1)(3\\times 3 + 4\\times 1 - 5) = 8",
+        "mathml": "<math display=\"block\"><mrow><msub><mover accent=\"true\"><mi>γ</mi><mo>^</mo></mover><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=\"1em\"/><msub><mover accent=\"true\"><mi>γ</mi><mo>^</mo></mover><mn>2</mn></msub><mo>=</mo><mn>8</mn></mrow></math>",
+        "reason": "函数间隔恰等于 1 的点落在间隔边界上。"
+       },
+       {
+        "step": 3,
+        "action": "作出支持向量判定",
+        "math_latex": "P_1 \\text{ 是支持向量},\\qquad P_2 \\text{ 是非支持向量（几何间隔 } 8/5 = 1.6\\text{）}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>P</mi><mn>1</mn></msub><mtext> 为支持向量，</mtext><msub><mi>P</mi><mn>2</mn></msub><mtext> 为非支持向量</mtext></mrow></math>",
+        "reason": "只有 P₁ 紧贴间隔边界，移除 P₂ 不改变超平面。"
+       }
+      ],
+      "result": "单侧几何间隔 0.2，总间隔宽度 0.4；P₁ 为支持向量，P₂ 非支持向量。"
+     }
+    ]
+   },
+   {
+    "id": "sec-6-1",
+    "title": "6.1 K-Means 聚类迭代与 PCA 主成分降维",
+    "syllabus_ref": "ml-unsup-s5",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-6-1-hdr",
+      "section": "6.1",
+      "title": "K-Means 聚类迭代与 PCA 主成分降维"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-6-1-key",
+      "section": "6.1",
+      "text": "K-Means 通过“最近质心指派 + 均值更新质心”单调降低簇内平方误差和 SSE；PCA 先去中心化再对协方差矩阵求特征值，按特征值占比衡量主成分保留的方差。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-6-1-def",
+      "section": "6.1",
+      "terms": [
+       {
+        "term": "K-Means 质心更新",
+        "symbol": "μ_k",
+        "gloss": "每轮指派样本簇后，把第 k 簇内全部样本的算术平均向量作为新的簇质心。"
+       },
+       {
+        "term": "簇内平方误差和",
+        "symbol": "SSE",
+        "gloss": "全部样本到各自所属质心的欧氏距离平方之和 ∑∑ ||x − μ_k||₂²；K-Means 每次迭代都保证 SSE 单调不增，但可能落入局部最优。"
+       },
+       {
+        "term": "去中心化与协方差矩阵",
+        "symbol": "X_c, Σ",
+        "gloss": "PCA 先对每维特征减去样本均值得到中心化矩阵 X_c，再构造对称协方差矩阵 Σ = (1/m)X_cᵀX_c（或除以 m−1），确保主成分刻画真实方差。"
+       },
+       {
+        "term": "主成分方差贡献率",
+        "symbol": "λ_i / ∑λ_j",
+        "gloss": "协方差矩阵第 i 大特征值 λ_i 对应第 i 主成分上的投影方差，它占全部特征值之和的比例即为方差贡献率。"
+       }
+      ],
+      "note": "计算 SSE 时必须对欧氏距离取平方，不能直接把距离相加。计算 PCA 方差贡献率时直接用特征值 λ_i 之比，不可对特征值开方后再求比例。"
+     },
+     {
+      "type": "table",
+      "id": "sec-6-1-table",
+      "section": "6.1",
+      "caption": "K-Means 与 PCA 核心计算口径对照",
+      "headers": [
+       "方法",
+       "任务目标",
+       "核心数学量",
+       "常见易错点"
+      ],
+      "rows": [
+       [
+        "K-Means",
+        "硬聚类划分",
+        "簇均值质心 μ_k 与 SSE",
+        "SSE 漏平方或未按新质心重算"
+       ],
+       [
+        "PCA",
+        "线性正交降维",
+        "去中心化协方差特征值 λ_i",
+        "忘减均值、错用对角元或误对 λ_i 开方"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-6-1-f1",
+      "section": "6.1",
+      "name": "K-Means 质心更新与簇内平方误差和 SSE",
+      "equations": [
+       {
+        "latex": "\\boldsymbol{\\mu}_k = \\frac{1}{|C_k|}\\sum_{\\mathbf{x} \\in C_k}\\mathbf{x},\\qquad \\mathrm{SSE} = \\sum_{k=1}^{K}\\sum_{\\mathbf{x} \\in C_k}\\|\\mathbf{x} - \\boldsymbol{\\mu}_k\\|_2^2",
+        "mathml": "<math display=\"block\"><mrow><msub><mi mathvariant=\"bold\">μ</mi><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo>|</mo><msub><mi>C</mi><mi>k</mi></msub><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><mi mathvariant=\"bold\">x</mi><mo>,</mo><mspace width=\"1em\"/><mi>SSE</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><mo>‖</mo><mi mathvariant=\"bold\">x</mi><mo>−</mo><msub><mi mathvariant=\"bold\">μ</mi><mi>k</mi></msub><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math>"
+       }
+      ],
+      "meaning": "先按各维度坐标分别求簇内均值得到新质心，再逐点累加到新质心的欧氏距离平方和得到 SSE。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-6-1-f2",
+      "section": "6.1",
+      "name": "PCA 协方差矩阵特征方程与累计方差贡献率",
+      "equations": [
+       {
+        "latex": "\\Sigma = \\frac{1}{m}X_c^\\top X_c,\\qquad \\det(\\Sigma - \\lambda I) = 0",
+        "mathml": "<math display=\"block\"><mrow><mi>Σ</mi><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub><mo>,</mo><mspace width=\"1em\"/><mi>det</mi><mo>(</mo><mi>Σ</mi><mo>−</mo><mi>λ</mi><mi>I</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>"
+       },
+       {
+        "latex": "\\eta_r = \\frac{\\sum_{j=1}^{r}\\lambda_j}{\\sum_{j=1}^{d}\\lambda_j}\\qquad (\\lambda_1 \\ge \\lambda_2 \\ge \\dots \\ge \\lambda_d \\ge 0)",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>η</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><msub><mi>λ</mi><mi>j</mi></msub></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>λ</mi><mi>j</mi></msub></mrow></mfrac></mrow></math>"
+       }
+      ],
+      "meaning": "对称协方差矩阵的特征值之和等于其迹 tr(Σ)，将特征值降序排列后，前 r 个特征值之和除以总和即为前 r 主成分的累计方差贡献率。"
+     },
+     {
+      "type": "example",
+      "id": "sec-6-1-ex",
+      "section": "6.1",
+      "title": "例 6.1　K-Means SSE 与二维 PCA 特征分解",
+      "problem": "（1）簇 C₁ = {(0, 0), (0, 2)} 与 C₂ = {(4, 0), (4, 2)} 更新质心后求 SSE；（2）求协方差矩阵 Σ = [[5, 2], [2, 2]] 的特征值与第一主成分方差贡献率。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "更新两簇质心并累加距离平方得 SSE",
+        "math_latex": "\\boldsymbol{\\mu}_1 = (0, 1),\\; \\boldsymbol{\\mu}_2 = (4, 1),\\qquad \\mathrm{SSE} = 1^2 + 1^2 + 1^2 + 1^2 = 4",
+        "mathml": "<math display=\"block\"><mrow><msub><mi mathvariant=\"bold\">μ</mi><mn>1</mn></msub><mo>=</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>,</mo><mspace width=\"0.8em\"/><msub><mi mathvariant=\"bold\">μ</mi><mn>2</mn></msub><mo>=</mo><mo>(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>,</mo><mspace width=\"0.8em\"/><mi>SSE</mi><mo>=</mo><mn>4</mn></mrow></math>",
+        "reason": "四点到各自质心的距离平方均为 1，总和为 4。"
+       },
+       {
+        "step": 2,
+        "action": "展开特征方程求协方差矩阵特征值",
+        "math_latex": "(5 - \\lambda)(2 - \\lambda) - 4 = \\lambda^2 - 7\\lambda + 6 = 0 \\implies \\lambda_1 = 6,\\; \\lambda_2 = 1",
+        "mathml": "<math display=\"block\"><mrow><msup><mi>λ</mi><mn>2</mn></msup><mo>−</mo><mn>7</mn><mi>λ</mi><mo>+</mo><mn>6</mn><mo>=</mo><mn>0</mn><mo>⇒</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>6</mn><mo>,</mo><mspace width=\"0.6em\"/><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow></math>",
+        "reason": "核对特征值之和 6 + 1 = 7 恰等于矩阵的迹 5 + 2。"
+       },
+       {
+        "step": 3,
+        "action": "计算第一主成分方差贡献率",
+        "math_latex": "\\eta_1 = \\frac{6}{6 + 1} = \\frac{6}{7}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>η</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>6</mn><mn>7</mn></mfrac></mrow></math>",
+        "reason": "直接用最大特征值除以全部特征值之和。"
+       }
+      ],
+      "result": "K-Means 簇内 SSE = 4；PCA 特征值为 6 与 1，第一主成分方差贡献率为 6/7。"
+     }
+    ]
+   },
+   {
+    "id": "sec-7-1",
+    "title": "7.1 单隐藏层反向传播与集成学习",
+    "syllabus_ref": "ml-nn-ens-s6",
+    "blocks": [
+     {
+      "type": "section_header",
+      "id": "sec-7-1-hdr",
+      "section": "7.1",
+      "title": "单隐藏层反向传播与集成学习"
+     },
+     {
+      "type": "key_point",
+      "id": "sec-7-1-key",
+      "section": "7.1",
+      "text": "反向传播按链式法则把输出误差逐层乘以权重与激活导数回传；集成学习中 Bagging 并行聚合降方差，Boosting 串行调整样本权重降偏差。"
+     },
+     {
+      "type": "definition",
+      "id": "sec-7-1-def",
+      "section": "7.1",
+      "terms": [
+       {
+        "term": "反向传播链式法则",
+        "symbol": "∂L/∂w",
+        "gloss": "先算前向各层激活值，再从损失对输出的偏导出发，沿网络反方向依次乘以连接权重、激活函数导数与本层输入。"
+       },
+       {
+        "term": "Bagging（装袋集成）",
+        "symbol": "降方差",
+        "gloss": "用自助采样并行训练多个高方差基学习器并取平均或投票，核心作用是降低预测方差；随机森林额外引入特征随机子集以降低树间相关性 ρ。"
+       },
+       {
+        "term": "Boosting（提升集成）",
+        "symbol": "降偏差",
+        "gloss": "串行训练基学习器，后一个模型重点修正前序模型的错分样本或残差，核心作用是逐步降低偏差。"
+       },
+       {
+        "term": "AdaBoost 权重更新",
+        "symbol": "D_{t+1}(i)",
+        "gloss": "按弱分类器加权错误率 ε_t 计算话语权 α_t = (1/2)ln((1−ε_t)/ε_t)，提高错分样本权重、降低正分样本权重，并除以规范化因子 Z_t 使权重和为 1。"
+       }
+      ],
+      "note": "ReLU 激活函数在输入 z > 0 时导数为 1，在 z < 0 时导数为 0（该分支回传梯度被截断为 0）。AdaBoost 归一化更新有一个极简恒等式：错分样本新权重为 D_t(i)/(2ε_t)，正分样本新权重为 D_t(i)/(2(1−ε_t))，保证两类总权重各占 0.5。"
+     },
+     {
+      "type": "table",
+      "id": "sec-7-1-table",
+      "section": "7.1",
+      "caption": "Bagging 与 Boosting 核心机制对照",
+      "headers": [
+       "对比维度",
+       "Bagging（如随机森林）",
+       "Boosting（如 AdaBoost / GBDT）"
+      ],
+      "rows": [
+       [
+        "训练方式",
+        "各基学习器相互独立，可并行训练",
+        "按顺序串行训练，后器依赖前器误差"
+       ],
+       [
+        "样本处理",
+        "有放回自助采样，样本权重固定",
+        "每轮动态提高错分样本权重或拟合残差"
+       ],
+       [
+        "主要优化目标",
+        "显著降低高方差模型的方差",
+        "逐步降低弱学习器集合的偏差"
+       ]
+      ]
+     },
+     {
+      "type": "formula",
+      "id": "sec-7-1-f1",
+      "section": "7.1",
+      "name": "单隐藏层反向传播链式梯度",
+      "equations": [
+       {
+        "latex": "z_1 = w_1 x,\\quad h = g(z_1),\\quad \\hat{y} = w_2 h,\\quad L = \\frac{1}{2}(\\hat{y} - y)^2",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>,</mo><mspace width=\"0.8em\"/><mi>h</mi><mo>=</mo><mi>g</mi><mo>(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>)</mo><mo>,</mo><mspace width=\"0.8em\"/><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mi>h</mi><mo>,</mo><mspace width=\"0.8em\"/><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>"
+       },
+       {
+        "latex": "\\frac{\\partial L}{\\partial w_2} = (\\hat{y} - y)h,\\qquad \\frac{\\partial L}{\\partial w_1} = (\\hat{y} - y)\\, w_2\\, g'(z_1)\\, x",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mo>(</mo><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>)</mo><mi>h</mi><mo>,</mo><mspace width=\"1em\"/><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mo>(</mo><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>)</mo><msub><mi>w</mi><mn>2</mn></msub><mi>g</mi><mo>'</mo><mo>(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>)</mo><mi>x</mi></mrow></math>"
+       }
+      ],
+      "meaning": "隐藏层权重梯度必须完整串起四项因子：输出残差 (ŷ − y)、上层连接权重 w₂、激活导数 g'(z₁) 与输入特征 x，缺一不可。"
+     },
+     {
+      "type": "formula",
+      "id": "sec-7-1-f2",
+      "section": "7.1",
+      "name": "Bagging 方差公式与 AdaBoost 权重更新",
+      "equations": [
+       {
+        "latex": "\\mathrm{Var}\\!\\left(\\frac{1}{M}\\sum_{m=1}^{M} f_m\\right) = \\rho\\sigma^2 + \\frac{1 - \\rho}{M}\\sigma^2",
+        "mathml": "<math display=\"block\"><mrow><mi>Var</mi><mo>(</mo><mover accent=\"true\"><mi>f</mi><mo>¯</mo></mover><mo>)</mo><mo>=</mo><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>M</mi></mfrac><msup><mi>σ</mi><mn>2</mn></msup></mrow></math>"
+       },
+       {
+        "latex": "\\alpha_t = \\frac{1}{2}\\ln\\frac{1-\\epsilon_t}{\\epsilon_t},\\qquad Z_t = 2\\sqrt{\\epsilon_t(1-\\epsilon_t)},\\qquad D_{t+1}(i) = \\frac{D_t(i)\\exp(-\\alpha_t y_i h_t(x_i))}{Z_t}",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>α</mi><mi>t</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ln</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>ε</mi><mi>t</mi></msub></mrow><msub><mi>ε</mi><mi>t</mi></msub></mfrac><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>Z</mi><mi>t</mi></msub><mo>=</mo><mn>2</mn><msqrt><mrow><msub><mi>ε</mi><mi>t</mi></msub><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>ε</mi><mi>t</mi></msub><mo>)</mo></mrow></msqrt><mo>,</mo><mspace width=\"0.8em\"/><msub><mi>D</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mi>t</mi></msub><mo>(</mo><mi>i</mi><mo>)</mo><mi>exp</mi><mo>(</mo><mo>−</mo><msub><mi>α</mi><mi>t</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>h</mi><mi>t</mi></msub><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo><mo>)</mo></mrow><msub><mi>Z</mi><mi>t</mi></msub></mfrac></mrow></math>"
+       }
+      ],
+      "meaning": "Bagging 在模型独立（ρ = 0）时把方差压至 σ²/M，若存在正相关 ρ 则方差下界受限于 ρσ²；AdaBoost 中 exp(α_t) = √((1−ε_t)/ε_t)，归一化后错分样本权重变为 D_t(i)/(2ε_t)，正分样本变为 D_t(i)/(2(1−ε_t))。"
+     },
+     {
+      "type": "example",
+      "id": "sec-7-1-ex",
+      "section": "7.1",
+      "title": "例 7.1　单隐藏层 ReLU 网络前向与反向梯度",
+      "problem": "单隐藏层无偏置网络中，输入 x = 2、真实值 y = 2，w₁ = 0.5（ReLU 激活），w₂ = 1.5（线性输出），损失 L = (1/2)(ŷ − y)²。求输出 ŷ 及梯度 ∂L/∂w₂ 与 ∂L/∂w₁。",
+      "steps": [
+       {
+        "step": 1,
+        "action": "前向传播算隐藏激活与预测值",
+        "math_latex": "z_1 = 0.5 \\times 2 = 1 \\implies h = \\mathrm{ReLU}(1) = 1,\\qquad \\hat{y} = 1.5 \\times 1 = 1.5",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=\"0.8em\"/><mi>h</mi><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=\"0.8em\"/><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>1.5</mn></mrow></math>",
+        "reason": "z₁ > 0 处于 ReLU 激活正区，输出等于自身。"
+       },
+       {
+        "step": 2,
+        "action": "计算输出层误差与输出权重梯度",
+        "math_latex": "\\frac{\\partial L}{\\partial \\hat{y}} = 1.5 - 2 = -0.5,\\qquad \\frac{\\partial L}{\\partial w_2} = (-0.5) \\times 1 = -0.5",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mover accent=\"true\"><mi>y</mi><mo>^</mo></mover></mrow></mfrac><mo>=</mo><mo>−</mo><mn>0.5</mn><mo>,</mo><mspace width=\"1em\"/><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>",
+        "reason": "对 w₂ 求偏导只需把输出残差乘以隐藏层输出 h。"
+       },
+       {
+        "step": 3,
+        "action": "沿链式法则回传求隐藏层权重梯度",
+        "math_latex": "\\frac{\\partial L}{\\partial w_1} = (-0.5) \\times 1.5 \\times 1 \\times 2 = -1.5",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mo>(</mo><mo>−</mo><mn>0.5</mn><mo>)</mo><mo>×</mo><mn>1.5</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>2</mn><mo>=</mo><mo>−</mo><mn>1.5</mn></mrow></math>",
+        "reason": "依次乘上输出权重 w₂ = 1.5、ReLU 导数 1 与输入 x = 2。"
+       }
+      ],
+      "result": "预测值 ŷ = 1.5，梯度 ∂L/∂w₂ = −0.5，∂L/∂w₁ = −1.5。"
+     }
+    ]
+   }
+  ]
+ },
+ "coach": {
+  "sec-2-1": {
+   "say": "分类评估别一上来只盯准确率：正负样本极度悬殊时，全部猜负例都能考出高准确率，却把真正要找的目标全漏掉了（依据讲义 sec-2-1-def）。动手算混淆矩阵指标先稳住三条分母线：精确率 P 除以预测正例 TP+FP，召回率 R（即 TPR）除以真实正例 TP+FN，假正例率 FPR 除以真实负例 FP+TN，然后用调和平均 2PR/(P+R) 算 F1（依据讲义 sec-2-1-f1）。算 AUC 最稳的方法是数正负样本对：正分高于负分记 1，平手记 0.5，再除以总对数；判断过拟合还是欠拟合时，把泛化误差拆成偏差平方、方差与噪声三项逐一对照（依据讲义 sec-2-1-f2）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "混淆精确率 P 与召回率 R 的分母，或把 FPR 的分母误当作全部预测正例",
+     "detect": "求精确率时除以 TP+FN，或求假正例率 FPR 时除以预测正例总数 TP+FP。",
+     "ask": "假正例率问的是真实负例里被误报的比例，那它的分母应该框住哪两格？",
+     "mastered_when": "能对着任意混淆矩阵一眼找准 P、R、TPR、FPR 各自对应的分子与分母。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "detect": "算 F1 时提交 (P+R)/2，或在正例占比极低时凭高准确率判定模型优秀。",
+     "ask": "如果精确率是 1.0 而召回率只有 0.02，算术平均还有 0.51，这样的分数能暴露漏检短板吗？",
+     "mastered_when": "能用调和平均正向算 F1、反向解 R，并说明类别不平衡下为何不能单看准确率。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "detect": "遇到正负样本打分相同时按 0 或 1 计分，或把训练好、测试波动大的过拟合现象说成高偏差。",
+     "ask": "一对正负样本拿到完全相同的预测分数时，排序既没对也没错，应当折算成多少分？",
+     "mastered_when": "能准确计入并列对的 0.5 权重算出 AUC，并正确区分高偏差欠拟合与高方差过拟合。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-3-1": {
+   "say": "逻辑回归本质是把线性得分套一层 Sigmoid 变成概率，记住一条极其好用的求导恒等式：σ'(z) = σ(z)(1 − σ(z))，而且当 z = ln k 时概率直接等于 k/(k+1)（依据讲义 sec-3-1-f1）。配二元交叉熵损失求梯度时，分母与 Sigmoid 导数正好消干净，结果和线性回归长得几乎一模一样，都是 (p̂ − y)x，千万别把减号两边写反（依据讲义 sec-3-1-f2）。加正则化控制过拟合时分清两派：L1 靠尖角菱形把冗余权重压成 0 实现稀疏，L2 平滑缩小权重幅度，而且两者都不罚偏置项 b（依据讲义 sec-3-1-def）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "求 Sigmoid 导数时忘记 σ'(z) = σ(z)(1 − σ(z))，或直接拿线性得分 z 当概率代入损失",
+     "detect": "把 Sigmoid 导数错算成 1 − p̂，或未做 Sigmoid 变换直接拿 z 代入 (p̂ − y)。",
+     "ask": "当线性得分 z 趋向正无穷或负无穷时，Sigmoid 曲线趋于水平，它的导数应该趋向什么数？",
+     "mastered_when": "能熟练用 σ(z)(1 − σ(z)) 计算导数，并理解饱和区梯度趋近于零的原因。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "detect": "交叉熵梯度符号反了导致权重越更新越偏，或算批量平均梯度时忘记除以样本数 m 或漏乘 x。",
+     "ask": "当真实标签 y = 1 而预测概率只有 0.2 时，我们想让得分升高，权重梯度应该为负还是为正？",
+     "mastered_when": "能准确写出单样本与多样本交叉熵梯度并完成一步参数更新。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "detect": "把稀疏特征选择归给 L2，或在算惩罚项与正则化梯度时把偏置 b 也塞进惩罚里。",
+     "ask": "偏置 b 只负责平移决策边界的截距，不控制斜率陡峭度，正则化惩罚项需要限制 b 吗？",
+     "mastered_when": "能准确区分 L1 与 L2 的几何与计算特性，并在带正则化的梯度更新中保持偏置项不受惩罚。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-4-1": {
+   "say": "决策树挑特征的标准就一句话：切完之后子节点越纯越好（依据讲义 sec-4-1-key）。ID3 用父节点信息熵减去条件熵算信息增益，C4.5 在此基础上再除以特征自身分布的固有值 IV(A) 得到增益率，专治“样本编号”这种靠狂开分支作弊的列（依据讲义 sec-4-1-f1）。CART 分类树换用无对数的基尼系数 1 − ∑p_k²，挑分裂后加权基尼指数最小的特征（依据讲义 sec-4-1-f2）。动手算条件熵和基尼指数时务必盯紧一件事：各分支一定要按样本占比 |D_v|/|D| 加权，绝不能直接求简单平均。",
+   "misconceptions": [
+    {
+     "wrong_idea": "计算条件熵或分裂基尼指数时直接取各分支不纯度的简单平均，忘记按分支样本占比 |D_v|/|D| 加权",
+     "detect": "把各分支的信息熵或基尼系数直接相加除以分支数 V，忽略各分支样本量悬殊。",
+     "ask": "如果一个分支只有 2 条样本、另一个分支有 98 条样本，两支对整体不纯度的影响能各占一半吗？",
+     "mastered_when": "能在分支样本量不等时规范按 |D_v|/|D| 加权计算条件熵与分裂基尼指数。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "detect": "算增益率时忘记除以固有值 IV(A) 或误乘 IV(A)，或认为 ID3 能自动淘汰高基数编号列。",
+     "ask": "如果按唯一学号把每条样本单独分进一个叶子，每个叶子纯度都是 100%，信息增益会大还是小？",
+     "mastered_when": "能独立计算信息增益、固有值与增益率，并解释 C4.5 校正多取值特征偏好的机理。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "detect": "把 ∑p_k² 直接当成基尼系数忘记用 1 去减，或把 CART 择优方向记反为选基尼指数最大。",
+     "ask": "当节点里所有样本全属于同一类（p₁ = 1）时，节点已经完全纯净，基尼系数应该等于 0 还是 1？",
+     "mastered_when": "能准确计算节点基尼系数、分裂基尼指数与基尼下降量并选出最优切分特征。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-2-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-5-1": {
+   "say": "支持向量机找的是离两类最近样本都尽可能远的最宽马路：规范化约束 y_i(wᵀx_i + b) ≥ 1 下的单侧几何间隔是 1/||w||₂，马路总宽是 2/||w||₂，千万别忘除以法向量范数，也别把单侧和总宽混为一谈（依据讲义 sec-5-1-f1）。这条马路只靠紧贴边界、对偶乘子 α_i > 0 的支持向量撑住，其余点删掉也不影响超平面（依据讲义 sec-5-1-def）。允许少量点越界时引入非负松弛变量 ξ_i = max(0, 1 − y_i(wᵀx_i + b))，遇到线性不可分则在对偶式里直接用核函数 K(x, z) 算高维内积（依据讲义 sec-5-1-f2）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "detect": "把函数间隔 y_i(wᵀx_i + b) 直接当成几何距离，或在问总间隔宽度 2/||w||₂ 时只写 1/||w||₂。",
+     "ask": "把超平面方程两边同时乘以 10，几何直线根本没动，如果不除以 ||w||₂，算出来的距离会变吗？",
+     "mastered_when": "能准确区分函数间隔、单侧几何间隔与总间隔宽度，并完成规范化下的距离计算。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "detect": "算软间隔松弛变量时对正常边界外样本给出负数 ξ_i，或认为所有样本都参与决定最优超平面。",
+     "ask": "一条分类正确且远远落在安全区的样本需要动用“容错松弛额度”吗？它的松弛变量能小于 0 吗？",
+     "mastered_when": "能按非负截断算出三类样本的松弛变量，并由对偶乘子 α_i 还原权重 w 与偏置 b。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "误以为核技巧必须先显式算出高维映射向量 φ(x) 再做内积，忽视对偶形式中仅依赖核函数 K(x_i, x_j)",
+     "detect": "认为使用核函数前必须先把样本显式映射到高维空间再逐维相乘求和。",
+     "ask": "高斯核对应的映射空间是无穷维的，如果必须先显式写出 φ(x) 向量，计算机还能算出来吗？",
+     "mastered_when": "能用低维核函数直接计算高维内积并说明对偶形式使核技巧成为可能的原因。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-3-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-6-1": {
+   "say": "无监督学习没有标签，这一节掌握最经典的一聚一降：K-Means 和 PCA（依据讲义 sec-6-1-key）。算 K-Means 先对每簇各坐标取均值更新质心，再把每条样本到新质心的欧氏距离先平方再求和得到 SSE，切记不能漏平方，也要清楚它只保证收敛到局部最优（依据讲义 sec-6-1-f1）。做 PCA 切记三步走：先对每维减均值去中心化，再求协方差矩阵 Σ 的特征值 λ_i（注意不是直接抄对角元），最后直接拿特征值占比 λ_i / ∑λ_j 算方差贡献率，不要多手对特征值开方（依据讲义 sec-6-1-f2）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "计算 K-Means 簇内平方误差和 SSE 时对欧氏距离忘记平方，或更新质心后未按新质心重算 SSE",
+     "detect": "把各点到质心的欧氏距离直接相加代替距离平方和，或质心更新后仍按旧质心算 SSE。",
+     "ask": "SSE 全称是误差平方和，距离 3 和距离 5 对目标函数的贡献分别是 3+5 还是 3²+5²？",
+     "mastered_when": "能准确完成 K-Means 质心迭代更新、SSE 计算并理解其局部最优性质。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "detect": "原始数据均值非零时直接算 (1/m)XᵀX 当协方差矩阵，或把非对角阵 Σ 的主对角元当成特征值。",
+     "ask": "如果把整批点整体往右上角平移 100，数据的内部离散形状变了吗？不去中心化直接算 XᵀX 会把均值混进去吗？",
+     "mastered_when": "能规范先做样本去中心化、正确写出协方差矩阵并通过特征方程求特征值。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "detect": "把 √λ_i / ∑√λ_j 当成主成分方差贡献率，或求累计贡献率时只写了单个主成分占比。",
+     "ask": "协方差矩阵的特征值 λ_i 本身代表的是投影后的方差还是标准差？",
+     "mastered_when": "能直接利用特征值比值准确计算单主成分与前 r 主成分累计方差贡献率。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  },
+  "sec-7-1": {
+   "say": "最后一节打通两个高频压轴模块：神经网络反向传播和集成学习（依据讲义 sec-7-1-key）。算单隐藏层反向传播梯度别跳步，先完整算一遍前向值，再按链式法则把输出残差 (ŷ − y)、上层权重 w₂、激活函数导数 g'(z₁) 和输入 x 四个因子串起来相乘，特别留心 ReLU 负半轴导数为 0 会直接截断梯度（依据讲义 sec-7-1-f1）。集成学习记住“并行装袋降方差、串行提升降偏差”，算 AdaBoost 权重更新时既要放大错分样本权重、缩小正分样本权重，更不能忘记最后除以规范化因子 Z_t 让全体权重和回到 1（依据讲义 sec-7-1-f2）。",
+   "misconceptions": [
+    {
+     "wrong_idea": "反向传播链式求导时漏乘隐藏层激活导数或上层权重，导致输入层权重梯度算错",
+     "detect": "求隐藏层权重梯度时漏乘 σ'(z₁) 或 ReLU'(z₁)，或漏乘上层权重 w₂ 与输入 x。",
+     "ask": "误差从输出层传回第一层权重一共经过了线性输出、激活函数和第一层乘法三道门，求导链条里少了哪一环？",
+     "mastered_when": "能独立完成含 Sigmoid 或 ReLU 隐藏层的前向推理与全链路数值梯度推导。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "detect": "把 Bagging/随机森林说成主要降偏差，或算相关模型集成方差时忽略相关性下界 ρσ²。",
+     "ask": "把多个高方差且彼此独立的决策树取平均，期望不变而波动大幅缩小，这降的是偏差还是方差？",
+     "mastered_when": "能准确区分 Bagging 与 Boosting 的训练机制与误差优化侧重，并用方差公式量化相关性影响。",
+     "evidence": "pending"
+    },
+    {
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "detect": "AdaBoost 乘完 exp(±α_t) 后直接交卷忘记除以 Z_t，导致新权重之和不等于 1，或把错分权重调小。",
+     "ask": "每一轮样本权重分布 D_{t+1} 必须是合法概率分布，所有样本新权重加起来应该等于多少？",
+     "mastered_when": "能完整计算 AdaBoost 错误率、规范化因子 Z_t 与归一化后的错分/正分样本新权重。",
+     "evidence": "pending"
+    }
+   ],
+   "pass_criteria": {
+    "closed_book": true,
+    "no_hint": true,
+    "transfer": true
+   },
+   "must_know": true,
+   "prereq": [
+    "sec-3-1",
+    "sec-4-1"
+   ],
+   "review_days": [
+    1,
+    3,
+    7
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "sec-2-1-m0",
+   "section": "sec-2-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某风控二分类模型在测试集上的混淆矩阵为：TP = 45，FP = 15，FN = 45，TN = 60。依次求：(1) 精确率 P；(2) 召回率 R（即 TPR）；(3) 假正例率 FPR；(4) 调和平均指标 F1。",
+   "options": null,
+   "params": {
+    "TP": 45,
+    "FP": 15,
+    "FN": 45,
+    "TN": 60
+   },
+   "answers": [
+    "0.75",
+    "0.5",
+    "0.2",
+    "0.6"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空与第 (2) 空：P = 45/(45+15) = 45/60 = 0.75；R = TPR = 45/(45+45) = 45/90 = 0.5。",
+     "why": "精确率以预测正例 TP+FP 为分母，召回率以真实正例 TP+FN 为分母。"
+    },
+    {
+     "step": "求第 (3) 空：FPR = 15/(15+60) = 15/75 = 0.2。",
+     "why": "假正例率以全部真实负例 FP+TN 为分母。"
+    },
+    {
+     "step": "求第 (4) 空：F1 = 2×0.75×0.5 / (0.75 + 0.5) = 0.75 / 1.25 = 0.6。",
+     "why": "F1 为精确率与召回率的调和平均（依据讲义 sec-2-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.5",
+     "wrong_idea": "混淆精确率 P 与召回率 R 的分母，或把 FPR 的分母误当作全部预测正例",
+     "why": "第 (1) 空把召回率分母 TP+FN 错当成了精确率分母，请核对精确率与预测正例的对应关系。",
+     "slot": 1
+    },
+    {
+     "value": "0.25",
+     "wrong_idea": "混淆精确率 P 与召回率 R 的分母，或把 FPR 的分母误当作全部预测正例",
+     "why": "第 (3) 空把 FPR 的分母误写成预测正例 TP+FP = 60，应改为全部真实负例 FP+TN。",
+     "slot": 3
+    },
+    {
+     "value": "0.625",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "第 (4) 空错用了算术平均 (P+R)/2 = 0.625，F1 应按调和平均 2PR/(P+R) 计算。",
+     "slot": 4
+    }
+   ],
+   "hint": "先分别算出预测正例 60、真实正例 90、真实负例 75 作为各自指标分母，再用 2PR/(P+R) 求 F1。",
+   "source_quote": "[sec-2-1-f1] P = TP/(TP+FP)，R = TPR = TP/(TP+FN)，FPR = FP/(FP+TN)，F1 = 2PR/(P+R)。",
+   "verify": [
+    "TP / (TP + FP)",
+    "TP / (TP + FN)",
+    "FP / (FP + TN)",
+    "2 * (TP / (TP + FP)) * (TP / (TP + FN)) / ((TP / (TP + FP)) + (TP / (TP + FN)))"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-2-1-v1",
+   "section": "sec-2-1",
+   "level": 1,
+   "kind": "numeric",
+   "stem": "某二分类模型对 6 条测试样本输出的正类得分与真实标签为：2 条正例得分分别为 0.90、0.50；4 条负例得分分别为 0.80、0.50、0.30、0.20。按正负样本排序对公式（并列记 0.5 分）计算该模型的 AUC 值。",
+   "options": null,
+   "params": {
+    "pos_n": 2,
+    "neg_n": 4,
+    "win_pairs": 6,
+    "tie_pairs": 1
+   },
+   "answers": [
+    "0.8125"
+   ],
+   "solution": [
+    {
+     "step": "共有 2×4 = 8 个正负样本对。正例 0.90 高于全部 4 个负例（得 4 分）。",
+     "why": "逐一比较每条正例与每条负例的预测分高低。"
+    },
+    {
+     "step": "正例 0.50 低于负例 0.80（逆序，0 分）、与负例 0.50 并列（0.5 分）、高于负例 0.30 与 0.20（2 分），合计得 2.5 分。",
+     "why": "打分相等的正负样本对必须计 0.5 分（依据讲义 sec-2-1-f2）。"
+    },
+    {
+     "step": "汇总得 AUC = (4 + 2.5) / 8 = 6.5 / 8 = 0.8125。",
+     "why": "用总得分除以正负样本总对数 m+·m-。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.75",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "漏计了正负样本同为 0.50 这一并列对的 0.5 权重，直接算成 6/8。",
+     "slot": 1
+    },
+    {
+     "value": "0.875",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "把并列对 (0.50, 0.50) 误按整 1 分计入，算成了 7/8。",
+     "slot": 1
+    },
+    {
+     "value": "0.1875",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "算出的是逆序排序损失 1 − AUC 而非 AUC 本身。",
+     "slot": 1
+    }
+   ],
+   "hint": "列出 2×4 = 8 个正负样本对，数清正例严格胜出几对、打平几对，平局每对记 0.5。",
+   "source_quote": "[sec-2-1-f2] 枚举全部 m+·m- 个正负样本对：正分高于负分记 1，相等记 0.5，低于记 0。",
+   "verify": [
+    "(win_pairs + 0.5 * tie_pairs) / (pos_n * neg_n)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-2-1-c1",
+   "section": "sec-2-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "某医疗筛查数据集中患病正例仅占 1%，健康负例占 99%。若一个把所有样本一律预测为健康的模型达到 99% 准确率，下列评估判断中最准确的是？",
+   "options": [
+    "在极度类别不平衡场景下准确率会掩盖漏诊，应结合召回率、精确率或 F1/AUC 评估",
+    "99% 的准确率说明该模型的召回率也必然高于 95%，可直接上线使用",
+    "只要把精确率与召回率取算术平均，就能准确衡量该模型对患病正例的检出能力",
+    "该模型预测结果在全部样本上恒定不变，属于典型的高方差过拟合现象"
+   ],
+   "params": {},
+   "answers": [
+    "在极度类别不平衡场景下准确率会掩盖漏诊，应结合召回率、精确率或 F1/AUC 评估"
+   ],
+   "solution": [
+    {
+     "step": "全预测为负例的模型虽然准确率高达 99%，但 TP = 0，召回率为 0，完全漏掉了全部患病正例。",
+     "why": "极端不平衡下必须借助召回率、F1 或 AUC 等对少数类敏感的指标评估（依据讲义 sec-2-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "99% 的准确率说明该模型的召回率也必然高于 95%，可直接上线使用",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "被不平衡场景下的高准确率迷惑，忽略了全预测负例时召回率其实为 0。"
+    },
+    {
+     "value": "只要把精确率与召回率取算术平均，就能准确衡量该模型对患病正例的检出能力",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "算术平均会被单一高指标拉高，分类综合评估应采用调和平均 F1 而非算术平均。"
+    },
+    {
+     "value": "该模型预测结果在全部样本上恒定不变，属于典型的高方差过拟合现象",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "输出恒定、过于简单的模型方差为 0，属于典型的高偏差欠拟合而非高方差过拟合。"
+    }
+   ],
+   "hint": "算一算这个“全预测健康”模型真正找出了几名患者，再对照不平衡场景的评估原则。",
+   "source_quote": "[sec-2-1-def] 在正负样本极度不平衡时，将全部样本预测为负例也能取得 99% 准确率，但召回率为 0。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-2-1-v2",
+   "section": "sec-2-1",
+   "level": 2,
+   "kind": "numeric",
+   "stem": "某二分类检测器在验证集上的精确率 P = 0.5，调和平均指标 F1 = 0.6。反求该检测器的召回率 R。",
+   "options": null,
+   "params": {
+    "P": 0.5,
+    "F1": 0.6
+   },
+   "answers": [
+    "0.75"
+   ],
+   "solution": [
+    {
+     "step": "将 P = 0.5 与 F1 = 0.6 代入调和平均公式：2×0.5×R / (0.5 + R) = 0.6。",
+     "why": "利用 F1 = 2PR/(P+R) 建立关于 R 的一次方程。"
+    },
+    {
+     "step": "整理得 R = 0.3 + 0.6R，即 0.4R = 0.3，解得 R = 0.75。",
+     "why": "回代核验 2×0.5×0.75/(0.5+0.75) = 0.75/1.25 = 0.6（依据讲义 sec-2-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.7",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "误按算术平均 (0.5 + R)/2 = 0.6 反解出 0.7，请改用调和平均 2PR/(P+R) 列方程。",
+     "slot": 1
+    },
+    {
+     "value": "0.55",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "把 P 与 F1 取了算术平均，混淆了三者之间的非线性调和关系。",
+     "slot": 1
+    }
+   ],
+   "hint": "把 P = 0.5、F1 = 0.6 代入 F1 = 2PR/(P+R)，交叉相乘后解关于 R 的一元一次方程。",
+   "source_quote": "[sec-2-1-f1] F1 = 2PR/(P+R)，若已知 P 与 F1 也可直接解一次方程反求 R。",
+   "verify": [
+    "(F1 * P) / (2 * P - F1)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-2-1-c2",
+   "section": "sec-2-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "泛化均方误差可分解为偏差平方、方差与不可约噪声三项之和。当模型复杂度过高、训练集拟合极好但换一批训练数据时预测结果剧烈波动，此时过拟合误差主要由高____主导。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "方差",
+    "模型方差"
+   ],
+   "solution": [
+    {
+     "step": "模型对训练数据扰动过于敏感导致跨训练集预测波动大，这正是高方差过拟合的核心特征。",
+     "why": "欠拟合由高偏差主导，过拟合由高方差主导（依据讲义 sec-2-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "偏差",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "高偏差对应模型过于简单造成的欠拟合，而对训练数据敏感、剧烈波动的过拟合由另一项误差主导。"
+    }
+   ],
+   "hint": "区分偏差（系统性偏离真实规律）与方差（随训练集变化引起的预测波动）。",
+   "source_quote": "[sec-2-1-def] 泛化均方误差可分解为偏差平方、估计方差与不可约噪声三项之和：欠拟合对应高偏差，过拟合对应高方差。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-2-1-v3",
+   "section": "sec-2-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某分类测试集共含 60 条真实正例与 80 条真实负例，某阈值下检出 TP = 36、FP = 4。此外，在另一项回归评估实验中，已知某测试点处的偏差平方 Bias² = 0.09、方差 Var = 0.16、不可约噪声方差 σ² = 0.04。依次求：(1) 分类模型的 TPR；(2) 分类模型的 FPR；(3) 分类模型的 F1；(4) 回归实验在该测试点处的期望泛化均方误差 MSE。",
+   "options": null,
+   "params": {
+    "P_true": 60,
+    "N_true": 80,
+    "TP": 36,
+    "FP": 4,
+    "bias2": 0.09,
+    "var": 0.16,
+    "noise": 0.04
+   },
+   "answers": [
+    "0.6",
+    "0.05",
+    "0.72",
+    "0.29"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空与第 (2) 空：TPR = 36/60 = 0.6；FPR = 4/80 = 0.05。",
+     "why": "TPR 分母是全部真实正例 60，FPR 分母是全部真实负例 80。"
+    },
+    {
+     "step": "求第 (3) 空：精确率 P = 36/(36+4) = 0.9，故 F1 = 2×0.9×0.6/(0.9+0.6) = 1.08/1.5 = 0.72。",
+     "why": "先算精确率 P，再与召回率 R = 0.6 取调和平均。"
+    },
+    {
+     "step": "求第 (4) 空：期望泛化均方误差 = Bias² + Var + σ² = 0.09 + 0.16 + 0.04 = 0.29。",
+     "why": "按偏差-方差分解将三项非负误差直接相加（依据讲义 sec-2-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.1",
+     "wrong_idea": "混淆精确率 P 与召回率 R 的分母，或把 FPR 的分母误当作全部预测正例",
+     "why": "第 (2) 空误用 FP/(TP+FP) = 4/40 = 0.1 作为 FPR，FPR 的分母应为真实负例总数 80。",
+     "slot": 2
+    },
+    {
+     "value": "0.75",
+     "wrong_idea": "用算术平均 (P+R)/2 代替 F1 调和平均，或忽视极不平衡样本下准确率虚高的陷阱",
+     "why": "第 (3) 空误用算术平均 (0.9+0.6)/2 = 0.75 代替调和平均 F1。",
+     "slot": 3
+    },
+    {
+     "value": "0.25",
+     "wrong_idea": "计算 AUC 时漏算并列预测分的 0.5 权重或误把高方差过拟合归因为高偏差",
+     "why": "第 (4) 空只加了偏差平方与方差，漏掉了不可约噪声方差 σ² = 0.04。",
+     "slot": 4
+    }
+   ],
+   "hint": "前两空直接除以真实正例 60 与真实负例 80；第 (3) 空先算出 P = 36/40 再求调和平均；第 (4) 空把三项分解误差相加。",
+   "source_quote": "[sec-2-1-f2] 回归泛化均方误差等于偏差平方、方差与不可约噪声三项之和。",
+   "verify": [
+    "TP / P_true",
+    "FP / N_true",
+    "2 * (TP / (TP + FP)) * (TP / P_true) / ((TP / (TP + FP)) + (TP / P_true))",
+    "bias2 + var + noise"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-m0",
+   "section": "sec-3-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某单特征逻辑回归模型在样本 (x, y) = (4, 1) 处的线性得分 z = ln 3（已知 e^(ln 3) = 3）。依次求：(1) Sigmoid 预测概率 p̂ = σ(z)；(2) 该点处的 Sigmoid 导数值 σ'(z)；(3) 二元交叉熵损失对权重 w 的偏导 ∂L/∂w；(4) 若以学习率 α = 0.2 执行一步梯度下降，权重改变量 Δw = −α(∂L/∂w)。",
+   "options": null,
+   "params": {
+    "k": 3,
+    "x": 4,
+    "y": 1,
+    "alpha": 0.2
+   },
+   "answers": [
+    "0.75",
+    "0.1875",
+    "-1",
+    "0.2"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：p̂ = 1/(1 + e^(−ln 3)) = 1/(1 + 1/3) = 3/4 = 0.75。",
+     "why": "利用恒等式 σ(ln k) = k/(k+1) 直接得精确概率。"
+    },
+    {
+     "step": "求第 (2) 空：σ'(z) = p̂(1 − p̂) = 0.75 × 0.25 = 0.1875。",
+     "why": "代入 Sigmoid 导数恒等式 σ'(z) = σ(z)(1 − σ(z))。"
+    },
+    {
+     "step": "求第 (3) 空与第 (4) 空：∂L/∂w = (0.75 − 1)×4 = −1；Δw = −0.2×(−1) = 0.2。",
+     "why": "二元交叉熵梯度为 (p̂ − y)x，沿负梯度方向更新使正例得分提高（依据讲义 sec-3-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.25",
+     "wrong_idea": "求 Sigmoid 导数时忘记 σ'(z) = σ(z)(1 − σ(z))，或直接拿线性得分 z 当概率代入损失",
+     "why": "第 (2) 空错把 1 − p̂ 当成了 Sigmoid 导数，漏乘了因子 p̂。",
+     "slot": 2
+    },
+    {
+     "value": "1",
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "why": "第 (3) 空把梯度符号写反成了 (y − p̂)x。",
+     "slot": 3
+    },
+    {
+     "value": "-0.25",
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "why": "第 (3) 空算梯度时漏乘了样本特征值 x = 4。",
+     "slot": 3
+    }
+   ],
+   "hint": "先由 e^(-ln 3) = 1/3 算出 p̂ = 0.75，再用 p̂(1 − p̂) 求导数，用 (p̂ − y)x 求权重梯度。",
+   "source_quote": "[sec-3-1-f1] σ'(z) = σ(z)(1 − σ(z))，σ(ln k) = k/(k+1)。",
+   "verify": [
+    "k / (k + 1)",
+    "(k / (k + 1)) * (1 - k / (k + 1))",
+    "(k / (k + 1) - y) * x",
+    "-alpha * (k / (k + 1) - y) * x"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-v1",
+   "section": "sec-3-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某单特征逻辑回归模型在 2 条样本上的预测概率与标签分别为：样本 1 (x₁ = 2, y₁ = 1, p̂₁ = 0.8)，样本 2 (x₂ = −1, y₂ = 0, p̂₂ = 0.4)。平均二元交叉熵代价 J = (1/m)∑L_i。依次求：(1) 权重偏导 ∂J/∂w；(2) 偏置偏导 ∂J/∂b。",
+   "options": null,
+   "params": {
+    "x1": 2,
+    "y1": 1,
+    "p1": 0.8,
+    "x2": -1,
+    "y2": 0,
+    "p2": 0.4,
+    "m": 2
+   },
+   "answers": [
+    "-0.4",
+    "0.1"
+   ],
+   "solution": [
+    {
+     "step": "分别算两条样本的概率误差：p̂₁ − y₁ = 0.8 − 1 = −0.2，p̂₂ − y₂ = 0.4 − 0 = 0.4。",
+     "why": "每条样本梯度都以 (p̂_i − y_i) 为核心误差项。"
+    },
+    {
+     "step": "求第 (1) 空：∂J/∂w = [(-0.2)×2 + 0.4×(-1)] / 2 = (-0.4 − 0.4) / 2 = −0.4。",
+     "why": "对 w 求偏导需乘对应特征 x_i 后再按样本数 m = 2 取平均。"
+    },
+    {
+     "step": "求第 (2) 空：∂J/∂b = (-0.2 + 0.4) / 2 = 0.1。",
+     "why": "对 b 求偏导直接对概率误差取平均（依据讲义 sec-3-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.4",
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "why": "第 (1) 空把概率误差方向写反成了 (y_i − p̂_i)。",
+     "slot": 1
+    },
+    {
+     "value": "-0.8",
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "why": "第 (1) 空将两条样本梯度相加后忘记除以样本数 m = 2。",
+     "slot": 1
+    },
+    {
+     "value": "-0.1",
+     "wrong_idea": "算二元交叉熵梯度时写反符号为 (y − p̂)x，或漏乘样本特征 x 与学习率 α",
+     "why": "第 (2) 空算偏置梯度时写反了正负号。",
+     "slot": 2
+    }
+   ],
+   "hint": "先算两条样本各自的 (p̂_i − y_i)，求 ∂J/∂w 时乘对应 x_i 再除以 2，求 ∂J/∂b 直接相加除以 2。",
+   "source_quote": "[sec-3-1-f2] ∂J/∂w_j = (1/m)∑(p̂_i − y_i)x_ij，∂J/∂b = (1/m)∑(p̂_i − y_i)。",
+   "verify": [
+    "((p1 - y1) * x1 + (p2 - y2) * x2) / m",
+    "((p1 - y1) + (p2 - y2)) / m"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-c1",
+   "section": "sec-3-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "在逻辑回归中分别引入 L1 正则化与 L2 正则化，关于两者对参数空间影响的对比，下列哪项表述准确？",
+   "options": [
+    "L2 正则化因在零点不可导，更容易把大量无关特征的权重精确压成 0",
+    "L1 正则化的菱形约束边界易在坐标轴顶点与损失等高线相切而产生稀疏权重，L2 则平滑收缩各权重幅度",
+    "L1 与 L2 正则化都必须同时惩罚偏置项 b，否则交叉熵损失函数不再是凸函数",
+    "增大正则化系数 λ 后，训练集上的二元交叉熵损失一定会随之严格下降"
+   ],
+   "params": {},
+   "answers": [
+    "L1 正则化的菱形约束边界易在坐标轴顶点与损失等高线相切而产生稀疏权重，L2 则平滑收缩各权重幅度"
+   ],
+   "solution": [
+    {
+     "step": "L1 的绝对值惩罚构成带尖角的菱形可行域，极易在坐标轴处相切使部分权重精确为 0；L2 的平方惩罚处处光滑，按比例缩小各权重幅度且不罚偏置 b。",
+     "why": "对照 L1 稀疏与 L2 收缩的几何和求导性质即可辨别（依据讲义 sec-3-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "L2 正则化因在零点不可导，更容易把大量无关特征的权重精确压成 0",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "把 L1 与 L2 的性质完全说反了：零点不可导且产生稀疏解的是 L1 正则化。"
+    },
+    {
+     "value": "L1 与 L2 正则化都必须同时惩罚偏置项 b，否则交叉熵损失函数不再是凸函数",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "正则化通常只惩罚权重向量 w 而排除偏置项 b，且交叉熵本身已是凸函数。"
+    },
+    {
+     "value": "增大正则化系数 λ 后，训练集上的二元交叉熵损失一定会随之严格下降",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "增大 λ 会更严格限制权重容量，通常会提高训练误差以换取更低方差与更好泛化。"
+    }
+   ],
+   "hint": "回想二维平面上 |w₁|+|w₂| ≤ C（菱形）与 w₁²+w₂² ≤ C（圆形）的边界形状差异。",
+   "source_quote": "[sec-3-1-def] 菱形可行域在坐标轴顶点处易与损失等高线相切，倾向于把冗余权重精确压成 0；正则化惩罚项只作用于权重向量 w，不惩罚偏置项 b。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-v2",
+   "section": "sec-3-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某逻辑回归模型参数为权重 w₁ = 2、w₂ = −0.5 与偏置 b = 3，取正则化系数 λ = 0.4（不惩罚偏置项）。分别按 Ω₁(w) = λ(|w₁| + |w₂|) 与 Ω₂(w) = (λ/2)(w₁² + w₂²) 计算：(1) L1 惩罚项数值 Ω₁；(2) L2 惩罚项数值 Ω₂。",
+   "options": null,
+   "params": {
+    "w1": 2,
+    "w2": -0.5,
+    "b": 3,
+    "lam": 0.4
+   },
+   "answers": [
+    "1",
+    "0.85"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：Ω₁ = 0.4 × (|2| + |−0.5|) = 0.4 × 2.5 = 1。",
+     "why": "L1 惩罚项只把权重绝对值相加，偏置 b = 3 不纳入惩罚。"
+    },
+    {
+     "step": "求第 (2) 空：Ω₂ = (0.4 / 2) × (2² + (−0.5)²) = 0.2 × 4.25 = 0.85。",
+     "why": "L2 惩罚项带因子 1/2，且同样排除偏置项 b（依据讲义 sec-3-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2.2",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (1) 空误把偏置 |b| = 3 也算进了 L1 惩罚项。",
+     "slot": 1
+    },
+    {
+     "value": "2.65",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (2) 空误把偏置 b² = 9 也算进了 L2 惩罚项。",
+     "slot": 2
+    },
+    {
+     "value": "1.7",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (2) 空计算 L2 惩罚项时漏乘了系数 1/2。",
+     "slot": 2
+    }
+   ],
+   "hint": "先把偏置 b = 3 放在一边，只用 w₁ = 2 与 w₂ = −0.5 分别代入 L1 和带 1/2 系数的 L2 公式。",
+   "source_quote": "[sec-3-1-def] 正则化惩罚项只作用于权重向量 w，不惩罚偏置项 b。",
+   "verify": [
+    "lam * (w1 + (-w2))",
+    "(lam / 2) * (w1**2 + w2**2)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-c2",
+   "section": "sec-3-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "Sigmoid 函数导数 σ'(z) = σ(z)(1 − σ(z)) 在 z = 0 处取得最大值 0.25；当 |z| 很大进入两端饱和区时，σ'(z) 会趋近于____，这是深层网络用 Sigmoid 易发生梯度消失的直接原因。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "0",
+    "零"
+   ],
+   "solution": [
+    {
+     "step": "当 z → +∞ 时 σ(z) → 1，当 z → −∞ 时 σ(z) → 0，两种情况下乘积 σ(z)(1 − σ(z)) 都趋近于 0。",
+     "why": "曲线在两端近乎水平，切线斜率趋于零（依据讲义 sec-3-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1",
+     "wrong_idea": "求 Sigmoid 导数时忘记 σ'(z) = σ(z)(1 − σ(z))，或直接拿线性得分 z 当概率代入损失",
+     "why": "σ(z) 在 z 很大时趋近于 1，但导数 σ'(z) = σ(z)(1 − σ(z)) 是斜率，两端近水平时不会趋近于 1。"
+    }
+   ],
+   "hint": "把 σ(z) ≈ 1 或 σ(z) ≈ 0 代入乘积 σ(z)(1 − σ(z)) 看结果趋向多少。",
+   "source_quote": "[sec-3-1-def] Sigmoid 导数在 z = 0 处取最大值 0.25，当 |z| 很大进入两端饱和区时导数趋近于 0。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-3-1-v3",
+   "section": "sec-3-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某二特征逻辑回归当前参数为 w₁ = 1、w₂ = −1、b = 1，使用带 L2 正则化的代价函数 J_reg = (1/m)∑L_i + (λ/(2m))(w₁² + w₂²)，其中 λ = 2、学习率 α = 0.5。训练集含 2 条样本：样本 1 (x₁ = 1, x₂ = 2, y = 1)，样本 2 (x₁ = −2, x₂ = −1, y = 1)。依次求：(1) 正则化偏导 ∂J_reg/∂w₁；(2) 一步同步更新后的新权重 w₁'；(3) 一步同步更新后的新偏置 b'。",
+   "options": null,
+   "params": {
+    "w1": 1,
+    "w2": -1,
+    "b": 1,
+    "lam": 2,
+    "alpha": 0.5,
+    "m": 2
+   },
+   "answers": [
+    "1.25",
+    "0.375",
+    "1.25"
+   ],
+   "solution": [
+    {
+     "step": "先算两条样本的线性得分与预测概率：z₁ = 1×1 + (−1)×2 + 1 = 0，z₂ = 1×(−2) + (−1)×(−1) + 1 = 0，故 p̂₁ = p̂₂ = σ(0) = 0.5。",
+     "why": "两条样本得分恰好均为 0，概率均为 0.5，误差均为 0.5 − 1 = −0.5。"
+    },
+    {
+     "step": "求第 (1) 空：∂J_reg/∂w₁ = [(-0.5)×1 + (-0.5)×(-2)]/2 + (2/2)×1 = 0.25 + 1 = 1.25。",
+     "why": "数据项平均梯度为 0.25，L2 正则项梯度为 (λ/m)w₁ = 1。"
+    },
+    {
+     "step": "求第 (2) 空与第 (3) 空：w₁' = 1 − 0.5×1.25 = 0.375；∂J_reg/∂b = [(-0.5)+(-0.5)]/2 = −0.5（不罚偏置），故 b' = 1 − 0.5×(−0.5) = 1.25。",
+     "why": "按负梯度同步更新，且偏置项不加正则项导数（依据讲义 sec-3-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.25",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (1) 空漏加了 L2 正则化项对 w₁ 的偏导 (λ/m)w₁ = 1。",
+     "slot": 1
+    },
+    {
+     "value": "0.875",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (2) 空更新 w₁ 时漏掉了 L2 正则项产生的衰减梯度。",
+     "slot": 2
+    },
+    {
+     "value": "0.75",
+     "wrong_idea": "混淆 L1 与 L2 正则化的几何与求导特性，或在正则化更新中误惩罚偏置 b",
+     "why": "第 (3) 空错把偏置 b = 1 也加入了 L2 惩罚，导致偏置梯度算成 +0.5。",
+     "slot": 3
+    }
+   ],
+   "hint": "先代入算出两条样本的 z 恰好都是 0（p̂ = 0.5），再分别算 w₁ 含正则梯度和 b 不含正则梯度。",
+   "source_quote": "[sec-3-1-f2] ∂J_reg/∂w_j = (1/m)∑(p̂_i − y_i)x_ij + (λ/m)w_j；加 L2 正则化后仅权重梯度多出 (λ/m)w_j，偏置梯度不变。",
+   "verify": [
+    "((0.5 - 1) * 1 + (0.5 - 1) * (-2)) / m + (lam / m) * w1",
+    "w1 - alpha * (((0.5 - 1) * 1 + (0.5 - 1) * (-2)) / m + (lam / m) * w1)",
+    "b - alpha * (((0.5 - 1) + (0.5 - 1)) / m)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-m0",
+   "section": "sec-4-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某三分类训练集 D 共 8 条样本，类别频数为 (4, 2, 2)。按离散特征 B 划分为 3 个分支：D₁ 含 4 条样本 (4, 0, 0)，D₂ 含 2 条样本 (0, 1, 1)，D₃ 含 2 条样本 (0, 1, 1)。依次求（以 2 为底）：(1) 信息熵 H(D)；(2) 条件熵 H(D|B)；(3) 信息增益 Gain(D, B)；(4) 增益率 Gain_ratio(D, B)（写最简分数）。",
+   "options": null,
+   "params": {
+    "n": 8,
+    "n1": 4,
+    "n2": 2,
+    "n3": 2,
+    "HD": 1.5,
+    "H1": 0,
+    "H2": 1,
+    "H3": 1,
+    "IV": 1.5
+   },
+   "answers": [
+    "1.5",
+    "0.5",
+    "1",
+    "2/3"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：父节点三类占比为 (1/2, 1/4, 1/4)，故 H(D) = 0.5×1 + 0.25×2 + 0.25×2 = 1.5。",
+     "why": "按 −∑p_k log₂ p_k 计算父节点熵。"
+    },
+    {
+     "step": "求第 (2) 空与第 (3) 空：三支熵为 0、1、1，按样本占比加权得 H(D|B) = (4/8)×0 + (2/8)×1 + (2/8)×1 = 0.5；Gain(D, B) = 1.5 − 0.5 = 1。",
+     "why": "条件熵必须按各分支样本占比 |D_v|/|D| 加权求和。"
+    },
+    {
+     "step": "求第 (4) 空：分支占比 (1/2, 1/4, 1/4) 对应固有值 IV(B) = 1.5，故 Gain_ratio(D, B) = 1 / 1.5 = 2/3。",
+     "why": "C4.5 增益率等于信息增益除以固有值（依据讲义 sec-4-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2/3",
+     "wrong_idea": "计算条件熵或分裂基尼指数时直接取各分支不纯度的简单平均，忘记按分支样本占比 |D_v|/|D| 加权",
+     "why": "第 (2) 空把三支信息熵直接求简单平均 (0+1+1)/3，漏乘了分支样本占比。",
+     "slot": 2
+    },
+    {
+     "value": "1",
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "why": "第 (4) 空直接把信息增益当成了增益率，忘记除以特征固有值 IV(B) = 1.5。",
+     "slot": 4
+    },
+    {
+     "value": "1.5",
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "why": "第 (4) 空填的是固有值 IV(B) 本身，而非 Gain(D, B)/IV(B)。",
+     "slot": 4
+    }
+   ],
+   "hint": "父节点类别占比与特征 B 的分支占比恰好都是 (1/2, 1/4, 1/4)，因此 H(D) 与 IV(B) 同为 1.5。",
+   "source_quote": "[sec-4-1-f1] H(D|A) = ∑(|D_v|/|D|)H(D_v)，Gain_ratio(D, A) = Gain(D, A)/IV(A)。",
+   "verify": [
+    "HD",
+    "(n1 / n) * H1 + (n2 / n) * H2 + (n3 / n) * H3",
+    "HD - ((n1 / n) * H1 + (n2 / n) * H2 + (n3 / n) * H3)",
+    "(HD - ((n1 / n) * H1 + (n2 / n) * H2 + (n3 / n) * H3)) / IV"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-v1",
+   "section": "sec-4-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某二分类节点 D 含 10 条样本（6 正 4 负）。按特征 A 划分为两支：左支 D₁ 含 2 条样本（2 正 0 负），右支 D₂ 含 8 条样本（4 正 4 负）。依次求：(1) 划分前节点基尼系数 Gini(D)；(2) 划分后特征 A 的基尼指数 Gini_index(D, A)。",
+   "options": null,
+   "params": {
+    "n": 10,
+    "p_pos": 0.6,
+    "p_neg": 0.4,
+    "n1": 2,
+    "n2": 8
+   },
+   "answers": [
+    "0.48",
+    "0.4"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：Gini(D) = 1 − (0.6² + 0.4²) = 1 − (0.36 + 0.16) = 0.48。",
+     "why": "按基尼系数定义 1 − ∑p_k² 计算节点不纯度。"
+    },
+    {
+     "step": "求第 (2) 空：左支纯节点 Gini(D₁) = 0，右支各半 Gini(D₂) = 1 − (0.5² + 0.5²) = 0.5；加权得 Gini_index(D, A) = (2/10)×0 + (8/10)×0.5 = 0.4。",
+     "why": "分支样本量不等，必须按 2/10 与 8/10 加权求和（依据讲义 sec-4-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.52",
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "why": "第 (1) 空只算了类别概率平方和 0.6² + 0.4² = 0.52，忘记用 1 减去平方和。",
+     "slot": 1
+    },
+    {
+     "value": "0.25",
+     "wrong_idea": "计算条件熵或分裂基尼指数时直接取各分支不纯度的简单平均，忘记按分支样本占比 |D_v|/|D| 加权",
+     "why": "第 (2) 空把左右两支的基尼系数直接算术平均 (0 + 0.5)/2，忽略了右支占 80% 样本。",
+     "slot": 2
+    }
+   ],
+   "hint": "先算 1 − (0.6² + 0.4²)，再分别求左右两支基尼系数并按样本占比 0.2 和 0.8 加权。",
+   "source_quote": "[sec-4-1-f2] Gini(D) = 1 − ∑p_k²，Gini_index(D, A) = ∑(|D_v|/|D|)Gini(D_v)。",
+   "verify": [
+    "1 - (p_pos**2 + p_neg**2)",
+    "(n1 / n) * (1 - 1**2) + (n2 / n) * (1 - (0.5**2 + 0.5**2))"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-c1",
+   "section": "sec-4-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "若训练集中混入了“样本唯一编号”列（每条样本取值互不相同），分别用不同决策树准则评估它作为分裂特征时，最准确的现象描述是？",
+   "options": [
+    "ID3 信息增益会判定该列的增益等于 0，从而自动排除它",
+    "CART 基尼指数会因单样本分支纯度高而增大至 1，从而淘汰该列",
+    "ID3 信息增益会因各单样本叶子条件熵为 0 而强烈偏向该列，C4.5 通过除以较大的固有值 IV 予以抑制",
+    "C4.5 增益率等于信息增益乘以分支总数，因此比 ID3 更偏爱唯一编号列"
+   ],
+   "params": {},
+   "answers": [
+    "ID3 信息增益会因各单样本叶子条件熵为 0 而强烈偏向该列，C4.5 通过除以较大的固有值 IV 予以抑制"
+   ],
+   "solution": [
+    {
+     "step": "按唯一编号划分后每个子分支只有 1 条样本，条件熵为 0，信息增益达到上限 H(D)，造成严重过拟合；C4.5 用很大的固有值 log₂(m) 作分母拉低增益率。",
+     "why": "这正是 C4.5 引入增益率替代纯信息增益的根本原因（依据讲义 sec-4-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "ID3 信息增益会判定该列的增益等于 0，从而自动排除它",
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "why": "各单样本分支条件熵为 0 意味着信息增益达到最大值 H(D)，而非 0。"
+    },
+    {
+     "value": "CART 基尼指数会因单样本分支纯度高而增大至 1，从而淘汰该列",
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "why": "纯节点的基尼系数为 0 而非 1，且 CART 每次仅做二元切分。"
+    },
+    {
+     "value": "C4.5 增益率等于信息增益乘以分支总数，因此比 ID3 更偏爱唯一编号列",
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "why": "增益率是信息增益除以固有值 IV(A)，不是乘以分支数。"
+    }
+   ],
+   "hint": "算一算每个分支只剩 1 条样本时的条件熵是多少，再想 C4.5 怎么惩罚分支过多的列。",
+   "source_quote": "[sec-4-1-def] 信息增益会明显偏爱“样本编号”这类取值极多的列，C4.5 用增益率加以校正。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-v2",
+   "section": "sec-4-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某二分类训练集 D 含 8 条样本（4 正 4 负）。离散特征 C 将其分为 3 支：D₁ 含 2 条（2 正 0 负），D₂ 含 2 条（0 正 2 负），D₃ 含 4 条（2 正 2 负）。依次求：(1) 信息增益 Gain(D, C)；(2) 固有值 IV(C)；(3) 增益率 Gain_ratio(D, C)（写最简分数）。",
+   "options": null,
+   "params": {
+    "n": 8,
+    "n1": 2,
+    "n2": 2,
+    "n3": 4,
+    "HD": 1,
+    "H1": 0,
+    "H2": 0,
+    "H3": 1,
+    "IV": 1.5
+   },
+   "answers": [
+    "0.5",
+    "1.5",
+    "1/3"
+   ],
+   "solution": [
+    {
+     "step": "父节点四正四负故 H(D) = 1；三支熵分别为 0、0、1，条件熵 H(D|C) = (2/8)×0 + (2/8)×0 + (4/8)×1 = 0.5。",
+     "why": "只有第三支含混杂类别，占比 4/8 = 0.5。"
+    },
+    {
+     "step": "求第 (1) 空与第 (2) 空：Gain(D, C) = 1 − 0.5 = 0.5；三支样本占比为 (1/4, 1/4, 1/2)，故 IV(C) = 0.25×2 + 0.25×2 + 0.5×1 = 1.5。",
+     "why": "固有值按各分支样本占比自身求信息熵。"
+    },
+    {
+     "step": "求第 (3) 空：Gain_ratio(D, C) = 0.5 / 1.5 = 1/3。",
+     "why": "用信息增益除以固有值得到增益率（依据讲义 sec-4-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "2/3",
+     "wrong_idea": "计算条件熵或分裂基尼指数时直接取各分支不纯度的简单平均，忘记按分支样本占比 |D_v|/|D| 加权",
+     "why": "第 (1) 空把三支条件熵错算成了简单平均 (0+0+1)/3 = 1/3，进而算出增益 2/3。",
+     "slot": 1
+    },
+    {
+     "value": "0.75",
+     "wrong_idea": "混淆信息增益与增益率，忽略 ID3 信息增益对多取值特征的偏好以及 C4.5 除以固有值 IV(A) 的校正",
+     "why": "第 (3) 空把信息增益与固有值相乘（0.5×1.5）而非相除。",
+     "slot": 3
+    }
+   ],
+   "hint": "先算加权条件熵 H(D|C) = 0.5，再用分支占比 (1/4, 1/4, 1/2) 算固有值 IV(C) = 1.5。",
+   "source_quote": "[sec-4-1-f1] Gain(D, A) = H(D) − H(D|A)，Gain_ratio(D, A) = Gain(D, A)/IV(A)。",
+   "verify": [
+    "HD - ((n1 / n) * H1 + (n2 / n) * H2 + (n3 / n) * H3)",
+    "IV",
+    "(HD - ((n1 / n) * H1 + (n2 / n) * H2 + (n3 / n) * H3)) / IV"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-c2",
+   "section": "sec-4-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "CART 分类树在评估候选二分特征时，应挑选使划分后加权基尼指数 Gini_index(D, A) 取最____值的特征作为分裂节点。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "小",
+    "低"
+   ],
+   "solution": [
+    {
+     "step": "基尼系数越小表示子节点越纯，因此 CART 应选择使划分后加权基尼指数最小的特征。",
+     "why": "基尼指数最小等价于基尼不纯度下降量最大（依据讲义 sec-4-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "大",
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "why": "基尼指数衡量的是分裂后剩余的不纯度而非纯度增益，取最大反而对应最混乱的划分。"
+    }
+   ],
+   "hint": "纯节点的基尼系数等于 0，思考分裂后希望剩余不纯度更接近 0 还是更远离 0。",
+   "source_quote": "[sec-4-1-f2] 分裂时选择基尼指数最小、即基尼下降量最大的特征。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-4-1-v3",
+   "section": "sec-4-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "某二分类父节点 D 含 10 条样本（5 正 5 负），现用 CART 准则比较两个候选二分特征：特征 F₁ 划出左支 2 条（2 正 0 负）与右支 8 条（3 正 5 负）；特征 F₂ 划出左支 5 条（4 正 1 负）与右支 5 条（1 正 4 负）。依次求：(1) 特征 F₁ 的分裂基尼指数 Gini_index(D, F₁)；(2) 特征 F₂ 的分裂基尼指数 Gini_index(D, F₂)；(3) 最优特征相比父节点带来的基尼系数下降量 ΔGini。",
+   "options": null,
+   "params": {
+    "n": 10
+   },
+   "answers": [
+    "0.375",
+    "0.32",
+    "0.18"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：F₁ 左支纯节点基尼为 0，右支 Gini = 1 − ((3/8)² + (5/8)²) = 1 − 34/64 = 30/64；加权得 Gini_index(D, F₁) = 0.2×0 + 0.8×(30/64) = 0.375。",
+     "why": "按分支样本占比 0.2 与 0.8 加权。"
+    },
+    {
+     "step": "求第 (2) 空：F₂ 左右两支基尼均为 1 − (0.8² + 0.2²) = 0.32，故 Gini_index(D, F₂) = 0.5×0.32 + 0.5×0.32 = 0.32。",
+     "why": "F₂ 的基尼指数 0.32 小于 F₁ 的 0.375，因此 F₂ 更优。"
+    },
+    {
+     "step": "求第 (3) 空：父节点 Gini(D) = 1 − (0.5² + 0.5²) = 0.5，故最优特征 F₂ 的基尼下降量 ΔGini = 0.5 − 0.32 = 0.18。",
+     "why": "基尼下降量等于父节点基尼系数减去最优分裂后的基尼指数（依据讲义 sec-4-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.234375",
+     "wrong_idea": "计算条件熵或分裂基尼指数时直接取各分支不纯度的简单平均，忘记按分支样本占比 |D_v|/|D| 加权",
+     "why": "第 (1) 空把 F₁ 两支基尼直接算术平均 (0 + 30/64)/2，未按 0.2 与 0.8 加权。",
+     "slot": 1
+    },
+    {
+     "value": "0.68",
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "why": "第 (2) 空只算了概率平方和 0.8² + 0.2² = 0.68，忘记用 1 去减。",
+     "slot": 2
+    },
+    {
+     "value": "0.125",
+     "wrong_idea": "计算基尼系数时误用 1 − ∑p_k 或漏掉 1 减平方和，导致纯节点基尼值非零",
+     "why": "第 (3) 空误选了基尼指数更大的 F₁ 来算下降量，CART 应选基尼指数更小的 F₂。",
+     "slot": 3
+    }
+   ],
+   "hint": "分别算出两特征的加权基尼指数（越小越好），再用父节点基尼 0.5 减去较小值。",
+   "source_quote": "[sec-4-1-f2] Gini(D) = 1 − ∑p_k²，Gini_index(D, A) = ∑(|D_v|/|D|)Gini(D_v)。",
+   "verify": [
+    "(2 / n) * 0 + (8 / n) * (1 - ((3 / 8)**2 + (5 / 8)**2))",
+    "(5 / n) * (1 - (0.8**2 + 0.2**2)) + (5 / n) * (1 - (0.2**2 + 0.8**2))",
+    "(1 - (0.5**2 + 0.5**2)) - ((5 / n) * (1 - (0.8**2 + 0.2**2)) + (5 / n) * (1 - (0.2**2 + 0.8**2)))"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-m0",
+   "section": "sec-5-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "某硬间隔线性 SVM 满足规范化条件 y_i(wᵀx_i + b) ≥ 1，求得最优超平面为 6x₁ − 8x₂ − 5 = 0（支持向量含正例点 A(1, 0)）。现有负例点 C(1, 1)（y_C = −1）。依次求：(1) 法向量欧氏范数 ||w||₂；(2) 单侧几何间隔 1/||w||₂；(3) 两异类支撑超平面之间的总间隔宽度 2/||w||₂；(4) 样本 C 的几何间隔 γ_C。",
+   "options": null,
+   "params": {
+    "w1": 6,
+    "w2": -8,
+    "b": -5,
+    "cx1": 1,
+    "cx2": 1,
+    "yc": -1
+   },
+   "answers": [
+    "10",
+    "0.1",
+    "0.2",
+    "0.7"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：||w||₂ = √(6² + (−8)²) = √100 = 10。",
+     "why": "法向量 w = (6, −8)ᵀ 的欧氏范数由各分量平方和开方求得。"
+    },
+    {
+     "step": "求第 (2) 空与第 (3) 空：单侧几何间隔为 1/10 = 0.1，总间隔宽度为 2/10 = 0.2。",
+     "why": "规范化后最近支持向量距超平面 1/||w||₂，正负边界间距为 2/||w||₂。"
+    },
+    {
+     "step": "求第 (4) 空：先算函数间隔 (−1)(6×1 − 8×1 − 5) = 7，再除以 ||w||₂ = 10 得 γ_C = 0.7。",
+     "why": "几何间隔等于函数间隔除以法向量范数（依据讲义 sec-5-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.2",
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "why": "第 (2) 空把两边界总宽度 2/||w||₂ 填成了单侧几何间隔 1/||w||₂。",
+     "slot": 2
+    },
+    {
+     "value": "0.1",
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "why": "第 (3) 空只写了单侧间隔 1/||w||₂，总间隔宽度应为两侧之和 2/||w||₂。",
+     "slot": 3
+    },
+    {
+     "value": "7",
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "why": "第 (4) 空算出的是样本 C 的函数间隔 7，忘记除以 ||w||₂ = 10 转化为几何间隔。",
+     "slot": 4
+    }
+   ],
+   "hint": "先算 √(6²+(−8)²) = 10，注意区分单侧 1/||w||₂ 与总宽 2/||w||₂，最后把样本 C 的函数间隔除以 10。",
+   "source_quote": "[sec-5-1-f1] γ_i = y_i(wᵀx_i + b)/||w||₂，单侧间隔 1/||w||₂，总间隔 2/||w||₂。",
+   "verify": [
+    "(w1**2 + w2**2)**0.5",
+    "1 / ((w1**2 + w2**2)**0.5)",
+    "2 / ((w1**2 + w2**2)**0.5)",
+    "yc * (w1 * cx1 + w2 * cx2 + b) / ((w1**2 + w2**2)**0.5)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-v1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某软间隔线性 SVM 超平面为 2x₁ − x₂ − 1 = 0。考察 3 条正例样本（y = +1）：样本 1 为 (2, 1)，样本 2 为 (1, 0.5)，样本 3 为 (1, 2)。按松弛变量定义 ξ_i = max(0, 1 − y_i(wᵀx_i + b))，依次求：(1) ξ₁；(2) ξ₂；(3) ξ₃。",
+   "options": null,
+   "params": {
+    "f1": 2,
+    "f2": 0.5,
+    "f3": -1
+   },
+   "answers": [
+    "0",
+    "0.5",
+    "2"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：样本 1 函数间隔为 2×2 − 1 − 1 = 2 ≥ 1，故 ξ₁ = max(0, 1 − 2) = 0。",
+     "why": "落在安全区之外的样本满足约束，松弛变量经非负截断取 0。"
+    },
+    {
+     "step": "求第 (2) 空：样本 2 函数间隔为 2×1 − 0.5 − 1 = 0.5，故 ξ₂ = max(0, 1 − 0.5) = 0.5。",
+     "why": "样本分类正确但侵入间隔带内部，对应 0 < ξ₂ < 1。"
+    },
+    {
+     "step": "求第 (3) 空：样本 3 函数间隔为 2×1 − 2 − 1 = −1，故 ξ₃ = max(0, 1 − (−1)) = 2。",
+     "why": "样本被误分到超平面异侧，1 减负值得到 ξ₃ = 2 > 1（依据讲义 sec-5-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "-1",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "第 (1) 空直接算了 1 − 2 = −1，忘记松弛变量必须满足非负截断 max(0, ·)。",
+     "slot": 1
+    },
+    {
+     "value": "0",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "第 (3) 空忽视了函数间隔 −1 的负号，误把错分样本松弛量算成 0。",
+     "slot": 3
+    },
+    {
+     "value": "1",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "第 (3) 空把 1 − (−1) 错算成 1 − 0 或 1 − |−1|，错分样本应有 ξ > 1。",
+     "slot": 3
+    }
+   ],
+   "hint": "先算每条样本的 y_i(2x₁ − x₂ − 1)，再代入 max(0, 1 − 该值)，注意样本 1 非负截断和样本 3 减负数变加。",
+   "source_quote": "[sec-5-1-f1] ξ_i = max(0, 1 − y_i(wᵀx_i + b))，软间隔的松弛变量满足非负截断。",
+   "verify": [
+    "0",
+    "1 - f2",
+    "1 - f3"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-c1",
+   "section": "sec-5-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "关于支持向量机（SVM）中的支持向量、软间隔松弛与核技巧对偶思想，下列哪项陈述准确？",
+   "options": [
+    "只要删除训练集中任意一条非支持向量，硬间隔最优超平面就必然重新旋转偏移",
+    "使用核技巧时，算法必须先显式构造出高维映射向量 φ(x)，再逐维做乘法求内积",
+    "软间隔 SVM 对远远落在正确一侧的样本赋予负的松弛变量 ξ_i < 0 作为额外奖励",
+    "移除全部非支持向量不改变硬间隔最优超平面，且对偶问题仅通过核函数 K(x_i, x_j) 计算高维内积"
+   ],
+   "params": {},
+   "answers": [
+    "移除全部非支持向量不改变硬间隔最优超平面，且对偶问题仅通过核函数 K(x_i, x_j) 计算高维内积"
+   ],
+   "solution": [
+    {
+     "step": "硬间隔超平面仅由 α_i > 0 的支持向量支撑，删去非支持向量解不变；对偶形式把高维特征内积封装为低维核函数 K(x_i, x_j)，免去显式高维映射。",
+     "why": "对照支持向量与核技巧对偶定义逐项排除错误选项（依据讲义 sec-5-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "只要删除训练集中任意一条非支持向量，硬间隔最优超平面就必然重新旋转偏移",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "非支持向量的对偶乘子 α_i = 0，对最优法向量 w 贡献为零，删去后超平面不变。"
+    },
+    {
+     "value": "使用核技巧时，算法必须先显式构造出高维映射向量 φ(x)，再逐维做乘法求内积",
+     "wrong_idea": "误以为核技巧必须先显式算出高维映射向量 φ(x) 再做内积，忽视对偶形式中仅依赖核函数 K(x_i, x_j)",
+     "why": "核技巧的核心价值恰恰是避开显式映射 φ(x)，直接用 K(x, z) 一步得出高维内积。"
+    },
+    {
+     "value": "软间隔 SVM 对远远落在正确一侧的样本赋予负的松弛变量 ξ_i < 0 作为额外奖励",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "松弛变量恒满足 ξ_i ≥ 0，安全区样本的松弛变量一律为 0 而非负数。"
+    }
+   ],
+   "hint": "检查支持向量的稀疏性、松弛变量的非负性，以及核技巧之所以能处理无穷维映射的原因。",
+   "source_quote": "[sec-5-1-def] 移除其余非支持向量不改变最优超平面；直接用低维核函数 K(x, z) 代替高维映射后的显式内积。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-v2",
+   "section": "sec-5-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某线性 SVM 对偶求解后得到 3 条样本的拉格朗日乘子：样本 1 为 x₁ = (4, 0), y₁ = +1, α₁ = 0.25；样本 2 为 x₂ = (2, 2), y₂ = −1, α₂ = 0.25；样本 3 为 x₃ = (7, 1), y₃ = +1, α₃ = 0。利用对偶公式 w = ∑α_i y_i x_i 及支持向量边界条件 y₁(wᵀx₁ + b) = 1，依次求：(1) 权重分量 w₁；(2) 权重分量 w₂；(3) 偏置项 b。",
+   "options": null,
+   "params": {
+    "a1": 0.25,
+    "y1": 1,
+    "x11": 4,
+    "x12": 0,
+    "a2": 0.25,
+    "y2": -1,
+    "x21": 2,
+    "x22": 2
+   },
+   "answers": [
+    "0.5",
+    "-0.5",
+    "-1"
+   ],
+   "solution": [
+    {
+     "step": "样本 3 的 α₃ = 0 为非支持向量，对权重无贡献。按对偶公式求前两空：w₁ = 0.25×(+1)×4 + 0.25×(−1)×2 = 1 − 0.5 = 0.5；w₂ = 0.25×(+1)×0 + 0.25×(−1)×2 = −0.5。",
+     "why": "只累加支持向量的 α_i y_i x_i，注意负例标签 y₂ = −1 的符号。"
+    },
+    {
+     "step": "求第 (3) 空：将支持向量 x₁ = (4, 0), y₁ = +1 代入 y₁(wᵀx₁ + b) = 1，得 0.5×4 + (−0.5)×0 + b = 1，解得 b = −1。",
+     "why": "回代支持向量 x₂ 核验 (−1)(0.5×2 − 0.5×2 − 1) = +1，完全自洽（依据讲义 sec-5-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "1.5",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "第 (1) 空累加 α₂x₂ 时漏乘了负类标签 y₂ = −1，把减法算成了加法 1 + 0.5。",
+     "slot": 1
+    },
+    {
+     "value": "1",
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "why": "第 (3) 空解方程 2 + b = 1 时移项变号出错，请重新核对 b 的正负号。",
+     "slot": 3
+    }
+   ],
+   "hint": "先忽略 α₃ = 0 的非支持向量，用前两条样本算 w = α₁y₁x₁ + α₂y₂x₂，再代回 x₁ 解出 b。",
+   "source_quote": "[sec-5-1-f2] 只有 α_i > 0 的支持向量对 w 有非零贡献，算出 w 后任取一个边界支持向量代入 y_s(wᵀx_s + b) = 1 即可解出偏置 b。",
+   "verify": [
+    "a1 * y1 * x11 + a2 * y2 * x21",
+    "a1 * y1 * x12 + a2 * y2 * x22",
+    "1 - ((a1 * y1 * x11 + a2 * y2 * x21) * x11 + (a1 * y1 * x12 + a2 * y2 * x22) * x12)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-c2",
+   "section": "sec-5-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "在线性可分硬间隔 SVM 的对偶解中，只有满足 α_i > 0 且紧贴间隔边界 y_i(wᵀx_i + b) = 1 的少数关键样本决定最优超平面，这些样本称为____。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "支持向量",
+    "SV"
+   ],
+   "solution": [
+    {
+     "step": "落在间隔边界上且对应非零拉格朗日乘子的样本支撑起了最大间隔边界，称为支持向量。",
+     "why": "其余 α_i = 0 的样本移除后不影响最优超平面（依据讲义 sec-5-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "全部样本",
+     "wrong_idea": "误以为全部训练样本都决定最优超平面，或算软间隔松弛变量时忘记 ξ_i = max(0, 1 − y_i(wᵀx_i + b)) 的非负截断",
+     "why": "SVM 具有解的稀疏性，并非全部样本都决定超平面，只有贴在边界上的少数样本起作用。"
+    }
+   ],
+   "hint": "想一想 SVM 这个算法名称里最核心的四个字是什么。",
+   "source_quote": "[sec-5-1-def] 满足 y_i(wᵀx_i + b) = 1 且对偶乘子 α_i > 0 的边界样本称为支持向量。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-5-1-v3",
+   "section": "sec-5-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "考察二阶多项式核 K(x, z) = (xᵀz + 1)²（对应二维输入的显式特征映射 φ(u) = (u₁², u₂², √2 u₁u₂, √2 u₁, √2 u₂, 1)ᵀ），以及一个满足规范化约束的三维硬间隔超平面 w = (1, 2, 2)ᵀ、b = −4。给定二维向量 x = (2, −1)ᵀ 与 z = (3, 2)ᵀ。依次求：(1) 核函数值 K(x, z)；(2) 映射向量 φ(u) 所在的特征空间维数；(3) 上述三维硬间隔超平面的总间隔宽度 2/||w||₂（写最简分数）。",
+   "options": null,
+   "params": {
+    "x1": 2,
+    "x2": -1,
+    "z1": 3,
+    "z2": 2,
+    "w1": 1,
+    "w2": 2,
+    "w3": 2
+   },
+   "answers": [
+    "25",
+    "6",
+    "2/3"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：先算原空间内积 xᵀz = 2×3 + (−1)×2 = 4，直接代入核函数得 K(x, z) = (4 + 1)² = 25。",
+     "why": "无需先算出 6 维向量 φ(x) 和 φ(z) 就能直接得到完全相等的高维内积。"
+    },
+    {
+     "step": "求第 (2) 空：数出 φ(u) 的分量个数为 6（含 2 个平方项、1 个交叉项、2 个一次项与 1 个常数项）。",
+     "why": "二维输入经二阶非齐次多项式核映射到 6 维空间。"
+    },
+    {
+     "step": "求第 (3) 空：||w||₂ = √(1² + 2² + 2²) = 3，故总间隔宽度为 2/||w||₂ = 2/3。",
+     "why": "注意题目问的是两异类支撑超平面之间的总间隔宽度（依据讲义 sec-5-1-f1、sec-5-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "16",
+     "wrong_idea": "误以为核技巧必须先显式算出高维映射向量 φ(x) 再做内积，忽视对偶形式中仅依赖核函数 K(x_i, x_j)",
+     "why": "第 (1) 空套多项式核公式时漏加了常数偏置项 +1，算成了 4² = 16。",
+     "slot": 1
+    },
+    {
+     "value": "1/3",
+     "wrong_idea": "混淆函数间隔与几何间隔（漏除以 ||w||），或混淆单侧间隔 1/||w|| 与总间隔宽度 2/||w||",
+     "why": "第 (3) 空算出的是单侧几何间隔 1/||w||₂，而非总间隔宽度 2/||w||₂。",
+     "slot": 3
+    }
+   ],
+   "hint": "第 (1) 空直接算 (xᵀz + 1)²；第 (2) 空数清 φ(u) 的分量数；第 (3) 空先算 √(1+4+4) = 3 再求 2/||w||₂。",
+   "source_quote": "[sec-5-1-f2] K(x, z) = (xᵀz + c)^d = φ(x)ᵀφ(z)，多项式核直接用原空间内积算出高维内积。",
+   "verify": [
+    "(x1 * z1 + x2 * z2 + 1)**2",
+    "6",
+    "2 / ((w1**2 + w2**2 + w3**2)**0.5)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-m0",
+   "section": "sec-6-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "二维平面有 4 条样本：P₁(1, 1)、P₂(1, 7)、P₃(6, 0)、P₄(12, 8)。某轮 K-Means（K = 2）将 {P₁, P₂} 归入簇 C₁，将 {P₃, P₄} 归入簇 C₂。按簇内均值更新两个质心后，依次求：(1) 簇 C₁ 新质心的纵坐标 μ₁y；(2) 簇 C₂ 新质心的横坐标 μ₂x；(3) 此时全部 4 条样本到各自所属新质心的簇内平方误差和 SSE。",
+   "options": null,
+   "params": {
+    "p1x": 1,
+    "p1y": 1,
+    "p2x": 1,
+    "p2y": 7,
+    "p3x": 6,
+    "p3y": 0,
+    "p4x": 12,
+    "p4y": 8
+   },
+   "answers": [
+    "4",
+    "9",
+    "68"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空与第 (2) 空：μ₁ = ((1+1)/2, (1+7)/2) = (1, 4)，故 μ₁y = 4；μ₂ = ((6+12)/2, (0+8)/2) = (9, 4)，故 μ₂x = 9。",
+     "why": "每个新质心都是簇内样本各维坐标的算术平均。"
+    },
+    {
+     "step": "算两簇距离平方和：C₁ 内两点到 (1, 4) 距离平方均为 0² + 3² = 9，合计 18；C₂ 内两点到 (9, 4) 距离平方均为 3² + 4² = 25，合计 50。",
+     "why": "按 SSE 定义对每个样本到所属新质心的欧氏距离取平方。"
+    },
+    {
+     "step": "求第 (3) 空：SSE = 18 + 50 = 68。",
+     "why": "将全部簇内样本的距离平方求和即得总 SSE（依据讲义 sec-6-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "16",
+     "wrong_idea": "计算 K-Means 簇内平方误差和 SSE 时对欧氏距离忘记平方，或更新质心后未按新质心重算 SSE",
+     "why": "第 (3) 空把四条样本的欧氏距离 3+3+5+5 = 16 直接相加，忘记对距离取平方。",
+     "slot": 3
+    },
+    {
+     "value": "17",
+     "wrong_idea": "计算 K-Means 簇内平方误差和 SSE 时对欧氏距离忘记平方，或更新质心后未按新质心重算 SSE",
+     "why": "第 (3) 空把总误差平方和 68 额外除以了样本数 4，SSE 是平方误差和而非均值。",
+     "slot": 3
+    }
+   ],
+   "hint": "先算 μ₁ = (1, 4) 与 μ₂ = (9, 4)，再分别算四点到对应质心的坐标差平方并全部相加。",
+   "source_quote": "[sec-6-1-f1] μ_k = (1/|C_k|)∑x，SSE = ∑∑||x − μ_k||₂²。",
+   "verify": [
+    "(p1y + p2y) / 2",
+    "(p3x + p4x) / 2",
+    "(p1x - 1)**2 + (p1y - 4)**2 + (p2x - 1)**2 + (p2y - 4)**2 + (p3x - 9)**2 + (p3y - 4)**2 + (p4x - 9)**2 + (p4y - 4)**2"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-v1",
+   "section": "sec-6-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某二维已去中心化数据集的协方差矩阵为 Σ = [[5, 3], [3, 5]]。对其做 PCA 特征分解，依次求：(1) 最大特征值 λ₁；(2) 次大特征值 λ₂；(3) 第一主成分的方差贡献率 λ₁/(λ₁ + λ₂)。",
+   "options": null,
+   "params": {
+    "a": 5,
+    "b": 3
+   },
+   "answers": [
+    "8",
+    "2",
+    "0.8"
+   ],
+   "solution": [
+    {
+     "step": "列特征方程 det(Σ − λI) = (5 − λ)² − 3² = 0，即 5 − λ = ±3，解得 λ₁ = 8、λ₂ = 2。",
+     "why": "对称矩阵特征值均为实数，且 λ₁ + λ₂ = 10 恰等于矩阵的迹 5 + 5。"
+    },
+    {
+     "step": "求第 (3) 空：第一主成分方差贡献率为 8 / (8 + 2) = 0.8。",
+     "why": "直接用特征值占比衡量主成分保留的方差比例（依据讲义 sec-6-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "5",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "第 (1) 空把非对角协方差矩阵的主对角元 5 直接当成了特征值，需解特征方程 det(Σ − λI) = 0。",
+     "slot": 1
+    },
+    {
+     "value": "0.5",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "第 (3) 空错用对角元之比 5/(5+5) 代替特征值之比。",
+     "slot": 3
+    },
+    {
+     "value": "2/3",
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "why": "第 (3) 空误把特征值开方后的比例 √8/(√8+√2) = 2/3 当成了方差贡献率。",
+     "slot": 3
+    }
+   ],
+   "hint": "解 (5 − λ)² − 9 = 0 求出两个特征值，再用较大特征值除以两特征值之和。",
+   "source_quote": "[sec-6-1-f2] det(Σ − λI) = 0，前 r 个特征值之和除以总和即为前 r 主成分的累计方差贡献率。",
+   "verify": [
+    "a + b",
+    "a - b",
+    "(a + b) / ((a + b) + (a - b))"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-c1",
+   "section": "sec-6-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "执行主成分分析（PCA）之前，通常先对每个特征减去样本均值完成去中心化，这一步最核心的数学原因是？",
+   "options": [
+    "把全部特征值强制压缩到 [0, 1] 闭区间以内",
+    "使样本协方差矩阵能写成 (1/m)X_cᵀX_c，避免非零均值偏移干扰真实主方差方向",
+    "让协方差矩阵自动变成对角矩阵，无需再求解特征值与特征向量",
+    "使 PCA 投影结果与 K-Means 聚类标签完全一一对应"
+   ],
+   "params": {},
+   "answers": [
+    "使样本协方差矩阵能写成 (1/m)X_cᵀX_c，避免非零均值偏移干扰真实主方差方向"
+   ],
+   "solution": [
+    {
+     "step": "若不去中心化，(1/m)XᵀX 实际算的是二阶原点矩而非协方差矩阵，首主成分会被拉向样本均值向量方向，无法准确刻画数据内部最大方差方向。",
+     "why": "去中心化是构造标准协方差矩阵的前提（依据讲义 sec-6-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "把全部特征值强制压缩到 [0, 1] 闭区间以内",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "去中心化只把均值移至 0，并不压缩范围到 [0, 1]（那是 Min-Max 归一化的作用）。"
+    },
+    {
+     "value": "让协方差矩阵自动变成对角矩阵，无需再求解特征值与特征向量",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "去中心化不会消除特征之间的相关性，协方差矩阵仍可能有非零非对角元。"
+    },
+    {
+     "value": "使 PCA 投影结果与 K-Means 聚类标签完全一一对应",
+     "wrong_idea": "计算 K-Means 簇内平方误差和 SSE 时对欧氏距离忘记平方，或更新质心后未按新质心重算 SSE",
+     "why": "PCA 是连续线性降维，K-Means 是离散硬聚类，两者输出形态与目标不同。"
+    }
+   ],
+   "hint": "回忆协方差定义 Cov(X, Y) = E[(X − μ_X)(Y − μ_Y)] 里为什么要先减均值。",
+   "source_quote": "[sec-6-1-def] PCA 先对每维特征减去样本均值得到中心化矩阵 X_c，再构造对称协方差矩阵，确保主成分刻画真实方差。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-v2",
+   "section": "sec-6-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某四维数据集经 PCA 分解后，协方差矩阵的 4 个特征值按降序排列为 λ₁ = 16、λ₂ = 4、λ₃ = 4、λ₄ = 1。依次求：(1) 仅保留第 1 主成分时的方差贡献率；(2) 保留前 2 个主成分时的累计方差贡献率。",
+   "options": null,
+   "params": {
+    "l1": 16,
+    "l2": 4,
+    "l3": 4,
+    "l4": 1
+   },
+   "answers": [
+    "0.64",
+    "0.8"
+   ],
+   "solution": [
+    {
+     "step": "先算全部特征值总和：∑λ = 16 + 4 + 4 + 1 = 25。",
+     "why": "特征值总和等于原始四维数据的总方差。"
+    },
+    {
+     "step": "求第 (1) 空与第 (2) 空：η₁ = 16/25 = 0.64；η₂ = (16 + 4)/25 = 20/25 = 0.8。",
+     "why": "直接用特征值求和后除以总方差，不能对特征值开方（依据讲义 sec-6-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "4/9",
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "why": "第 (1) 空误对特征值开方后按 4/(4+2+2+1) = 4/9 计算，混淆了标准差与方差。",
+     "slot": 1
+    },
+    {
+     "value": "2/3",
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "why": "第 (2) 空误对特征值开方后按 (4+2)/9 = 2/3 计算。",
+     "slot": 2
+    },
+    {
+     "value": "0.16",
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "why": "第 (2) 空只算了第 2 主成分单独贡献率 4/25，而非前 2 主成分的累计贡献率。",
+     "slot": 2
+    }
+   ],
+   "hint": "直接把 4 个特征值相加得 25，前两空分别用 16 和 16+4 除以 25。",
+   "source_quote": "[sec-6-1-f2] η_r = (∑_{j=1}^r λ_j)/(∑_{j=1}^d λ_j)。",
+   "verify": [
+    "l1 / (l1 + l2 + l3 + l4)",
+    "(l1 + l2) / (l1 + l2 + l3 + l4)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-c2",
+   "section": "sec-6-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "K-Means 算法交替执行最近质心指派与均值质心更新，每轮都能保证簇内平方误差和 SSE 单调不增，但因目标函数非凸，受初始质心位置影响可能收敛到____最优解而非全局最优。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "局部",
+    "局部极小"
+   ],
+   "solution": [
+    {
+     "step": "K-Means 贪心迭代只能保证收敛到目标函数 SSE 的局部极小点，工程中常采用 K-Means++ 或多次随机重启选最小 SSE。",
+     "why": "目标函数非凸导致收敛结果依赖初始化（依据讲义 sec-6-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "全局",
+     "wrong_idea": "计算 K-Means 簇内平方误差和 SSE 时对欧氏距离忘记平方，或更新质心后未按新质心重算 SSE",
+     "why": "SSE 单调不增只保证迭代会停止在某个驻点，并不能保证达到全局最优解。"
+    }
+   ],
+   "hint": "填与“全局”相对的两个字，描述非凸优化常见收敛状态。",
+   "source_quote": "[sec-6-1-def] K-Means 每次迭代都保证 SSE 单调不增，但可能落入局部最优。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-6-1-v3",
+   "section": "sec-6-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "给定 4 条尚未去中心化的二维原始样本：(5, 5)、(3, 7)、(−3, 1)、(−1, −1)。先对两维分别减均值得到中心化矩阵 X_c，再按 Σ = (1/m)X_cᵀX_c（m = 4）求协方差矩阵并做 PCA。依次求：(1) 第一维样本均值 x̄₁；(2) 去中心化后的非对角协方差项 Σ₁₂；(3) 协方差矩阵最大特征值 λ₁；(4) 第一主成分的方差贡献率。",
+   "options": null,
+   "params": {
+    "m": 4
+   },
+   "answers": [
+    "1",
+    "8",
+    "18",
+    "0.9"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：x̄₁ = (5 + 3 − 3 − 1)/4 = 1，x̄₂ = (5 + 7 + 1 − 1)/4 = 3。",
+     "why": "先算每维原始均值，准备去中心化。"
+    },
+    {
+     "step": "减去均值 (1, 3) 得中心化样本 (4, 2)、(2, 4)、(−4, −2)、(−2, −4)。求第 (2) 空：Σ₁₁ = (16+4+16+4)/4 = 10，Σ₂₂ = 10，Σ₁₂ = (8+8+8+8)/4 = 8。",
+     "why": "按 (1/4)X_cᵀX_c 算去中心化后的对称协方差矩阵 [[10, 8], [8, 10]]。"
+    },
+    {
+     "step": "求第 (3) 空与第 (4) 空：由 (10 − λ)² − 8² = 0 得 λ₁ = 18、λ₂ = 2，故第一主成分方差贡献率为 18/(18+2) = 0.9。",
+     "why": "按最大特征值占总方差比例得出贡献率 0.9（依据讲义 sec-6-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "11",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "第 (2) 空忘记先减均值，直接拿原始坐标算了 (25+21−3+1)/4 = 11。",
+     "slot": 2
+    },
+    {
+     "value": "10",
+     "wrong_idea": "做 PCA 前漏掉样本去中心化（减均值），或把协方差矩阵的对角元素直接当成特征值",
+     "why": "第 (3) 空直接把协方差矩阵对角元 10 当成了最大特征值。",
+     "slot": 3
+    },
+    {
+     "value": "0.75",
+     "wrong_idea": "计算主成分方差贡献率时误把特征值开方后的奇异值/标准差比例当成方差贡献率",
+     "why": "第 (4) 空误把特征值开方后按 √18/(√18+√2) = 3/4 = 0.75 计算。",
+     "slot": 4
+    }
+   ],
+   "hint": "先算均值 (1, 3) 并把四点都减去 (1, 3)，再由中心化坐标求 Σ = [[10, 8], [8, 10]] 与特征值。",
+   "source_quote": "[sec-6-1-f2] Σ = (1/m)X_cᵀX_c，det(Σ − λI) = 0。",
+   "verify": [
+    "(5 + 3 - 3 - 1) / m",
+    "(4 * 2 + 2 * 4 + (-4) * (-2) + (-2) * (-4)) / m",
+    "10 + 8",
+    "18 / (18 + 2)"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-m0",
+   "section": "sec-7-1",
+   "level": 0,
+   "kind": "multi",
+   "stem": "考虑单隐藏层无偏置神经网络：输入 x = 2，标签 y = 1；隐藏层线性输入 z₁ = w₁x，经 Sigmoid 激活得 h = σ(z₁)；输出层线性预测 ŷ = w₂h，损失函数 L = (1/2)(ŷ − y)²。当前权重 w₁ = 0、w₂ = 4。依次求：(1) 输出层预测值 ŷ；(2) 输出层权重梯度 ∂L/∂w₂；(3) 隐藏层权重梯度 ∂L/∂w₁。",
+   "options": null,
+   "params": {
+    "x": 2,
+    "y": 1,
+    "w1": 0,
+    "w2": 4
+   },
+   "answers": [
+    "2",
+    "0.5",
+    "2"
+   ],
+   "solution": [
+    {
+     "step": "前向传播求第 (1) 空：z₁ = 0×2 = 0，h = σ(0) = 0.5，ŷ = 4×0.5 = 2。",
+     "why": "z₁ = 0 时 Sigmoid 输出 0.5，导数 σ'(0) = 0.25。"
+    },
+    {
+     "step": "求第 (2) 空：∂L/∂ŷ = ŷ − y = 2 − 1 = 1，故 ∂L/∂w₂ = 1 × 0.5 = 0.5。",
+     "why": "输出层权重梯度等于输出残差乘隐藏层激活 h。"
+    },
+    {
+     "step": "求第 (3) 空：∂L/∂w₁ = (ŷ − y)·w₂·σ'(z₁)·x = 1 × 4 × 0.25 × 2 = 2。",
+     "why": "沿链式法则完整串起输出残差、上层权重、激活导数与输入（依据讲义 sec-7-1-f1）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "8",
+     "wrong_idea": "反向传播链式求导时漏乘隐藏层激活导数或上层权重，导致输入层权重梯度算错",
+     "why": "第 (3) 空链式求导时漏乘了隐藏层 Sigmoid 导数 σ'(0) = 0.25。",
+     "slot": 3
+    },
+    {
+     "value": "0.5",
+     "wrong_idea": "反向传播链式求导时漏乘隐藏层激活导数或上层权重，导致输入层权重梯度算错",
+     "why": "第 (3) 空链式求导时漏乘了上层连接权重 w₂ = 4。",
+     "slot": 3
+    },
+    {
+     "value": "1",
+     "wrong_idea": "反向传播链式求导时漏乘隐藏层激活导数或上层权重，导致输入层权重梯度算错",
+     "why": "第 (3) 空链式求导时漏乘了输入层特征值 x = 2。",
+     "slot": 3
+    }
+   ],
+   "hint": "先算 h = σ(0) = 0.5 与 σ'(0) = 0.25，再把 (ŷ − y)、w₂、σ'(z₁)、x 四个因子全部相乘。",
+   "source_quote": "[sec-7-1-f1] ∂L/∂w₂ = (ŷ − y)h，∂L/∂w₁ = (ŷ − y) w₂ g'(z₁) x。",
+   "verify": [
+    "w2 * 0.5",
+    "(w2 * 0.5 - y) * 0.5",
+    "(w2 * 0.5 - y) * w2 * 0.25 * x"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-v1",
+   "section": "sec-7-1",
+   "level": 1,
+   "kind": "multi",
+   "stem": "某 AdaBoost 二分类器在 5 条初始等权样本（D₁(i) = 0.2）上训练第 1 个弱学习器 h₁，结果恰有 1 条样本被错分、其余 4 条全部分对。按标准公式 α₁ = (1/2)ln((1−ε₁)/ε₁) 与 D₂(i) = D₁(i)exp(−α₁ y_i h₁(x_i))/Z₁，依次求：(1) 加权错误率 ε₁；(2) 规范化因子 Z₁ = 2√(ε₁(1−ε₁))；(3) 错分样本更新后的归一化新权重；(4) 每条正分样本更新后的归一化新权重。",
+   "options": null,
+   "params": {
+    "n": 5,
+    "d0": 0.2,
+    "eps": 0.2
+   },
+   "answers": [
+    "0.2",
+    "0.8",
+    "0.5",
+    "0.125"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空与第 (2) 空：1 条样本错分故 ε₁ = 0.2；Z₁ = 2√(0.2×0.8) = 2×0.4 = 0.8。",
+     "why": "加权错误率等于所有错分样本当前权重之和；规范化因子保证新权重和为 1。"
+    },
+    {
+     "step": "算出缩放倍数：exp(α₁) = √((1−0.2)/0.2) = √4 = 2，exp(−α₁) = 0.5。",
+     "why": "利用 exp((1/2)ln r) = √r 免去查对数表。"
+    },
+    {
+     "step": "求第 (3) 空与第 (4) 空：错分新权重为 (0.2×2)/0.8 = 0.5；每条正分新权重为 (0.2×0.5)/0.8 = 0.125（验算 0.5 + 4×0.125 = 1）。",
+     "why": "归一化后错分总权重与正分总权重恰好各占 0.5（依据讲义 sec-7-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.4",
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "why": "第 (3) 空乘完 exp(α₁) = 2 后忘记除以规范化因子 Z₁ = 0.8。",
+     "slot": 3
+    },
+    {
+     "value": "0.125",
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "why": "第 (3) 空把错分与正分样本的权重调整方向搞反，错分样本权重应被提高而非降低。",
+     "slot": 3
+    },
+    {
+     "value": "0.1",
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "why": "第 (4) 空乘完 exp(−α₁) = 0.5 后忘记除以规范化因子 Z₁ = 0.8。",
+     "slot": 4
+    }
+   ],
+   "hint": "由 ε₁ = 0.2 得 exp(α₁) = √(0.8/0.2) = 2 与 Z₁ = 0.8，错分乘 2 再除 Z₁，正分乘 0.5 再除 Z₁。",
+   "source_quote": "[sec-7-1-f2] Z_t = 2√(ε_t(1−ε_t))，归一化后错分样本权重变为 D_t(i)/(2ε_t)，正分样本变为 D_t(i)/(2(1−ε_t))。",
+   "verify": [
+    "eps",
+    "2 * (eps * (1 - eps))**0.5",
+    "d0 / (2 * eps)",
+    "d0 / (2 * (1 - eps))"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-c1",
+   "section": "sec-7-1",
+   "level": 1,
+   "kind": "single",
+   "stem": "关于集成学习中 Bagging（如随机森林）与 Boosting（如 AdaBoost / GBDT）的核心差异，下列哪项表述准确？",
+   "options": [
+    "Bagging 通过串行拟合前序残差主要降低偏差，Boosting 通过自助采样并行平均主要降低方差",
+    "Bagging 每一轮必须依据上一棵树的错分结果动态放大难分样本的训练权重",
+    "Bagging 并行训练高方差基学习器并聚合以降方差，Boosting 串行聚焦难分样本或残差以逐步降偏差",
+    "随机森林在每个分裂节点必须使用全部特征，以确保每棵决策树的结构完全一致"
+   ],
+   "params": {},
+   "answers": [
+    "Bagging 并行训练高方差基学习器并聚合以降方差，Boosting 串行聚焦难分样本或残差以逐步降偏差"
+   ],
+   "solution": [
+    {
+     "step": "Bagging 通过自助采样并行构造多棵高方差树并聚合来压低方差（随机森林还加特征子采样以降低树间相关性）；Boosting 按顺序串行修补前序误差，核心是逐步降低偏差。",
+     "why": "对照两类集成架构的训练依赖与误差优化方向即可辨别（依据讲义 sec-7-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "Bagging 通过串行拟合前序残差主要降低偏差，Boosting 通过自助采样并行平均主要降低方差",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "把 Bagging 与 Boosting 的训练方式和误差优化目标完全颠倒了。"
+    },
+    {
+     "value": "Bagging 每一轮必须依据上一棵树的错分结果动态放大难分样本的训练权重",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "按错分结果动态调样本权重是 AdaBoost（Boosting 家族）的做法，Bagging 各基学习器并行独立训练。"
+    },
+    {
+     "value": "随机森林在每个分裂节点必须使用全部特征，以确保每棵决策树的结构完全一致",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "随机森林恰恰要在节点随机抽取特征子集来降低树间相关性 ρ，树完全一致时聚合无法降方差。"
+    }
+   ],
+   "hint": "抓住两条主线：并行聚合降方差 vs 串行纠错降偏差。",
+   "source_quote": "[sec-7-1-def] Bagging 并行训练高方差基学习器并取平均以降低方差；Boosting 串行修正前序错分样本或残差以降低偏差。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-v2",
+   "section": "sec-7-1",
+   "level": 2,
+   "kind": "multi",
+   "stem": "某回归 Bagging 集成对 M = 5 个同方差基学习器取等权平均 f̄ = (1/M)∑f_m，已知单个基学习器的预测方差均为 σ² = 0.5。依据公式 Var(f̄) = ρσ² + ((1 − ρ)/M)σ²（ρ 为任意两基学习器间的相关系数），依次求：(1) 各基学习器相互独立（ρ = 0）时的集成方差；(2) 两两相关系数为 ρ = 0.5 时的集成方差。",
+   "options": null,
+   "params": {
+    "M": 5,
+    "sig2": 0.5,
+    "rho": 0.5
+   },
+   "answers": [
+    "0.1",
+    "0.3"
+   ],
+   "solution": [
+    {
+     "step": "求第 (1) 空：ρ = 0 时 Var(f̄) = 0 + (1/5)×0.5 = 0.1。",
+     "why": "独立模型等权平均将方差缩小为原来的 1/M。"
+    },
+    {
+     "step": "求第 (2) 空：ρ = 0.5 时 Var(f̄) = 0.5×0.5 + ((1 − 0.5)/5)×0.5 = 0.25 + 0.05 = 0.3。",
+     "why": "模型存在正相关时，方差不会随 M 增大降到 0，而是受限于下界 ρσ²（依据讲义 sec-7-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "0.5",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "第 (1) 空忽略了独立平均的方差缩减效应，误以为集成方差仍等于单模型方差 σ²。",
+     "slot": 1
+    },
+    {
+     "value": "0.25",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "第 (2) 空只算了极限下界 ρσ² = 0.25，漏加了有限集成项 ((1−ρ)/M)σ² = 0.05。",
+     "slot": 2
+    },
+    {
+     "value": "0.1",
+     "wrong_idea": "混淆 Bagging 与 Boosting 的误差优化侧重（误把随机森林/Bagging 当作主要降偏差，或把 Boosting 当作独立并行训练）",
+     "why": "第 (2) 空忽略了基学习器之间的正相关性 ρ = 0.5，仍按独立情况计算。",
+     "slot": 2
+    }
+   ],
+   "hint": "直接把 M = 5、σ² = 0.5 分别与 ρ = 0、ρ = 0.5 代入 ρσ² + ((1−ρ)/M)σ²。",
+   "source_quote": "[sec-7-1-f2] Var(f̄) = ρσ² + ((1 − ρ)/M)σ²。",
+   "verify": [
+    "sig2 / M",
+    "rho * sig2 + ((1 - rho) / M) * sig2"
+   ],
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-c2",
+   "section": "sec-7-1",
+   "level": 2,
+   "kind": "cloze",
+   "stem": "AdaBoost 每一轮评估完当前弱分类器后，都会____被错分样本的权重并降低被正确分类样本的权重，迫使下一轮弱分类器重点攻克难分样本。",
+   "options": null,
+   "params": {},
+   "answers": [
+    "提高",
+    "增大",
+    "增加",
+    "调高",
+    "放大"
+   ],
+   "solution": [
+    {
+     "step": "弱分类器错误率 ε_t < 0.5 时 α_t > 0，错分样本乘以 exp(+α_t) > 1 后权重升高，成为下一轮重点关注对象。",
+     "why": "这是 AdaBoost 串行降低偏差的核心机制（依据讲义 sec-7-1-def）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "降低",
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "why": "若降低错分样本权重，后续弱分类器会忽略已做错的样本，无法实现串行纠错。"
+    }
+   ],
+   "hint": "思考下一轮模型需要更重视分错的样本还是更轻视它们。",
+   "source_quote": "[sec-7-1-def] 提高错分样本权重、降低正分样本权重，并除以规范化因子 Z_t 使权重和为 1。",
+   "verify": null,
+   "rubric": null
+  },
+  {
+   "id": "sec-7-1-v3",
+   "section": "sec-7-1",
+   "level": 3,
+   "kind": "multi",
+   "stem": "考虑含 2 个隐藏神经元的无偏置网络（均用 ReLU 激活）：输入 x = 2、标签 y = 3；隐藏层权重 w₁₁ = 1、w₁₂ = −1；输出层权重 w₂₁ = 2、w₂₂ = 3；线性输出 ŷ = w₂₁h₁ + w₂₂h₂，损失 L = (1/2)(ŷ − y)²。另有一轮 AdaBoost 共 10 条等权样本（D₁(i) = 0.1），其中恰有 1 条被错分（ε = 0.1）。依次求：(1) 神经网络输出 ŷ；(2) 权重梯度 ∂L/∂w₁₁；(3) 权重梯度 ∂L/∂w₁₂；(4) 该轮 AdaBoost 中错分样本更新后的归一化新权重。",
+   "options": null,
+   "params": {
+    "x": 2,
+    "y": 3,
+    "w11": 1,
+    "w12": -1,
+    "w21": 2,
+    "w22": 3,
+    "d0": 0.1,
+    "eps": 0.1
+   },
+   "answers": [
+    "4",
+    "4",
+    "0",
+    "0.5"
+   ],
+   "solution": [
+    {
+     "step": "前向传播求第 (1) 空：z₁ = 1×2 = 2 得 h₁ = ReLU(2) = 2；z₂ = (−1)×2 = −2 得 h₂ = ReLU(−2) = 0；故 ŷ = 2×2 + 3×0 = 4。",
+     "why": "第二条分支输入为负，经 ReLU 截断为 0。"
+    },
+    {
+     "step": "求第 (2) 空与第 (3) 空：∂L/∂ŷ = 4 − 3 = 1；分支 1 处于正区 ReLU'(2) = 1，故 ∂L/∂w₁₁ = 1×2×1×2 = 4；分支 2 处于负区 ReLU'(−2) = 0，故 ∂L/∂w₁₂ = 1×3×0×2 = 0。",
+     "why": "ReLU 负半轴导数为 0，直接阻断该分支回传的梯度（依据讲义 sec-7-1-def、sec-7-1-f1）。"
+    },
+    {
+     "step": "求第 (4) 空：exp(α) = √(0.9/0.1) = 3，Z = 2√(0.1×0.9) = 0.6，错分新权重 = (0.1×3)/0.6 = 0.5。",
+     "why": "也可用简式 D₁(i)/(2ε) = 0.1/0.2 = 0.5 一步核验（依据讲义 sec-7-1-f2）。"
+    }
+   ],
+   "traps": [
+    {
+     "value": "6",
+     "wrong_idea": "反向传播链式求导时漏乘隐藏层激活导数或上层权重，导致输入层权重梯度算错",
+     "why": "第 (3) 空忘记检查 z₂ = −2 < 0 时 ReLU'(z₂) = 0，错把第二分支导数当成 1 算出了 1×3×2 = 6。",
+     "slot": 3
+    },
+    {
+     "value": "0.3",
+     "wrong_idea": "AdaBoost 更新样本权重后忘记除以规范化因子 Z_t，或把错分与正分样本的权重升降方向搞反",
+     "why": "第 (4) 空算出未归一化权重 0.1×3 = 0.3 后，忘记除以规范化因子 Z = 0.6。",
+     "slot": 4
+    }
+   ],
+   "hint": "先算两个 ReLU 神经元的激活与导数（注意负输入导数为 0）；AdaBoost 用 exp(α) = √(0.9/0.1) = 3 与 Z = 0.6。",
+   "source_quote": "[sec-7-1-def] ReLU 激活函数在输入 z > 0 时导数为 1，在 z < 0 时导数为 0；AdaBoost 错分样本新权重为 D_t(i)/(2ε_t)。",
+   "verify": [
+    "w21 * (w11 * x) + w22 * 0",
+    "(w21 * (w11 * x) - y) * w21 * 1 * x",
+    "(w21 * (w11 * x) - y) * w22 * 0 * x",
+    "d0 / (2 * eps)"
+   ],
+   "rubric": null
+  }
+ ]
+}

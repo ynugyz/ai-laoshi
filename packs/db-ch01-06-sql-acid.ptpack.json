@@ -1,0 +1,2705 @@
+{
+  "format": "ai-laoshi-pack",
+  "version": 2,
+  "meta": {
+    "id": "db-ch01-06-sql-acid",
+    "title": "数据库系统 · SQL 范式与事务",
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "authors": [
+      "艾老师自编初版"
+    ],
+    "contributors": [],
+    "kind": "calculation",
+    "course": {
+      "school": "通用高校（计算机/数据科学/经管信管）",
+      "code": "CS-DB-101",
+      "textbook": "参照高校通行数据库系统原理大纲自编讲义，与第三方出版社无授权关系",
+      "assessment": "closed",
+      "term": "本科通用学期"
+    },
+    "audience": {
+      "target_score": "85-95",
+      "hours": 10
+    },
+    "syllabus": {
+      "source": "自编，参照高校通行数据库系统原理课程大纲的六大核心模块，仅对标知识范围，与出版社无授权关系",
+      "url": "",
+      "license": "自编",
+      "items": [
+        {
+          "id": "db-sql-s1",
+          "title": "关系模型三类完整性约束与关系代数基本及导出运算"
+        },
+        {
+          "id": "db-sql-s2",
+          "title": "SQL 逻辑执行顺序、连接与分组聚合及 NULL 三值逻辑"
+        },
+        {
+          "id": "db-sql-s3",
+          "title": "函数依赖属性闭包、候选码、范式识别与无损连接检验"
+        },
+        {
+          "id": "db-sql-s4",
+          "title": "B+ 树阶数与叶容量、树高及聚簇与非聚簇索引磁盘 I/O"
+        },
+        {
+          "id": "db-sql-s5",
+          "title": "事务 ACID、三类并发异常、冲突可串行化判环与两段锁 2PL"
+        },
+        {
+          "id": "db-sql-s6",
+          "title": "WAL 预写日志、检查点机制与 Undo/Redo 故障恢复判定"
+        }
+      ]
+    }
+  },
+  "lecture": {
+    "sections": [
+      {
+        "id": "sec-1-1",
+        "title": "1.1 关系模型约束与关系代数运算",
+        "syllabus_ref": "db-sql-s1",
+        "blocks": [
+          {
+            "type": "chapter_header",
+            "id": "ch-01",
+            "chapter": "数据库系统原理",
+            "title": "数据库系统 · SQL 范式与事务",
+            "toc_collapsible": true,
+            "toc_default_open": false,
+            "toc": [
+              {
+                "section": "1.1",
+                "anchor": "sec-1-1",
+                "title": "关系模型约束与关系代数运算"
+              },
+              {
+                "section": "2.1",
+                "anchor": "sec-2-1",
+                "title": "SQL 执行顺序、连接分组与 NULL 陷阱"
+              },
+              {
+                "section": "3.1",
+                "anchor": "sec-3-1",
+                "title": "函数依赖闭包、范式判定与无损分解"
+              },
+              {
+                "section": "4.1",
+                "anchor": "sec-4-1",
+                "title": "B+ 树阶数、高度与索引 I/O 开销"
+              },
+              {
+                "section": "5.1",
+                "anchor": "sec-5-1",
+                "title": "事务 ACID、冲突可串行化与两段锁"
+              },
+              {
+                "section": "6.1",
+                "anchor": "sec-6-1",
+                "title": "WAL 预写日志、检查点与故障恢复"
+              }
+            ]
+          },
+          {
+            "type": "section_header",
+            "id": "sec-1-1-hdr",
+            "section": "1.1",
+            "title": "关系模型约束与关系代数运算"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-1-1-key",
+            "section": "1.1",
+            "text": "关系模型以实体、参照、用户定义三类完整性约束守住数据底线；关系代数以选择、投影、并、差、笛卡尔积为五种基本运算，自然连接与除法均由基本运算组合导出，且所有关系运算结果按集合语义自动去重。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-1-1-def",
+            "section": "1.1",
+            "terms": [
+              {
+                "term": "实体完整性",
+                "symbol": "PK ≠ NULL",
+                "gloss": "基本关系的主码中任何组成属性都不得取空值 NULL，确保每个元组都能被唯一标识。"
+              },
+              {
+                "term": "参照完整性",
+                "symbol": "FK ∈ PK ∪ {NULL}",
+                "gloss": "若外码参照另一关系的主码，则外码的取值要么为空值 NULL，要么等于被参照关系中某个已存在的主码值。"
+              },
+              {
+                "term": "用户定义完整性",
+                "symbol": "CHECK / DOMAIN",
+                "gloss": "针对具体业务领域施加的取值范围或逻辑规则约束，例如商品单价大于零、库存非负。"
+              },
+              {
+                "term": "五种基本关系代数运算",
+                "symbol": "σ, π, ∪, −, ×",
+                "gloss": "选择（按行条件过滤）、投影（按列抽取并去重）、并、差、笛卡尔积构成完备基本运算集，交、连接、除法皆可由它们推导。"
+              },
+              {
+                "term": "自然连接",
+                "symbol": "R ⋈ S",
+                "gloss": "在两个关系的全部公共属性上做等值匹配，并将重复出现的公共属性列合并为单一列。"
+              },
+              {
+                "term": "关系除法",
+                "symbol": "R ÷ S",
+                "gloss": "设 R(X, Y) 与 S(Y)，结果为满足“象集 Y_x 包含 S 全部元组”的所有 x 组成的集合，用于表达“全部/所有”类查询。"
+              }
+            ],
+            "note": "外码是否允许取空值取决于是否附加了 NOT NULL 约束；参照完整性本身并不禁止外码为 NULL。关系本质上是集合，投影后若出现完全相同的行必须自动合并去重。"
+          },
+          {
+            "type": "table",
+            "id": "sec-1-1-table",
+            "section": "1.1",
+            "caption": "常用关系代数运算的结果行列规模规律",
+            "headers": [
+              "运算",
+              "结果列数（目）",
+              "结果行数（基数）",
+              "易错要点"
+            ],
+            "rows": [
+              [
+                "选择 σ_F(R)",
+                "deg(R) 不变",
+                "0 至 |R|",
+                "只按条件筛行，不改列结构"
+              ],
+              [
+                "投影 π_A(R)",
+                "|A|",
+                "1 至 |R|（R 非空）",
+                "必须按集合语义去除重复元组"
+              ],
+              [
+                "笛卡尔积 R × S",
+                "deg(R) + deg(S)",
+                "|R| × |S|",
+                "无条件两两拼接，保留同名列"
+              ],
+              [
+                "自然连接 R ⋈ S",
+                "deg(R) + deg(S) − |R ∩ S|",
+                "按公共属性等值配对计数",
+                "合并公共列，多对多匹配会乘积放大"
+              ],
+              [
+                "除法 R(X, Y) ÷ S(Y)",
+                "|X|",
+                "象集包含 S 的 x 个数",
+                "多配对额外元素仍保留，缺任一元素则淘汰"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-1-1-f1",
+            "section": "1.1",
+            "name": "笛卡尔积、自然连接规模与除法基本运算等价式",
+            "equations": [
+              {
+                "latex": "|R \\times S| = |R| \\cdot |S|, \\quad \\mathrm{deg}(R \\bowtie S) = \\mathrm{deg}(R) + \\mathrm{deg}(S) - |\\mathrm{attr}(R) \\cap \\mathrm{attr}(S)|",
+                "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">|</mo><mi>R</mi><mo>×</mo><mi>S</mi><mo stretchy=\"false\">|</mo><mo>=</mo><mo stretchy=\"false\">|</mo><mi>R</mi><mo stretchy=\"false\">|</mo><mo>⋅</mo><mo stretchy=\"false\">|</mo><mi>S</mi><mo stretchy=\"false\">|</mo><mo>,</mo><mspace width=\"1em\"/><mi mathvariant=\"normal\">deg</mi><mo stretchy=\"false\">(</mo><mi>R</mi><mo>⋈</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi mathvariant=\"normal\">deg</mi><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mi mathvariant=\"normal\">deg</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mo stretchy=\"false\">|</mo><mi mathvariant=\"normal\">attr</mi><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo><mo>∩</mo><mi mathvariant=\"normal\">attr</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">|</mo></mrow></math>"
+              },
+              {
+                "latex": "R(X, Y) \\div S(Y) = \\pi_X(R) - \\pi_X\\bigl((\\pi_X(R) \\times S) - R\\bigr)",
+                "mathml": "<math display=\"block\"><mrow><mi>R</mi><mo stretchy=\"false\">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy=\"false\">)</mo><mo>÷</mo><mi>S</mi><mo stretchy=\"false\">(</mo><mi>Y</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msub><mi>π</mi><mi>X</mi></msub><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo><mo>−</mo><msub><mi>π</mi><mi>X</mi></msub><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><msub><mi>π</mi><mi>X</mi></msub><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo><mo>×</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>R</mi><mo stretchy=\"false\">)</mo></mrow></math>"
+              }
+            ],
+            "meaning": "先用笛卡尔积构造理想全配对表，减去实际表 R 找到至少缺一个配对的残缺 x，再从全部 x 中减去残缺者，留下的就是覆盖 S 全部元组的除法结果。"
+          },
+          {
+            "type": "example",
+            "id": "sec-1-1-ex",
+            "section": "1.1",
+            "title": "例 1.1　计算自然连接行数、列数与关系除法结果",
+            "problem": "已知关系 Supply(sid, pid) 包含 4 行：{(S1, P1), (S1, P2), (S2, P1), (S3, P3)}；关系 Part(pid, color) 包含 2 行：{(P1, Red), (P2, Blue)}；关系 Need(pid) 包含 2 行：{(P1), (P2)}。求 Supply ⋈ Part 的行数与列数，以及 Supply ÷ Need 的结果。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "按公共属性 pid 统计自然连接匹配行数与合并后列数",
+                "math_latex": "|\\mathrm{Supply} \\bowtie \\mathrm{Part}| = 3, \\quad \\mathrm{deg} = 2 + 2 - 1 = 3",
+                "mathml": "<math display=\"block\"><mrow><mo stretchy=\"false\">|</mo><mi mathvariant=\"normal\">Supply</mi><mo>⋈</mo><mi mathvariant=\"normal\">Part</mi><mo stretchy=\"false\">|</mo><mo>=</mo><mn>3</mn><mo>,</mo><mspace width=\"1em\"/><mi mathvariant=\"normal\">deg</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>3</mn></mrow></math>",
+                "reason": "(S1,P1)、(S2,P1) 匹配 P1，(S1,P2) 匹配 P2，(S3,P3) 无匹配；公共列 pid 合并后保留 (sid, pid, color) 共 3 列。"
+              },
+              {
+                "step": 2,
+                "action": "列出每个 sid 的象集并与 Need 对比",
+                "math_latex": "Y_{S1}=\\{P1, P2\\} \\supseteq \\mathrm{Need}, \\quad Y_{S2}=\\{P1\\}, \\quad Y_{S3}=\\{P3\\}",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>Y</mi><mrow><mi>S</mi><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy=\"false\">{</mo><mi>P</mi><mn>1</mn><mo>,</mo><mi>P</mi><mn>2</mn><mo stretchy=\"false\">}</mo><mo>⊇</mo><mi mathvariant=\"normal\">Need</mi><mo>,</mo><mspace width=\"1em\"/><msub><mi>Y</mi><mrow><mi>S</mi><mn>2</mn></mrow></msub><mo>=</mo><mo stretchy=\"false\">{</mo><mi>P</mi><mn>1</mn><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"1em\"/><msub><mi>Y</mi><mrow><mi>S</mi><mn>3</mn></mrow></msub><mo>=</mo><mo stretchy=\"false\">{</mo><mi>P</mi><mn>3</mn><mo stretchy=\"false\">}</mo></mrow></math>",
+                "reason": "只有 S1 的象集完整覆盖 P1 和 P2，S2 缺少 P2，S3 两者均缺。"
+              }
+            ],
+            "result": "Supply ⋈ Part 共 3 行 3 列；Supply ÷ Need 的结果为 {(S1)}（1 行）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-2-1",
+        "title": "2.1 SQL 执行顺序、连接分组与 NULL 陷阱",
+        "syllabus_ref": "db-sql-s2",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-2-1-hdr",
+            "section": "2.1",
+            "title": "SQL 执行顺序、连接分组与 NULL 陷阱"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-2-1-key",
+            "section": "2.1",
+            "text": "SQL 按 FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 的顺序逻辑求值；NULL 参与普通比较永远返回 UNKNOWN 而被 WHERE 丢弃，除 COUNT(*) 外的聚合函数均自动跳过 NULL。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-2-1-def",
+            "section": "2.1",
+            "terms": [
+              {
+                "term": "WHERE 与 HAVING 分工",
+                "symbol": "行过滤 / 组过滤",
+                "gloss": "WHERE 在 GROUP BY 之前过滤单行，不得包含聚合函数；HAVING 在 GROUP BY 之后过滤分组，常对聚合值做比较。"
+              },
+              {
+                "term": "INNER JOIN 与 LEFT JOIN",
+                "symbol": "内连接 / 左外连接",
+                "gloss": "INNER JOIN 仅保留左右均匹配的行；LEFT JOIN 保留左表全部行，右表无匹配列补 NULL，左表一行匹配右表多行时会展开为多行。"
+              },
+              {
+                "term": "SQL 三值逻辑",
+                "symbol": "TRUE / FALSE / UNKNOWN",
+                "gloss": "任何值与 NULL 做 =、<>、<、> 比较结果都为 UNKNOWN，NOT UNKNOWN 仍为 UNKNOWN；WHERE 只保留结果为 TRUE 的行。"
+              },
+              {
+                "term": "聚合忽略 NULL 规则",
+                "symbol": "COUNT(*) vs COUNT(col)",
+                "gloss": "COUNT(*) 统计全部行数；COUNT(col)、SUM(col)、AVG(col)、MAX(col)、MIN(col) 均跳过 NULL，因此 AVG(col) 的分母是非空行数。"
+              }
+            ],
+            "note": "对 LEFT JOIN 结果若在 WHERE 子句中写右表列普通条件（如 right.col >= 2），未匹配行的右表列为 NULL，比较得 UNKNOWN 后会被剔除，导致左连接退化为内连接；应将右表过滤条件写入 ON 子句。"
+          },
+          {
+            "type": "table",
+            "id": "sec-2-1-table",
+            "section": "2.1",
+            "caption": "SQL 三值逻辑与聚合函数对 NULL 处理对照",
+            "headers": [
+              "表达式或函数",
+              "含 NULL 时的行为",
+              "正确写法或计算口径"
+            ],
+            "rows": [
+              [
+                "col = NULL / col <> 'x'",
+                "遇 NULL 返回 UNKNOWN，被 WHERE 丢弃",
+                "判空必须用 IS NULL 或 IS NOT NULL"
+              ],
+              [
+                "COUNT(*)",
+                "统计所有行，不跳过 NULL",
+                "返回当前分组的总行数"
+              ],
+              [
+                "COUNT(col)",
+                "仅统计 col 非 NULL 的行",
+                "值小于等于 COUNT(*)"
+              ],
+              [
+                "AVG(col)",
+                "忽略 NULL，不把 NULL 当 0",
+                "SUM(col) / COUNT(col)"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-2-1-f1",
+            "section": "2.1",
+            "name": "含空值列的平均值与左连接行数下界",
+            "equations": [
+              {
+                "latex": "\\mathrm{AVG}(\\text{col}) = \\frac{\\mathrm{SUM}(\\text{col})}{\\mathrm{COUNT}(\\text{col})}, \\quad |L \\;\\mathrm{LEFT\\;JOIN}\\; R| = |L \\;\\mathrm{INNER\\;JOIN}\\; R| + |L_{\\text{未匹配}}|",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">AVG</mi><mo stretchy=\"false\">(</mo><mtext>col</mtext><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><mi mathvariant=\"normal\">SUM</mi><mo stretchy=\"false\">(</mo><mtext>col</mtext><mo stretchy=\"false\">)</mo></mrow><mrow><mi mathvariant=\"normal\">COUNT</mi><mo stretchy=\"false\">(</mo><mtext>col</mtext><mo stretchy=\"false\">)</mo></mrow></mfrac><mo>,</mo><mspace width=\"1em\"/><mo stretchy=\"false\">|</mo><mi>L</mi><mspace width=\"0.3em\"/><mi mathvariant=\"normal\">LEFT</mi><mspace width=\"0.3em\"/><mi mathvariant=\"normal\">JOIN</mi><mspace width=\"0.3em\"/><mi>R</mi><mo stretchy=\"false\">|</mo><mo>=</mo><mo stretchy=\"false\">|</mo><mi>L</mi><mspace width=\"0.3em\"/><mi mathvariant=\"normal\">INNER</mi><mspace width=\"0.3em\"/><mi mathvariant=\"normal\">JOIN</mi><mspace width=\"0.3em\"/><mi>R</mi><mo stretchy=\"false\">|</mo><mo>+</mo><mo stretchy=\"false\">|</mo><msub><mi>L</mi><mtext>未匹配</mtext></msub><mo stretchy=\"false\">|</mo></mrow></math>"
+              }
+            ],
+            "meaning": "计算 AVG(col) 时分母永远是非空行数 COUNT(col)；计算左外连接总行数时，先算内连接匹配出的全部行，再加上左表一条都没匹配上的行数。"
+          },
+          {
+            "type": "example",
+            "id": "sec-2-1-ex",
+            "section": "2.1",
+            "title": "例 2.1　含 NULL 表的过滤、连接与聚合实算",
+            "problem": "表 Score(id, grp, val) 有 4 行：(1, A, 60), (2, A, NULL), (3, A, 90), (4, B, NULL)。求：(1) SELECT AVG(val) FROM Score WHERE grp = 'A'；(2) SELECT COUNT(*) FROM Score WHERE val <> 60。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "筛选 grp = 'A' 后按非空值求平均",
+                "math_latex": "\\text{非空值} = \\{60, 90\\} \\implies \\mathrm{AVG}(\\text{val}) = \\frac{60 + 90}{2} = 75",
+                "mathml": "<math display=\"block\"><mrow><mtext>非空值</mtext><mo>=</mo><mo stretchy=\"false\">{</mo><mn>60</mn><mo>,</mo><mn>90</mn><mo stretchy=\"false\">}</mo><mo>⇒</mo><mi mathvariant=\"normal\">AVG</mi><mo stretchy=\"false\">(</mo><mtext>val</mtext><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><mn>60</mn><mo>+</mo><mn>90</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>75</mn></mrow></math>",
+                "reason": "第 2 行 val 为 NULL 被 AVG 跳过，分母是 2 而不是 3。"
+              },
+              {
+                "step": 2,
+                "action": "按三值逻辑逐行检验 val <> 60",
+                "math_latex": "60 \\neq 60\\;(\\mathrm{F}),\\; \\mathrm{NULL}\\neq 60\\;(\\mathrm{U}),\\; 90\\neq 60\\;(\\mathrm{T}),\\; \\mathrm{NULL}\\neq 60\\;(\\mathrm{U}) \\implies \\mathrm{COUNT}(*) = 1",
+                "mathml": "<math display=\"block\"><mrow><mn>60</mn><mo>≠</mo><mn>60</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">F</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mi mathvariant=\"normal\">NULL</mi><mo>≠</mo><mn>60</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">U</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mn>90</mn><mo>≠</mo><mn>60</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">T</mi><mo stretchy=\"false\">)</mo><mo>,</mo><mspace width=\"0.4em\"/><mi mathvariant=\"normal\">NULL</mi><mo>≠</mo><mn>60</mn><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">U</mi><mo stretchy=\"false\">)</mo><mo>⇒</mo><mi mathvariant=\"normal\">COUNT</mi><mo stretchy=\"false\">(</mo><mo>*</mo><mo stretchy=\"false\">)</mo><mo>=</mo><mn>1</mn></mrow></math>",
+                "reason": "两条 NULL 行与 60 比较均得 UNKNOWN，不会被 WHERE 保留，仅第 3 行满足。"
+              }
+            ],
+            "result": "(1) 返回 75；(2) 返回 1。"
+          }
+        ]
+      },
+      {
+        "id": "sec-3-1",
+        "title": "3.1 函数依赖闭包、范式判定与无损分解",
+        "syllabus_ref": "db-sql-s3",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-3-1-hdr",
+            "section": "3.1",
+            "title": "函数依赖闭包、范式判定与无损分解"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-3-1-key",
+            "section": "3.1",
+            "text": "求候选码先锁定必选核心（只在左部出现的 L 类与从未出现的 N 类属性）再检验闭包和极小性；范式逐级消解部分依赖、传递依赖与主属性对非超码依赖；分解无损靠公共属性闭包或 Chase 表全 a 行判定。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-3-1-def",
+            "section": "3.1",
+            "terms": [
+              {
+                "term": "属性集闭包",
+                "symbol": "X⁺_F",
+                "gloss": "在函数依赖集 F 下，从属性集 X 出发反复应用已有依赖所能推导出的全部属性集合。"
+              },
+              {
+                "term": "候选码与主属性",
+                "symbol": "K, Prime",
+                "gloss": "若 K⁺ = U 且 K 的任何真子集闭包都不是 U，则 K 是候选码；包含在任意一个候选码中的属性称为主属性，其余为非主属性。"
+              },
+              {
+                "term": "2NF 与 3NF",
+                "symbol": "2NF / 3NF",
+                "gloss": "2NF 消除非主属性对候选码的部分依赖；3NF 要求对任意非平凡依赖 X → Y，要么 X 为超码，要么 Y 全由主属性构成（消除非主属性传递依赖）。"
+              },
+              {
+                "term": "BCNF",
+                "symbol": "BCNF",
+                "gloss": "对任意非平凡函数依赖 X → Y，决定因素 X 必为超码；BCNF 进一步消除了主属性对非超码的依赖。"
+              },
+              {
+                "term": "无损连接分解与 Chase 检验",
+                "symbol": "Lossless Join",
+                "gloss": "各子关系自然连接后恰好还原原关系而不产生虚假元组；多分解可用 Chase 表按依赖合并符号，出现全 a 行即无损。"
+              }
+            ],
+            "note": "若关系模式中所有属性都是主属性，则该模式不存在非主属性，天然满足 2NF 与 3NF，此时只需检查是否存在左部非超码的非平凡依赖来判定是否达到 BCNF。"
+          },
+          {
+            "type": "table",
+            "id": "sec-3-1-table",
+            "section": "3.1",
+            "caption": "各级范式判据与分解检验速查",
+            "headers": [
+              "范式 / 检验",
+              "严格判别条件",
+              "常见违例形态"
+            ],
+            "rows": [
+              [
+                "1NF",
+                "所有属性域均为不可再分的原子值",
+                "列内嵌套多值集合或子表"
+              ],
+              [
+                "2NF",
+                "1NF 且无非主属性对候选码的部分依赖",
+                "复合码 AB 中仅 B 就能推出非主属性 D"
+              ],
+              [
+                "3NF",
+                "非平凡 X → Y 中 X 是超码或 Y 全为主属性",
+                "候选码 A → 非主 B → 非主 C 的传递依赖"
+              ],
+              [
+                "BCNF",
+                "每个非平凡 X → Y 的左部 X 均为超码",
+                "非超码属性决定了某个主属性"
+              ],
+              [
+                "二分解无损定理",
+                "(R₁∩R₂) → (R₁−R₂) 或 (R₁∩R₂) → (R₂−R₁) 属于 F⁺",
+                "公共属性闭包既推不出 R₁ 也推不出 R₂"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-3-1-f1",
+            "section": "3.1",
+            "name": "候选码必选核心与二分解无损充要条件",
+            "equations": [
+              {
+                "latex": "K_{\\text{core}} = L \\cup N \\subseteq K, \\quad K^+_F = U \\text{ 且 } \\forall A \\in K,\\; (K \\setminus \\{A\\})^+_F \\neq U",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>K</mi><mtext>core</mtext></msub><mo>=</mo><mi>L</mi><mo>∪</mo><mi>N</mi><mo>⊆</mo><mi>K</mi><mo>,</mo><mspace width=\"1em\"/><msubsup><mi>K</mi><mi>F</mi><mo>+</mo></msubsup><mo>=</mo><mi>U</mi><mtext> 且 </mtext><mo>∀</mo><mi>A</mi><mo>∈</mo><mi>K</mi><mo>,</mo><mspace width=\"0.3em\"/><mo stretchy=\"false\">(</mo><mi>K</mi><mo>∖</mo><mo stretchy=\"false\">{</mo><mi>A</mi><mo stretchy=\"false\">}</mo><msubsup><mo stretchy=\"false\">)</mo><mi>F</mi><mo>+</mo></msubsup><mo>≠</mo><mi>U</mi></mrow></math>"
+              },
+              {
+                "latex": "\\rho = \\{R_1, R_2\\}\\text{ 无损} \\iff (R_1 \\cap R_2)^+_F \\supseteq R_1 \\text{ 或 } (R_1 \\cap R_2)^+_F \\supseteq R_2",
+                "mathml": "<math display=\"block\"><mrow><mi>ρ</mi><mo>=</mo><mo stretchy=\"false\">{</mo><msub><mi>R</mi><mn>1</mn></msub><mo>,</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy=\"false\">}</mo><mtext> 无损</mtext><mo>⇔</mo><mo stretchy=\"false\">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∩</mo><msub><mi>R</mi><mn>2</mn></msub><msubsup><mo stretchy=\"false\">)</mo><mi>F</mi><mo>+</mo></msubsup><mo>⊇</mo><msub><mi>R</mi><mn>1</mn></msub><mtext> 或 </mtext><mo stretchy=\"false\">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∩</mo><msub><mi>R</mi><mn>2</mn></msub><msubsup><mo stretchy=\"false\">)</mo><mi>F</mi><mo>+</mo></msubsup><mo>⊇</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></math>"
+              }
+            ],
+            "meaning": "求候选码时千万别漏掉从未出现在任何依赖中的 N 类属性；检验二分解无损只需算公共属性交集的闭包，看它能否完全盖住其中一个子关系。"
+          },
+          {
+            "type": "example",
+            "id": "sec-3-1-ex",
+            "section": "3.1",
+            "title": "例 3.1　求候选码、判定范式并检验分解无损性",
+            "problem": "设关系模式 R(A, B, C, D)，函数依赖集 F = {A → B, B → C}。求 R 的候选码、最高范式，并判断分解 R₁(A, B, D) 与 R₂(B, C) 是否无损。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "划分四类属性并求核心闭包确定候选码",
+                "math_latex": "L=\\{A\\},\\; N=\\{D\\},\\; R=\\{C\\},\\; LR=\\{B\\} \\implies (AD)^+_F = \\{A, B, C, D\\}",
+                "mathml": "<math display=\"block\"><mrow><mi>L</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>A</mi><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"0.4em\"/><mi>N</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>D</mi><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"0.4em\"/><mi>R</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>C</mi><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"0.4em\"/><mi>L</mi><mi>R</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>B</mi><mo stretchy=\"false\">}</mo><mo>⇒</mo><mo stretchy=\"false\">(</mo><mi>A</mi><mi>D</mi><msubsup><mo stretchy=\"false\">)</mo><mi>F</mi><mo>+</mo></msubsup><mo>=</mo><mo stretchy=\"false\">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>D</mi><mo stretchy=\"false\">}</mo></mrow></math>",
+                "reason": "D 未出现在任何依赖中属于 N 类，必在候选码内；AD 的真子集闭包均不含全部属性，故唯一候选码为 AD。"
+              },
+              {
+                "step": 2,
+                "action": "检查非主属性 B、C 对候选码 AD 的依赖类型",
+                "math_latex": "A \\subsetneq AD \\text{ 且 } A \\to B \\implies \\text{存在部分依赖，最高为 1NF}",
+                "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>⊊</mo><mi>A</mi><mi>D</mi><mtext> 且 </mtext><mi>A</mi><mo>→</mo><mi>B</mi><mo>⇒</mo><mtext>存在部分依赖，最高为 1NF</mtext></mrow></math>",
+                "reason": "非主属性 B 仅依赖候选码 AD 的真子集 A，违背 2NF。"
+              },
+              {
+                "step": 3,
+                "action": "用交集闭包检验二分解无损性",
+                "math_latex": "R_1 \\cap R_2 = \\{B\\}, \\quad B^+_F = \\{B, C\\} = R_2 \\implies \\text{无损连接}",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>∩</mo><msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">{</mo><mi>B</mi><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"1em\"/><msubsup><mi>B</mi><mi>F</mi><mo>+</mo></msubsup><mo>=</mo><mo stretchy=\"false\">{</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy=\"false\">}</mo><mo>=</mo><msub><mi>R</mi><mn>2</mn></msub><mo>⇒</mo><mtext>无损连接</mtext></mrow></math>",
+                "reason": "交集 B 的闭包完全包含子关系 R₂，满足无损分解充要条件。"
+              }
+            ],
+            "result": "唯一候选码为 AD，最高范式为 1NF，该二分解具有无损连接性。"
+          }
+        ]
+      },
+      {
+        "id": "sec-4-1",
+        "title": "4.1 B+ 树阶数、高度与索引 I/O 开销",
+        "syllabus_ref": "db-sql-s4",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-4-1-hdr",
+            "section": "4.1",
+            "title": "B+ 树阶数、高度与索引 I/O 开销"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-4-1-key",
+            "section": "4.1",
+            "text": "B+ 树内部结点只放索引键与子页指针以换取超高扇出和极低树高，所有数据条目落在同层叶页并由链表串接；查找磁盘 I/O 取决于树高、范围页数以及是否需要二次回表。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-4-1-def",
+            "section": "4.1",
+            "terms": [
+              {
+                "term": "内部结点最大扇出（阶数）",
+                "symbol": "p",
+                "gloss": "按标准物理页结构，每个内部结点最多存 p 个子页指针与 p − 1 个分隔键，由页字节容量不等式向下取整求得。"
+              },
+              {
+                "term": "聚簇索引",
+                "symbol": "Clustered Index",
+                "gloss": "数据行直接存放在 B+ 树叶结点页中，查到叶页即拿到完整记录，等值查询 I/O 等于树高 h。"
+              },
+              {
+                "term": "非聚簇索引与回表",
+                "symbol": "Secondary Index",
+                "gloss": "叶结点仅存索引键及指向主表的 RID 或主键值；若查询需要非索引列，必须再额外读取主表页（按 RID 查 1 次，或回主键树查 h_pk 次）。"
+              },
+              {
+                "term": "覆盖索引",
+                "symbol": "Covering Index",
+                "gloss": "查询涉及的全部列都已落在二级索引叶结点内，无需访问主表数据页即可直接返回结果，零回表开销。"
+              }
+            ],
+            "note": "本讲义统一约定根结点位于第 1 层、叶结点位于第 h 层；冷启动无缓存时，从根下探到某个叶结点恰好经过 h 个磁盘页，即 h 次磁盘 I/O。"
+          },
+          {
+            "type": "table",
+            "id": "sec-4-1-table",
+            "section": "4.1",
+            "caption": "不同索引访问路径的冷启动磁盘 I/O 次数对照",
+            "headers": [
+              "查询场景",
+              "磁盘 I/O 计算式",
+              "关键说明"
+            ],
+            "rows": [
+              [
+                "聚簇索引等值查 1 行",
+                "h",
+                "到达第 h 层叶页即得到整行"
+              ],
+              [
+                "非聚簇（RID）等值查 1 行回表",
+                "h + 1",
+                "二级树 h 次加按 RID 读主表页 1 次"
+              ],
+              [
+                "覆盖索引等值查 1 行",
+                "h",
+                "所需列全在二级索引叶页，免回表"
+              ],
+              [
+                "聚簇索引范围扫 k 个连续叶页",
+                "h + k − 1",
+                "起始叶页已包含在 h 中，再顺链读 k − 1 页"
+              ],
+              [
+                "二级索引扫 k 页命中 r 行再回主键树",
+                "h_sec + (k − 1) + r · h_pk",
+                "无缓存最坏情形下每行回表走满主键树"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-4-1-f1",
+            "section": "4.1",
+            "name": "B+ 树内部结点最大扇出与满载最小树高",
+            "equations": [
+              {
+                "latex": "p \\cdot P + (p - 1) \\cdot K \\le B \\implies p = \\left\\lfloor \\frac{B + K}{P + K} \\right\\rfloor",
+                "mathml": "<math display=\"block\"><mrow><mi>p</mi><mo>⋅</mo><mi>P</mi><mo>+</mo><mo stretchy=\"false\">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>⋅</mo><mi>K</mi><mo>≤</mo><mi>B</mi><mo>⇒</mo><mi>p</mi><mo>=</mo><mrow><mo>⌊</mo><mfrac><mrow><mi>B</mi><mo>+</mo><mi>K</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>K</mi></mrow></mfrac><mo>⌋</mo></mrow></mrow></math>"
+              },
+              {
+                "latex": "N_{\\text{叶页}} = \\left\\lceil \\frac{N}{q} \\right\\rceil, \\quad p^{h - 1} \\ge N_{\\text{叶页}} \\implies h_{\\min} = \\lceil \\log_p N_{\\text{叶页}} \\rceil + 1",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>N</mi><mtext>叶页</mtext></msub><mo>=</mo><mrow><mo>⌈</mo><mfrac><mi>N</mi><mi>q</mi></mfrac><mo>⌉</mo></mrow><mo>,</mo><mspace width=\"1em\"/><msup><mi>p</mi><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>≥</mo><msub><mi>N</mi><mtext>叶页</mtext></msub><mo>⇒</mo><msub><mi>h</mi><mo>min</mo></msub><mo>=</mo><mo stretchy=\"false\">⌈</mo><msub><mo>log</mo><mi>p</mi></msub><msub><mi>N</mi><mtext>叶页</mtext></msub><mo stretchy=\"false\">⌉</mo><mo>+</mo><mn>1</mn></mrow></math>"
+              }
+            ],
+            "meaning": "内部结点有 p 个指针和 p − 1 个键，故分子要加回一个 K 再除以 P + K 向下取整；高度为 h 的树最多挂接 p^(h−1) 个叶页，别漏加叶结点自身这一层。"
+          },
+          {
+            "type": "example",
+            "id": "sec-4-1-ex",
+            "section": "4.1",
+            "title": "例 4.1　估算 B+ 树最大扇出、树高与范围查询 I/O",
+            "problem": "磁盘页可用容量 B = 2048 字节，内部结点指针 P = 8 字节、索引键 K = 12 字节；每个叶页最多存 100 条完整数据行。表有 500,000 行，求满载最大扇出 p、最小树高 h，以及范围查询跨 5 个连续叶页的冷启动磁盘 I/O 次数。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "由页容量不等式求内部结点最大扇出",
+                "math_latex": "8p + 12(p - 1) \\le 2048 \\implies 20p \\le 2060 \\implies p = 103",
+                "mathml": "<math display=\"block\"><mrow><mn>8</mn><mi>p</mi><mo>+</mo><mn>12</mn><mo stretchy=\"false\">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>≤</mo><mn>2048</mn><mo>⇒</mo><mn>20</mn><mi>p</mi><mo>≤</mo><mn>2060</mn><mo>⇒</mo><mi>p</mi><mo>=</mo><mn>103</mn></mrow></math>",
+                "reason": "检验：103×8 + 102×12 = 824 + 1224 = 2048 字节恰好装满。"
+              },
+              {
+                "step": 2,
+                "action": "算叶页总数并用 p 的幂次夹逼树高",
+                "math_latex": "N_{\\text{叶页}} = \\frac{500000}{100} = 5000, \\quad 103^1 < 5000 \\le 103^2 = 10609 \\implies h = 3",
+                "mathml": "<math display=\"block\"><mrow><msub><mi>N</mi><mtext>叶页</mtext></msub><mo>=</mo><mfrac><mn>500000</mn><mn>100</mn></mfrac><mo>=</mo><mn>5000</mn><mo>,</mo><mspace width=\"1em\"/><msup><mn>103</mn><mn>1</mn></msup><mo>&lt;</mo><mn>5000</mn><mo>≤</mo><msup><mn>103</mn><mn>2</mn></msup><mo>=</mo><mn>10609</mn><mo>⇒</mo><mi>h</mi><mo>=</mo><mn>3</mn></mrow></math>",
+                "reason": "两层内部结点（根+中间层）即可指向超过 1 万个叶页，加上叶层共 3 层。"
+              },
+              {
+                "step": 3,
+                "action": "按范围扫描公式算总磁盘 I/O",
+                "math_latex": "\\mathrm{IO} = h + k - 1 = 3 + 5 - 1 = 7",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">IO</mi><mo>=</mo><mi>h</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>7</mn></mrow></math>",
+                "reason": "下探到起始叶页用 3 次 I/O，再顺叶链表读取剩余 4 页，共 7 次。"
+              }
+            ],
+            "result": "最大扇出 p = 103，最小树高 h = 3，范围查询需 7 次磁盘 I/O。"
+          }
+        ]
+      },
+      {
+        "id": "sec-5-1",
+        "title": "5.1 事务 ACID、冲突可串行化与两段锁",
+        "syllabus_ref": "db-sql-s5",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-5-1-hdr",
+            "section": "5.1",
+            "title": "事务 ACID、冲突可串行化与两段锁"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-5-1-key",
+            "section": "5.1",
+            "text": "事务靠 ACID 维护正确性；并发调度是否冲突可串行化，取决于由不同事务同数据项 RW、WR、WW 冲突构成的优先图是否无环；两段锁 2PL 保证冲突可串行化，但无法杜绝死锁。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-5-1-def",
+            "section": "5.1",
+            "terms": [
+              {
+                "term": "ACID 四大特性",
+                "symbol": "A / C / I / D",
+                "gloss": "原子性（全做或全不做，靠回滚日志）、一致性（前后约束守恒）、隔离性（并发互不干扰，靠锁或 MVCC）、持久性（提交后故障不丢，靠重做日志）。"
+              },
+              {
+                "term": "三类并发读异常",
+                "symbol": "脏读 / 不可重复读 / 幻读",
+                "gloss": "脏读是读到未提交数据；不可重复读是两次读同一行被已提交事务改/删；幻读是同一条件两次范围查因已提交插入出现新行。"
+              },
+              {
+                "term": "冲突操作与优先图",
+                "symbol": "Precedence Graph",
+                "gloss": "不同事务对同一数据项的操作中只要至少有一个是写（RW、WR、WW）即构成冲突，按先后顺序连有向边 T_i → T_j；读-读（RR）不冲突。"
+              },
+              {
+                "term": "两段锁协议与严格两段锁",
+                "symbol": "2PL / Strict 2PL",
+                "gloss": "2PL 规定事务先进入只加锁不解锁的扩展阶段，一旦释放任一锁就进入只解锁不加锁的收缩阶段；严格 2PL 将所有排他锁持有到提交或回滚后才释放，避免级联回滚。"
+              }
+            ],
+            "note": "优先图无有向环当且仅当该调度是冲突可串行化的，此时图的任意一个拓扑排序都对应一个冲突等价的串行调度。基本 2PL 能保证冲突可串行化，但既可能发生死锁也可能引发级联回滚。"
+          },
+          {
+            "type": "table",
+            "id": "sec-5-1-table",
+            "section": "5.1",
+            "caption": "冲突操作类型与并发异常快速辨析",
+            "headers": [
+              "操作组合（不同事务同数据项）",
+              "是否冲突",
+              "优先图连边规则"
+            ],
+            "rows": [
+              [
+                "r_i(X) 先于 r_j(X)",
+                "否（RR 不冲突）",
+                "不连边"
+              ],
+              [
+                "r_i(X) 先于 w_j(X)",
+                "是（RW 冲突）",
+                "连边 T_i → T_j"
+              ],
+              [
+                "w_i(X) 先于 r_j(X)",
+                "是（WR 冲突）",
+                "连边 T_i → T_j"
+              ],
+              [
+                "w_i(X) 先于 w_j(X)",
+                "是（WW 冲突）",
+                "连边 T_i → T_j"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-5-1-f1",
+            "section": "5.1",
+            "name": "冲突可串行化判定定理",
+            "equations": [
+              {
+                "latex": "S \\text{ 冲突可串行化} \\iff G(S) = (V, E) \\text{ 为有向无环图（DAG）}",
+                "mathml": "<math display=\"block\"><mrow><mi>S</mi><mtext> 冲突可串行化</mtext><mo>⇔</mo><mi>G</mi><mo stretchy=\"false\">(</mo><mi>S</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy=\"false\">)</mo><mtext> 为有向无环图（DAG）</mtext></mrow></math>"
+              }
+            ],
+            "meaning": "先按数据项逐一归组，忽略读-读对，收集全部 RW、WR、WW 引起的去重有向边；若图中存在有向环则不可串行化，若无环则每个拓扑排序均为一个等价串行调度。"
+          },
+          {
+            "type": "example",
+            "id": "sec-5-1-ex",
+            "section": "5.1",
+            "title": "例 5.1　构造冲突优先图并求等价串行调度",
+            "problem": "给定调度 S：r₁(X), r₂(X), w₂(Y), w₁(Y), r₃(Y)。判断 S 是否冲突可串行化；若是，写出等价串行顺序。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "按数据项 X 与 Y 分别筛查全部冲突对",
+                "math_latex": "X: r_1(X), r_2(X)\\;(\\text{无冲突}); \\quad Y: w_2(Y) \\to w_1(Y) \\to r_3(Y)",
+                "mathml": "<math display=\"block\"><mrow><mi>X</mi><mo>:</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mi>X</mi><mo stretchy=\"false\">)</mo><mo>,</mo><msub><mi>r</mi><mn>2</mn></msub><mo stretchy=\"false\">(</mo><mi>X</mi><mo stretchy=\"false\">)</mo><mspace width=\"0.2em\"/><mo stretchy=\"false\">(</mo><mtext>无冲突</mtext><mo stretchy=\"false\">)</mo><mo>;</mo><mspace width=\"1em\"/><mi>Y</mi><mo>:</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy=\"false\">(</mo><mi>Y</mi><mo stretchy=\"false\">)</mo><mo>→</mo><msub><mi>w</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mi>Y</mi><mo stretchy=\"false\">)</mo><mo>→</mo><msub><mi>r</mi><mn>3</mn></msub><mo stretchy=\"false\">(</mo><mi>Y</mi><mo stretchy=\"false\">)</mo></mrow></math>",
+                "reason": "X 上只有读-读操作不连边；Y 上产生 WW 边 T₂ → T₁、WR 边 T₂ → T₃ 和 T₁ → T₃。"
+              },
+              {
+                "step": 2,
+                "action": "判环并求拓扑排序",
+                "math_latex": "E = \\{T_2 \\to T_1,\\; T_2 \\to T_3,\\; T_1 \\to T_3\\} \\implies \\text{无环，唯一顺序 } T_2 \\to T_1 \\to T_3",
+                "mathml": "<math display=\"block\"><mrow><mi>E</mi><mo>=</mo><mo stretchy=\"false\">{</mo><msub><mi>T</mi><mn>2</mn></msub><mo>→</mo><msub><mi>T</mi><mn>1</mn></msub><mo>,</mo><mspace width=\"0.4em\"/><msub><mi>T</mi><mn>2</mn></msub><mo>→</mo><msub><mi>T</mi><mn>3</mn></msub><mo>,</mo><mspace width=\"0.4em\"/><msub><mi>T</mi><mn>1</mn></msub><mo>→</mo><msub><mi>T</mi><mn>3</mn></msub><mo stretchy=\"false\">}</mo><mo>⇒</mo><mtext>无环，唯一顺序 </mtext><msub><mi>T</mi><mn>2</mn></msub><mo>→</mo><msub><mi>T</mi><mn>1</mn></msub><mo>→</mo><msub><mi>T</mi><mn>3</mn></msub></mrow></math>",
+                "reason": "优先图无有向环，唯一拓扑排序为 T₂ → T₁ → T₃。"
+              }
+            ],
+            "result": "S 是冲突可串行化的，唯一冲突等价串行调度为 T₂ → T₁ → T₃。"
+          }
+        ]
+      },
+      {
+        "id": "sec-6-1",
+        "title": "6.1 WAL 预写日志、检查点与故障恢复",
+        "syllabus_ref": "db-sql-s6",
+        "blocks": [
+          {
+            "type": "section_header",
+            "id": "sec-6-1-hdr",
+            "section": "6.1",
+            "title": "WAL 预写日志、检查点与故障恢复"
+          },
+          {
+            "type": "key_point",
+            "id": "sec-6-1-key",
+            "section": "6.1",
+            "text": "WAL 要求日志先于脏页落盘且提交日志先于提交返回；带检查点的故障恢复中，检查点前已提交事务免处理，检查点后才提交的事务需正向 Redo，崩溃时未提交的事务需反向 Undo（包括检查点前已开始的未提交事务）。"
+          },
+          {
+            "type": "definition",
+            "id": "sec-6-1-def",
+            "section": "6.1",
+            "terms": [
+              {
+                "term": "WAL 预写日志原则",
+                "symbol": "Write-Ahead Logging",
+                "gloss": "两条铁律：脏数据页刷盘前必须先将对应日志刷盘（支撑 Undo），事务 COMMIT 完成前必须先将其全部日志及 COMMIT 记录刷盘（支撑 Redo）。"
+              },
+              {
+                "term": "检查点",
+                "symbol": "CHECKPOINT",
+                "gloss": "定期把内存缓冲池中的全部脏页和日志统一刷盘并记录当时活跃事务清单，截断恢复时无需重做的历史区间。"
+              },
+              {
+                "term": "正向 Redo（重做）",
+                "symbol": "Forward → 新值",
+                "gloss": "对在检查点之后至崩溃前已提交的事务，从前往后扫描日志，按顺序重设数据项的新值以保证持久性。"
+              },
+              {
+                "term": "反向 Undo（回滚）",
+                "symbol": "Backward → 旧值",
+                "gloss": "对崩溃时刻仍未提交的事务，从日志尾部向头部反向扫描至该事务 START，按逆序恢复数据项的旧值以保证原子性。"
+              }
+            ],
+            "note": "Undo 回滚不能停在检查点处：只要某事务在崩溃时尚未提交，即便它的一部分修改发生在检查点之前，也必须一直反向回滚到它的 START 记录。"
+          },
+          {
+            "type": "table",
+            "id": "sec-6-1-table",
+            "section": "6.1",
+            "caption": "标准检查点（tc）与系统崩溃（tf）下五类事务的恢复策略",
+            "headers": [
+              "事务生命周期",
+              "是否已落盘",
+              "恢复动作"
+            ],
+            "rows": [
+              [
+                "tc 前开始，tc 前 COMMIT",
+                "检查点已刷盘",
+                "无需处理"
+              ],
+              [
+                "tc 前开始，tc 与 tf 之间 COMMIT",
+                "部分脏页未必落盘",
+                "加入 Redo 集（正向写新值）"
+              ],
+              [
+                "tc 前开始，tf 时未 COMMIT",
+                "部分脏页已在检查点落盘",
+                "加入 Undo 集（反向写旧值，越过 tc 直至 START）"
+              ],
+              [
+                "tc 后开始，tf 前 COMMIT",
+                "脏页未必落盘",
+                "加入 Redo 集（正向写新值）"
+              ],
+              [
+                "tc 后开始，tf 时未 COMMIT",
+                "脏页可能已被换出落盘",
+                "加入 Undo 集（反向写旧值）"
+              ]
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "sec-6-1-f1",
+            "section": "6.1",
+            "name": "带检查点故障恢复的 Redo 与 Undo 集合划分",
+            "equations": [
+              {
+                "latex": "\\mathrm{Redo} = \\{T \\mid t_c < t_{\\text{commit}}(T) < t_f\\}, \\quad \\mathrm{Undo} = \\{T \\mid t_{\\text{start}}(T) < t_f \\text{ 且未在 } t_f \\text{ 前提交或中止}\\}",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">Redo</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>T</mi><mo>∣</mo><msub><mi>t</mi><mi>c</mi></msub><mo>&lt;</mo><msub><mi>t</mi><mtext>commit</mtext></msub><mo stretchy=\"false\">(</mo><mi>T</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy=\"false\">}</mo><mo>,</mo><mspace width=\"1em\"/><mi mathvariant=\"normal\">Undo</mi><mo>=</mo><mo stretchy=\"false\">{</mo><mi>T</mi><mo>∣</mo><msub><mi>t</mi><mtext>start</mtext></msub><mo stretchy=\"false\">(</mo><mi>T</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><msub><mi>t</mi><mi>f</mi></msub><mtext> 且未在 </mtext><msub><mi>t</mi><mi>f</mi></msub><mtext> 前提交或中止</mtext><mo stretchy=\"false\">}</mo></mrow></math>"
+              }
+            ],
+            "meaning": "划分恢复集合只看两条时间线：提交落在检查点与崩溃之间的进 Redo 集，崩溃时尚未提交也未完成回滚的进 Undo 集；检查点前已提交或已中止的事务均无需再处理。"
+          },
+          {
+            "type": "example",
+            "id": "sec-6-1-ex",
+            "section": "6.1",
+            "title": "例 6.1　日志重放求恢复后的最终数据值",
+            "problem": "初始磁盘值 X = 10, Y = 20。日志依次为：<T1, START>、<T1, X, 10, 30>、<T1, COMMIT>、<CHECKPOINT {}>、<T2, START>、<T2, Y, 20, 40>、<T2, Y, 40, 60>（随后崩溃）。求恢复后 X 与 Y 的值。",
+            "steps": [
+              {
+                "step": 1,
+                "action": "判定 Redo 与 Undo 事务集合",
+                "math_latex": "\\mathrm{Redo} = \\varnothing, \\quad \\mathrm{Undo} = \\{T_2\\}",
+                "mathml": "<math display=\"block\"><mrow><mi mathvariant=\"normal\">Redo</mi><mo>=</mo><mo>∅</mo><mo>,</mo><mspace width=\"1em\"/><mi mathvariant=\"normal\">Undo</mi><mo>=</mo><mo stretchy=\"false\">{</mo><msub><mi>T</mi><mn>2</mn></msub><mo stretchy=\"false\">}</mo></mrow></math>",
+                "reason": "T1 在检查点前已提交且脏页已落盘，无需处理；T2 崩溃时未提交，加入 Undo 集。"
+              },
+              {
+                "step": 2,
+                "action": "从日志尾部反向回滚 T2",
+                "math_latex": "Y: 60 \\to 40 \\to 20, \\quad X = 30",
+                "mathml": "<math display=\"block\"><mrow><mi>Y</mi><mo>:</mo><mn>60</mn><mo>→</mo><mn>40</mn><mo>→</mo><mn>20</mn><mo>,</mo><mspace width=\"1em\"/><mi>X</mi><mo>=</mo><mn>30</mn></mrow></math>",
+                "reason": "反向应用旧值依次把 Y 撤回 40 再撤回 20，X 保持检查点已刷盘的 30。"
+              }
+            ],
+            "result": "恢复完成后 X = 30，Y = 20。"
+          }
+        ]
+      }
+    ]
+  },
+  "coach": {
+    "sec-1-1": {
+      "say": "关系模型先守住三条约束：主码绝不能取 NULL，外码允许取 NULL 或者对上被参照表的主码（依据讲义 sec-1-1-def）。算关系代数结果规模时，笛卡尔积是行乘行、列加列，自然连接只留公共属性相等的配对并且把重复列合二为一（依据讲义 sec-1-1-f1）。做投影一定记得集合去重，做除法就看每个主部值的象集有没有把除数表的全部元组包进来，多出来的元素不影响通过，少一个都不行（依据讲义 sec-1-1-key、sec-1-1-ex）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把外码约束误解为绝对禁止取 NULL，混淆实体完整性与参照完整性",
+          "detect": "认为外码字段填 NULL 一定违反参照完整性，或者把主码非空规则套到外码上。",
+          "ask": "员工刚入职还没分配部门时，部门编号外码暂时留空，这和主码员工编号留空相比，哪一个会破坏元组唯一标识？",
+          "mastered_when": "能准确区分实体完整性禁止主码取空与参照完整性允许外码取空值或有效主码值两种情形。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆笛卡尔积与自然连接的列数和行数，忘记自然连接会合并公共属性列",
+          "detect": "算自然连接行数直接用两表行数相乘，或算自然连接列数时写成两表列数直接相加而忘减公共列数。",
+          "ask": "两张表都有 pid 这一列，做自然连接拼接成一张结果表时，结果里需要留两个一模一样的 pid 列吗？",
+          "mastered_when": "能先找准公共属性再分组计数自然连接匹配行，并用两表列数之和减去公共列数核对结果目数。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "做投影或关系除法时忘记集合去重，或把除法误算成只要匹配部分元组即可",
+          "detect": "投影后直接沿用选择前的行数而未合并相同行，或做除法时把只覆盖除数表部分元组的行也算进答案。",
+          "ask": "关系在数学上是一个集合，如果两行在投影后剩下的列值一模一样，集合里会同时保留两份吗？",
+          "mastered_when": "投影结果始终按集合去重，做除法时逐一列出象集并检验是否完整包含除数表全部元组。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-2-1": {
+      "say": "写和算 SQL 题，先在脑子里跑一遍逻辑顺序：FROM 和 JOIN 先拼表，WHERE 筛行，GROUP BY 分组，HAVING 筛组，最后才轮到 SELECT 和 ORDER BY（依据讲义 sec-2-1-key）。盯紧两个最爱扣分的坑：第一，NULL 和任何值用等号或不等号比较都是 UNKNOWN，进不了 WHERE，所以聚合函数除了 COUNT(*) 全部跳过 NULL，AVG 的分母一定是非空行数（依据讲义 sec-2-1-def、sec-2-1-f1）；第二，LEFT JOIN 遇到一对多会放大行数，而把右表过滤条件错写进 WHERE 会把补 NULL 的左表行全杀掉（依据讲义 sec-2-1-def）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把 COUNT(列) 或 AVG(列) 误当成把 NULL 计作 0 参与分母，忽略聚合函数跳过 NULL 的规则",
+          "detect": "计算 AVG(col) 时用表总行数而非非空行数作分母，或把 COUNT(col) 算成与 COUNT(*) 相同。",
+          "ask": "如果某位员工的奖金字段记录为 NULL（未知），SQL 计算平均奖金时是把它当成 0 元拉低均值，还是先跳过这条未知记录？",
+          "mastered_when": "能在任意含 NULL 表中准确区分 COUNT(*) 与 COUNT(col)，并用 SUM(col)/COUNT(col) 计算 AVG(col)。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 WHERE 与 HAVING 的执行阶段，或在 WHERE 中用 = / <> 直接与 NULL 比较忽略三值逻辑",
+          "detect": "认为 NULL <> 'hot' 返回 TRUE 从而保留空值行，或在 WHERE 尚未过滤掉无效行前就开始分组汇总。",
+          "ask": "在 SQL 三值逻辑里，一个未知的值（NULL）拿去判断是否不等于 'hot'，结果是 TRUE 还是 UNKNOWN？WHERE 会留下 UNKNOWN 吗？",
+          "mastered_when": "能严格按 FROM → WHERE → GROUP BY → HAVING 顺序逐步推演，并用三值逻辑筛除所有 UNKNOWN 行。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 INNER JOIN 与 LEFT JOIN 的保留行数，或在 WHERE 中过滤右表列导致左连接退化",
+          "detect": "误以为左连接结果行数永远等于左表行数，或在 WHERE 里对右表列加条件后仍以为未匹配的左表行会被保留。",
+          "ask": "左表一行匹配上右表两行时左连接会产出几行？如果未匹配行的右表列被补成 NULL，接着经过 WHERE 右表列 >= 2 时这行还能留下来吗？",
+          "mastered_when": "能按“内连接匹配行加左表未匹配行”算清左连接规模，并识别 WHERE 对右表列过滤引发的退化效应。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-1-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-3-1": {
+      "say": "规范化这节别靠感觉猜，全部按套路算出来。找候选码先把属性分四类，只出现在左部的 L 类和根本没出现在依赖里的 N 类必须放进候选码核心，算闭包够不够全体属性，够了就是唯一候选码，千万别漏掉 N 类也别忘了验极小性（依据讲义 sec-3-1-f1、sec-3-1-ex）。判范式从低往高查：先看有没有非主属性部分依赖候选码（破 2NF），再看有没有非主属性传递依赖（破 3NF），如果全是主属性就直接达 3NF，再查每个非平凡依赖左部是不是超码来判 BCNF（依据讲义 sec-3-1-def）。无损分解二选一用交集闭包，多分解老老实实填 Chase 表看能否推出全 a 行（依据讲义 sec-3-1-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "求候选码时漏掉从未出现在函数依赖中的 N 类属性，或未验证极小性把超码错当候选码",
+          "detect": "只盯函数依赖里出现过的字母求闭包，漏掉从未出现的属性；或找出多个候选码中的一个就停止、把多余属性留在码里。",
+          "ask": "如果属性 G 从未出现在任何函数依赖的右部，有任何办法从别的属性推导出 G 吗？那候选码里能少得了它吗？",
+          "mastered_when": "能先锁定 L ∪ N 必选核心并按需组合 LR 类属性，逐一检验闭包覆盖全集及真子集极小性。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "判定 3NF 与 BCNF 时忽略主属性例外条件，误把所有决定因素非超码的依赖都判作违背 3NF",
+          "detect": "看到某非平凡依赖左部不是超码就立刻判为不满足 3NF，忘记检查右部是否全是主属性。",
+          "ask": "如果一条非平凡依赖的左部不是超码，但右部属性本身属于某个候选码（即主属性），它违反的是 3NF 还是 BCNF？",
+          "mastered_when": "能先列出全部候选码与主属性集，再分别依据 2NF、3NF、BCNF 的精确定义判定最高范式。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "检验分解无损连接性时忘记看公共属性闭包是否能推出任一子关系，把保持依赖误等同于无损连接",
+          "detect": "只看每个函数依赖有没有落在某个子表里就断言无损，或在 Chase 表里漏掉某条依赖的继续改写。",
+          "ask": "两个子表拼回原表时，要保证不会拼出多余的假元组，两表的公共列至少要能决定哪一方的全部列？",
+          "mastered_when": "二分解能熟练用交集闭包判定，多分解能完整迭代 Chase 表直到不再产生新变化。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-1-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-4-1": {
+      "say": "B+ 树性能题就抓三条公式：第一，内部结点有 p 个指针和 p − 1 个键，列字节不等式解出最大扇出 p 时别把键的个数写成 p，并且必须向下取整（依据讲义 sec-4-1-f1）；第二，满载高度为 h 的树最多挂 p^(h−1) 个叶页，别把根结点或叶结点层数漏算（依据讲义 sec-4-1-ex）；第三，算磁盘 I/O 先分清走的是聚簇索引、覆盖索引还是非聚簇回表，范围扫描 k 个叶页时起始叶页已经算在树高 h 里了，所以顺链只加 k − 1 次（依据讲义 sec-4-1-table）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "计算内部结点最大扇出时把 p 个指针误配成 p 个键而非 p-1 个键，或未向下取整",
+          "detect": "直接用 B / (P + K) 而不是 (B + K) / (P + K) 计算内部结点扇出，或在叶结点容量计算中忘记扣除兄弟页指针字节。",
+          "ask": "一个内部结点如果要分出 p 棵子树，把它们隔开需要几个分隔关键字？是 p 个还是 p − 1 个？",
+          "mastered_when": "能按结点真实字节布局列出严格不等式并向下取整，同时不遗漏叶结点的兄弟页指针开销。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "detect": "给聚簇索引或覆盖索引多加 1 次回表 I/O，或把回主键聚簇树（需 h_pk 次 I/O）错按 1 次直接读页计算。",
+          "ask": "到达二级索引的叶结点后，如果查询要的列不在二级索引里，还需要去哪里把完整行取回来？取一次要走几层？",
+          "mastered_when": "能依据叶结点存放内容（整行、RID 或主键值）准确判断是否回表及单次回表的精确 I/O 次数。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "算 B+ 树高度或范围扫描 I/O 时把第一层根结点漏算，或把起始叶页重复计入顺序扫描页数",
+          "detect": "看到 p^2 >= 叶页数就把树高答成 2 而非 3，或把范围扫 k 个叶页算成 h + k 而不是 h + k − 1。",
+          "ask": "从根下探 h 次磁盘 I/O 停在第一个命中的叶页上，接下来总共要扫 k 个叶页，还剩下几个后续叶页没读？",
+          "mastered_when": "能用 p^(h−1) 与叶页数对比准确求得总层数 h，并用 h + k − 1 精确计算范围扫描 I/O。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-1-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-5-1": {
+      "say": "并发控制这节有两个必考抓手。第一个是冲突优先图：先按数据项分堆，读-读不冲突绝不画边，只要不同事务之间出现 RW、WR、WW 任意一种就按时间先后连有向边；图里有环就不可串行化，无环则每个拓扑排序都是一个等价串行调度（依据讲义 sec-5-1-table、sec-5-1-f1）。第二个是异常与锁协议辨析：看清读到的是未提交数据（脏读）、同一行被改（不可重复读）还是范围里冒出新行（幻读）；记住基本 2PL 只能保证冲突可串行化，既防不住死锁也防不住级联回滚，要防级联回滚得靠严格 2PL（依据讲义 sec-5-1-def）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "detect": "在 r_i(X) 与 r_j(X) 之间画出有向边导致误判成环，或漏画 w_i(Y) 与 w_j(Y) 的有向边导致漏判环路。",
+          "ask": "两个事务只是先后读取同一个数据项 X、谁也没有改写它，把它们的读取先后对调会改变结果吗？那两个写操作对调呢？",
+          "mastered_when": "能逐数据项不重不漏地列出所有 RW、WR、WW 有向边并排除 RR，准确判环与统计拓扑排序数。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆不可重复读与幻读，或误以为遵守两段锁 2PL 就能避免死锁",
+          "detect": "把范围查询行数增多判成不可重复读，或误以为遵守 2PL 就不会出现两个事务互相等待对方持有的锁。",
+          "ask": "如果 T1 先锁了 A 再去等 B，同时 T2 先锁了 B 再去等 A，它们都还没释放任何锁，这违反 2PL 吗？它们会死锁吗？",
+          "mastered_when": "能清晰区分三类并发异常的触发操作，并说明 2PL 保证冲突可串行化但不免死锁与级联回滚的边界。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 ACID 四大性质与各自底层保障机制（如把回滚归给持久性、把提交后不丢归给原子性）",
+          "detect": "把“提交后断电不丢失”选成原子性，或把“故障时撤销未提交修改”归到隔离性。",
+          "ask": "事务做到一半断电要全部撤回，和事务已经提交后断电不能丢失结果，分别对应 ACID 里的哪两个字？",
+          "mastered_when": "能把原子性、一致性、隔离性、持久性与各自语义及恢复/并发机制一一对应。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-2-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "sec-6-1": {
+      "say": "故障恢复抓住两条铁律和两个方向就稳了。两条铁律就是 WAL：脏页落盘前日志先落盘，事务提交前提交日志先落盘（依据讲义 sec-6-1-def）。划分恢复集合时画一根时间轴标出最近检查点 tc 和崩溃点 tf：tc 之前已经 COMMIT 或 ABORT 的彻底不管；在 tc 之后才 COMMIT 的统统进 Redo 集，正向重写新值；到 tf 还没 COMMIT 的统统进 Undo 集，从尾到头反向恢复旧值，哪怕它在检查点之前就开始改数据，也必须越过检查点一直撤回到 START（依据讲义 sec-6-1-key、sec-6-1-f1）。",
+      "misconceptions": [
+        {
+          "wrong_idea": "把检查点之前早已提交的事务也放进 Redo 集，或漏掉检查点前已开始、崩溃时未提交的 Undo 事务",
+          "detect": "在标准检查点下仍把 tc 前已 COMMIT 的事务算进 Redo，或执行 Undo 时在 tc 处提前停下未撤回 tc 前的修改。",
+          "ask": "检查点已经把此前所有脏页刷进磁盘了，那在检查点前早就提交的事务还有必要重做吗？而在检查点前已改了数据但崩溃时还没提交的事务，它留在磁盘上的半成品要不要撤回？",
+          "mastered_when": "能严格按 tc 与 tf 两条界线划准 Redo、Undo 与免处理三类事务，且 Undo 完整回溯至事务起点。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "混淆 Undo 与 Redo 的日志扫描方向或新旧值选用（如正向做 Undo 导致旧值覆盖顺序出错）",
+          "detect": "对同一数据被多次修改的未提交事务正向写旧值，导致最终停在中间值而非最初值；或反向做 Redo 导致覆盖成中间新值。",
+          "ask": "如果未提交事务先把 B 从 50 改成 80，再从 80 改成 110，假如你从前往后写旧值，最后一次写进去的数字会是多少？",
+          "mastered_when": "始终坚持正向扫描用新值做 Redo、反向扫描用旧值做 Undo，多步更新重放结果准确无误。",
+          "evidence": "pending"
+        },
+        {
+          "wrong_idea": "颠倒 WAL 预写日志顺序，误以为先写数据页落盘再补写日志也能保证故障恢复",
+          "detect": "认为可以先刷脏页再写日志，或认为日志只需记新值就能完成故障回滚。",
+          "ask": "如果未提交事务修改后的脏页已经写进磁盘，还没来得及把旧值写进日志就突然断电，重启后系统去哪里找原来的旧值？",
+          "mastered_when": "能清楚阐释 WAL 先日志后数据、先提交日志后返回提交的两条顺序约束及其必要性。",
+          "evidence": "pending"
+        }
+      ],
+      "pass_criteria": {
+        "closed_book": true,
+        "no_hint": true,
+        "transfer": true
+      },
+      "must_know": true,
+      "prereq": [
+        "sec-5-1"
+      ],
+      "review_days": [
+        1,
+        3,
+        7
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sec-1-1-m0",
+      "section": "sec-1-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "已知关系 OrderItem(oid, pid, qty) 有 5 行：{(O1, P1, 2), (O1, P2, 1), (O2, P1, 3), (O3, P3, 4), (O4, P1, 1)}；关系 Product(pid, cat) 有 3 行：{(P1, A), (P2, A), (P4, B)}。请依次求：(1) 笛卡尔积 OrderItem × Product 的结果行数；(2) 自然连接 OrderItem ⋈ Product 的结果行数；(3) 自然连接 OrderItem ⋈ Product 的结果列数。",
+      "options": null,
+      "params": {
+        "r_rows": 5,
+        "s_rows": 3,
+        "m_p1": 3,
+        "m_p2": 1,
+        "r_cols": 3,
+        "s_cols": 2,
+        "common_cols": 1
+      },
+      "answers": [
+        "15",
+        "4",
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：笛卡尔积无条件两两拼接，结果行数为 5 × 3 = 15。",
+          "why": "由 |R × S| = |R| · |S| 直接算得（依据讲义 sec-1-1-f1）。"
+        },
+        {
+          "step": "求第 (2) 空：公共属性为 pid；P1 在 OrderItem 出现 3 次、在 Product 出现 1 次，P2 各出现 1 次，P3 与 P4 无匹配，故自然连接行数为 3×1 + 1×1 = 4。",
+          "why": "自然连接仅保留公共属性取值相等的配对元组。"
+        },
+        {
+          "step": "求第 (3) 空：结果属性集为 {oid, pid, qty, cat}，列数为 3 + 2 − 1 = 4。",
+          "why": "自然连接会合并重复的公共属性列 pid（依据讲义 sec-1-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "15",
+          "wrong_idea": "混淆笛卡尔积与自然连接的列数和行数，忘记自然连接会合并公共属性列",
+          "why": "第 (2) 空求的是自然连接行数而非笛卡尔积行数，请按公共属性 pid 的等值配对重新统计。",
+          "slot": 2
+        },
+        {
+          "value": "5",
+          "wrong_idea": "混淆笛卡尔积与自然连接的列数和行数，忘记自然连接会合并公共属性列",
+          "why": "自然连接会把两张表的公共属性 pid 合并为一列，不能把两表列数直接相加。",
+          "slot": 3
+        }
+      ],
+      "hint": "笛卡尔积行数相乘；自然连接按 pid 分别数匹配数再相加，列数要减去 1 个公共列。",
+      "source_quote": "[sec-1-1-f1] |R × S| = |R| · |S|，deg(R ⋈ S) = deg(R) + deg(S) − |attr(R) ∩ attr(S)|。",
+      "verify": [
+        "r_rows * s_rows",
+        "m_p1 + m_p2",
+        "r_cols + s_cols - common_cols"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-1-1-v1",
+      "section": "sec-1-1",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "已知关系 Ship(sid, pid, city) 包含 6 行：{(S1, P1, BJ), (S1, P2, BJ), (S2, P1, SH), (S2, P3, SH), (S3, P2, BJ), (S4, P1, GZ)}。求关系代数表达式 π_{sid, city}(σ_{pid='P1' ∨ city='BJ'}(Ship)) 的结果元组数。",
+      "options": null,
+      "params": {
+        "selected_rows": 5,
+        "dup_rows": 1
+      },
+      "answers": [
+        "4"
+      ],
+      "solution": [
+        {
+          "step": "先做选择 σ_{pid='P1' ∨ city='BJ'}(Ship)，保留除 (S2, P3, SH) 外的 5 行。",
+          "why": "满足 pid='P1' 或 city='BJ' 任一条件的元组均被保留。"
+        },
+        {
+          "step": "再对 (sid, city) 投影得 (S1, BJ)、(S1, BJ)、(S2, SH)、(S3, BJ)、(S4, GZ)，集合去重后剩余 4 行。",
+          "why": "关系代数中的投影运算必须消除重复元组（依据讲义 sec-1-1-key）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "5",
+          "wrong_idea": "做投影或关系除法时忘记集合去重，或把除法误算成只要匹配部分元组即可",
+          "why": "只算了选择后的行数，忘记投影到 (sid, city) 后两条 (S1, BJ) 会按集合语义合并去重。"
+        }
+      ],
+      "hint": "先按或条件筛出满足要求的行，再只留 (sid, city) 两列并把重复行合并。",
+      "source_quote": "[sec-1-1-key] 所有关系运算结果按集合语义自动去重。",
+      "verify": [
+        "selected_rows - dup_rows"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-1-1-c1",
+      "section": "sec-1-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "在关系数据库中，表 Emp(emp_id, dept_id) 的主码为 emp_id，外码 dept_id 参照表 Dept(dept_id) 的主码 dept_id。当新入职员工尚未分配部门时，将某条记录的 dept_id 设为 NULL 是否违反参照完整性？",
+      "options": [
+        "不违反，参照完整性允许外码取空值 NULL（除非另加非空约束）",
+        "违反，因为外码必须严格等于被参照表中的某个非空主码值",
+        "违反，因为实体完整性规定表中所有码属性都不得为空值",
+        "不违反，但只有当 Dept 表本身为空表时才允许外码取空值"
+      ],
+      "params": {},
+      "answers": [
+        "不违反，参照完整性允许外码取空值 NULL（除非另加非空约束）"
+      ],
+      "solution": [
+        {
+          "step": "参照完整性规定外码取值要么为 NULL，要么等于被参照关系中的某个主码值，因此未另加 NOT NULL 约束时取 NULL 合法。",
+          "why": "实体完整性只约束主码不可为空，不禁止外码取空值（依据讲义 sec-1-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "违反，因为外码必须严格等于被参照表中的某个非空主码值",
+          "wrong_idea": "把外码约束误解为绝对禁止取 NULL，混淆实体完整性与参照完整性",
+          "why": "参照完整性允许外码取空值 NULL，只是当它非空时必须匹配被参照表的主码。"
+        }
+      ],
+      "hint": "回忆参照完整性的两种合法外码取值情形，不要和主码的实体完整性混为一谈。",
+      "source_quote": "[sec-1-1-def] 参照完整性：外码的取值要么为空值 NULL，要么等于被参照关系中某个已存在的主码值。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-1-1-v2",
+      "section": "sec-1-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "已知选课关系 Enroll(uid, cid) 包含 10 行：{(U1, C1), (U1, C2), (U1, C3), (U2, C1), (U2, C2), (U3, C1), (U3, C3), (U4, C1), (U4, C2), (U4, C4)}；核心课程表 CoreCourse(cid) 包含 2 行：{(C1), (C2)}。求关系除法 Enroll ÷ CoreCourse 的结果元组数。",
+      "options": null,
+      "params": {
+        "u_total": 4,
+        "u_missing": 1
+      },
+      "answers": [
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "列出各 uid 的课程象集：U1 为 {C1, C2, C3}，U2 为 {C1, C2}，U3 为 {C1, C3}，U4 为 {C1, C2, C4}。",
+          "why": "关系除法需要逐一核对每个主部值的象集是否包含除数表的全部元组。"
+        },
+        {
+          "step": "比较可知 U1、U2、U4 的象集均包含 {C1, C2}，U3 缺少 C2 被淘汰，故结果包含 {(U1), (U2), (U4)} 共 3 个元组。",
+          "why": "多选修其他课程不影响包含关系，缺任一门核心课则不满足（依据讲义 sec-1-1-def、sec-1-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "做投影或关系除法时忘记集合去重，或把除法误算成只要匹配部分元组即可",
+          "why": "U3 只匹配了 C1 而缺少 C2，除法要求完整覆盖除数表的全部元组。"
+        },
+        {
+          "value": "1",
+          "wrong_idea": "做投影或关系除法时忘记集合去重，或把除法误算成只要匹配部分元组即可",
+          "why": "除法要求的是象集包含除数表（超集即可），并不是完全相等，U1 和 U4 多修了其他课也应保留。"
+        }
+      ],
+      "hint": "写出 U1 至 U4 各自的课程集合，数出其中同时包含 C1 和 C2 的个数。",
+      "source_quote": "[sec-1-1-def] 关系除法 R ÷ S：结果为满足“象集 Y_x 包含 S 全部元组”的所有 x 组成的集合。",
+      "verify": [
+        "u_total - u_missing"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-1-1-c2",
+      "section": "sec-1-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "下列哪一组全部属于关系代数的五种基本运算（其余常见关系代数运算均可由这五种导出）？",
+      "options": [
+        "选择、投影、并、交、自然连接",
+        "选择、投影、并、差、笛卡尔积",
+        "选择、投影、自然连接、除、笛卡尔积",
+        "并、交、差、除、自然连接"
+      ],
+      "params": {},
+      "answers": [
+        "选择、投影、并、差、笛卡尔积"
+      ],
+      "solution": [
+        {
+          "step": "五种基本关系代数运算为选择（σ）、投影（π）、并（∪）、差（−）与笛卡尔积（×）。",
+          "why": "交可由差导出（R ∩ S = R − (R − S)），自然连接可由笛卡尔积、选择和投影导出，除法可由投影、笛卡尔积和差导出（依据讲义 sec-1-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "选择、投影、并、交、自然连接",
+          "wrong_idea": "混淆笛卡尔积与自然连接的列数和行数，忘记自然连接会合并公共属性列",
+          "why": "交和自然连接都是导出运算，基本运算集里应包含差与笛卡尔积。"
+        }
+      ],
+      "hint": "想想交、自然连接、除法这三种运算都能用哪五种更底层的运算拼出来。",
+      "source_quote": "[sec-1-1-def] 五种基本关系代数运算：选择、投影、并、差、笛卡尔积构成完备基本运算集。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-1-1-v3",
+      "section": "sec-1-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "已知关系 R(A, B) = {(1, x), (1, y), (2, x), (2, y), (3, x)}，S(B, C) = {(x, 10), (x, 20), (y, 10)}，T(B) = {(x), (y)}。请依次求：(1) 自然连接 R ⋈ S 的结果元组数；(2) 关系除法 R ÷ T 的结果元组数；(3) 差运算 π_A(R) − (R ÷ T) 的结果元组数。",
+      "options": null,
+      "params": {
+        "rx": 3,
+        "sx": 2,
+        "ry": 2,
+        "sy": 1,
+        "div_cnt": 2,
+        "a_distinct": 3
+      },
+      "answers": [
+        "8",
+        "2",
+        "1"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：公共属性为 B；B = x 在 R 中有 3 行、S 中有 2 行，配出 3×2 = 6 行；B = y 在 R 中有 2 行、S 中有 1 行，配出 2×1 = 2 行，合计 8 行。",
+          "why": "多对多等值匹配按公共属性分组乘积再求和。"
+        },
+        {
+          "step": "求第 (2) 空：A = 1 与 A = 2 的象集均为 {x, y} 包含 T，A = 3 的象集仅为 {x}，故 R ÷ T = {(1), (2)}，共 2 个元组。",
+          "why": "仅象集覆盖全部 {x, y} 的 A 值入选。"
+        },
+        {
+          "step": "求第 (3) 空：π_A(R) 去重后为 {(1), (2), (3)}，减去 {(1), (2)} 得 {(3)}，共 1 个元组。",
+          "why": "投影去重后做集合差即得未覆盖全部 T 元组的 A 值（依据讲义 sec-1-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "15",
+          "wrong_idea": "混淆笛卡尔积与自然连接的列数和行数，忘记自然连接会合并公共属性列",
+          "why": "第 (1) 空算成了笛卡尔积 5×3 = 15，请按公共属性 B = x 与 B = y 分别算配对数后相加。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "做投影或关系除法时忘记集合去重，或把除法误算成只要匹配部分元组即可",
+          "why": "第 (2) 空里 A = 3 只配对了 x 而缺少 y，不应算进除法结果。",
+          "slot": 2
+        }
+      ],
+      "hint": "自然连接按 B 的两个取值分别乘积求和；除法检查每个 A 的象集是否含 {x, y}；第 (3) 空先对 π_A(R) 去重再做差。",
+      "source_quote": "[sec-1-1-f1] R(X, Y) ÷ S(Y) = π_X(R) − π_X((π_X(R) × S) − R)。",
+      "verify": [
+        "rx * sx + ry * sy",
+        "div_cnt",
+        "a_distinct - div_cnt"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-m0",
+      "section": "sec-2-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "数据表 Emp(emp_id, dept_id, bonus) 有 5 行记录：(1, 10, 200), (2, 10, NULL), (3, 10, 400), (4, 20, NULL), (5, 30, 300)。依次求下列三条 SQL 查询的返回数值：(1) SELECT COUNT(*) FROM Emp；(2) SELECT COUNT(bonus) FROM Emp；(3) SELECT AVG(bonus) FROM Emp。",
+      "options": null,
+      "params": {
+        "total_rows": 5,
+        "non_null_rows": 3,
+        "b1": 200,
+        "b2": 400,
+        "b3": 300
+      },
+      "answers": [
+        "5",
+        "3",
+        "300"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：COUNT(*) 统计表中全部行，包括 bonus 为 NULL 的第 2、4 行，返回 5。",
+          "why": "COUNT(*) 不跳过任何含空值的行（依据讲义 sec-2-1-def）。"
+        },
+        {
+          "step": "求第 (2) 空：COUNT(bonus) 仅统计 bonus 非空的行（第 1、3、5 行），返回 3。",
+          "why": "指定列名的聚合函数自动忽略 NULL。"
+        },
+        {
+          "step": "求第 (3) 空：AVG(bonus) = (200 + 400 + 300) / 3 = 900 / 3 = 300。",
+          "why": "AVG 的分母是非空行数 COUNT(bonus) = 3，不把 NULL 当 0 计入分母（依据讲义 sec-2-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "5",
+          "wrong_idea": "把 COUNT(列) 或 AVG(列) 误当成把 NULL 计作 0 参与分母，忽略聚合函数跳过 NULL 的规则",
+          "why": "COUNT(bonus) 会跳过 bonus 为 NULL 的记录，与 COUNT(*) 结果不同。",
+          "slot": 2
+        },
+        {
+          "value": "180",
+          "wrong_idea": "把 COUNT(列) 或 AVG(列) 误当成把 NULL 计作 0 参与分母，忽略聚合函数跳过 NULL 的规则",
+          "why": "用 900 除以总行数 5 会得到 180，但 SQL 的 AVG(bonus) 跳过 NULL，分母应是非空行数。",
+          "slot": 3
+        }
+      ],
+      "hint": "COUNT(*) 数总行数；COUNT(bonus) 和 AVG(bonus) 都先把两条 NULL 行排除在外再算。",
+      "source_quote": "[sec-2-1-f1] AVG(col) = SUM(col) / COUNT(col)。",
+      "verify": [
+        "total_rows",
+        "non_null_rows",
+        "Fraction(b1 + b2 + b3, non_null_rows)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v1",
+      "section": "sec-2-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "表 Dept(dept_id, dname) 有 4 行：(10, 'RD'), (20, 'QA'), (30, 'OPS'), (40, 'HR')；表 Staff(sid, dept_id, level) 有 4 行：(1, 10, 2), (2, 10, 3), (3, 20, 1), (4, NULL, 2)。依次求下列三条 SQL 的返回行数：(1) SELECT * FROM Dept INNER JOIN Staff ON Dept.dept_id = Staff.dept_id；(2) SELECT * FROM Dept LEFT JOIN Staff ON Dept.dept_id = Staff.dept_id；(3) SELECT * FROM Dept LEFT JOIN Staff ON Dept.dept_id = Staff.dept_id WHERE Staff.level >= 2。",
+      "options": null,
+      "params": {
+        "m10": 2,
+        "m20": 1,
+        "unmatched_depts": 2,
+        "m10_ge2": 2
+      },
+      "answers": [
+        "3",
+        "5",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：INNER JOIN 中部门 10 匹配 2 人、部门 20 匹配 1 人，部门 30/40 与 NULL 员工均无匹配，共 3 行。",
+          "why": "内连接只保留连接键相等的匹配对，NULL 与任何值比较都不是 TRUE。"
+        },
+        {
+          "step": "求第 (2) 空：LEFT JOIN 保留内连接的 3 行，再补上未匹配的部门 30 与部门 40 各 1 行（右表列补 NULL），共 3 + 2 = 5 行。",
+          "why": "一对多匹配会展开左表行，总行数等于内连接行数加左表未匹配行数（依据讲义 sec-2-1-f1）。"
+        },
+        {
+          "step": "求第 (3) 空：在 5 行左连接结果上执行 WHERE Staff.level >= 2，仅部门 10 的 2 条记录满足，部门 20（level=1）为 FALSE，部门 30 与 40（NULL >= 2）为 UNKNOWN 均被筛掉，剩 2 行。",
+          "why": "在 WHERE 中过滤右表列会使左连接未匹配行因 NULL 比较得 UNKNOWN 而被剔除（依据讲义 sec-2-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "混淆 INNER JOIN 与 LEFT JOIN 的保留行数，或在 WHERE 中过滤右表列导致左连接退化",
+          "why": "第 (2) 空里部门 10 匹配了 2 名员工，左连接会展开成 2 行，因此结果行数多于左表本身的 4 行。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "混淆 INNER JOIN 与 LEFT JOIN 的保留行数，或在 WHERE 中过滤右表列导致左连接退化",
+          "why": "第 (3) 空把 Staff.level >= 2 写在了 WHERE 而非 ON 中，未匹配部门的 Staff.level 为 NULL，会被 WHERE 筛掉。",
+          "slot": 3
+        }
+      ],
+      "hint": "先算内连接匹配出几行，左连接在此基础上加上左表未匹配部门数；第 (3) 空注意 WHERE 对右表 NULL 行的筛选效果。",
+      "source_quote": "[sec-2-1-def] 对 LEFT JOIN 结果若在 WHERE 子句中写右表列普通条件，未匹配行的右表列为 NULL，比较得 UNKNOWN 后会被剔除。",
+      "verify": [
+        "m10 + m20",
+        "m10 + m20 + unmatched_depts",
+        "m10_ge2"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-c1",
+      "section": "sec-2-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "在包含 FROM、WHERE、GROUP BY、HAVING、SELECT、ORDER BY 子句的标准 SQL 查询中，逻辑执行先后顺序正确的是哪一项？",
+      "options": [
+        "SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY",
+        "FROM → GROUP BY → WHERE → HAVING → SELECT → ORDER BY",
+        "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY",
+        "FROM → WHERE → HAVING → GROUP BY → SELECT → ORDER BY"
+      ],
+      "params": {},
+      "answers": [
+        "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+      ],
+      "solution": [
+        {
+          "step": "SQL 先由 FROM 确定数据源，再用 WHERE 过滤单行，随后 GROUP BY 分组并用 HAVING 筛组，再经 SELECT 投影输出，最后用 ORDER BY 排序。",
+          "why": "这一逻辑顺序解释了为何 WHERE 不能使用聚合函数而 ORDER BY 可引用 SELECT 别名（依据讲义 sec-2-1-key）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "FROM → GROUP BY → WHERE → HAVING → SELECT → ORDER BY",
+          "wrong_idea": "混淆 WHERE 与 HAVING 的执行阶段，或在 WHERE 中用 = / <> 直接与 NULL 比较忽略三值逻辑",
+          "why": "WHERE 必须在 GROUP BY 之前过滤单行，分组之后的筛选由 HAVING 负责。"
+        }
+      ],
+      "hint": "先找表、再筛行、再分组、再筛组、再选列、最后排序。",
+      "source_quote": "[sec-2-1-key] SQL 按 FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 的顺序逻辑求值。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v2",
+      "section": "sec-2-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "表 Item(item_id, tag) 有 6 行：(1, 'hot'), (2, 'new'), (3, NULL), (4, 'hot'), (5, NULL), (6, 'sale')。执行 SELECT COUNT(*) FROM Item WHERE tag <> 'hot'，返回结果是多少？",
+      "options": null,
+      "params": {
+        "total": 6,
+        "hot_cnt": 2,
+        "null_cnt": 2
+      },
+      "answers": [
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "逐行检验 tag <> 'hot'：第 1、4 行为 FALSE；第 3、5 行因 tag 为 NULL 得到 UNKNOWN；仅第 2 行 'new' 与第 6 行 'sale' 为 TRUE。",
+          "why": "SQL 三值逻辑中 NULL 与任意常量比较返回 UNKNOWN，WHERE 只保留 TRUE 行（依据讲义 sec-2-1-def）。"
+        },
+        {
+          "step": "因此 COUNT(*) 返回 2。",
+          "why": "若想保留 NULL 行必须显式写成 tag <> 'hot' OR tag IS NULL。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "混淆 WHERE 与 HAVING 的执行阶段，或在 WHERE 中用 = / <> 直接与 NULL 比较忽略三值逻辑",
+          "why": "把两条 tag 为 NULL 的行误判成满足 tag <> 'hot' 了，实际上 NULL <> 'hot' 的结果是 UNKNOWN。"
+        }
+      ],
+      "hint": "记住 SQL 三值逻辑：NULL <> 'hot' 不是 TRUE 而是 UNKNOWN。",
+      "source_quote": "[sec-2-1-def] SQL 三值逻辑：任何值与 NULL 做 =、<>、<、> 比较结果都为 UNKNOWN，WHERE 只保留结果为 TRUE 的行。",
+      "verify": [
+        "total - hot_cnt - null_cnt"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-c2",
+      "section": "sec-2-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在 SQL 查询中，对已经过 GROUP BY 划分的分组结果使用聚合函数（如 COUNT(*) >= 3）进行筛选时，过滤条件必须写在____子句中。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "HAVING"
+      ],
+      "solution": [
+        {
+          "step": "分组之后针对聚合值的筛选条件必须写在 HAVING 子句中。",
+          "why": "WHERE 在分组前执行且不允许直接出现聚合函数（依据讲义 sec-2-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "WHERE",
+          "wrong_idea": "混淆 WHERE 与 HAVING 的执行阶段，或在 WHERE 中用 = / <> 直接与 NULL 比较忽略三值逻辑",
+          "why": "WHERE 作用在分组前的单行阶段，不能用于筛选分组聚合结果。"
+        }
+      ],
+      "hint": "回忆紧跟在 GROUP BY 后面、专门用来筛选分组的 SQL 关键字。",
+      "source_quote": "[sec-2-1-def] HAVING 在 GROUP BY 之后过滤分组，常对聚合值做比较。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-2-1-v3",
+      "section": "sec-2-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "表 Sales(sid, region, amount, status) 有 7 行：(1, 'East', 100, 'ok'), (2, 'East', NULL, 'ok'), (3, 'East', 200, 'ok'), (4, 'West', 150, 'ok'), (5, 'West', 300, 'cancel'), (6, 'North', 80, 'ok'), (7, 'North', 120, 'ok')。执行查询：SELECT region, COUNT(*) AS cnt_all, COUNT(amount) AS cnt_amt, SUM(amount) AS total_amt FROM Sales WHERE status = 'ok' GROUP BY region HAVING SUM(amount) >= 200 ORDER BY region。请依次求：(1) 最终返回的分组行数；(2) 'East' 组的 cnt_all；(3) 'East' 组的 cnt_amt；(4) 返回结果中所有组 total_amt 的总和。",
+      "options": null,
+      "params": {
+        "kept_groups": 2,
+        "east_all": 3,
+        "east_non_null": 2,
+        "east_sum": 300,
+        "north_sum": 200
+      },
+      "answers": [
+        "2",
+        "3",
+        "2",
+        "500"
+      ],
+      "solution": [
+        {
+          "step": "先执行 WHERE status = 'ok'，剔除第 5 行 ('West', 300, 'cancel')，余下 6 行进入分组。",
+          "why": "WHERE 在 GROUP BY 之前执行，已取消订单不得进入分组汇总（依据讲义 sec-2-1-key）。"
+        },
+        {
+          "step": "按 region 分组：'East' 含 3 行（非空 2 行，SUM=300），'West' 含 1 行（SUM=150），'North' 含 2 行（SUM=200）。",
+          "why": "COUNT(*) 含 NULL 行，COUNT(amount) 与 SUM(amount) 跳过 NULL。"
+        },
+        {
+          "step": "经 HAVING SUM(amount) >= 200 保留 'East' 与 'North' 共 2 组；'East' 组 cnt_all = 3、cnt_amt = 2；两组 total_amt 之和为 300 + 200 = 500。",
+          "why": "'West' 组仅 150 未达 200 被筛除（依据讲义 sec-2-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "混淆 WHERE 与 HAVING 的执行阶段，或在 WHERE 中用 = / <> 直接与 NULL 比较忽略三值逻辑",
+          "why": "第 (1) 空把 'West' 组被 WHERE 筛掉的 cancel 行也算进总额，导致多保留了 1 组。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "把 COUNT(列) 或 AVG(列) 误当成把 NULL 计作 0 参与分母，忽略聚合函数跳过 NULL 的规则",
+          "why": "第 (3) 空求的是 COUNT(amount)，应跳过第 2 行 amount 为 NULL 的记录。",
+          "slot": 3
+        }
+      ],
+      "hint": "严格按顺序推演：先去掉 status='cancel' 的行，再分三组算各自计数与求和，最后按 HAVING >= 200 淘汰不达标组。",
+      "source_quote": "[sec-2-1-key] SQL 按 FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 的顺序逻辑求值。",
+      "verify": [
+        "kept_groups",
+        "east_all",
+        "east_non_null",
+        "east_sum + north_sum"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-m0",
+      "section": "sec-3-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "设关系模式 R(A, B, C, D, E, G)，函数依赖集 F = {A → B, BC → D, D → E}。请依次求：(1) 属性集闭包 (AC)⁺_F 包含的属性个数；(2) R 的候选码包含的属性个数；(3) R 共有多少个非主属性。",
+      "options": null,
+      "params": {
+        "ac_closure_size": 5,
+        "key_size": 3,
+        "total_attrs": 6
+      },
+      "answers": [
+        "5",
+        "3",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：从 {A, C} 出发，由 A → B 得 {A, B, C}，由 BC → D 得 {A, B, C, D}，由 D → E 得 {A, B, C, D, E}，不再增长，共 5 个属性。",
+          "why": "G 未出现在任何依赖右部，无法从 AC 推出。"
+        },
+        {
+          "step": "求第 (2) 空：只出现在左部的 L = {A, C}，未出现在任何依赖中的 N = {G}，必选核心为 ACG；验证 (ACG)⁺ = U 且无真子集能推出 U，故唯一候选码为 ACG，含 3 个属性。",
+          "why": "L 类与 N 类属性必属于任何候选码（依据讲义 sec-3-1-f1）。"
+        },
+        {
+          "step": "求第 (3) 空：主属性为 {A, C, G} 共 3 个，其余 {B, D, E} 为非主属性，共 6 − 3 = 3 个。",
+          "why": "总属性数减去主属性数即得非主属性个数。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2",
+          "wrong_idea": "求候选码时漏掉从未出现在函数依赖中的 N 类属性，或未验证极小性把超码错当候选码",
+          "why": "第 (2) 空漏掉了从未出现在函数依赖中的 N 类属性 G，仅靠 AC 推不出 G。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "求候选码时漏掉从未出现在函数依赖中的 N 类属性，或未验证极小性把超码错当候选码",
+          "why": "因为漏把 G 归入候选码，误把 G 当成非主属性导致结果多算了 1 个。",
+          "slot": 3
+        }
+      ],
+      "hint": "先逐步迭代算 (AC)⁺；找候选码时别忘检查模式里有没有根本没在 F 中出现过的属性。",
+      "source_quote": "[sec-3-1-f1] K_core = L ∪ N ⊆ K。",
+      "verify": [
+        "ac_closure_size",
+        "key_size",
+        "total_attrs - key_size"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v1",
+      "section": "sec-3-1",
+      "level": 1,
+      "kind": "numeric",
+      "stem": "设关系模式 R(A, B, C, D)，函数依赖集 F = {A → B, B → C, C → A, B → D}。求 R 共有多少个不同的候选码。",
+      "options": null,
+      "params": {
+        "cycle_len": 3
+      },
+      "answers": [
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "逐一求单属性闭包：A⁺ = {A, B, C, D}，B⁺ = {B, C, A, D}，C⁺ = {C, A, B, D}，D⁺ = {D}。",
+          "why": "A、B、C 形成循环等价依赖，且任意一个都能通过 B → D 推出 D。"
+        },
+        {
+          "step": "单个属性已天然极小，因此候选码分别为 {A}、{B}、{C}，共 3 个。",
+          "why": "包含 A、B 或 C 的多属性集合均为非极小超码，不是候选码（依据讲义 sec-3-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "1",
+          "wrong_idea": "求候选码时漏掉从未出现在函数依赖中的 N 类属性，或未验证极小性把超码错当候选码",
+          "why": "关系模式可以有多个候选码；A、B、C 互相决定，三者各自都能推出全部属性。"
+        }
+      ],
+      "hint": "分别计算 A、B、C、D 各自的单属性闭包，看看哪几个能覆盖全部四个属性。",
+      "source_quote": "[sec-3-1-def] 候选码与主属性：若 K⁺ = U 且 K 的任何真子集闭包都不是 U，则 K 是候选码。",
+      "verify": [
+        "cycle_len"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-c1",
+      "section": "sec-3-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "设关系模式 R(U, M, P)，函数依赖集 F = {UP → M, M → P}。该关系模式最高满足哪一级范式？",
+      "options": [
+        "1NF",
+        "2NF",
+        "3NF",
+        "BCNF"
+      ],
+      "params": {},
+      "answers": [
+        "3NF"
+      ],
+      "solution": [
+        {
+          "step": "求全部候选码：U 为 L 类必选，(UP)⁺ = {U, M, P} 且 (UM)⁺ = {U, M, P}，故候选码为 UP 与 UM，全部属性 {U, M, P} 均为主属性。",
+          "why": "不存在非主属性，因此天然满足 2NF 与 3NF（依据讲义 sec-3-1-def）。"
+        },
+        {
+          "step": "检验 BCNF：非平凡依赖 M → P 的左部 M 闭包为 {M, P} ≠ U，M 不是超码，故不满足 BCNF，最高为 3NF。",
+          "why": "BCNF 不允许主属性例外，要求所有非平凡依赖的左部必为超码。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2NF",
+          "wrong_idea": "判定 3NF 与 BCNF 时忽略主属性例外条件，误把所有决定因素非超码的依赖都判作违背 3NF",
+          "why": "虽然 M 不是超码，但 M → P 的右部 P 属于候选码 UP，是主属性，因此并不违反 3NF。"
+        },
+        {
+          "value": "BCNF",
+          "wrong_idea": "判定 3NF 与 BCNF 时忽略主属性例外条件，误把所有决定因素非超码的依赖都判作违背 3NF",
+          "why": "BCNF 要求每条非平凡依赖的左部都是超码，而 M 推不出 U，所以尚未达到 BCNF。"
+        }
+      ],
+      "hint": "先找全 R 的所有候选码，再看有没有非主属性，最后检查每条依赖的左部是不是超码。",
+      "source_quote": "[sec-3-1-def] 若关系模式中所有属性都是主属性，则天然满足 2NF 与 3NF，只需检查非平凡依赖左部是否皆为超码以判 BCNF。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v2",
+      "section": "sec-3-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "设关系模式 R(A, B, C, D) 的属性均为原子值，函数依赖集 F = {AB → C, B → D, C → D}。该关系模式最高满足哪一级范式？",
+      "options": [
+        "1NF",
+        "2NF",
+        "3NF",
+        "BCNF"
+      ],
+      "params": {},
+      "answers": [
+        "1NF"
+      ],
+      "solution": [
+        {
+          "step": "A、B 仅出现在左部，(AB)⁺ = {A, B, C, D}，故唯一候选码为 AB；主属性为 {A, B}，非主属性为 {C, D}。",
+          "why": "先找准候选码与非主属性才能按序排查范式违例。"
+        },
+        {
+          "step": "非主属性 D 依赖于候选码 AB 的真子集 B（B → D），存在部分函数依赖，违背 2NF，故最高只满足 1NF。",
+          "why": "即使同时存在 AB → C → D 的传递依赖，只要出现部分依赖就已不满足 2NF（依据讲义 sec-3-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2NF",
+          "wrong_idea": "判定 3NF 与 BCNF 时忽略主属性例外条件，误把所有决定因素非超码的依赖都判作违背 3NF",
+          "why": "只注意到了 AB → C → D 的传递依赖，漏看了非主属性 D 对候选码真子集 B 的部分依赖 B → D。"
+        }
+      ],
+      "hint": "先求唯一候选码 AB，再逐一检查非主属性 C 和 D 是否只依赖 AB 的真子集。",
+      "source_quote": "[sec-3-1-def] 2NF 消除非主属性对候选码的部分依赖。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-c2",
+      "section": "sec-3-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "设关系模式 R(A, B, C, D)，函数依赖集 F = {A → B, C → D}。下列四个二分解中，哪一个具有无损连接性？",
+      "options": [
+        "R₁(A, B) 与 R₂(B, C, D)",
+        "R₁(A, C) 与 R₂(B, D)",
+        "R₁(A, D) 与 R₂(B, C, D)",
+        "R₁(A, B, C) 与 R₂(C, D)"
+      ],
+      "params": {},
+      "answers": [
+        "R₁(A, B, C) 与 R₂(C, D)"
+      ],
+      "solution": [
+        {
+          "step": "逐项求交集闭包：前三项交集分别为 {B}、∅、{D}，其闭包均无法包含任一子关系。",
+          "why": "B⁺ = {B}，∅⁺ = ∅，D⁺ = {D}，均不满足无损分解条件。"
+        },
+        {
+          "step": "第四项交集为 {C}，由 C → D 得 C⁺ = {C, D} ⊇ R₂，因此 R₁(A, B, C) 与 R₂(C, D) 无损。",
+          "why": "满足二分解无损充要条件 (R₁ ∩ R₂)⁺ ⊇ R₂（依据讲义 sec-3-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "R₁(A, B) 与 R₂(B, C, D)",
+          "wrong_idea": "检验分解无损连接性时忘记看公共属性闭包是否能推出任一子关系，把保持依赖误等同于无损连接",
+          "why": "该分解虽然保留了 A → B 与 C → D 两条依赖，但公共属性 B 的闭包只是 {B}，无法推出任一子表，属于有损分解。"
+        }
+      ],
+      "hint": "分别算出每个选项两张子表的公共属性交集及其闭包，看哪一项的闭包能完整盖住其中一张子表。",
+      "source_quote": "[sec-3-1-f1] ρ = {R₁, R₂} 无损 ⇔ (R₁ ∩ R₂)⁺_F ⊇ R₁ 或 (R₁ ∩ R₂)⁺_F ⊇ R₂。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-3-1-v3",
+      "section": "sec-3-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "设关系模式 R(A, B, C, D, E)，函数依赖集 F = {A → B, BC → D, D → E}。将 R 分解为 ρ = {R₁(A, B), R₂(A, C, D), R₃(D, E)} 并执行 Chase 检验。请依次回答：(1) R 的候选码包含多少个属性；(2) 子关系 R₁ 与 R₂ 的公共属性个数；(3) Chase 初始表中第 2 行（对应 R₂）原有多少个 a 符号；(4) 按 F 完整迭代 Chase 改写结束时，第 2 行共有多少个 a 符号。",
+      "options": null,
+      "params": {
+        "key_len": 2,
+        "common_r1_r2": 1,
+        "r2_init_a": 3,
+        "gained_a": 2
+      },
+      "answers": [
+        "2",
+        "1",
+        "3",
+        "5"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：L = {A, C}，N = ∅，(AC)⁺ = {A, B, C, D, E} = U，故唯一候选码为 AC，含 2 个属性。",
+          "why": "A 与 C 只出现在依赖左部，必选核心即构成完整候选码。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：R₁ ∩ R₂ = {A} 共 1 个公共属性；R₂(A, C, D) 在 A、C、D 三列填 a₁、a₃、a₄，其余填 b，初始共有 3 个 a 符号。",
+          "why": "Chase 表中每行只对子关系所含属性填入 a 符号。"
+        },
+        {
+          "step": "求第 (4) 空：由 A → B，R₁ 与 R₂ 在 A 列同为 a₁，将 R₂ 的 B 列由 b₂₂ 改为 a₂；再由 D → E，R₂ 与 R₃ 在 D 列同为 a₄，将 R₂ 的 E 列由 b₂₅ 改为 a₅；最终第 2 行变为全 a 行，共 5 个 a 符号，说明分解无损。",
+          "why": "需反复套用 F 中每条依赖直至表不再变化（依据讲义 sec-3-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "求候选码时漏掉从未出现在函数依赖中的 N 类属性，或未验证极小性把超码错当候选码",
+          "why": "第 (1) 空仅靠 AC 就已推出全部属性，不需要再补多余属性形成超码。",
+          "slot": 1
+        },
+        {
+          "value": "4",
+          "wrong_idea": "检验分解无损连接性时忘记看公共属性闭包是否能推出任一子关系，把保持依赖误等同于无损连接",
+          "why": "第 (4) 空只应用了 A → B，忘记继续应用 D → E 把 R₂ 的 E 列也改写成 a₅。",
+          "slot": 4
+        }
+      ],
+      "hint": "画出 3 行 5 列的 Chase 表，依次应用 A → B（合并第 1、2 行 B 列）和 D → E（合并第 2、3 行 E 列）。",
+      "source_quote": "[sec-3-1-def] 多分解可用 Chase 表按依赖合并符号，出现全 a 行即无损。",
+      "verify": [
+        "key_len",
+        "common_r1_r2",
+        "r2_init_a",
+        "r2_init_a + gained_a"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-m0",
+      "section": "sec-4-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "某磁盘页有效容量为 B = 4096 字节，B+ 树内部结点由 p 个子页指针（每个 P = 8 字节）和 p − 1 个索引键（每个 K = 12 字节）构成；叶结点每页最多存放 200 条记录条目（按满载估算）。现需索引 N = 8,000,000 条记录。请依次求：(1) 内部结点的最大扇出 p；(2) 满载时需要的叶结点总页数；(3) 满载 B+ 树的最小高度 h（约定根在第 1 层、叶在第 h 层）。",
+      "options": null,
+      "params": {
+        "B": 4096,
+        "P": 8,
+        "K": 12,
+        "rem": 8,
+        "N": 8000000,
+        "leaf_cap": 200,
+        "h": 3
+      },
+      "answers": [
+        "205",
+        "40000",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：列字节不等式 8p + 12(p − 1) ≤ 4096，化简得 20p ≤ 4108，向下取整得 p = 205（占 205×8 + 204×12 = 4088 字节）。",
+          "why": "内部结点有 p 个指针配 p − 1 个分隔键，需加回一个 K 再除以 P + K 向下取整（依据讲义 sec-4-1-f1）。"
+        },
+        {
+          "step": "求第 (2) 空：满载叶页数为 8,000,000 / 200 = 40,000 页。",
+          "why": "总记录数除以单叶页容量即得叶页总数。"
+        },
+        {
+          "step": "求第 (3) 空：205¹ = 205 < 40,000 ≤ 205² = 42,025，故 h − 1 = 2，最小树高 h = 3。",
+          "why": "高度为 h 的满载 B+ 树最多挂接 p^(h−1) 个叶页（依据讲义 sec-4-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "204",
+          "wrong_idea": "计算内部结点最大扇出时把 p 个指针误配成 p 个键而非 p-1 个键，或未向下取整",
+          "why": "第 (1) 空直接算成了 ⌊4096 / 20⌋ = 204，忘记内部结点键数比指针数少 1 个。",
+          "slot": 1
+        },
+        {
+          "value": "2",
+          "wrong_idea": "算 B+ 树高度或范围扫描 I/O 时把第一层根结点漏算，或把起始叶页重复计入顺序扫描页数",
+          "why": "第 (3) 空算出的 2 是指数 h − 1（仅内部层数），别忘记加上叶结点所在的那一层。",
+          "slot": 3
+        }
+      ],
+      "hint": "解 8p + 12(p − 1) ≤ 4096 得扇出 p；算出 40,000 个叶页后，用 p 的幂次比较 p^(h−1) ≥ 40,000。",
+      "source_quote": "[sec-4-1-f1] p = ⌊(B + K) / (P + K)⌋，p^(h − 1) ≥ N_叶页。",
+      "verify": [
+        "Fraction(B + K - rem, P + K)",
+        "Fraction(N, leaf_cap)",
+        "h"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v1",
+      "section": "sec-4-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "某表按主键建有高度为 3 的聚簇 B+ 树索引，另在非主键列 dept_id 上建有高度为 3 的非聚簇 B+ 树索引（叶结点直接存 (dept_id, RID)，按 RID 回表读主表数据页需 1 次磁盘 I/O，假设冷启动无缓存）。下列三种等值查询均恰好命中 1 条记录，请依次求所需磁盘 I/O 次数：(1) 按主键查整行记录；(2) 按 dept_id 查整行记录（需读非索引列 salary）；(3) 按 dept_id 仅统计 COUNT(*)（完全由二级索引覆盖）。",
+      "options": null,
+      "params": {
+        "h_pk": 3,
+        "h_sec": 3
+      },
+      "answers": [
+        "3",
+        "4",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：聚簇索引叶页即存放完整数据行，从根下探 3 层读 3 页即完成，需 3 次 I/O。",
+          "why": "聚簇索引无需二次回表（依据讲义 sec-4-1-def）。"
+        },
+        {
+          "step": "求第 (2) 空：先查二级索引读 3 页拿到 RID，再按 RID 读主表页 1 次取 salary，共 3 + 1 = 4 次 I/O。",
+          "why": "查询包含非索引列，必须回表读取数据页。"
+        },
+        {
+          "step": "求第 (3) 空：二级索引叶页已涵盖过滤条件 dept_id 且计数无需其他列，属于覆盖索引，仅需 3 次 I/O。",
+          "why": "覆盖索引免去回表操作（依据讲义 sec-4-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "第 (1) 空是聚簇索引，完整记录就在叶页里，不需要额外再读一次数据页。",
+          "slot": 1
+        },
+        {
+          "value": "3",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "第 (2) 空查询需要非索引列 salary，必须在查完二级索引后加 1 次按 RID 回表 I/O。",
+          "slot": 2
+        },
+        {
+          "value": "4",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "第 (3) 空仅做 COUNT(*) 且过滤列就在二级索引中，属于覆盖索引，无需回表。",
+          "slot": 3
+        }
+      ],
+      "hint": "判断每一问到达叶页后是否拿齐了所需列：拿齐就不回表，缺列则加 1 次 RID 回表。",
+      "source_quote": "[sec-4-1-def] 聚簇索引到达叶页即拿到完整记录；覆盖索引无需访问主表数据页即可直接返回结果。",
+      "verify": [
+        "h_pk",
+        "h_sec + 1",
+        "h_sec"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-c1",
+      "section": "sec-4-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "与普通 B 树相比，关系数据库索引普遍采用 B+ 树，下列哪一项是 B+ 树最核心的结构优势？",
+      "options": [
+        "B+ 树内部结点存放完整数据行，单次查找即可在根结点直接命中",
+        "B+ 树内部结点不存数据载荷、扇出更大以降低树高，且叶结点用链表相连便于范围扫描",
+        "B+ 树允许不同叶结点位于不同深度，从而减少热点键的查找路径",
+        "B+ 树查询任何关键字都只需 1 次磁盘 I/O，与表行数完全无关"
+      ],
+      "params": {},
+      "answers": [
+        "B+ 树内部结点不存数据载荷、扇出更大以降低树高，且叶结点用链表相连便于范围扫描"
+      ],
+      "solution": [
+        {
+          "step": "B+ 树把数据载荷全部下沉到叶结点，使内部结点只放索引键和指针，大幅提高扇出并压低树高；同时叶结点串联成有序链表，范围查询无需反复回溯上层结点。",
+          "why": "磁盘 I/O 次数由树高和顺序扫描页数决定，B+ 树同时优化了点查与范围查（依据讲义 sec-4-1-key）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "B+ 树内部结点存放完整数据行，单次查找即可在根结点直接命中",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "B+ 树内部结点绝不存完整数据行，只存索引键与子页指针，数据条目全部位于叶结点。"
+        }
+      ],
+      "hint": "思考减少磁盘 I/O 最关键的两件事：怎么把树压矮，以及范围查询怎么顺着读。",
+      "source_quote": "[sec-4-1-key] B+ 树内部结点只放索引键与子页指针以换取超高扇出和极低树高，所有数据条目落在同层叶页并由链表串接。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v2",
+      "section": "sec-4-1",
+      "level": 2,
+      "kind": "numeric",
+      "stem": "某聚簇 B+ 树高度为 h = 4（冷启动无缓存），执行主键范围查询 WHERE id BETWEEN 1001 AND 1850，满足条件的记录连续分布在 k = 12 个相邻叶结点页中。沿叶结点兄弟指针顺序扫描完成该查询，共需多少次磁盘 I/O？",
+      "options": null,
+      "params": {
+        "h": 4,
+        "k": 12
+      },
+      "answers": [
+        "15"
+      ],
+      "solution": [
+        {
+          "step": "从根下探定位到起始叶页需 h = 4 次磁盘 I/O，此时第 1 个叶页已读入内存。",
+          "why": "起始叶页已经包含在高度 h 的查找路径中。"
+        },
+        {
+          "step": "随后沿兄弟指针顺序读取其余 k − 1 = 11 个叶页，总计 4 + 12 − 1 = 15 次磁盘 I/O。",
+          "why": "聚簇索引叶页即数据页，无需回表，总开销为 h + k − 1（依据讲义 sec-4-1-ex）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "16",
+          "wrong_idea": "算 B+ 树高度或范围扫描 I/O 时把第一层根结点漏算，或把起始叶页重复计入顺序扫描页数",
+          "why": "直接把 4 + 12 算成 16，把起始叶页重复计算了一次。"
+        }
+      ],
+      "hint": "下探到起始叶页已经读完了第 1 个叶页，再顺链读剩下的 k − 1 个叶页。",
+      "source_quote": "[sec-4-1-ex] 下探到起始叶页用 h 次 I/O，再顺叶链表读取剩余 k − 1 页，共 h + k − 1 次。",
+      "verify": [
+        "h + k - 1"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-c2",
+      "section": "sec-4-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "当一条 SQL 查询所需访问的全部列都已包含在某个非聚簇索引的叶结点中、查询无需再根据指针读取主表数据页时，这种避免回表的索引使用方式称为____。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "覆盖索引"
+      ],
+      "solution": [
+        {
+          "step": "查询所需全部列均由二级索引叶结点直接满足、无需回表的方式称为覆盖索引。",
+          "why": "覆盖索引可彻底省去回表产生的随机磁盘 I/O（依据讲义 sec-4-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "聚簇索引",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "题干明确指出使用的是非聚簇索引而非存放完整主表行的聚簇索引。"
+        }
+      ],
+      "hint": "二级索引的列把查询需求完全“盖住”了，对应四个字术语。",
+      "source_quote": "[sec-4-1-def] 覆盖索引：查询涉及的全部列都已落在二级索引叶结点内，无需访问主表数据页即可直接返回结果。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-4-1-v3",
+      "section": "sec-4-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "某存储引擎页可用容量 B = 4096 字节：非聚簇索引叶结点存 q 条 (索引键 8 字节, 主键值 8 字节)，外加 2 个兄弟页指针（每个 8 字节）；该非聚簇索引高度 h_sec = 3，主表聚簇主键索引高度 h_pk = 4。某范围查询通过二级索引扫描了 k = 3 个连续叶页，共命中 r = 5 条记录，且需取主表非索引列（冷启动无缓存，每条命中记录需按主键值回主键树走满 h_pk 次 I/O）。请依次求：(1) 二级索引单叶页最多可存记录条目数 q；(2) 二级索引本身的树下探与叶页扫描共需多少次 I/O；(3) 加上全部回表开销后，整条查询最坏共需多少次磁盘 I/O。",
+      "options": null,
+      "params": {
+        "B": 4096,
+        "P": 8,
+        "K": 8,
+        "PK": 8,
+        "h_sec": 3,
+        "k": 3,
+        "r": 5,
+        "h_pk": 4
+      },
+      "answers": [
+        "255",
+        "5",
+        "25"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：列叶页容量不等式 (8 + 8)q + 2×8 ≤ 4096，得 16q ≤ 4080，故 q = 255。",
+          "why": "必须先扣除双向链表 2 个兄弟页指针占用的 16 字节。"
+        },
+        {
+          "step": "求第 (2) 空：二级索引下探起始叶页需 3 次，再顺链读后续 2 个叶页，共 3 + 3 − 1 = 5 次 I/O。",
+          "why": "起始叶页不重复计数。"
+        },
+        {
+          "step": "求第 (3) 空：5 条命中记录各自回主键聚簇树查 4 次，共额外增加 5 × 4 = 20 次 I/O，总计 5 + 20 = 25 次。",
+          "why": "主表采用聚簇主键索引时，每次回表需重新走一遍主键 B+ 树（依据讲义 sec-4-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "256",
+          "wrong_idea": "计算内部结点最大扇出时把 p 个指针误配成 p 个键而非 p-1 个键，或未向下取整",
+          "why": "第 (1) 空忘记扣除叶结点内 2 个兄弟页指针占用的 16 字节，直接拿 4096 / 16 算成了 256。",
+          "slot": 1
+        },
+        {
+          "value": "6",
+          "wrong_idea": "算 B+ 树高度或范围扫描 I/O 时把第一层根结点漏算，或把起始叶页重复计入顺序扫描页数",
+          "why": "第 (2) 空把 3 + 3 算成了 6，重复计入了起始叶页。",
+          "slot": 2
+        },
+        {
+          "value": "10",
+          "wrong_idea": "混淆聚簇索引、非聚簇回表与覆盖索引的磁盘 I/O 次数，漏算或多算回表开销",
+          "why": "第 (3) 空按每条记录回表 1 次算成了 5 + 5 = 10，但本题二级索引存的是主键值，每次回表需走满高度为 4 的主键 B+ 树。",
+          "slot": 3
+        }
+      ],
+      "hint": "先扣 2 个指针字节求 q；二级索引扫描用 h_sec + k − 1；再为 5 条记录各加一次高度 h_pk 的回表开销。",
+      "source_quote": "[sec-4-1-def] 若查询需要非索引列，必须再额外读取主表页（按 RID 查 1 次，或回主键树查 h_pk 次）。",
+      "verify": [
+        "Fraction(B - 2 * P, K + PK)",
+        "h_sec + k - 1",
+        "h_sec + k - 1 + r * h_pk"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-m0",
+      "section": "sec-5-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "给定三个事务的并发调度 S₁：r₂(X), r₁(X), w₁(Y), w₂(Y), r₂(Z), w₃(Z)。构造 S₁ 的冲突优先图（边去重），请依次求：(1) 优先图中不同有向边的总条数；(2) 与 S₁ 冲突等价的串行调度共有几种；(3) 等价串行调度中排在第 2 个执行的事务编号（填 1、2 或 3）。",
+      "options": null,
+      "params": {
+        "edge_cnt": 2,
+        "topo_cnt": 1,
+        "second_tid": 2
+      },
+      "answers": [
+        "2",
+        "1",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：按数据项逐一排查：X 上为 r₂(X) 与 r₁(X)，属读-读不冲突；Y 上 w₁(Y) 先于 w₂(Y) 得 WW 边 T₁ → T₂；Z 上 r₂(Z) 先于 w₃(Z) 得 RW 边 T₂ → T₃；共有 2 条不同有向边。",
+          "why": "不同事务同数据项仅 RW、WR、WW 构成冲突，RR 不连边（依据讲义 sec-5-1-def）。"
+        },
+        {
+          "step": "求第 (2) 空与第 (3) 空：有向图 T₁ → T₂ → T₃ 无环，唯一拓扑排序为 T₁ → T₂ → T₃，因此等价串行调度仅 1 种，第 2 个执行的是 T₂（编号 2）。",
+          "why": "无环优先图的拓扑排序数即为冲突等价串行调度种数（依据讲义 sec-5-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "第 (1) 空把 X 上的两个读操作 r₂(X) 与 r₁(X) 误画成了边 T₂ → T₁。",
+          "slot": 1
+        },
+        {
+          "value": "1",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "第 (1) 空遗漏了 Y 上的写-写冲突 w₁(Y) → w₂(Y)，两个写操作顺序互换会影响最终值。",
+          "slot": 1
+        },
+        {
+          "value": "0",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "因为误画了读-读边 T₂ → T₁ 与 T₁ → T₂ 形成假环，错判 S₁ 不可串行化。",
+          "slot": 2
+        }
+      ],
+      "hint": "分 X、Y、Z 三组检查：排除读-读对，留住写-写和读-写边，再按有向边做拓扑排序。",
+      "source_quote": "[sec-5-1-f1] S 冲突可串行化 ⇔ G(S) = (V, E) 为有向无环图（DAG）。",
+      "verify": [
+        "edge_cnt",
+        "topo_cnt",
+        "second_tid"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "对并发调度 S₂：r₁(A), w₂(B), r₂(A), w₁(B), w₂(A)，构造冲突优先图后，下列结论正确的是哪一项？",
+      "options": [
+        "优先图含环 T₁ → T₂ → T₁，因此 S₂ 不是冲突可串行化调度",
+        "优先图只有 T₁ → T₂ 一条边，S₂ 冲突等价于串行调度 T₁ → T₂",
+        "优先图无边，S₂ 冲突等价于任意串行调度",
+        "优先图只有 T₂ → T₁ 一条边，S₂ 冲突等价于串行调度 T₂ → T₁"
+      ],
+      "params": {},
+      "answers": [
+        "优先图含环 T₁ → T₂ → T₁，因此 S₂ 不是冲突可串行化调度"
+      ],
+      "solution": [
+        {
+          "step": "在数据项 A 上，r₁(A) 先于 w₂(A) 构成 RW 冲突，连边 T₁ → T₂（r₁(A) 与 r₂(A) 不冲突）。",
+          "why": "读操作与后续不同事务的写操作冲突。"
+        },
+        {
+          "step": "在数据项 B 上，w₂(B) 先于 w₁(B) 构成 WW 冲突，连边 T₂ → T₁；两向成环，故 S₂ 不是冲突可串行化调度。",
+          "why": "优先图存在有向环即不可冲突串行化（依据讲义 sec-5-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "优先图只有 T₁ → T₂ 一条边，S₂ 冲突等价于串行调度 T₁ → T₂",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "漏掉了数据项 B 上 w₂(B) 与 w₁(B) 之间的写-写冲突边 T₂ → T₁。"
+        }
+      ],
+      "hint": "分别看数据项 A 和 B 上有没有跨事务的 RW、WR、WW 对，别漏掉两个写操作之间的冲突。",
+      "source_quote": "[sec-5-1-f1] 若图中存在有向环则不可串行化。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-c1",
+      "section": "sec-5-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "事务 T₁ 在同一事务内两次执行 SELECT COUNT(*) FROM Orders WHERE amount > 500，第一次返回 10 行；期间事务 T₂ 插入了 2 条金额为 800 的新订单并提交；T₁ 第二次查询返回 12 行。该现象属于哪类并发异常？",
+      "options": [
+        "脏读",
+        "不可重复读",
+        "丢失修改",
+        "幻读"
+      ],
+      "params": {},
+      "answers": [
+        "幻读"
+      ],
+      "solution": [
+        {
+          "step": "同一事务按相同条件两次执行范围查询，期间因另一已提交事务插入了满足条件的新记录而使结果集行数变化，称为幻读。",
+          "why": "脏读针对未提交数据，不可重复读针对同一已有行的值被改/删，范围查询凭空多出新行属于幻读（依据讲义 sec-5-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "不可重复读",
+          "wrong_idea": "混淆不可重复读与幻读，或误以为遵守两段锁 2PL 就能避免死锁",
+          "why": "不可重复读是指同一已有行被修改或删除，本题是已提交事务插入新行导致范围查询结果集变多，属于幻读。"
+        },
+        {
+          "value": "脏读",
+          "wrong_idea": "混淆不可重复读与幻读，或误以为遵守两段锁 2PL 就能避免死锁",
+          "why": "题中 T₂ 已经提交，不是读取未提交数据，因此不属于脏读。"
+        }
+      ],
+      "hint": "抓住两个关键词：对方已提交 + 插入新行导致范围查询行数变化。",
+      "source_quote": "[sec-5-1-def] 幻读是同一条件两次范围查因已提交插入出现新行。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v2",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "关于基本两段锁协议（2PL）与严格两段锁协议（Strict 2PL），下列说法正确的是哪一项？",
+      "options": [
+        "只要所有事务遵守基本 2PL，就一定不会发生死锁",
+        "遵守基本 2PL 可保证调度冲突可串行化，但仍可能发生死锁与级联回滚",
+        "遵守基本 2PL 允许事务释放一把锁后再申请另一把更高级别的锁",
+        "严格 2PL 在事务提交前提前释放全部排他锁，以降低死锁概率"
+      ],
+      "params": {},
+      "answers": [
+        "遵守基本 2PL 可保证调度冲突可串行化，但仍可能发生死锁与级联回滚"
+      ],
+      "solution": [
+        {
+          "step": "基本 2PL 把加锁与解锁分为互不交叉的两个阶段，足以保证任何合法调度都冲突可串行化；但两个事务仍可互相等待对方已持有的锁而形成死锁，且提前释放排他锁可能引发脏读和级联回滚。",
+          "why": "严格 2PL 将排他锁持有至提交或回滚后释放，消除了级联回滚，但仍不能避免死锁（依据讲义 sec-5-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "只要所有事务遵守基本 2PL，就一定不会发生死锁",
+          "wrong_idea": "混淆不可重复读与幻读，或误以为遵守两段锁 2PL 就能避免死锁",
+          "why": "T₁ 锁 X 等 Y、T₂ 锁 Y 等 X 完全符合 2PL 的扩展阶段规则，却立刻触发死锁。"
+        }
+      ],
+      "hint": "用两个事务交叉申请 X、Y 锁的例子检验 2PL 是否能防止循环等待。",
+      "source_quote": "[sec-5-1-def] 基本 2PL 能保证冲突可串行化，但既可能发生死锁也可能引发级联回滚。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-c2",
+      "section": "sec-5-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在事务 ACID 四大特性中，保证“事务一旦提交，即使随后发生断电或系统崩溃，其对数据库的修改也不会丢失”的特性称为____。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "持久性",
+        "Durability"
+      ],
+      "solution": [
+        {
+          "step": "事务提交后修改永久生效、故障不丢失的特性是持久性（Durability）。",
+          "why": "原子性管全做或全不做，持久性管提交后永久留存（依据讲义 sec-5-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "原子性",
+          "wrong_idea": "混淆 ACID 四大性质与各自底层保障机制（如把回滚归给持久性、把提交后不丢归给原子性）",
+          "why": "原子性保证未完成事务全部撤销，已提交结果在故障后不丢失对应的是持久性。"
+        }
+      ],
+      "hint": "对应 ACID 里的字母 D，强调提交后的修改永久有效。",
+      "source_quote": "[sec-5-1-def] 持久性（提交后故障不丢，靠重做日志）。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-5-1-v3",
+      "section": "sec-5-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "给定四个事务的并发调度 S₃：r₁(A), w₂(A), r₂(B), w₃(B), r₁(C), w₄(C), r₃(D), r₄(D)。构造 S₃ 的冲突优先图（边去重），请依次求：(1) 优先图中不同有向边的总条数；(2) 优先图中有向环的个数（无环填 0）；(3) 与 S₃ 冲突等价的不同串行调度共有几种。",
+      "options": null,
+      "params": {
+        "edge_cnt": 3,
+        "cycle_cnt": 0
+      },
+      "answers": [
+        "3",
+        "0",
+        "3"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：A 上 r₁(A) → w₂(A) 得 T₁ → T₂；B 上 r₂(B) → w₃(B) 得 T₂ → T₃；C 上 r₁(C) → w₄(C) 得 T₁ → T₄；D 上 r₃(D) 与 r₄(D) 属读-读不冲突，故共 3 条有向边。",
+          "why": "排除 D 上的读-读对后恰剩 3 条 RW 冲突边。"
+        },
+        {
+          "step": "求第 (2) 空：有向边组成树状 DAG（T₁ → T₂ → T₃ 与 T₁ → T₄），不含任何有向环，环数为 0。",
+          "why": "所有边均由小编号指向大编号，必然无环。"
+        },
+        {
+          "step": "求第 (3) 空：T₁ 必须排第 1，其余 3 个位置放入保持相对顺序的 (T₂, T₃) 以及可插在任意位置的 T₄，共有 C(3, 1) = 3 种拓扑排序：(T₁, T₄, T₂, T₃)、(T₁, T₂, T₄, T₃)、(T₁, T₂, T₃, T₄)。",
+          "why": "每一种合法拓扑排序均对应一个与 S₃ 冲突等价的串行调度（依据讲义 sec-5-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "4",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "第 (1) 空把 D 上的读-读操作 r₃(D) 与 r₄(D) 误算成了冲突边 T₃ → T₄。",
+          "slot": 1
+        },
+        {
+          "value": "1",
+          "wrong_idea": "把读-读操作错当成冲突操作画边，或遗漏写-写冲突导致优先图判环出错",
+          "why": "第 (3) 空因多画了 T₃ → T₄ 边，漏掉了 T₄ 排在 T₂ 或 T₃ 之前的另外两种等价串行调度。",
+          "slot": 3
+        }
+      ],
+      "hint": "先剔除 D 上的读-读对画出 DAG，确定 T₁ 必居首位后，数一数 T₄ 在剩余 3 个位置有几种插法。",
+      "source_quote": "[sec-5-1-f1] 若无环则每个拓扑排序均为一个等价串行调度。",
+      "verify": [
+        "edge_cnt",
+        "cycle_cnt",
+        "comb(3, 1)"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-m0",
+      "section": "sec-6-1",
+      "level": 0,
+      "kind": "multi",
+      "stem": "系统采用 WAL 与标准检查点机制（检查点 tc 已将此前所有脏页刷盘），在时刻 tf 发生崩溃。六个事务的时间线如下：T1 在 tc 前开始且 tc 前提交；T2 在 tc 前开始、tc 与 tf 之间提交；T3 在 tc 前开始、tf 时未提交；T4 在 tc 后开始、tf 前提交；T5 在 tc 后开始、tf 时未提交；T6 在 tc 前开始且 tc 前已显式 ABORT 并完成回滚。系统重启恢复时，请依次求：(1) 需执行 Redo 的事务个数；(2) 需执行 Undo 的事务个数；(3) 既无需 Redo 也无需 Undo 的事务个数。",
+      "options": null,
+      "params": {
+        "redo_cnt": 2,
+        "undo_cnt": 2,
+        "total_tx": 6
+      },
+      "answers": [
+        "2",
+        "2",
+        "2"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空：提交落在检查点 tc 与崩溃 tf 之间的事务为 T2 与 T4，共 2 个需要 Redo。",
+          "why": "已提交但修改未必全在检查点后刷盘，必须重做以保证持久性（依据讲义 sec-6-1-f1）。"
+        },
+        {
+          "step": "求第 (2) 空：在 tf 时刻仍未提交且未中止的事务为 T3 与 T5，共 2 个需要 Undo。",
+          "why": "即便 T3 在检查点前开始，崩溃时尚未提交仍须彻底回滚以保证原子性。"
+        },
+        {
+          "step": "求第 (3) 空：T1 在 tc 前已提交且脏页已在检查点落盘，T6 在 tc 前已中止并完成回滚，共 2 个事务无需处理。",
+          "why": "6 − 2 − 2 = 2（依据讲义 sec-6-1-f1）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "把检查点之前早已提交的事务也放进 Redo 集，或漏掉检查点前已开始、崩溃时未提交的 Undo 事务",
+          "why": "第 (1) 空把检查点 tc 之前已提交且已刷盘的 T1 也算进了 Redo 集。",
+          "slot": 1
+        },
+        {
+          "value": "1",
+          "wrong_idea": "把检查点之前早已提交的事务也放进 Redo 集，或漏掉检查点前已开始、崩溃时未提交的 Undo 事务",
+          "why": "第 (2) 空漏掉了检查点之前开始、但在崩溃时仍未提交的 T3。",
+          "slot": 2
+        }
+      ],
+      "hint": "检查点前结束（COMMIT 或 ABORT）的一概不管；检查点后才提交的进 Redo；崩溃时仍没提交的进 Undo。",
+      "source_quote": "[sec-6-1-f1] Redo = {T | t_c < t_commit(T) < t_f}，Undo = {T | t_start(T) < t_f 且未在 t_f 前提交或中止}。",
+      "verify": [
+        "redo_cnt",
+        "undo_cnt",
+        "total_tx - redo_cnt - undo_cnt"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "multi",
+      "stem": "初始磁盘值 A = 100, B = 50，崩溃前 WAL 日志依次为（格式 <事务, 数据项, 旧值, 新值>）：1.<T1, START>；2.<T1, A, 100, 140>；3.<T1, COMMIT>；4.<CHECKPOINT {}>（已刷出全部脏页）；5.<T2, START>；6.<T2, A, 140, 200>；7.<T3, START>；8.<T3, B, 50, 80>；9.<T2, A, 200, 260>；10.<T2, COMMIT>；11.<T3, B, 80, 110>（随后系统崩溃）。恢复完成后，请依次求：(1) A 的最终恢复值；(2) B 的最终恢复值。",
+      "options": null,
+      "params": {
+        "a_final": 260,
+        "b_init": 50
+      },
+      "answers": [
+        "260",
+        "50"
+      ],
+      "solution": [
+        {
+          "step": "判定恢复集合：T1 在检查点前已提交无需处理；T2 在检查点后提交加入 Redo 集；T3 崩溃时未提交加入 Undo 集。",
+          "why": "按检查点与提交状态划分 Redo 与 Undo 集。"
+        },
+        {
+          "step": "求第 (1) 空：对 T2 正向扫描日志重写新值，A 依次由 140 → 200 → 260，最终 A = 260。",
+          "why": "正向 Redo 确保保留事务最后一次提交的新值（依据讲义 sec-6-1-def）。"
+        },
+        {
+          "step": "求第 (2) 空：对 T3 从日志尾部反向扫描写旧值，B 依次由 110 → 80 → 50，最终 B = 50。",
+          "why": "反向 Undo 确保同一数据项多次修改后完整回到最初值（依据讲义 sec-6-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "200",
+          "wrong_idea": "混淆 Undo 与 Redo 的日志扫描方向或新旧值选用（如正向做 Undo 导致旧值覆盖顺序出错）",
+          "why": "第 (1) 空对 T2 做 Redo 时应正向扫描，使 A 最终定格在后一条日志的新值 260，而不是反向覆盖回 200。",
+          "slot": 1
+        },
+        {
+          "value": "80",
+          "wrong_idea": "混淆 Undo 与 Redo 的日志扫描方向或新旧值选用（如正向做 Undo 导致旧值覆盖顺序出错）",
+          "why": "第 (2) 空正向执行了 T3 的 Undo，先把 B 改为 50 后又被第 11 条日志的旧值 80 覆盖，必须从尾部反向扫描。",
+          "slot": 2
+        }
+      ],
+      "hint": "T2 正向重放新值，T3 反向撤回旧值，注意两条对 B 的修改逆序执行后 B 回到哪个值。",
+      "source_quote": "[sec-6-1-def] 正向 Redo 按顺序重设新值；反向 Undo 从日志尾部向头部反向恢复旧值。",
+      "verify": [
+        "a_final",
+        "b_init"
+      ],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c1",
+      "section": "sec-6-1",
+      "level": 1,
+      "kind": "single",
+      "stem": "关于数据库故障恢复中的 WAL（Write-Ahead Logging，预写日志）原则，下列描述正确的是哪一项？",
+      "options": [
+        "必须先把修改后的数据页写入磁盘，再把对应的日志记录写入日志文件",
+        "数据页写入磁盘前必须先将其日志刷盘，事务提交前必须先将提交日志刷盘",
+        "只有写操作超过 100 条的大事务才需要写 WAL 日志，小事务可直接落盘",
+        "WAL 仅记录数据项的新值即可同时完成 Undo 回滚与 Redo 重做"
+      ],
+      "params": {},
+      "answers": [
+        "数据页写入磁盘前必须先将其日志刷盘，事务提交前必须先将提交日志刷盘"
+      ],
+      "solution": [
+        {
+          "step": "WAL 包含两条核心顺序约束：修改后的数据页刷盘前其日志必须先落盘（保障未提交脏页可 Undo），事务 COMMIT 完成前其全部日志及 COMMIT 记录必须先落盘（保障已提交修改可 Redo）。",
+          "why": "日志先行才能在任意时刻断电后既有旧值可撤、又有新值可重做（依据讲义 sec-6-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "必须先把修改后的数据页写入磁盘，再把对应的日志记录写入日志文件",
+          "wrong_idea": "颠倒 WAL 预写日志顺序，误以为先写数据页落盘再补写日志也能保证故障恢复",
+          "why": "如果脏页先落盘而日志尚未写盘就发生断电，重启时将找不到旧值来撤销未提交事务的修改。"
+        }
+      ],
+      "hint": "从英文 Write-Ahead Logging 字面出发：永远是“日志在前，数据页落盘与提交确认在后”。",
+      "source_quote": "[sec-6-1-def] WAL 预写日志原则：脏数据页刷盘前必须先将对应日志刷盘，事务 COMMIT 完成前必须先将其全部日志及 COMMIT 记录刷盘。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "single",
+      "stem": "当同一个未提交事务对同一数据项 X 连续修改了两次（日志先后记为 <T, X, 10, 20> 与 <T, X, 20, 35>），恢复阶段对该事务执行 Undo 回滚时必须采取哪种扫描方式，原因是什么？",
+      "options": [
+        "从日志头部向尾部正向扫描并用新值覆盖，以保留最后一次修改",
+        "从日志头部向尾部正向扫描并用旧值覆盖，可使 X 最终回到 10",
+        "从日志尾部向头部反向扫描并用旧值覆盖，确保 X 按 35 → 20 → 10 回到初始值 10",
+        "任意顺序用旧值覆盖均可，因为 Undo 操作天然满足交换律"
+      ],
+      "params": {},
+      "answers": [
+        "从日志尾部向头部反向扫描并用旧值覆盖，确保 X 按 35 → 20 → 10 回到初始值 10"
+      ],
+      "solution": [
+        {
+          "step": "反向扫描先遇到后一条日志将 X 由 35 恢复为 20，再遇到前一条日志将 X 由 20 恢复为 10，最终准确回到事务开始前的 10。",
+          "why": "若正向扫描写旧值，会先写 10 再被后一条旧值 20 覆盖，破坏原子性（依据讲义 sec-6-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "从日志头部向尾部正向扫描并用旧值覆盖，可使 X 最终回到 10",
+          "wrong_idea": "混淆 Undo 与 Redo 的日志扫描方向或新旧值选用（如正向做 Undo 导致旧值覆盖顺序出错）",
+          "why": "正向写旧值会先置 X = 10、随后再置 X = 20，最终错误地停在中间值 20。"
+        }
+      ],
+      "hint": "拿两条日志 <T, X, 10, 20> 和 <T, X, 20, 35> 亲自按正向和反向各演练一遍旧值写入。",
+      "source_quote": "[sec-6-1-def] 反向 Undo：从日志尾部向头部反向扫描至该事务 START，按逆序恢复数据项的旧值以保证原子性。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-c2",
+      "section": "sec-6-1",
+      "level": 2,
+      "kind": "cloze",
+      "stem": "在数据库故障恢复机制中，要求任何脏数据页刷入磁盘之前必须先将对应的日志记录持久化到磁盘的核心原则称为____（填写 3 位英文缩写）。",
+      "options": null,
+      "params": {},
+      "answers": [
+        "WAL"
+      ],
+      "solution": [
+        {
+          "step": "预写日志原则的英文缩写为 WAL（Write-Ahead Logging）。",
+          "why": "WAL 是现代关系数据库实现原子性与持久性的基石（依据讲义 sec-6-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "2PL",
+          "wrong_idea": "颠倒 WAL 预写日志顺序，误以为先写数据页落盘再补写日志也能保证故障恢复",
+          "why": "2PL 是两段锁并发控制协议，负责日志先行落盘的故障恢复原则是 WAL。"
+        }
+      ],
+      "hint": "Write-Ahead Logging 三个英文单词的首字母缩写。",
+      "source_quote": "[sec-6-1-def] WAL 预写日志原则（Write-Ahead Logging）。",
+      "verify": [],
+      "rubric": []
+    },
+    {
+      "id": "sec-6-1-v3",
+      "section": "sec-6-1",
+      "level": 3,
+      "kind": "multi",
+      "stem": "初始磁盘值 X = 10, Y = 20, Z = 30，崩溃前完整 WAL 日志如下：1.<T1, START>；2.<T1, X, 10, 15>；3.<T1, COMMIT>；4.<T2, START>；5.<T2, Y, 20, 25>；6.<T3, START>；7.<T3, Z, 30, 40>；8.<CHECKPOINT {T2, T3}>（检查点已刷出此时全部脏页）；9.<T2, Y, 25, 35>；10.<T2, COMMIT>；11.<T4, START>；12.<T4, X, 15, 50>；13.<T3, Z, 40, 55>；14.<T4, COMMIT>（随后崩溃，T3 未提交）。执行完整恢复后，请依次求：(1) Redo 集合中的事务个数；(2) Undo 集合中的事务个数；(3) 恢复后 X + Y + Z 的总和。",
+      "options": null,
+      "params": {
+        "redo_cnt": 2,
+        "undo_cnt": 1,
+        "x_final": 50,
+        "y_final": 35,
+        "z_final": 30
+      },
+      "answers": [
+        "2",
+        "1",
+        "115"
+      ],
+      "solution": [
+        {
+          "step": "求第 (1) 空与第 (2) 空：T1 在检查点前已提交无需处理；T2 与 T4 在检查点后提交，Redo 集为 {T2, T4} 共 2 个；T3 在崩溃时未提交，Undo 集为 {T3} 共 1 个。",
+          "why": "按检查点活跃列表与后续提交日志划分恢复集合（依据讲义 sec-6-1-f1）。"
+        },
+        {
+          "step": "正向重做 Redo 集：T2 将 Y 置为 35，T4 将 X 置为 50。",
+          "why": "重做检查点后提交事务的新值保证持久性。"
+        },
+        {
+          "step": "反向回滚 Undo 集：对 T3 从尾部越过检查点一直反向回滚到第 6 条 START，Z 依次由 55 → 40 → 30；故 X + Y + Z = 50 + 35 + 30 = 115。",
+          "why": "Undo 不能在检查点处中止，必须撤回检查点前第 7 条日志对 Z 的未提交修改（依据讲义 sec-6-1-def）。"
+        }
+      ],
+      "traps": [
+        {
+          "value": "3",
+          "wrong_idea": "把检查点之前早已提交的事务也放进 Redo 集，或漏掉检查点前已开始、崩溃时未提交的 Undo 事务",
+          "why": "第 (1) 空把检查点前已提交的 T1 也算进了 Redo 集。",
+          "slot": 1
+        },
+        {
+          "value": "125",
+          "wrong_idea": "把检查点之前早已提交的事务也放进 Redo 集，或漏掉检查点前已开始、崩溃时未提交的 Undo 事务",
+          "why": "第 (3) 空在回滚 T3 时停在了检查点，只把 Z 撤回 40 而漏撤了检查点前的第 7 条修改，导致总和多出 10。",
+          "slot": 3
+        }
+      ],
+      "hint": "T2 和 T4 进 Redo，T3 进 Undo；回滚 T3 时务必越过检查点，把检查点之前的第 7 条日志一并撤销。",
+      "source_quote": "[sec-6-1-def] Undo 回滚不能停在检查点处，必须一直反向回滚到它的 START 记录。",
+      "verify": [
+        "redo_cnt",
+        "undo_cnt",
+        "x_final + y_final + z_final"
+      ],
+      "rubric": []
+    }
+  ]
+}

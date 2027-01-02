@@ -207,13 +207,13 @@ for(const [width,height] of [[1440,900],[390,844]])for(const [label,answer] of e
    await click('.catalog-filters summary')
    for(const [name,good,bad] of [['学校','通用高校','不存在的学校'],['教材','自编','不存在的教材'],['目标分数','90','60'],['可用时间','6','1']]){
      const field=p.getByLabel(name,{exact:true})
-     await field.fill(bad);assert.equal(await p.locator('[data-book]').count(),12)
+     await field.fill(bad);assert.equal(await p.locator('[data-book]').count(),16)
      if(brand&&name==='学校')await shot('empty-results')
      await field.fill(good);await loc(probability).waitFor()
    }
    const select=p.locator('.catalog-filters select').first()
    await select.selectOption('open')
-   assert.equal(await p.locator('[data-book]').count(),12)
+   assert.equal(await p.locator('[data-book]').count(),16)
    await select.selectOption('calculator_banned')
    await loc(probability).waitFor()
    await shot('filters')
