@@ -11,15 +11,40 @@
   padding: 20px 24px 36px;
 }
 
-/* 学习卡使用整条中栏，只有长段正文限制行宽。 */
+/* 只居中整张学习卡，行文和操作区共用卡片内侧的起点。 */
 [data-coach="step"] .qa-wrap {
+  --lesson-inset: 20px;
   width: 100%;
   max-width: none;
 }
-
-[data-coach="step"] :is([data-pack-coach], .coach-stem-body, .common-errors p, .lesson-card-say) {
-  max-inline-size: 48em;
+[data-coach="step"] .qa-turns {
+  width: min(100%, 960px);
   margin-inline: auto;
+}
+[data-coach="step"] .drill > :is(.coach-example, .drill-practice) {
+  min-width: 0;
+  padding-inline: var(--lesson-inset);
+}
+[data-coach="step"] .drill > :is(.coach-screen-actions, .drill-ink, details.drill-example),
+[data-coach="step"] .qa-turn[data-teaching] :is(.guide-controls, .answer-footer),
+[data-coach="step"] .qa-turns > .coach-step-tools {
+  padding-inline: calc(var(--lesson-inset) + 1px);
+}
+[data-coach="step"] :is([data-pack-coach], .common-errors p, .lesson-card-say) {
+  max-inline-size: 52em;
+}
+[data-coach="step"] .drill-practice :is(input,textarea) {
+  max-inline-size: min(480px, 100%);
+}
+[data-coach="step"] .drill {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-coach="step"] .drill :is(.math-display, .xy-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 600px) {
+  [data-coach="step"] .qa-wrap { --lesson-inset: 12px; }
 }
 
 [data-coach] .qa-overview {

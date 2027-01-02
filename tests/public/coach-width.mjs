@@ -2,49 +2,67 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 
-// Check the rendered learning surface as well as the outer grid track. A
-// centered, fixed-width wrapper can pass a grid-only check at every width.
+// Measure the visible card and content, not just the grid track. A fixed-width
+// inner wrapper or a separately centered paragraph can both hide a regression.
 export async function checkCoachWidth(page,out,phase){
   const size=page.viewportSize()
   const results=[]
-  for(const width of [1440,1280]){
-    await page.setViewportSize({width,height:900})
-    let full
-    for(const [name,toggle] of [['open',[]],['left',['left']],['right',['left','right']],['both',['left']]]){
+  for(const width of [1440,1280,768,390]){
+    await page.setViewportSize({width,height:width===390?844:900})
+    const modes=[['open',[]]]
+    if(width>=1100)modes.push(['left',['left']],['right',['left','right']],['both',['left']])
+    for(const [name,toggle] of modes){
       for(const side of toggle)await page.locator('[data-coach-desk-toggle="'+side+'"]:visible').first().click()
-      await page.waitForTimeout(300)
-      const row=await page.evaluate(()=>{
-        const find=s=>document.querySelector(s)
-        const content=find('[data-coach="step"] .qa-wrap')
-        const scroll=content.parentElement
-        const rect=content.getBoundingClientRect()
-        const lesson=content.querySelector('.drill')
+      await page.waitForTimeout(350)
+      const row=await page.evaluate(phase=>{
+        const rect=el=>el.getBoundingClientRect()
+        const content=document.querySelector('[data-coach="step"] .qa-wrap')
         const style=getComputedStyle(content)
-        return {
-          width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-          panel:find('.center-panel').getBoundingClientRect().width,
-          room:scroll.clientWidth,wrapper:rect.width,card:lesson.getBoundingClientRect().width,
+        const card=content.querySelector(phase==='lecture'?'.coach-example':'[data-practice]')
+        const edge=sel=>rect(card.querySelector(sel)).left
+        const starts=phase==='lecture'?
+          [edge('.coach-screen-title'),edge('[data-pack-coach]'),edge('.qa-board-body'),rect(content.querySelector('[data-coach-next-page]')).left]:
+          [edge('.coach-screen-title'),edge('[data-drill-stem]'),edge('input'),edge('[data-drill-judge]')]
+        const inputs=Array.from(card.querySelectorAll('input'),el=>rect(el).width)
+        const box=rect(card)
+        const wide=Array.from(card.querySelectorAll('.math-display,.xy-table-wrap')).some(el=>rect(el).right>box.right+1)
+        return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
+          panel:rect(document.querySelector('.center-panel')).width,room:content.parentElement.clientWidth,
+          wrapper:rect(content).width,card:box.width,cardX:box.left,starts,inputs,wide,
+          offset:box.left+box.width/2-rect(content).left-rect(content).width/2,
           padding:parseFloat(style.paddingLeft)+parseFloat(style.paddingRight),
-          left:!!find('[data-coach-rail=left]'),right:!!find('[data-coach-rail=right]')
-        }
-      })
+          left:!!document.querySelector('[data-coach-rail=left]'),right:!!document.querySelector('[data-coach-rail=right]')}
+      },phase)
       await page.screenshot({path:path.join(out,width+'-'+phase+'-'+name+'.png')})
+      const detail=JSON.stringify(row)
+      console.log(width,phase,name,detail)
       assert.equal(row.width,width)
       assert.equal(row.scrollWidth,width)
       assert.equal(row.left,name==='left'||name==='both')
       assert.equal(row.right,name==='right'||name==='both')
-      assert.ok(Math.abs(row.room-row.wrapper)<=1,JSON.stringify(row))
-      assert.ok(Math.abs(row.room-row.card-row.padding)<=1,JSON.stringify(row))
-      if(name==='open')full=row
-      else {
-        assert.ok(row.panel>full.panel)
-        assert.ok(Math.abs((row.card-full.card)-(row.panel-full.panel))<=2,JSON.stringify(row))
+      assert.ok(Math.abs(row.room-row.wrapper)<=1,detail)
+      assert.ok(Math.abs(row.card-Math.min(960,row.room-row.padding))<=1,detail)
+      assert.ok(Math.abs(row.offset)<=1&&!row.wide,detail)
+      assert.ok(Math.max(...row.starts)-Math.min(...row.starts)<=2,detail)
+      if(phase==='practice'){
+        assert.equal(row.inputs.length,2)
+        assert.ok(row.inputs.every(w=>w>0&&w<=480),detail)
       }
       results.push({name,...row})
     }
-    for(const side of ['left','right'])await page.locator('[data-coach-rail="'+side+'"]').click()
-    await page.waitForTimeout(240)
+    if(width>=1100){
+      for(const side of ['left','right'])await page.locator('[data-coach-rail="'+side+'"]').click()
+      await page.waitForTimeout(240)
+    }
   }
   await page.setViewportSize(size)
+  await page.waitForTimeout(350)
+  if(phase==='practice'){
+    const lecture=JSON.parse(fs.readFileSync(path.join(out,'widths-lecture.json')))
+    for(const [i,row] of results.entries()){
+      const starts=[...row.starts,...lecture[i].starts]
+      assert.ok(Math.max(...starts)-Math.min(...starts)<=2,JSON.stringify({row,starts}))
+    }
+  }
   fs.writeFileSync(path.join(out,'widths-'+phase+'.json'),JSON.stringify(results,null,2))
 }
