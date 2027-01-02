@@ -78,12 +78,12 @@
   - 若 `meta.kind === "calculation"`，每节针对每道母题都必须补齐 `level` 1、2、3 三个层次的变式。
 - `kind`：`"single"` | `"cloze"` | `"numeric"` | `"multi"` | `"open"`。
   - `single`：`options` 必填，2 到 8 项且不可重复，**不得带 `A.`/`B.` 等字母前缀**，**选项不得嵌在 `stem` 里**，`answers[0]` 必须是某一条选项的原文（不能只写字母）。
-  - `cloze`：`answers` 列出所有可接受的等价写法（1 到 64 条），命中任一条即算对。
+  - `cloze`：`answers` 列出所有可接受的等价写法（1 到 64 条），命中任一条即算对；按判分归一化（NFKC、去空白、去句末标点、转小写）后不得重复。
   - `multi`：至少 2 个空，每个空一个答案，不能只留最后一个空，答案中不得含 `|`。
   - `numeric`：单个明确数值，判分接受等价的小数、整分数、百分数。
   - `open`：`rubric` 必填，列出评分要点。
 - `verify`：每个数值答案格（`numeric` 题或全数值 `multi` 题）必须有且只有一个验算式。校验器（`src/lib/ptpack.ts` 中的 `verifyNumber`）采用**受限算式解析器**（支持 `+ - * / **`、`comb(n, k)`、`Fraction(a, b)`、`Rational(a, b)` 和特定形式的 `range` 搜索），**绝不执行任意 Python 代码**。
-- `traps`：每条含 `{ value, wrong_idea, why, slot? }`，`wrong_idea` 必须精确匹配本节 `coach.misconceptions` 中的某一条。
+- `traps`：每条含 `{ value, wrong_idea, why, slot? }`，`wrong_idea` 必须精确匹配本节 `coach.misconceptions` 中的某一条。同一作用空位内不允许重复的 `value`（含数值与 NFKC/空白等价；`slot` 省略时作用于所有空位），不同 `slot` 可共用 `value`。本节 `coach.misconceptions` 非空（`length > 0`）时，非 `open` 的 `level: 0` 母题至少有 1 条 `traps`；本节 `misconceptions` 为空数组时允许该节题目不带 `traps`。
 - `source_quote`：必须能定位到本节 `lecture` 中的块编号（如 `[sec-1-1-f1]`）或正文原文。
 - `solution`：数组，每步含 `{ step, why }`；`hint` 每题必填。
 

@@ -1,6 +1,7 @@
 import {cleanLessonText} from './lessonText.ts';
 import {revisionIdForText} from './sourceAnchor.ts';
 import {numberValue} from './numeric.ts';
+import {normalizeCloze} from './cloze.ts';
 import type {Drill} from './drill.ts';
 
 function expressions(value:unknown):string[]{
@@ -55,6 +56,10 @@ function eq(s:string){return s.replace(/\s/g,'')}
 function match(a:string,b:string){
   const x=numberValue(a),y=numberValue(b);
   return !!(x&&y&&x.n*y.d===y.n*x.d)
+}
+function sameTrapValue(a:string,b:string){
+  const x=numberValue(a),y=numberValue(b);
+  return x&&y?x.n*y.d===y.n*x.d:a.normalize('NFKC').trim()===b.normalize('NFKC').trim();
 }
 
 // Parse a small arithmetic grammar. Never run expressions from a course as scripts.
@@ -204,6 +209,7 @@ export function validatePack(input:unknown):PTPack {
           !/(?:^|\s)[A-H][.．:：]\s+/.test(q.stem),'请单独提供不带字母前缀的选项，答案填写原文')
       }
       requireThat(q.kind==='open'?list(q.rubric)&&q.rubric.every(string):q.kind==='multi'?q.answers.length>=2:q.kind==='cloze'?q.answers.length>0&&q.answers.length<=64:q.answers.length===1,'答案数量或评分要点不符');
+      if(q.kind==='cloze')requireThat(new Set(q.answers.map(normalizeCloze)).size===q.answers.length,'填空答案归一化后重复');
       requireThat(q.params&&typeof q.params==='object'&&!Array.isArray(q.params)&&Array.isArray(q.traps)&&Array.isArray(q.solution),'题目参数不完整');
       for(const st of q.solution){
         fields(st,'step why','solution');
@@ -213,6 +219,11 @@ export function validatePack(input:unknown):PTPack {
         fields(trap,'value wrong_idea why slot','traps');
         requireThat(string(trap.why)&&c.misconceptions.some(m=>m.wrong_idea===trap.wrong_idea),'错因无法关联导师');
         trap.value=String(trap.value)
+      }
+      if(q.level===0&&q.kind!=='open'&&c.misconceptions.length>0)requireThat(q.traps.length>0,'母题至少需要一条错因陷阱');
+      for(let i=0;i<q.traps.length;i++)for(let j=i+1;j<q.traps.length;j++){
+        const a=q.traps[i],b=q.traps[j];
+        requireThat(!(a.slot===undefined||b.slot===undefined||a.slot===b.slot)||!sameTrapValue(a.value,b.value),'同一作用空位存在重复的错因陷阱值 '+a.value);
       }
       if(q.kind==='numeric'||q.kind==='multi'&&q.answers.every(v=>numberValue(v)))
         requireThat(q.answers.length===q.verify.length,'每个数值格必须有且只有一个验算式')

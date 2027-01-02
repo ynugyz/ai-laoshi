@@ -76,9 +76,9 @@ items: [ {
 - `level`：0 母题原题 / 1 换个数 / 2 倒着问 / 3 合起来考。
 - `kind`：`single` | `cloze` | `numeric` | `multi` | `open`。
 - `options`：`single` 必填，选项单独成数组，不许嵌在 `stem` 文本里。选项里不许带 "A." "B." 这类字母前缀，字母由界面加。`answers[0]` 必须是 `options` 里某一条的原文，不许只存字母。
-- `answers`：数组。`multi` 每个空一个答案，不许只留末空。`cloze` 要列出所有可接受的等价写法（"公因子"和"公因数"这类），判分时命中任一条即算对。
+- `answers`：数组。`multi` 每个空一个答案，不许只留末空。`cloze` 要列出所有可接受的等价写法（"公因子"和"公因数"这类），判分时命中任一条即算对；按判分归一化后不得有重复写法。
 - `solution`：`[ { step, why } ]`，每步只写做了什么和为什么。同一句话只出现一次，引用只放最后一行。
-- `traps`：`[ { value, wrong_idea, why } ]`，对应 `coach.misconceptions` 里的错误想法。
+- `traps`：`[ { value, wrong_idea, why } ]`（可选 `slot` 指定 1 起始空位号，省略时作用于所有空位），对应 `coach.misconceptions` 里的错误想法。同一作用空位内 `value` 不得重复（含数值等价），不同槽位可相同；本节 `coach.misconceptions` 非空（`length > 0`）时，非 `open` 的 `level: 0` 母题至少配置 1 条；本节 `misconceptions` 为空数组时允许不带 `traps`。
 - `hint`：每题必有。小题也必须有 `solution` 或 `hint`。
 - `verify`：数值题的自动验算式（Python/SymPy 可执行），每个数值答案都要能复算。
 - `rubric`：`open` 题的评分要点，供用户自带的模型判分。
@@ -93,6 +93,8 @@ items: [ {
 5. 许可门禁：`license` 允许再分发；`syllabus.license` 属 CC BY / CC0 / 公有领域 / 政府公开标准；`syllabus.source` 和 `source_quote` 不得指向闭源教材、各校原卷、付费题库。
 6. `single` 题必须有 `options` 数组，选项不得嵌在 `stem` 里。
 7. 零个人信息：邮箱、真实姓名（署名除外）、本地路径一律拒收。
+8. `cloze` 的 `answers` 按判分归一化后不得重复。
+9. 本节 `misconceptions` 非空（`length > 0`）时，非 `open` 的 `level: 0` 母题至少有 1 条 `traps`（本节 `misconceptions` 为空数组时豁免）；同一题同一作用空位内 `traps` 的 `value` 不得重复。
 
 ## 6. 与原《艾老师》网页版对接
 

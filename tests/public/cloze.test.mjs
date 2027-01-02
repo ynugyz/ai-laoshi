@@ -1,11 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {convert,drillFor} from '../../src/lib/ptpack.ts'
+import {convert,drillFor,validatePack} from '../../src/lib/ptpack.ts'
 import {readCoursePack,inspectCourse} from '../../src/lib/coursePack.ts'
 import {normalizeStudy} from '../../src/lib/guide.ts'
 import {checkSpec,scoreTry} from '../../src/lib/guideCheck.ts'
-import {matchesCloze} from '../../src/lib/cloze.ts'
+import {matchesCloze,normalizeCloze} from '../../src/lib/cloze.ts'
 import {resolveExercise} from '../../src/lib/bank.ts'
 import {exerciseResult} from '../../src/lib/exerciseV27.ts'
 import {isQuizAnswerCorrect} from '../../src/lib/quiz.ts'
@@ -55,4 +55,16 @@ test('普通 v1 的 CheckSpec 可声明别名，坏别名不接受',()=>{
   assert.deepEqual(checkSpec(q,hits).acceptedAnswers,['公因子'])
   assert.equal(checkSpec({...q,acceptedAnswers:[null]},hits),undefined)
   assert.deepEqual(inspectCourse(file),[])
+})
+test('课包填空答案按判分归一化拒绝重复，保留不同等价别名',()=>{
+  assert.equal(new Set(accepted.map(normalizeCloze)).size,accepted.length)
+  assert.doesNotThrow(()=>validatePack(structuredClone(bundle)))
+  for(const dup of ['公因数 ',' 公因数。','公　因　数']){
+    const copy=structuredClone(bundle)
+    copy.items.find(q=>q.id==='sec-1-2-c2').answers=['公因数','公因子',dup]
+    assert.throws(()=>validatePack(copy),/填空答案归一化后重复/)
+  }
+  const fullWidth=structuredClone(bundle)
+  fullWidth.items.find(q=>q.id==='sec-1-2-c2').answers=['ＦＯＯ','foo']
+  assert.throws(()=>validatePack(fullWidth),/填空答案归一化后重复/)
 })

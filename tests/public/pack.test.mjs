@@ -84,9 +84,49 @@ for(const [caseName,change] of [
   ['无效讲义引用',p=>p.items[0].source_quote='[unknown] 无此来源'],
   ['无授权内容',p=>p.meta.syllabus.source='付费题库'],
   ['过宽授权',p=>p.coach['sec-1-1'].pass_criteria.no_hint=false],
+  ['同一作用空位重复陷阱值',p=>p.items[0].traps.push({...p.items[0].traps[0]})],
+  ['指定槽位重复陷阱值',p=>{const q=p.items.find(x=>x.id==='sec-1-1-m0');q.traps[0].slot=1;q.traps.push({...q.traps[0],why:q.traps[0].why+'（另一条）'})}],
+  ['填空答案首尾空白后重复',p=>{const q=p.items.find(x=>x.kind==='cloze');q.answers=[q.answers[0],' '+q.answers[0]+' ']}],
+  ['母题缺少错因陷阱',p=>p.items.find(q=>q.level===0&&q.kind!=='open').traps=[]],
 ])test('拦截 '+caseName,()=>{
  const copy=structuredClone(raw);change(copy)
  assert.throws(()=>ptpack2(copy))
+})
+test('不同槽位的同值陷阱不拦截，叠加缺省槽位同值陷阱则拦截',()=>{
+ const copy=structuredClone(raw),q=copy.items.find(x=>x.id==='sec-1-1-m0');
+ q.traps[0].slot=1;q.traps[1].slot=2;q.traps[1].value=q.traps[0].value;
+ assert.doesNotThrow(()=>validatePack(copy));
+ q.traps.push({value:q.traps[0].value,wrong_idea:q.traps[0].wrong_idea,why:q.traps[0].why});
+ assert.throws(()=>ptpack2(copy),/同一作用空位存在重复的错因陷阱值/);
+})
+test('错因陷阱 value 的数值等价与全角空白等价也算重复',()=>{
+ const a=structuredClone(raw),qa=a.items.find(x=>x.id==='sec-1-1-m0');
+ qa.traps[0].slot=1;qa.traps[1].slot=1;qa.traps[0].value='0.12';qa.traps[1].value='3/25';
+ assert.throws(()=>ptpack2(a),/同一作用空位存在重复的错因陷阱值/);
+ const b=structuredClone(raw),qb=b.items.find(x=>x.id==='sec-1-1-m0');
+ qb.traps[0].slot=1;qb.traps[1].slot=1;qb.traps[0].value='条件写反';qb.traps[1].value=' 条件写反　';
+ assert.throws(()=>ptpack2(b),/同一作用空位存在重复的错因陷阱值/);
+})
+test('level 0 母题错因陷阱要求豁免 open 题，两个示例课包不受影响',()=>{
+ const okCopy=structuredClone(sample),okQ=okCopy.items.find(x=>x.id==='unit-0');
+ okQ.kind='open';okQ.rubric=['能说明计算理由'];okQ.traps=[];
+ assert.doesNotThrow(()=>validatePack(okCopy));
+ const badCopy=structuredClone(sample);
+ badCopy.items.find(x=>x.id==='unit-0').traps=[];
+ assert.throws(()=>ptpack2(badCopy),/母题至少需要一条错因陷阱/);
+ assert.doesNotThrow(()=>ptpack2(structuredClone(sample)));
+})
+test('本节 misconceptions 为空数组时允许 level 0 母题不带 traps',()=>{
+ const copy=structuredClone(sample),sec=copy.items[0].section;
+ copy.coach[sec].misconceptions=[];
+ for(const q of copy.items)if(q.section===sec)q.traps=[];
+ assert.doesNotThrow(()=>validatePack(copy));
+})
+test('文字陷阱仅内部空格不同不算重复，如 SELECT a b 与 SELECT ab',()=>{
+ const copy=structuredClone(raw),q=copy.items.find(x=>x.id==='sec-1-1-m0');
+ const base=q.traps[0];
+ q.traps.push({...base,value:'SELECT a b'},{...base,value:'SELECT ab'});
+ assert.doesNotThrow(()=>validatePack(copy));
 })
 test('数值验算拒绝非白名单表达式',()=>{
  assert.equal(verifyNumber('2+3*4',{},'14'),true)
