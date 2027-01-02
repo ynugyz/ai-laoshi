@@ -3,6 +3,52 @@
   "version": 1,
   "packs": [
     {
+      "id": "acct-ch04-06-ops-vouchers",
+      "rev": 1,
+      "title": "初级会计学 · 业务核算与会计凭证",
+      "file": "acct-ch04-06-ops-vouchers.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/会计类）",
+        "textbook": "仅对标《初级会计学》第二版（立信，2020）第4-6章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10652,
+      "bytes": 196244,
+      "sha256": "d7d2454592af51d7e4083f2317bd140fa60cbd17d581c64cf830863a31b6ef8d"
+    },
+    {
+      "id": "acct-ch07-10-books-reports",
+      "rev": 1,
+      "title": "初级会计学 · 账簿清查与财务报告",
+      "file": "acct-ch07-10-books-reports.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/会计类）",
+        "textbook": "仅对标《初级会计学》第二版（立信，2020）第7-10章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 6
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10070,
+      "bytes": 185817,
+      "sha256": "de44dd3528f3522b03a2e6298b79eed58b7695486a9187022b494bfcddec3d16"
+    },
+    {
       "id": "acct-journal",
       "rev": 1,
       "title": "会计学 · 借贷记账与试算平衡",
@@ -49,6 +95,75 @@
       "sha256": "8c7f3e20dc5a05e1f9f226ab6ef8295c50181d0a945b62c97ff6675836c58230"
     },
     {
+      "id": "calc-ch03-mvt-extrema",
+      "rev": 1,
+      "title": "高等数学 · 中值定理与函数形态",
+      "file": "calc-ch03-mvt-extrema.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "仅对标同济《高等数学》第八版上册第3章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 9109,
+      "bytes": 135638,
+      "sha256": "02404e59b077a88b2deb6c74fcee493b82de38a2a61983f900d52cfeec3f64a5"
+    },
+    {
+      "id": "calc-ch04-05-integrals",
+      "rev": 1,
+      "title": "高等数学 · 不定积分与定积分",
+      "file": "calc-ch04-05-integrals.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "仅对标同济《高等数学》第八版上册第4-5章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 12
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 11353,
+      "bytes": 155795,
+      "sha256": "9d8941abb938be43ac9657c7caed1c5b88001bb2f918046cf7d499649f009599"
+    },
+    {
+      "id": "calc-ch06-07-app-ode",
+      "rev": 1,
+      "title": "高等数学 · 积分应用与微分方程",
+      "file": "calc-ch06-07-app-ode.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "仅对标同济《高等数学》第八版上册第6-7章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 14
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10956,
+      "bytes": 159743,
+      "sha256": "56cd8c6fa47548a39aefffc8e49d9c058303621c00410e4463f9e1086a551d9f"
+    },
+    {
       "id": "calc-limits",
       "rev": 1,
       "title": "高等数学 · 第一章 极限与连续",
@@ -70,6 +185,98 @@
       "chars": 6317,
       "bytes": 118352,
       "sha256": "d4cf70b847894606577abe5a0a74c0bf1f0677742888d171d992cdb322231865"
+    },
+    {
+      "id": "cpp-ch01-04-syntax-arrays",
+      "rev": 1,
+      "title": "C++ 基础 · 语法函数与数组",
+      "file": "cpp-ch01-04-syntax-arrays.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/计算机类）",
+        "textbook": "参照 ISO C++17 标准与高校通行 C++ 大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10090,
+      "bytes": 165870,
+      "sha256": "c2bf52275cadd9e94fbf53e544d01428898337ad8e19937383bcfa5c3dd53938"
+    },
+    {
+      "id": "cpp-ch05-08-pointers-oop-stl",
+      "rev": 1,
+      "title": "C++ 基础 · 指针面向对象与 STL",
+      "file": "cpp-ch05-08-pointers-oop-stl.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/计算机类）",
+        "textbook": "参照 ISO C++17 标准与高校通行 C++ 大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 9381,
+      "bytes": 175108,
+      "sha256": "39a74724bb6dbca5cc26769f9a4dd384895b8d7f77b32cbbf658d8099af10822"
+    },
+    {
+      "id": "db-ch01-06-sql-acid",
+      "rev": 1,
+      "title": "数据库系统 · SQL 范式与事务",
+      "file": "db-ch01-06-sql-acid.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/数据科学/经管信管）",
+        "textbook": "参照高校通行数据库系统原理大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 9959,
+      "bytes": 172773,
+      "sha256": "01f56761ecea236e99923b0bf6e1fc1644883939b93f0b9ad2dc65ed341c8fc0"
+    },
+    {
+      "id": "disc-ch02-06-sets-graphs",
+      "rev": 1,
+      "title": "离散数学 · 集合关系计数与图论",
+      "file": "disc-ch02-06-sets-graphs.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/理工类）",
+        "textbook": "参照高校通行离散数学大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 9469,
+      "bytes": 168066,
+      "sha256": "532bca1f5bbff492dbea538200842e559b987a2e22a9136bd9775939bfd1ae3b"
     },
     {
       "id": "disc-logic",
@@ -95,6 +302,52 @@
       "sha256": "00b1b071415f45bb74d91a5b29fdcffef204b3910c3b97614a8a8cbc56069b4d"
     },
     {
+      "id": "ds-ch01-04-linear-string",
+      "rev": 1,
+      "title": "数据结构 · 线性表栈队列与串",
+      "file": "ds-ch01-04-linear-string.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/理工类）",
+        "textbook": "参照高校通行数据结构大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10140,
+      "bytes": 155594,
+      "sha256": "c3b4e7da5fa2ef0777295c6ac46481639867b9170723e2021fa90e855f5804af"
+    },
+    {
+      "id": "ds-ch06-08-graph-sort",
+      "rev": 1,
+      "title": "数据结构 · 图论查找与排序",
+      "file": "ds-ch06-08-graph-sort.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/理工类）",
+        "textbook": "参照高校通行数据结构大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10322,
+      "bytes": 183943,
+      "sha256": "cb6806d80625b3928bd1cf133ec8839efd15b7f456f6312e43790b5c89db1c4e"
+    },
+    {
       "id": "ds-trees",
       "rev": 1,
       "title": "数据结构 · 树与二叉树",
@@ -116,6 +369,98 @@
       "chars": 8825,
       "bytes": 158921,
       "sha256": "ec23c9cd0a987ade7d09cac8cbe2cfef80f5b3075abb570deb542426c7a2a231"
+    },
+    {
+      "id": "fin-cn-ch01-03-money-credit",
+      "rev": 1,
+      "title": "中国金融学 · 货币制度与信用体系",
+      "file": "fin-cn-ch01-03-money-credit.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/金融类）",
+        "textbook": "仅对标《中国金融学》（高教社，2025）第1-3章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 6
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 8168,
+      "bytes": 148116,
+      "sha256": "c7924ab027588734ca843221170a2885d253218d7a0a2585c4b392c3b286bba7"
+    },
+    {
+      "id": "fin-cn-ch04-05-rates-fx",
+      "rev": 1,
+      "title": "中国金融学 · 利率定价与汇率平价",
+      "file": "fin-cn-ch04-05-rates-fx.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/金融类）",
+        "textbook": "仅对标《中国金融学》（高教社，2025）第4-5章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 6
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 8181,
+      "bytes": 143936,
+      "sha256": "a4afd24f88c7e2a75df262e627df597bcdf209489232db3449865868c602113b"
+    },
+    {
+      "id": "fin-cn-ch06-07-system-markets",
+      "rev": 1,
+      "title": "中国金融学 · 金融机构与金融市场",
+      "file": "fin-cn-ch06-07-system-markets.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/金融类）",
+        "textbook": "仅对标《中国金融学》（高教社，2025）第6-7章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 6
+      },
+      "docs": 5,
+      "sections": 5,
+      "drills": 5,
+      "lessons": 5,
+      "chars": 8858,
+      "bytes": 140824,
+      "sha256": "a760aec301e33b3e45b23bc5c72804dec1d6619bce06299c4ecfe8aa5880947d"
+    },
+    {
+      "id": "fin-cn-ch08-15-macro-open",
+      "rev": 1,
+      "title": "中国金融学 · 宏观管理与金融开放",
+      "file": "fin-cn-ch08-15-macro-open.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管/金融类）",
+        "textbook": "仅对标《中国金融学》（高教社，2025）第8-15章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 9466,
+      "bytes": 180021,
+      "sha256": "815ed916bc621823308d9faa5952cad3a209dbfa58a859997e2d8326b9746860"
     },
     {
       "id": "fin-tvm",
@@ -142,7 +487,7 @@
     },
     {
       "id": "linalg-ch05-eigen-quadratic",
-      "rev": 1,
+      "rev": 2,
       "title": "线性代数 · 特征值、相似对角化与二次型",
       "file": "linalg-ch05-eigen-quadratic.ai-laoshi.json",
       "license": "CC-BY-4.0",
@@ -160,12 +505,12 @@
       "drills": 6,
       "lessons": 6,
       "chars": 12125,
-      "bytes": 181527,
-      "sha256": "af76dfb08c66bdb6af234ea3b00322f6a2fbaa87a96bf297d5ddde1839953488"
+      "bytes": 215381,
+      "sha256": "1b26caf43d4906041d8517d5dd019b3c38772a87ba22e1b2fc9afe26f54ebb9a"
     },
     {
       "id": "linalg-ch12-perm-cramer",
-      "rev": 1,
+      "rev": 2,
       "title": "线性代数 · 排列逆序数与克拉默法则",
       "file": "linalg-ch12-perm-cramer.ai-laoshi.json",
       "license": "CC-BY-4.0",
@@ -183,12 +528,12 @@
       "drills": 2,
       "lessons": 2,
       "chars": 4392,
-      "bytes": 67872,
-      "sha256": "f4356375bda5f42e9d23a280cc66ddaa31de0ae65cb9ebea6b6806d8fbd9d4de"
+      "bytes": 80712,
+      "sha256": "3567e53515d7360e89e1c7224db033f2f4d307d686c3246b4f31d04a94f7d736"
     },
     {
       "id": "linalg-ch34-systems-vectors",
-      "rev": 1,
+      "rev": 2,
       "title": "线性代数 · 线性方程组与向量组",
       "file": "linalg-ch34-systems-vectors.ai-laoshi.json",
       "license": "CC-BY-4.0",
@@ -206,12 +551,12 @@
       "drills": 5,
       "lessons": 5,
       "chars": 9448,
-      "bytes": 162117,
-      "sha256": "399a14739903a14422f39ac6a803995c21400fb6441b53744b83593494e18afa"
+      "bytes": 184538,
+      "sha256": "904dedd75bc0bdde99001b0d99705350aea75677bf58c6889fa4eb671be1b81a"
     },
     {
       "id": "linalg-matrix",
-      "rev": 1,
+      "rev": 2,
       "title": "线性代数 · 行列式与矩阵",
       "file": "linalg-matrix.ai-laoshi.json",
       "license": "CC-BY-4.0",
@@ -229,8 +574,31 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7538,
-      "bytes": 146129,
-      "sha256": "edfe02d86e55971139f28ca86838a32a5371aff9a5a2ad23d446b02f69651362"
+      "bytes": 171975,
+      "sha256": "bea3a2c8dfb277af6e23f011ff169dc0227c8df490b209e4d03cc36e5b28debf"
+    },
+    {
+      "id": "micro-ch02-08-consumer-market",
+      "rev": 1,
+      "title": "微观经济学 · 消费者厂商与市场",
+      "file": "micro-ch02-08-consumer-market.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（经管类）",
+        "textbook": "参照高校通行微观经济学大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 10485,
+      "bytes": 162678,
+      "sha256": "26b3e37b86cd9868940ee5767603134db47efab24abc65951a1d299d987e1676"
     },
     {
       "id": "micro-supply",
@@ -256,6 +624,29 @@
       "sha256": "7805be5cb2cb790b59dccdf5cc32026f966fbdda6ff7bbb5d37b707da05b44d1"
     },
     {
+      "id": "ml-ch02-07-models-eval",
+      "rev": 1,
+      "title": "机器学习 · 分类集成与模型评估",
+      "file": "ml-ch02-07-models-eval.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/人工智能/数据科学）",
+        "textbook": "参照高校通行机器学习基础大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 11725,
+      "bytes": 188668,
+      "sha256": "866bac3cebf33b0f5c5f96fa58ed852666c85ee6fb81bcd098ea093baadbb38d"
+    },
+    {
       "id": "ml-linreg",
       "rev": 1,
       "title": "机器学习 · 线性回归与梯度下降",
@@ -277,6 +668,29 @@
       "chars": 7870,
       "bytes": 155186,
       "sha256": "773c6c215a3709befe8173bd9bda9fa576965f1d0f8cebffd501420f1bad319c"
+    },
+    {
+      "id": "net-ch01-04-06-layers",
+      "rev": 1,
+      "title": "计算机网络 · 链路路由与应用层",
+      "file": "net-ch01-04-06-layers.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/理工类）",
+        "textbook": "参照高校通行计算机网络大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 6
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 12134,
+      "bytes": 193974,
+      "sha256": "c9da6f14a3bbc9f135e6497f77579fe57abdea6580e4d74a1c9204a97e5912d0"
     },
     {
       "id": "net-transport",
@@ -302,6 +716,29 @@
       "sha256": "57bbe4e4ad3ee9fd04ec815a0aa905ab218c649fed1fdd32058ee817361d493c"
     },
     {
+      "id": "os-ch03-05-mem-fs-io",
+      "rev": 1,
+      "title": "操作系统 · 内存虚拟存储与文件",
+      "file": "os-ch03-05-mem-fs-io.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（计算机/理工类）",
+        "textbook": "参照高校通行操作系统大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 11264,
+      "bytes": 188732,
+      "sha256": "158b4f0ddd36624d6e890e2e1cad4df836e0d4df80d0c8f720ecaf039dc03fcb"
+    },
+    {
       "id": "os-process",
       "rev": 1,
       "title": "操作系统 · 进程与线程",
@@ -323,6 +760,29 @@
       "chars": 6879,
       "bytes": 128325,
       "sha256": "7f7aa3c4e59bcf10cfa2f26a68c3048f42221b0a645b7ef46e45345c2d712812"
+    },
+    {
+      "id": "phys-ch02-07-dynamics-em",
+      "rev": 1,
+      "title": "大学物理 · 力学刚体与电磁学",
+      "file": "phys-ch02-07-dynamics-em.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工类）",
+        "textbook": "参照高校通行大学物理大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 14
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 12270,
+      "bytes": 181806,
+      "sha256": "c14acfd811906b16bd008931c8a4e5f33a6f8aa2b2642358aa76142da761f645"
     },
     {
       "id": "phys-kinematics",
@@ -394,6 +854,52 @@
       "sha256": "eb091f52fe652b2b6194184c4c5c016f1540c4aee0ac11065baa6bfb8908dd38"
     },
     {
+      "id": "prob-ch04-05-moments-clt",
+      "rev": 1,
+      "title": "概率论 · 数字特征与极限定理",
+      "file": "prob-ch04-05-moments-clt.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "仅对标浙大《概率论与数理统计》第五版第4-5章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 8
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 11013,
+      "bytes": 158736,
+      "sha256": "b86d85dd10da62e7edfb67359dc62a4046138c14d25d3f638bb02017e4ab702a"
+    },
+    {
+      "id": "prob-ch06-08-stats-inference",
+      "rev": 1,
+      "title": "概率论 · 抽样估计与假设检验",
+      "file": "prob-ch06-08-stats-inference.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管类）",
+        "textbook": "仅对标浙大《概率论与数理统计》第五版第6-8章章号自编讲义，与出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 13378,
+      "bytes": 175048,
+      "sha256": "cb91c3fc446fd34b982a4f616d5ba0780446aa871782ed0e6b6ee1e935d77f64"
+    },
+    {
       "id": "prob-rv",
       "rev": 1,
       "title": "概率论 · 第二章 随机变量及其分布",
@@ -415,6 +921,52 @@
       "chars": 6832,
       "bytes": 141165,
       "sha256": "d5c70a1cec85f83ba4ee30f2c3eeb5117b3b20af39d92d4d9a5b1d8c7dea7994"
+    },
+    {
+      "id": "py-ch01-04-basics-functions",
+      "rev": 1,
+      "title": "Python 基础 · 语法流程与函数",
+      "file": "py-ch01-04-basics-functions.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管通识）",
+        "textbook": "参照 Python 3 官方文档与高校通行程序设计大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 8387,
+      "bytes": 147690,
+      "sha256": "09217969ac2712232131ea1bbc19425c0d9a91532c31d9b2d7a02d17b0f5c41d"
+    },
+    {
+      "id": "py-ch05-08-containers-oop",
+      "rev": 1,
+      "title": "Python 基础 · 容器文件与面向对象",
+      "file": "py-ch05-08-containers-oop.ai-laoshi.json",
+      "license": "CC-BY-4.0",
+      "rights": "original",
+      "author": "艾老师自编初版",
+      "profile": {
+        "school": "通用高校（理工/经管通识）",
+        "textbook": "参照 Python 3 官方文档与高校通行程序设计大纲自编讲义，与第三方出版社无授权关系",
+        "assessment": "closed",
+        "target_score": "85-95",
+        "hours": 10
+      },
+      "docs": 6,
+      "sections": 6,
+      "drills": 6,
+      "lessons": 6,
+      "chars": 9797,
+      "bytes": 156512,
+      "sha256": "169e84e7bb1219edd05c43f28d9acc68752db52c7e65f7e6204cb7f73087a646"
     }
   ]
 }
