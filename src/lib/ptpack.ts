@@ -27,9 +27,18 @@ export function findQuote(sec:Section,quote:string){
 }
 
 import type {CoursePack} from './coursePack.ts';
-export type Mistake={wrong_idea:string;detect:string;ask:string;mastered_when:string;evidence:'blind'|'pending'};
-export type Coach={say:string;misconceptions:Mistake[];pass_criteria:{closed_book:true;no_hint:true;transfer:true};must_know:boolean;prereq:string[];review_days:number[]};
-export type Problem={id:string;section:string;level:0|1|2|3;kind:'single'|'cloze'|'numeric'|'multi'|'open';
+export const CANONICAL_ERROR_TAGS=[
+  'row-op-sign','det-scale-power','cofactor-sign-perm','matrix-noncommute','rank-condition',
+  'pivot-free-var','solution-structure','ortho-normalize','eigen-check','quad-half-posdef','concept-term-boundary'
+] as const
+export type CanonicalErrorTag=typeof CANONICAL_ERROR_TAGS[number]
+export type CauseKind='slip'|'concept'|'stuck'
+export type SectionExamMeta={weight:number;tier:'core-floor'|'standard'|'droppable';drop_reason?:string;must_formulas?:string[]}
+export type StepCheckpoint={id:string;label:string;tag:CanonicalErrorTag;cause_type:CauseKind;nudge:string;scaffold?:string}
+export type BreakthroughCheck={prompt:string;options:[string,string,string];answer:0|1|2}
+export type Mistake={tag?:CanonicalErrorTag;cause_type?:CauseKind;wrong_idea:string;detect:string;ask:string;mastered_when:string;evidence:'blind'|'pending'};
+export type Coach={exam?:SectionExamMeta;say:string;misconceptions:Mistake[];pass_criteria:{closed_book:true;no_hint:true;transfer:true};must_know:boolean;prereq:string[];review_days:number[]};
+export type Problem={checkpoints?:StepCheckpoint[];breakthrough?:BreakthroughCheck;id:string;section:string;level:0|1|2|3;kind:'single'|'cloze'|'numeric'|'multi'|'open';
   stem:string;options?:string[]|null;params:Record<string,unknown>;answers:string[];solution:{step:string;why:string}[];
   traps:{value:string;wrong_idea:string;why:string;slot?:number}[];hint:string;source_quote:string;
   verify:string[];rubric:string[]};
@@ -142,6 +151,44 @@ function checkSafety(x:any,depth=0){
     }
   }
 }
+export function hasHomeroomPilot(pt?:PTPack):boolean{
+  if(!pt?.meta.id.startsWith('linalg-')||!pt.items.length)return false
+  // The 70% gate applies to the whole course. Single-step terms never need invented steps.
+  return pt.lecture.sections.every(s=>pt.coach[s.id]?.exam&&
+    pt.items.some(q=>q.section===s.id&&q.level===0&&q.checkpoints?.length&&q.breakthrough))&&
+    pt.items.every(q=>q.solution.length<2||q.checkpoints?.length&&q.breakthrough)
+}
+const short=(s:unknown,max:number,min=1)=>typeof s==='string'&&s.trim().length>=min&&s.length<=max&&!/<[^>]*>|[\u0000-\u001f]/.test(s)
+function validateTag(tag:CanonicalErrorTag,cause:CauseKind){
+  requireThat(CANONICAL_ERROR_TAGS.includes(tag)&&['concept','slip','stuck'].includes(cause),'错因标签或分流类别无效')
+}
+function validateExam(exam:SectionExamMeta){
+  fields(exam,'weight tier drop_reason must_formulas','exam')
+  requireThat(Number.isInteger(exam.weight)&&exam.weight>=1&&exam.weight<=15&&
+    ['core-floor','standard','droppable'].includes(exam.tier),'保分层级或权重无效')
+  if('drop_reason' in exam)requireThat(short(exam.drop_reason,120),'取舍说明无效')
+  if('must_formulas' in exam)requireThat(Array.isArray(exam.must_formulas)&&exam.must_formulas.length>=1&&exam.must_formulas.length<=3&&
+    exam.must_formulas.every(s=>short(s,240)),'默写公式清单无效')
+}
+function validateSteps(q:Problem){
+  if('checkpoints' in q){
+    const rows=q.checkpoints
+    requireThat(Array.isArray(rows)&&rows.length>=2&&rows.length<=4,'推导关口需有二至四步')
+    rows.forEach((cp,i)=>{
+      fields(cp,'id label tag cause_type nudge scaffold','checkpoint')
+      validateTag(cp.tag,cp.cause_type)
+      requireThat(cp.id==='s'+(i+1)&&short(cp.label,45,15)&&short(cp.nudge,70)&&
+        (!('scaffold' in cp)||short(cp.scaffold,90)),'推导关口格式无效')
+    })
+  }
+  if('breakthrough' in q){
+    const b=q.breakthrough
+    fields(b,'prompt options answer','breakthrough')
+    requireThat(b&&short(b.prompt,120)&&Array.isArray(b.options)&&b.options.length===3&&
+      b.options.every(o=>short(o,100)&&!(/^[A-H][.、．:：)）\s]/i.test(o.trim())))&&
+      new Set(b.options.map(o=>o.trim())).size===3&&[0,1,2].includes(b.answer),'破局点核验无效')
+  }
+}
 export function validatePack(input:unknown):PTPack {
   const x:any=structuredClone(input);
   fields(x,'format version meta lecture coach items','包头');
@@ -181,14 +228,16 @@ export function validatePack(input:unknown):PTPack {
     requireThat(raw.every(string),'讲义内容为空');
     const text=raw.join('\n');
     const c=x.coach[s.id] as Coach;
-    fields(c,'say misconceptions pass_criteria must_know prereq review_days','coach.'+s.id);
+    fields(c,'say misconceptions pass_criteria must_know prereq review_days exam','coach.'+s.id);
+    if('exam' in c)validateExam(c.exam!)
     requireThat(string(c.say)&&Array.isArray(c.misconceptions)&&typeof c.must_know==='boolean'&&Array.isArray(c.prereq)&&c.prereq.every(id=>ids.includes(id))&&list(c.review_days)&&c.review_days.every(n=>Number.isInteger(n)&&n>0),'导师字段不完整');
     c.say=cleanLessonText(c.say).trim()
     requireThat(string(c.say),'导师讲稿缺正文')
     fields(c.pass_criteria,'closed_book no_hint transfer','pass_criteria');
     requireThat(c.pass_criteria.closed_book===true&&c.pass_criteria.no_hint===true&&c.pass_criteria.transfer===true,'通过标准不可放宽');
     for(const e of c.misconceptions){
-      fields(e,'wrong_idea detect ask mastered_when evidence','misconceptions');
+      fields(e,'wrong_idea detect ask mastered_when evidence tag cause_type','misconceptions');
+      if('tag' in e||'cause_type' in e)validateTag(e.tag!,e.cause_type!)
       requireThat([e.wrong_idea,e.detect,e.ask,e.mastered_when].every(string)&&['pending','blind'].includes(e.evidence),'错因缺判据')
     }
     const items:Problem[]=x.items.filter((q:Problem)=>q.section===s.id);
@@ -196,7 +245,8 @@ export function validatePack(input:unknown):PTPack {
     requireThat(primary.length>0&&items.some(q=>q.level>0),'每节需要母题和变式');
     if(m.kind==='calculation')requireThat([1,2,3].every(l=>items.filter(q=>q.level===l).length>=primary.length),'计算题缺少三级变式');
     for(const q of items){
-      fields(q,'id section level kind stem options params answers solution traps hint source_quote verify rubric','items.'+q.id);
+      fields(q,'id section level kind stem options params answers solution traps hint source_quote verify rubric checkpoints breakthrough','items.'+q.id);
+      validateSteps(q)
       requireThat([0,1,2,3].includes(q.level)&&['single','cloze','numeric','multi','open'].includes(q.kind)&&string(q.stem)&&!used.has(eq(q.stem))&&string(q.hint),'题干重复或题型、提示不完整');
       used.add(eq(q.stem));
       requireThat(string(q.source_quote)&&quoteInSection(s,q.source_quote,text)&&!/(闭源|原卷|付费|内部题库)/.test(q.source_quote),'题目引用未定位到讲义');
