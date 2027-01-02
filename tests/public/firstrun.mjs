@@ -70,7 +70,10 @@ for(const [width,height] of [[1440,900],[390,844]]){
   }
   try{
     await p.goto(origin+base)
+    await click('[data-welcome-skip]')
     await click(probability)
+    await click('[data-chapter="1"]')
+    await click('[data-skip-tour]')
     await click('[data-coach-step-launch="sec-1-1"]')
     await loc('[data-pack-coach]').waitFor()
     const first=await state('lecture')
@@ -84,15 +87,15 @@ for(const [width,height] of [[1440,900],[390,844]]){
     if(mobile){
       metrics.tools={}
       for(const tool of ['source','notes','ask'])metrics.tools[tool]=await reachable('[data-coach-'+tool+']')
-      await click('[data-coach-notes]')
-      await loc('[data-coach-notes-empty]').waitFor()
-      await p.keyboard.press('Escape');await p.waitForTimeout(380)
       await p.keyboard.press('Alt+1')
     }else assert.match(await loc('.topbar .nb-current-name').innerText(),/概率论/)
     await loc('[data-coach-left-source] .reader-scroll').waitFor()
     assert.equal(await loc('[data-coach-left-tab=source]').getAttribute('aria-selected'),'true')
     assert.match(await loc('[data-coach-left-source]').innerText(),/样本空间与样本点/)
-    await click('[data-coach-left-tab=notes]')
+    if(mobile){
+      await click('[data-coach-left] .drawer-close')
+      await click('[data-coach-notes]')
+    }else await click('[data-coach-left-tab=notes]')
     await loc('[data-coach-notes-empty]').waitFor()
     await state('empty-notes')
     assert.equal(await loc('[data-notes-export-pdf]').count(),0)
@@ -169,14 +172,17 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await loc(probability).waitFor()
     assert.match((await state('home-return')).text,/挑一门课，直接开练/)
     await click(probability)
+    await click('[data-chapter="1"]')
     await loc('[data-coach-progress]').waitFor()
     await state('resume')
     await click('[data-coach-progress]')
     await click('[data-coach-step-launch="sec-1-1"]')
-    // The whiteboard exercise created a handwritten note. Reopening should now
-    // prefer notes, while the source tab must still follow the selected section.
-    if(mobile)await p.keyboard.press('Alt+1')
-    await loc('[data-coach-left-tab=notes]').waitFor()
+    // An explicit tab choice beats the default, even after a whiteboard note.
+    if(mobile)await click('[data-coach-notes]')
+    else {
+      assert.equal(await loc('[data-coach-left-tab=source]').getAttribute('aria-selected'),'true')
+      await click('[data-coach-left-tab=notes]')
+    }
     assert.equal(await loc('[data-coach-left-tab=notes]').getAttribute('aria-selected'),'true')
     assert.equal(await loc('[data-coach-notes-empty]').count(),0)
     if(mobile)await click('[data-coach-left] .drawer-close')
@@ -240,7 +246,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     const payload=JSON.parse(body)
     assert.equal(payload.questions.length,2)
     assert.ok(payload.questions.every(q=>q.attempts.length&&q.sectionTitle===raw.lecture.sections[0].title))
-    assert.equal(payload.questions[0].attempts[2].reflection,'我先看了第二个条件')
+    assert.doesNotMatch(body,/reflection|我先看了第二个条件/)
     assert.equal(payload.questions[0].attempts[2].misconception,null)
     await state('exported')
     await reachable('[data-stats-copy]')

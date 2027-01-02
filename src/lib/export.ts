@@ -1,4 +1,5 @@
 // 导出工具：所有导出产物均附带来源标识（AI 生成 / 预制演示 / 本地编排 / 手写 / 合成语音说明）
+import {containsCredential} from './modelLocal.ts';
 import { formatDateTime, provenanceLabel } from './provenance.ts';
 import { sourceRevisionOf } from './sourceAnchor.ts';
 import { citeVersioned } from './generators.ts';
@@ -64,6 +65,7 @@ export function downloadText(
   content: string,
   mime: string = 'text/markdown;charset=utf-8',
 ): void {
+  if(containsCredential(content)||containsCredential(filename))throw Error('文件中发现模型密钥，已停止导出。');
   downloadBlob(filename, new Blob([content], { type: mime }));
 }
 

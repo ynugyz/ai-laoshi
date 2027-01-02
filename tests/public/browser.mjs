@@ -105,12 +105,15 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
  }
  try{
    await p.goto(origin+base)
+    await click('[data-welcome-skip]')
    await loc(probability).waitFor()
    if(reflect){
      const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
      const m=raw.coach['sec-1-1'].misconceptions[0]
      const text='我用 0.84 减了 0.72'
      await click(probability)
+    await click('[data-chapter="1"]')
+    await click('[data-skip-tour]')
      await click('[data-coach-step-launch="sec-1-1"]')
      await click('[data-coach-skip-to-drill]')
      const slots=p.locator('[data-slot-form] input:visible')
@@ -141,7 +144,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      assert.equal(body,await loc('[data-stats-text]').inputValue())
      const attempts=JSON.parse(body).questions.find(q=>q.itemId==='sec-1-1-m0').attempts
      assert.equal(attempts.length,1)
-     assert.ok(attempts[0].reflection===text&&attempts[0].misconception===1&&attempts[0].correct===false)
+     assert.ok(!body.includes(text)&&!Object.hasOwn(attempts[0],"reflection")&&attempts[0].misconception===1&&attempts[0].correct===false)
      assert.ok((await p.locator('dialog[open]').innerText()).includes('解题想法原文'))
      row.exported=true
      await click('[data-settings-close]')
@@ -172,6 +175,8 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      assert.ok(row.calls===1&&row.authOk&&row.scoped)
    }else if(eq){
    await click(probability)
+    await click('[data-chapter="1"]')
+    await click('[data-skip-tour]')
    await click('[data-coach-step-launch="sec-1-2"]')
    await click('[data-coach-skip-to-drill]')
    await click('[data-pack-practice] summary')
@@ -195,24 +200,26 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    await click('.catalog-filters summary')
    for(const [name,good,bad] of [['学校','通用高校','不存在的学校'],['教材','自编','不存在的教材'],['目标分数','90','60'],['可用时间','6','1']]){
      const field=p.getByLabel(name,{exact:true})
-     await field.fill(bad);await p.locator('[data-pack]').waitFor({state:'detached'})
+     await field.fill(bad);assert.equal(await p.locator('[data-book]').count(),12)
      if(brand&&name==='学校')await shot('empty-results')
      await field.fill(good);await loc(probability).waitFor()
    }
-   const select=p.locator('.catalog-filters select')
+   const select=p.locator('.catalog-filters select').first()
    await select.selectOption('open')
-   await p.locator('[data-pack]').waitFor({state:'detached'})
+   assert.equal(await p.locator('[data-book]').count(),12)
    await select.selectOption('calculator_banned')
    await loc(probability).waitFor()
    await shot('filters')
    await p.getByText('清空筛选',{exact:true}).click()
    await click('.catalog-filters summary')
-   const catalog=JSON.parse(fs.readFileSync(path.join(root,'packs/index.json')))
-   assert.equal(await p.locator('[data-pack]').count(),catalog.packs.length)
+   const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json')))
+   assert.equal(await p.locator('[data-pack]').count(),catalog.books.length)
    await click('[data-privacy]')
    await loc('[data-clear-model]').waitFor()
    await click('[data-settings-close]')
    await click(probability)
+    await click('[data-chapter="1"]')
+    await click('[data-skip-tour]')
    await wait(500)
    await shot('plan')
    if(brand){

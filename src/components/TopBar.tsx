@@ -1,3 +1,4 @@
+import {Feedback} from './Feedback';
 import {ModelKey} from './ModelKey';
 import { openCourseDialog } from '../lib/coursePack';
 import { openSettings } from '../lib/settings';
@@ -61,6 +62,7 @@ export function TopBar({ onHome,coach, tabs, onTabMenu, onHelp,landing }: { onHo
 
       {!coach && viewport.width >= 870 && <div className="top-tabs" ref={tabs} />}
       <div className="top-tools">
+      {viewport.width>=870&&<Feedback pack={ws.study?.pack?.ptpack}/>}
       <ModelKey/>
       <div className="top-actions">
         {!landing&&<button type="button" className="btn top-btn command-btn" aria-label="打开搜索" data-tip="查找资料和工具（Ctrl / ⌘ K）"
@@ -85,6 +87,7 @@ export function TopBar({ onHome,coach, tabs, onTabMenu, onHelp,landing }: { onHo
           </button>
           {menuOpen && (
             <div className="popover top-menu" role="dialog" aria-label="更多选项">
+              {viewport.width<870&&<Feedback pack={ws.study?.pack?.ptpack}/>}
               <button type="button" className="menu-item" data-history onClick={() => {
                 closeMenu(); setDrawer(null); ensureTab('qa');
                 requestAnimationFrame(() => {

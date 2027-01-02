@@ -1,3 +1,4 @@
+import {recordResponse,enqueue} from './studyProfile.ts';
 import {matchedTrap} from './mistakeStats.ts';
 import { GUIDE_NODE_LIMIT } from './guideLimits.ts';
 import {exerciseResult,recordExercise,type Exercise} from './exerciseV27.ts';
@@ -44,7 +45,7 @@ export function markAid(ws:WorkspaceState,flag:number,expected?:string|null):Wor
 
 type AttemptInput={
   exercise?:Exercise;
-  mode:'num'|'self';raw?:string;t?:number;ms?:number;lv?:Level;itemId?:string;
+  lectureOpen?:boolean;mode:'num'|'self';raw?:string;t?:number;ms?:number;lv?:Level;itemId?:string;
   trap?:TrapKind;tests?:TrapKind[];ladder?:boolean;advance?:(state:DrillProgress,input:string)=>DrillProgress;
 };
 export function gradeAttempt(ws:WorkspaceState,id:string,opts:AttemptInput):WorkspaceState{
@@ -77,7 +78,17 @@ export function gradeAttempt(ws:WorkspaceState,id:string,opts:AttemptInput):Work
     {...state,open:true,shown:true,input:''};
   const next=updatePractice(ws,id,()=>graded,t);
   if(next===ws)return ws;
-  const updated=addEvent(learn,graded.shown?{...ev,revealed:true}:ev);
+  let updated=addEvent(learn,graded.shown?{...ev,revealed:true}:ev);
+  const pt=ws.study?.pack?.ptpack;
+  const problem=pt?.items.find(row=>row.id===ev.itemId&&row.section===n);
+  if(pt&&problem&&numeric&&verdict!==null){
+    const raw=opts.raw??input;
+    updated=recordResponse(updated,pt,problem,problem.kind==='multi'?raw.split('|'):[raw],verdict,{
+      id:ev.id,timestamp:t,hintUsed:mask!==0,lectureOpen:!!opts.lectureOpen,source:'练习'
+    });
+    const due=nodeView(updated.log,n,{exam:updated.exam}).due
+    if(due)updated=enqueue(updated,pt.meta.id+'#'+n,dayKey(due),t)
+  }
   if(graded.shown)updated.pending=updated.pending?.filter(x=>x.n!==n);
   const cleaned=graded.result==='passed'?clearLessonPage(next,n):next;
   // 旧版 mark 只表达原题。帮助后做对不向旧版伪报已过。

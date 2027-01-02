@@ -1,3 +1,4 @@
+import {annotate} from './studyProfile.ts'
 import type {TryEvent,Learn} from './learn.ts'
 import type {Mistake,PTPack} from './ptpack.ts'
 import {containsCredential} from './modelLocal.ts'
@@ -42,7 +43,7 @@ export function attachReflection(learn:Learn|undefined,pt:PTPack|undefined,attem
   if(!learn||!isSafeReflection(text))return learn
   const attempt=learn.log.find((e):e is TryEvent=>e.k==='try'&&e.id===attemptId)
   if(!attempt||attempt.reflection||!reflectionFor(pt,attempt))return learn
-  return {...learn,log:learn.log.map(e=>e===attempt?{...e,reflection:text}:e)}
+  return {...annotate(learn,attemptId,text),log:learn.log.map(e=>e===attempt?{...e,reflection:text}:e)}
 }
 
 // The model selects a prompt, never an inferred diagnosis or score.

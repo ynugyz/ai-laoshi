@@ -1,3 +1,4 @@
+import {validProfile,type StudyProfile} from './studyProfile.ts'
 import {isSafeReflection} from './reflect.ts'
 // 只记发生过的事。掌握、回流日期与错因状态都由同一份本地事实重新推导。
 import { GUIDE_NODE_LIMIT } from './guideLimits.ts';
@@ -14,12 +15,13 @@ export const AID = { hint: 1, step: 2, example: 4, source: 8, ai: 16, cue: 32 } 
 type Fact = { id: string; t: number };
 export type TryEvent = Fact & {
   k: 'try'; n: string; q: string; itemId: string; ok: 0 | 1 | null; mode: 'num' | 'self';
-  lv: Level; aidMask: number; packTrap?:number; reflection?:string; ms?: number; raw?: string; v?: string; conf?: 1|2|3;
+  recheckDays?:number; lv: Level; aidMask: number; packTrap?:number; reflection?:string; ms?: number; raw?: string; v?: string; conf?: 1|2|3;
   trap?: TrapKind; tests?: TrapKind[]; revealed?:true;
 };
 type Why = Fact & { k:'why'; of:string; as:'idea'|'slip'|'cause'|'self-pass'|'self-miss'; trap?:TrapKind; choice?:number };
 export type LearnEvent = TryEvent | Why | (Fact & { k:'drop'; trap:TrapKind; n?:string });
 export interface Learn {
+  profile?:StudyProfile;
   v: 1;
   aim?: Aim;
   exam?: string;
@@ -59,6 +61,7 @@ function readEvent(raw:unknown):LearnEvent|undefined {
   const itemId=str(e.itemId,120)?e.itemId:e.q;
   const tests=Array.isArray(e.tests)?[...new Set(e.tests.slice(0,7).filter(kind))]:[];
   return {...base,k:'try',n:e.n,q:e.q,itemId,ok:e.ok,mode,aidMask:mode==='self'?mask|AID.example:mask,lv,
+    ...(typeof e.recheckDays==='number'&&[1,2,3,5].includes(e.recheckDays)?{recheckDays:e.recheckDays}:{}),
     ...(v?{v}:{}),...(e.revealed===true?{revealed:true}:{}),...(tests.length?{tests}:{}),...(e.conf===1||e.conf===2||e.conf===3?{conf:e.conf}:{}),
     ...(e.ok===0&&isSafeReflection(e.reflection)?{reflection:e.reflection}:{}),
     ...(typeof e.packTrap==='number'&&Number.isInteger(e.packTrap)&&e.packTrap>=0&&e.packTrap<1000?{packTrap:e.packTrap}:{}),
@@ -74,6 +77,8 @@ export function prune(events:readonly LearnEvent[]):LearnEvent[]{
   for(const e of events){
     const prior=unique.get(e.id);
     if(!prior)unique.set(e.id,e);
+    else if(prior.k==='try'&&e.k==='try'&&e.recheckDays&&!prior.recheckDays&&prior.q===e.q&&prior.t===e.t&&prior.ok===e.ok)
+      unique.set(e.id,{...prior,recheckDays:e.recheckDays});
     // A later reflection enriches the same immutable attempt. Never replace its verdict.
     else if(prior.k==='try'&&e.k==='try'&&prior.ok===0&&e.ok===0&&prior.t===e.t&&
       prior.itemId===e.itemId&&prior.n===e.n&&prior.q===e.q&&prior.packTrap===e.packTrap&&
@@ -98,7 +103,7 @@ export function readLearn(raw:unknown):Learn {
   const scope=r.scope;
   const pending=Array.isArray(r.pending)?r.pending.filter(x=>x&&str(x.n)&&str(x.q,120)&&bits(x.mask))
     .slice(-GUIDE_NODE_LIMIT).map(({n,q,mask})=>({n,q,mask})):[];
-  return {v:1,log:prune(Array.isArray(r.log)?r.log.map(readEvent).filter(e=>!!e):[]),
+  return {v:1,...(r.profile&&validProfile(r.profile)?{profile:r.profile}:{}),log:prune(Array.isArray(r.log)?r.log.map(readEvent).filter(e=>!!e):[]),
     ...(r.aim===60||r.aim===80||r.aim===90?{aim:r.aim}:{}),
     ...(validDay(r.exam)?{exam:r.exam}:{}),
     ...(pending.length?{pending}:{}),
@@ -131,7 +136,7 @@ export function nodeView(log:readonly LearnEvent[],node:string,{exam,swap=false}
         failedTier=Math.max(lv,failedTier);
         due=Math.min(due??Infinity,nextDate(e.t,0,exam));
       }else{
-        word='不稳';previous=undefined;step=tier=failedTier=0;due=nextDate(e.t,0,exam);
+        word='不稳';previous=undefined;step=tier=failedTier=0;due=e.recheckDays?daysFrom(e.t,e.recheckDays):nextDate(e.t,0,exam);
       }
     }else if(independent(e)){
       tier=Math.max(lv,tier);
@@ -140,7 +145,7 @@ export function nodeView(log:readonly LearnEvent[],node:string,{exam,swap=false}
         if(dayKey(previous.t)===dayKey(e.t)||e.t-previous.t<HALF_DAY||(swap&&previous.q===e.q))continue;
         word='隔天也会';step=Math.min(2,step+1);
       }else word='独立做对';
-      previous=e;due=nextDate(e.t,step,exam);
+      previous=e;due=e.recheckDays?daysFrom(e.t,e.recheckDays):nextDate(e.t,step,exam);
     }else if(!held){word='看着会';due=nextDate(e.t,0,exam)}
   }
   return {word,...(due?{due}:{}),...(tier?{tier:tier as 1|2|3}:{}),...(failedTier?{advancePending:true}:{})};

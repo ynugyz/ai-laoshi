@@ -1,0 +1,26 @@
+name: 报告题目错误
+description: 告诉我们哪道题需要核对
+title: "[题目勘误] "
+body:
+  - type: markdown
+    attributes:
+      value: "这是公开的 GitHub Issue。请勿填写姓名、学号、联系方式、密钥或粘贴未公开的试题与教材。"
+  - type: input
+    id: course
+    attributes:
+      label: 课程名
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: 题号
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 错在哪里
+      description: 请用自己的话说明疑点、推导或建议答案。
+    validations:
+      required: true

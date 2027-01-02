@@ -80,7 +80,7 @@ export function Reflection({event,mistake,next,disabled,canRetry}:Props){
           disabled={disabled} maxLength={reflectionLimit} placeholder="用自己的话写下这一步" onChange={e=>{setDraft(e.target.value);notice('')}}/>
         <button className="btn" data-reflect-submit type="submit" disabled={!draft.trim()||disabled}>提交想法</button>
       </div>
-      <div className="t-meta">随便写，不计分，只存在当前浏览器里（导出错题统计时会一并带出）。</div>
+      <div className="t-meta">只记在本机，不计分。整站备份含原话，错题统计默认不含原话。</div>
     </form>}
     {error&&<p role="alert">{error}</p>}
   </section>

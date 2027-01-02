@@ -18,7 +18,7 @@ export type GuideNode={
   lesson?:{text:string;ai:boolean;check?:QuizQuestion;drill?:Drill};
 };
 export type Goal='base'|'high'|'drill';
-export type Plan={v:1;days:0|3|7|10;goal:Goal;docs?:string[];day:string;ids:string[]};
+export type Plan={v:1;days:0|3|7|10|14;goal:Goal;docs?:string[];day:string;ids:string[]};
 export type Guide={v:1;id:string;depth:Depth;nodes:GuideNode[];at:string;paused?:boolean;plan?:Plan};
 export type Study={
   note?:string;
@@ -116,7 +116,7 @@ function validQuestion(q:unknown):q is QuizQuestion {
 }
 export function parsedPlan(raw:unknown,nodeIds:Set<string>):Plan|undefined {
   if(!record(raw)||raw.v!==1)return undefined;
-  if(raw.days!==0&&raw.days!==3&&raw.days!==7&&raw.days!==10)return undefined;
+  if(raw.days!==0&&raw.days!==3&&raw.days!==7&&raw.days!==10&&raw.days!==14)return undefined;
   if(raw.goal!=='base'&&raw.goal!=='high'&&raw.goal!=='drill')return undefined;
   if(typeof raw.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(raw.day))return undefined;
   if(!Array.isArray(raw.ids)||raw.ids.some(id=>!str(id)))return undefined;

@@ -1,0 +1,471 @@
+{
+  "books": [
+    {
+      "id": "linear",
+      "title": "线性代数",
+      "textbook": "同济《工程数学 线性代数》第七版",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=630508ea938b7cc2960ef14b",
+      "chapters": [
+        {
+          "title": "用行列式看面积和体积",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-1",
+            "linalg-matrix#sec-1-2"
+          ]
+        },
+        {
+          "title": "用矩阵记录与求解方程",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-3",
+            "linalg-matrix#sec-1-4",
+            "linalg-matrix#sec-1-5"
+          ]
+        },
+        {
+          "title": "消元后还剩多少独立条件",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-6"
+          ]
+        },
+        {
+          "title": "用一组向量表达另一组",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "换个坐标看矩阵与平方项",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "在不同基底之间描述变换",
+          "core": false,
+          "refs": []
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "概率论与数理统计",
+      "textbook": "浙大盛骤等《概率论与数理统计》第五版",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=5c9a64e9f18f967ee7f3805c",
+      "chapters": [
+        {
+          "title": "从事件关系算概率",
+          "core": true,
+          "refs": [
+            "prob-ch01-events-probability#sec-1-1",
+            "prob-ch01-events-probability#sec-1-2",
+            "prob-ch01-events-probability#sec-1-3",
+            "prob-ch01-events-probability#sec-1-4",
+            "prob-ch01-events-probability#sec-1-5"
+          ]
+        },
+        {
+          "title": "用数值描述随机结果",
+          "core": true,
+          "refs": [
+            "prob-rv#sec-2-1",
+            "prob-rv#sec-2-2",
+            "prob-rv#sec-2-3",
+            "prob-rv#sec-2-4",
+            "prob-rv#sec-2-5",
+            "prob-rv#sec-2-6"
+          ]
+        },
+        {
+          "title": "多个变量如何一起变化",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从均值到共同波动",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "重复试验的稳定与近似",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从一组样本读出规律",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用样本估计总体参数",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "数据能否支持一个假设",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "比较多组差异与拟合趋势",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "反复抽样估算不确定性",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "用 R 探索统计问题",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "跟踪随时间变化的随机量",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "从当前状态预测下一步",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "时间平移后有哪些不变量",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "用历史观测预测未来",
+          "core": false,
+          "refs": []
+        }
+      ]
+    },
+    {
+      "id": "calculus",
+      "title": "高等数学",
+      "textbook": "同济《高等数学》第八版上册",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=62cdab46938b7cc2960eedb1",
+      "chapters": [
+        {
+          "title": "研究函数靠近一点的表现",
+          "core": true,
+          "refs": [
+            "calc-limits#sec-1-1",
+            "calc-limits#sec-1-2",
+            "calc-limits#sec-1-3",
+            "calc-limits#sec-1-4",
+            "calc-limits#sec-1-5"
+          ]
+        },
+        {
+          "title": "从局部变化求导",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用导数找趋势和极值",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从导数反推函数",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从求和到区间累积量",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用积分计算形体和功",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从变化关系求未知函数",
+          "core": true,
+          "refs": []
+        }
+      ]
+    },
+    {
+      "id": "acct-journal",
+      "title": "会计学",
+      "chapters": [
+        {
+          "title": "借贷记账与试算平衡",
+          "core": true,
+          "refs": [
+            "acct-journal#sec-1-1",
+            "acct-journal#sec-1-2",
+            "acct-journal#sec-1-3",
+            "acct-journal#sec-1-4",
+            "acct-journal#sec-1-5",
+            "acct-journal#sec-1-6"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "disc-logic",
+      "title": "离散数学",
+      "chapters": [
+        {
+          "title": "命题逻辑与推理",
+          "core": true,
+          "refs": [
+            "disc-logic#sec-1-1",
+            "disc-logic#sec-1-2",
+            "disc-logic#sec-1-3",
+            "disc-logic#sec-1-4",
+            "disc-logic#sec-1-5"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "ds-trees",
+      "title": "数据结构",
+      "chapters": [
+        {
+          "title": "树与二叉树",
+          "core": true,
+          "refs": [
+            "ds-trees#sec-1-1",
+            "ds-trees#sec-1-2",
+            "ds-trees#sec-1-3",
+            "ds-trees#sec-1-4",
+            "ds-trees#sec-1-5",
+            "ds-trees#sec-1-6"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "fin-tvm",
+      "title": "公司金融",
+      "chapters": [
+        {
+          "title": "货币时间价值与折现",
+          "core": true,
+          "refs": [
+            "fin-tvm#sec-1-1",
+            "fin-tvm#sec-1-2",
+            "fin-tvm#sec-1-3",
+            "fin-tvm#sec-1-4",
+            "fin-tvm#sec-1-5"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "micro-supply",
+      "title": "微观经济学",
+      "chapters": [
+        {
+          "title": "供求与弹性",
+          "core": true,
+          "refs": [
+            "micro-supply#sec-1-1",
+            "micro-supply#sec-1-2",
+            "micro-supply#sec-1-3",
+            "micro-supply#sec-1-4",
+            "micro-supply#sec-1-5",
+            "micro-supply#sec-1-6"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "ml-linreg",
+      "title": "机器学习",
+      "chapters": [
+        {
+          "title": "线性回归与梯度下降",
+          "core": true,
+          "refs": [
+            "ml-linreg#sec-1-1",
+            "ml-linreg#sec-1-2",
+            "ml-linreg#sec-1-3",
+            "ml-linreg#sec-1-4",
+            "ml-linreg#sec-1-5",
+            "ml-linreg#sec-1-6"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "net-transport",
+      "title": "计算机网络",
+      "chapters": [
+        {
+          "title": "传输层 TCP 与 UDP",
+          "core": true,
+          "refs": [
+            "net-transport#sec-1-1",
+            "net-transport#sec-1-2",
+            "net-transport#sec-1-3",
+            "net-transport#sec-1-4",
+            "net-transport#sec-1-5"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "os-process",
+      "title": "操作系统",
+      "chapters": [
+        {
+          "title": "进程与线程",
+          "core": true,
+          "refs": [
+            "os-process#sec-1-1",
+            "os-process#sec-1-2",
+            "os-process#sec-1-3",
+            "os-process#sec-1-4",
+            "os-process#sec-1-5"
+          ],
+          "extra": true
+        }
+      ]
+    },
+    {
+      "id": "phys-kinematics",
+      "title": "大学物理",
+      "chapters": [
+        {
+          "title": "质点运动学与牛顿定律",
+          "core": true,
+          "refs": [
+            "phys-kinematics#sec-1-1",
+            "phys-kinematics#sec-1-2",
+            "phys-kinematics#sec-1-3",
+            "phys-kinematics#sec-1-4",
+            "phys-kinematics#sec-1-5"
+          ],
+          "extra": true
+        }
+      ]
+    }
+  ],
+  "schools": [],
+  "syllabi": [
+    {
+      "id": "final",
+      "title": "期末通用",
+      "refs": []
+    },
+    {
+      "id": "focus",
+      "title": "核心优先",
+      "refs": [
+        "linalg-matrix#sec-1-1",
+        "linalg-matrix#sec-1-2",
+        "linalg-matrix#sec-1-3",
+        "linalg-matrix#sec-1-4",
+        "linalg-matrix#sec-1-5",
+        "linalg-matrix#sec-1-6",
+        "prob-ch01-events-probability#sec-1-1",
+        "prob-ch01-events-probability#sec-1-2",
+        "prob-ch01-events-probability#sec-1-3",
+        "prob-ch01-events-probability#sec-1-4",
+        "prob-ch01-events-probability#sec-1-5",
+        "prob-rv#sec-2-1",
+        "prob-rv#sec-2-2",
+        "prob-rv#sec-2-3",
+        "prob-rv#sec-2-4",
+        "prob-rv#sec-2-5",
+        "prob-rv#sec-2-6",
+        "calc-limits#sec-1-1",
+        "calc-limits#sec-1-2",
+        "calc-limits#sec-1-3",
+        "calc-limits#sec-1-4",
+        "calc-limits#sec-1-5"
+      ]
+    }
+  ],
+  "sections": {
+    "acct-journal#sec-1-1": "1.1 会计要素与会计等式",
+    "acct-journal#sec-1-2": "1.2 账户与会计科目",
+    "acct-journal#sec-1-3": "1.3 借贷记账法的规则",
+    "acct-journal#sec-1-4": "1.4 编制会计分录",
+    "acct-journal#sec-1-5": "1.5 过账与试算平衡",
+    "acct-journal#sec-1-6": "1.6 错账的查找与更正",
+    "calc-limits#sec-1-1": "1.1 函数与极限",
+    "calc-limits#sec-1-2": "1.2 极限的四则运算与夹逼准则",
+    "calc-limits#sec-1-3": "1.3 两个重要极限",
+    "calc-limits#sec-1-4": "1.4 无穷小与等价无穷小替换",
+    "calc-limits#sec-1-5": "1.5 函数的连续性与间断点",
+    "disc-logic#sec-1-1": "1.1 命题、联结词与真值表",
+    "disc-logic#sec-1-2": "1.2 逻辑等价、永真式与等值演算",
+    "disc-logic#sec-1-3": "1.3 范式与主范式（DNF 与 CNF）",
+    "disc-logic#sec-1-4": "1.4 推理规则与自然推理系统",
+    "disc-logic#sec-1-5": "1.5 谓词逻辑初步与量词演算",
+    "ds-trees#sec-1-1": "1.1 树的基本概念与计数关系",
+    "ds-trees#sec-1-2": "1.2 二叉树的性质与存储结构",
+    "ds-trees#sec-1-3": "1.3 二叉树的遍历与重构",
+    "ds-trees#sec-1-4": "1.4 线索二叉树",
+    "ds-trees#sec-1-5": "1.5 哈夫曼树与哈夫曼编码",
+    "ds-trees#sec-1-6": "1.6 二叉排序树（BST）",
+    "fin-tvm#sec-1-1": "1.1 单利、复利与现值终值",
+    "fin-tvm#sec-1-2": "1.2 名义利率与实际年利率",
+    "fin-tvm#sec-1-3": "1.3 普通年金与预付年金",
+    "fin-tvm#sec-1-4": "1.4 永续年金与固定增长永续年金",
+    "fin-tvm#sec-1-5": "1.5 等额本息与贷款摊销",
+    "linalg-matrix#sec-1-1": "1.1 行列式的定义与基本性质",
+    "linalg-matrix#sec-1-2": "1.2 行列式按行（列）展开定理",
+    "linalg-matrix#sec-1-3": "1.3 矩阵乘法、转置与可逆矩阵",
+    "linalg-matrix#sec-1-4": "1.4 伴随矩阵与矩阵求逆公式",
+    "linalg-matrix#sec-1-5": "1.5 分块矩阵运算与分块求逆",
+    "linalg-matrix#sec-1-6": "1.6 矩阵的初等变换与矩阵的秩",
+    "micro-supply#sec-1-1": "1.1 需求与供给曲线",
+    "micro-supply#sec-1-2": "1.2 市场均衡与价格调节",
+    "micro-supply#sec-1-3": "1.3 需求价格弹性与供给价格弹性",
+    "micro-supply#sec-1-4": "1.4 价格弹性与总收益",
+    "micro-supply#sec-1-5": "1.5 收入弹性与交叉价格弹性",
+    "micro-supply#sec-1-6": "1.6 蛛网模型与动态均衡",
+    "ml-linreg#sec-1-1": "1.1 线性回归模型与损失函数",
+    "ml-linreg#sec-1-2": "1.2 最小二乘与正规方程",
+    "ml-linreg#sec-1-3": "1.3 梯度下降更新规则与学习率",
+    "ml-linreg#sec-1-4": "1.4 批量、小批量与随机梯度下降",
+    "ml-linreg#sec-1-5": "1.5 特征缩放与病态等高线",
+    "ml-linreg#sec-1-6": "1.6 多项式回归与过拟合",
+    "net-transport#sec-1-1": "1.1 UDP 的特点与首部",
+    "net-transport#sec-1-2": "1.2 TCP 连接管理：三次握手与四次挥手",
+    "net-transport#sec-1-3": "1.3 可靠传输：序号、确认与超时重传",
+    "net-transport#sec-1-4": "1.4 流量控制与滑动窗口",
+    "net-transport#sec-1-5": "1.5 拥塞控制：慢开始与拥塞避免",
+    "os-process#sec-1-1": "1.1 进程概念、状态转换与进程控制块",
+    "os-process#sec-1-2": "1.2 进程的创建与终止",
+    "os-process#sec-1-3": "1.3 线程与进程的区别",
+    "os-process#sec-1-4": "1.4 进程调度算法",
+    "os-process#sec-1-5": "1.5 进程同步与信号量",
+    "phys-kinematics#sec-1-1": "1.1 位矢、位移、速度与加速度",
+    "phys-kinematics#sec-1-2": "1.2 匀加速直线运动与抛体运动",
+    "phys-kinematics#sec-1-3": "1.3 圆周运动与切向法向加速度",
+    "phys-kinematics#sec-1-4": "1.4 牛顿三定律与受力分析",
+    "phys-kinematics#sec-1-5": "1.5 动量、冲量与动量守恒",
+    "prob-ch01-events-probability#sec-1-1": "1.1 样本空间与事件运算",
+    "prob-ch01-events-probability#sec-1-2": "1.2 古典概型与组合计数",
+    "prob-ch01-events-probability#sec-1-3": "1.3 条件概率与乘法公式",
+    "prob-ch01-events-probability#sec-1-4": "1.4 事件独立性",
+    "prob-ch01-events-probability#sec-1-5": "1.5 全概率与贝叶斯公式",
+    "prob-rv#sec-2-1": "2.1 离散型随机变量与分布律",
+    "prob-rv#sec-2-2": "2.2 二项分布与泊松分布",
+    "prob-rv#sec-2-3": "2.3 分布函数及其性质",
+    "prob-rv#sec-2-4": "2.4 连续型随机变量与概率密度",
+    "prob-rv#sec-2-5": "2.5 均匀、指数与正态分布",
+    "prob-rv#sec-2-6": "2.6 随机变量函数的分布"
+  }
+}

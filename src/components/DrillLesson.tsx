@@ -1,3 +1,5 @@
+import {readingLecture} from '../lib/studyProfile';
+import {Feedback} from './Feedback';
 import {Reflection} from './Reflection';
 import {reflectionFor} from '../lib/reflect';
 import {LessonSketch} from './LessonSketch';
@@ -190,7 +192,7 @@ function CardSteps({card}:{card:LessonCard}){
 }
 
 // 纸面只在展开后挂载。例题和换你做共用本节的同一篇笔记。
-export function DrillInkDrawer({nodeId,open,toggle,target,stem}:{nodeId:string;open:boolean;toggle:()=>void;target:string;stem?:string}){
+export function DrillInkDrawer({nodeId,open,toggle,target,stem,action}:{action?:React.ReactNode;nodeId:string;open:boolean;toggle:()=>void;target:string;stem?:string}){
   const {ws,mutateWs,theme,activeNotebookId,notebookSwitching,showToast,ensureTab}=useXunye();
   const noteId=sectionInkId(nodeId);
   const value=liveInk(ws).find(row=>row.key==='ink:'+noteId)?.value;
@@ -250,6 +252,7 @@ export function DrillInkDrawer({nodeId,open,toggle,target,stem}:{nodeId:string;o
         </svg>
         {open?'收起演算白板':'打开演算白板'}
       </button>
+      {action}
       {open && <button type="button" className="drill-ink-save" disabled={!value?.strokes.length||saving}
         data-ink-save onClick={()=>void save()}><IconNote size={16}/>{saving?'保存中…':'存进笔记手写页'}</button>}
     </div>
@@ -357,7 +360,8 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
   },[turn.answer,drill.example]);
   const inkStem = showingPractice ? visibleStem : exampleLead;
   const sheet=active && nodeId && <DrillInkDrawer key={activeNotebookId+':'+nodeId} nodeId={nodeId}
-    open={inkOpen} toggle={()=>setInkOpen(v=>!v)} target={draftTarget} stem={inkStem || undefined}/>;
+    open={inkOpen} toggle={()=>setInkOpen(v=>!v)} target={draftTarget} stem={inkStem || undefined}
+    action={showingPractice&&question&&pt&&<Feedback pack={pt} question={question}/>}/>;
   const needed=coach&&active&&ws.guide?directPre(slug?
     {...ws.guide,nodes:filterNodesByTier(ws.guide.nodes,packId,tier)}:ws.guide,course):undefined;
   const preNode=needed&&!ws.learn?.scope?.off.includes(needed.id)?needed:undefined;
@@ -504,7 +508,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
     }
     setConvention('');
     mutateWs(prev=>gradeAttempt(prev,turn.id,{
-      mode,raw,ms,lv:level,itemId:item?.id??exercise?.id,exercise:mental?undefined:exercise,
+      mode,raw,ms,lectureOpen:readingLecture(),lv:level,itemId:item?.id??exercise?.id,exercise:mental?undefined:exercise,
       trap:graded?.trap??(miss?.why.length===1?miss.kind:undefined),
       tests:[...new Set([...availableTraps.flatMap(t=>t.kinds??[t.kind]),...(spec?.slots.flatMap(s=>s.traps?.map(t=>t.kind)??[])??[])])],
       advance:(state,value)=>gradeNumber(value,state.drill.answer)===false?

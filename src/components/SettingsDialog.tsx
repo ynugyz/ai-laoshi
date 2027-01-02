@@ -1,3 +1,6 @@
+import {SiteArchive} from './SiteArchive'
+import {Welcome} from './FirstLesson';
+import {prefKey,savePref} from '../lib/preferences';
 import {Privacy,MistakeExport} from './Privacy';
 import {tools, useTools, setTool, type Tool} from '../lib/optionalTools';
 import { account, accountKey } from '../lib/account';
@@ -8,7 +11,7 @@ import { BOOK_NOTE_LIMIT } from '../lib/guide';
 import { SETTINGS_EVENT, readSettings, updateSettings, openSettings, type Settings } from '../lib/settings';
 import { shortcutList } from '../lib/shortcuts';
 
-const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','讲解习惯','可选工具','隐私','导出我的错题统计'];
+const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','讲解习惯','可选工具','隐私','导出我的错题统计','新手导学'];
 // 输入设备偏好只保留在本机。
 const penKey = accountKey('xunye:ink-pen-only');
 function readPenOnly() {
@@ -138,6 +141,14 @@ export function SettingsDialog() {
     <section key={index} hidden={phone && page === -1}>
       {phone && <button className="btn btn-ghost" onClick={()=>close()}>‹ 返回</button>}
       <h2>{groups[index]}</h2>
+      {index===9&&<>
+        <Welcome finish={()=>{savePref(prefKey('intro'),true);close(true)}}/>
+        {ws.study?.pack?.ptpack&&<button type="button" className="btn" data-tour-again onClick={()=>{
+          close(true)
+          const detail={id:ws.study!.pack!.id,section:ws.guide?.at,replay:true}
+          requestAnimationFrame(()=>window.dispatchEvent(new CustomEvent('open-chapter',{detail})))
+        }}>重看本课导学</button>}
+      </>}
       {index===7&&<Privacy/>}
       {index===8&&<MistakeExport/>}
       {index===6&&<>
@@ -185,6 +196,7 @@ export function SettingsDialog() {
         {shortcutList.map(([keys,action])=><div className="setting-key" key={keys}>{action}<kbd>{keys}</kbd></div>)}
       </>}
       {index===4 && <>
+        <SiteArchive/>
         <h3>默认题数</h3>{segment('count','默认题数',[3,5,8,10].map(n=>[n,n+' 题']))}
         <h3>默认难度</h3>{segment('difficulty','默认难度',[['easy','简单'],['medium','中等'],['hard','困难']])}
         <h3>资料仅存在当前浏览器</h3>

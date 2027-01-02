@@ -1,3 +1,4 @@
+import {SiteArchive} from '../SiteArchive'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { downloadText } from '../../lib/export';
 import { formatDateTime } from '../../lib/provenance';
@@ -115,6 +116,7 @@ export function BackupTab({ tabId }: { tabId: string }) {
   return (
     <div className="tab-scroll" ref={scrollRef} onScroll={onScroll}>
       <div className="tab-page backup-page" data-backup-page-root="true">
+        <div className="backup-block"><SiteArchive/></div>
         <header className="backup-head">
           <h2 className="video-title">备份与恢复</h2>
           <p className="t-small">把这本的资料、笔记和对话存成一个文件。换设备或清理浏览器前，先下载一份。</p>

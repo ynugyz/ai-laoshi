@@ -1,3 +1,5 @@
+import {ReviewQueue} from './ReviewQueue';
+import {usePreference} from '../lib/preferences';
 import {finalsSubject} from '../lib/courseIds';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { StudyPrefsContext } from '../state/StudyPrefsContext';
@@ -30,6 +32,7 @@ const DAY_OPTIONS: { value: Plan['days']; label: string }[] = [
   { value: 0, label: '今天 30 分钟' },
   { value: 3, label: '还有 3 天' },
   { value: 7, label: '还有 7 天' },
+  { value: 14, label: '2 周以上' },
   { value: 10, label: '10 天以上' },
 ];
 
@@ -74,6 +77,7 @@ export function CoachPlan({
   const [days, setDays] = useState<Plan['days']>(() => guide?.plan?.days ?? 0);
   const [goal, setGoal] = useState<Goal>(() => guide?.plan?.goal ?? 'base');
   const [pickedDocs, setPickedDocs] = useState<string[]>(() => guide?.plan?.docs ?? []);
+  const [expanded,setExpanded]=usePreference('chapter',activeNotebook.id,false);
   const [pickingRoute, setPickingRoute] = useState(false);
   const [exam,setExam]=useState(ws.learn?.exam??'');
   const review=useMemo(()=>reviewInScope(ws.learn&&{...ws.learn,exam:exam||undefined},scope?.nodes,now),[ws.learn,exam,today,scope]);
@@ -222,6 +226,7 @@ export function CoachPlan({
         </div>
         <h1 className="coach-title">{baseFinished ? '先学的都过完了' : '今天收工'}</h1>
         {notice}
+      <ReviewQueue/>
         <p className="coach-summary" data-coach-done-stats>
           做对 <span className="mono">{passed}</span> 节 · 还不稳 <span className="mono">{shaky}</span> 节 · 只看过{' '}
           <span className="mono">{seen}</span> 节
@@ -333,6 +338,7 @@ export function CoachPlan({
       </div>
 
       {notice}
+      <ReviewQueue/>
       <div className="coach-pills" role="group" aria-label="复习时间">
         {DAY_OPTIONS.map((opt) => (
           <button
@@ -345,7 +351,7 @@ export function CoachPlan({
               if(settings&&packId&&!resetCustomPace(packId,book))return;
               setDays(opt.value);setExam(opt.value===10?'':dayKey(daysFrom(now,opt.value)))}}
           >
-            {edition?({0:'30 分钟',3:'3 天',7:'7 天',10:'10 天+'})[opt.value]:opt.label}
+            {edition?({0:'30 分钟',3:'3 天',7:'7 天',10:'10 天+',14:'2 周以上'})[opt.value]:opt.label}
           </button>
         ))}
       </div>
@@ -476,7 +482,7 @@ export function CoachPlan({
       )}
 
       {chapters.length > 1 && !slugFor(packId) && (
-        <details className="coach-chapters" data-coach-chapters>
+        <details className="coach-chapters" data-coach-chapters open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}>
           <summary>
             老师划了重点？只挑这几章
             {pickedDocs.length > 0 && <span className="coach-chapters-count">（已选 {pickedDocs.length} 章）</span>}

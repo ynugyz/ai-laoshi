@@ -1,0 +1,72 @@
+.vn-welcome {width:min(100%,620px);margin:auto;text-align:center;line-height:1.7}
+.vn-welcome h1 {font-size:clamp(24px,4vw,30px);font-weight:600;line-height:1.4;margin:12px auto 16px;text-wrap:balance}
+.vn-welcome p {max-width:34em;margin:12px auto;text-wrap:balance}
+.vn-welcome .vn-actions {justify-content:center;margin-top:24px}
+.vn-row,.vn-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.vn-row {justify-content:space-between}
+.vn-actions {margin:12px 0}
+.issue-link.btn,.book-page .btn,.tutor-dialog .btn,.vn-actions .btn {border-radius:var(--r-full);text-decoration:none}
+.issue-link.btn {font-size:13px;min-height:32px;padding:5px 12px;color:var(--ink-2);white-space:nowrap}
+.issue-link.btn:hover {color:var(--accent)}
+.book-page,.tutor-dialog {width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 36px);line-height:1.65;overscroll-behavior:contain;padding:28px;overflow-wrap:anywhere;text-align:left}
+.book-page .vn-row h2 {margin:0;font-size:24px}
+.book-options {display:grid;grid-template-columns:minmax(0,1.8fr) repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 10px}
+.book-options label {color:var(--ink-2);font-size:13px;min-width:0}
+.book-options select.input {display:block;border-radius:var(--r-full);height:42px;width:100%;padding:0 10px;margin-top:4px;font-size:14px;text-overflow:ellipsis}
+.book-page .t-meta {font-size:13px;color:var(--ink-2)}
+.chapter-tree {margin-top:15px}
+.chapter-live,.chapter-future {padding:13px 0;border-top:1px solid var(--line)}
+.chapter-live [data-expand],.chapter-future {text-align:left}
+.chapter-live [data-expand] {flex:1;min-height:38px}
+.chapter-future {display:flex;align-items:center;gap:6px;color:var(--ink-3)}
+.chapter-future strong,.chapter-live strong {font-weight:500}
+.chapter-future small {margin-left:auto;text-align:right}
+.chapter-future :is(small,.t-meta) {flex:none;font-size:12px}
+.book-sections {display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:6px}
+.book-sections button {padding:5px 0;text-align:left;white-space:normal}
+.tutor-dialog::backdrop {background:var(--bg)}
+.tutor-dialog h2 {font-size:22px;line-height:1.45;margin:18px 0}
+.tutor-dialog p {margin:12px 0}
+.tutor-dialog textarea {width:100%;margin:8px 0}
+.tutor-dialog .btn-primary {min-height:44px}
+.vn-question {margin:14px 0 20px;min-width:0;border:0;padding:0;line-height:1.65}
+.vn-question legend {width:100%;white-space:normal;line-height:1.7;font-size:16px;font-weight:500}
+.vn-question button[data-pick] {display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:var(--r-md);width:100%;border:1px solid var(--line-strong);background:var(--surface);text-align:left;margin-top:8px;min-height:46px}
+.vn-question button[data-pick]>span {min-width:0}
+.vn-question button[data-pick]:enabled:hover {border-color:var(--accent)}
+.vn-question label {display:block;font-size:14px;margin:8px 0}
+.vn-question .input {display:block;width:100%;min-height:42px}
+.vn-question .issue-link {margin-top:10px}
+.vn-question button[data-pick][aria-pressed=true],.vn-actions .btn[aria-pressed=true] {border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.vn-solution {border-left:3px solid var(--line-strong);padding-left:16px;margin:16px 0}
+.settings .file-pick.btn {position:relative;overflow:hidden;justify-content:center}
+.file-pick {position:relative;overflow:hidden}
+.file-pick:focus-within {outline:2px solid var(--accent)}
+.file-pick.btn input[type=file] {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+[data-site-backup] {overflow-wrap:anywhere;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.vn-review {margin-block:12px}
+.vn-review summary {cursor:pointer}
+@media(max-width:600px){
+  .book-page,.tutor-dialog {padding:18px;width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+  .book-options {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+  .book-options label:first-child {grid-column:1/-1}
+  .book-options select.input {height:44px;font-size:16px}
+  .book-sections {grid-template-columns:1fr}
+  .book-sections button {min-height:42px}
+  .chapter-future {font-size:14px}
+  .chapter-live .btn {min-height:44px}
+  .vn-question .input,.tutor-dialog textarea {font-size:16px}
+  .tutor-dialog h2 {font-size:20px}
+  .vn-welcome {padding-inline:8px}
+  .vn-welcome .btn {min-height:44px}
+}
+
+.vn-target {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.vn-target .input {display:block;min-width:0;width:100%;height:44px}
+.tutor-dialog h2,.chapter-live strong {text-wrap:balance}
+.book-sections .btn-link {text-align:left;display:block}
+.book-options select.input {padding-right:4px}
+.vn-review .vn-row label {display:flex;align-items:center;gap:6px;min-height:44px}
+
+.drill-ink-head:has(.issue-link) {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drill-ink-head .issue-link.btn {min-height:36px}

@@ -1,3 +1,4 @@
+import {BookShelf} from './BookShelf';
 import {CatalogFilters} from './CatalogFilters';
 import {matchesProfile,type Filters} from '../lib/catalogFilters';
 import { useEffect, useRef, useState } from 'react';
@@ -22,10 +23,12 @@ export function PackList({ home, grid, onList, opened }: { home?: boolean; grid?
     visibleCourses(server.courseAccess,attempt>0).then(list => { if (live) {setPacks(list);onList?.(!!list.length)} }, () => { if (live) {setFailed(true);onList?.(false)} });
     return () => { live = false;mounted.current=false; };
   }, [attempt,onList,server.courseAccess]);
-  async function open(entry: PackEntry) {
+  async function open(entry: PackEntry, section?:string,direct?:boolean) {
     if (busy) return;
     setBusy(entry.file);
-    try { const file = await fetchPack(entry); if(!mounted.current)return; opened?.(); openCourseDialog('import', file); }
+    try { const file = await fetchPack(entry); if(!mounted.current)return;
+      if(section)window.dispatchEvent(new CustomEvent('open-chapter',{detail:{id:entry.id,section,direct}}))
+      opened?.(); openCourseDialog('import', file); }
     catch (error) { showToast(error instanceof Error ? error.message : '没取到这门课'); }
     finally { setBusy(''); }
   }
@@ -34,14 +37,7 @@ export function PackList({ home, grid, onList, opened }: { home?: boolean; grid?
   if (!packs.length) return <p>暂时还没有内置课程。</p>;
   const shown=packs.filter(p=>matchesProfile(p.profile,filters))
   const controls=<CatalogFilters filters={filters} change={change} count={shown.length}/>
-  if(grid)return <>{controls}<div className="home-courses" data-pack-list aria-label="现成课程">
-    {shown.map((p,i)=><button type="button" key={p.file} data-pack={p.file} data-pack-rev={p.rev} disabled={!!busy}
-      onClick={()=>void open(p)}>
-      <span className="course-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
-      <span className="course-card-name">{p.title}</span>
-      <small>{busy===p.file?'正在打开…':p.sections?p.sections+' 节':p.docs+' 份资料'}</small>
-    </button>)}
-  </div></>;
+  if(grid)return <BookShelf packs={packs} open={open} busy={busy}/>
   return <>{controls}<div className="pack-list" data-pack-list>
     {home && <h2>现成课程</h2>}
     {shown.map(p => <button type="button" key={p.file} data-pack={p.file} data-pack-rev={p.rev} disabled={!!busy} onClick={() => void open(p)}>

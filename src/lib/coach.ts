@@ -4,7 +4,7 @@ import type { QuizQuestion } from './types.ts';
 
 export type { Goal, Plan };
 export type Course = { first: string[]; pre: Record<string, string[]>; includeAll?: boolean };
-export const MINUTES = { 0: 30, 3: 45, 7: 35, 10: 25 } as const;
+export const MINUTES = { 0: 30, 3: 45, 7: 35, 10: 25, 14: 20 } as const;
 
 // 凌晨 4 点才算新的一天：过零点还在学的人，计划不会被打断。
 const SHIFT = 4 * 36e5;

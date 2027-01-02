@@ -1,3 +1,7 @@
+import {recordResponse,enqueue} from '../lib/studyProfile';
+import {daysFrom as profileDaysFrom} from '../lib/learn';
+import {dayKey as profileDay} from '../lib/coach';
+import {restoringSite} from '../lib/db';
 import {allowsTool} from '../lib/optionalTools';
 import type {QuickCallbacks,SelectionItem} from '../lib/selection';
 import {flashCoachLeftRail} from '../lib/coachDesk';
@@ -1509,7 +1513,7 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const nbId = notebookIdRef.current;
     const persist = () => {
-      if (libraryApplying() || nbId!==notebookIdRef.current || ws!==wsRef.current) return;
+      if (restoringSite || libraryApplying() || nbId!==notebookIdRef.current || ws!==wsRef.current) return;
       void persistWorkspaceNow(ws, nbId);
     };
     const turnsChanged = ws.qaTurns !== lastTurnsForPersistRef.current;
@@ -1530,6 +1534,7 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
       }, 240);
     }
     const flushOnHide = () => {
+      if(restoringSite)return;
       const before = wsRef.current;
       flushAllNoteDrafts('page-hide');
       const after = wsRef.current;
@@ -5546,8 +5551,19 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
       const prevRechecks = wsPrev.reviewRechecks ?? [];
       const existingRecheckIds = new Set(prevRechecks.map((task) => task.id));
       const freshRechecks = generatedRechecks.filter((task) => !existingRecheckIds.has(task.id));
+      let learn=wsPrev.learn;
+      const pack=wsPrev.study?.pack?.ptpack;
+      if(pack)cur.questions.forEach((q,i)=>{
+        const item=pack.items.find(row=>row.stem===q.stem)
+        if(!item)return
+        const value=cur.answers[i]
+        const answer=typeof value==='number'?String.fromCharCode(65+value):String(value)
+        const correct=isQuizAnswerCorrect(q,value)
+        learn=recordResponse(learn,pack,item,[answer],correct,{id:attempt.id+'-'+i,timestamp:attempt.createdAt,source:'复查',lectureOpen:false,hintUsed:false})
+        learn=enqueue(learn,pack.meta.id+'#'+item.section,profileDay(profileDaysFrom(attempt.createdAt,correct?3:1)),attempt.createdAt)
+      })
       return {
-        ...wsPrev,
+        ...wsPrev,learn,
         ...(cur.given==='review'&&wsPrev.guide?{guide:recordGuideReview(wsPrev.guide,attempt)}:{}),
         qaTurns:reviewMistakes(wsPrev,attempt),
         quizAttempts: appended.attempts.slice(0, 30),

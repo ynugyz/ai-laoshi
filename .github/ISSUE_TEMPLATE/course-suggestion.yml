@@ -1,0 +1,28 @@
+name: 建议课程或教材
+description: 帮助我们决定下一门课做什么
+title: "[课程建议] "
+body:
+  - type: markdown
+    attributes:
+      value: "这是公开的 GitHub Issue。请勿填写姓名、学号、联系方式、密钥或粘贴未公开的试题与教材。"
+  - type: input
+    id: course
+    attributes:
+      label: 课程名
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 教材名称和版次，或考纲公开链接
+      description: 至少提供一项，方便核对。
+    validations:
+      required: true
+  - type: input
+    id: school
+    attributes:
+      label: 学校（选填，公开可见）
+  - type: input
+    id: major
+    attributes:
+      label: 专业（选填，公开可见）

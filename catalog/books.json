@@ -1,0 +1,232 @@
+{
+  "books": [
+    {
+      "id": "linear",
+      "title": "线性代数",
+      "textbook": "同济《工程数学 线性代数》第七版",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=630508ea938b7cc2960ef14b",
+      "chapters": [
+        {
+          "title": "用行列式看面积和体积",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-1",
+            "linalg-matrix#sec-1-2"
+          ]
+        },
+        {
+          "title": "用矩阵记录与求解方程",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-3",
+            "linalg-matrix#sec-1-4",
+            "linalg-matrix#sec-1-5"
+          ]
+        },
+        {
+          "title": "消元后还剩多少独立条件",
+          "core": true,
+          "refs": [
+            "linalg-matrix#sec-1-6"
+          ]
+        },
+        {
+          "title": "用一组向量表达另一组",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "换个坐标看矩阵与平方项",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "在不同基底之间描述变换",
+          "core": false,
+          "refs": []
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "概率论与数理统计",
+      "textbook": "浙大盛骤等《概率论与数理统计》第五版",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=5c9a64e9f18f967ee7f3805c",
+      "chapters": [
+        {
+          "title": "从事件关系算概率",
+          "core": true,
+          "refs": [
+            "prob-ch01-events-probability#sec-1-1",
+            "prob-ch01-events-probability#sec-1-2",
+            "prob-ch01-events-probability#sec-1-3",
+            "prob-ch01-events-probability#sec-1-4",
+            "prob-ch01-events-probability#sec-1-5"
+          ]
+        },
+        {
+          "title": "用数值描述随机结果",
+          "core": true,
+          "refs": [
+            "prob-rv#sec-2-1",
+            "prob-rv#sec-2-2",
+            "prob-rv#sec-2-3",
+            "prob-rv#sec-2-4",
+            "prob-rv#sec-2-5",
+            "prob-rv#sec-2-6"
+          ]
+        },
+        {
+          "title": "多个变量如何一起变化",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从均值到共同波动",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "重复试验的稳定与近似",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从一组样本读出规律",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用样本估计总体参数",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "数据能否支持一个假设",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "比较多组差异与拟合趋势",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "反复抽样估算不确定性",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "用 R 探索统计问题",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "跟踪随时间变化的随机量",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "从当前状态预测下一步",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "时间平移后有哪些不变量",
+          "core": false,
+          "refs": []
+        },
+        {
+          "title": "用历史观测预测未来",
+          "core": false,
+          "refs": []
+        }
+      ]
+    },
+    {
+      "id": "calculus",
+      "title": "高等数学",
+      "textbook": "同济《高等数学》第八版上册",
+      "source": "https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=62cdab46938b7cc2960eedb1",
+      "chapters": [
+        {
+          "title": "研究函数靠近一点的表现",
+          "core": true,
+          "refs": [
+            "calc-limits#sec-1-1",
+            "calc-limits#sec-1-2",
+            "calc-limits#sec-1-3",
+            "calc-limits#sec-1-4",
+            "calc-limits#sec-1-5"
+          ]
+        },
+        {
+          "title": "从局部变化求导",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用导数找趋势和极值",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从导数反推函数",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从求和到区间累积量",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "用积分计算形体和功",
+          "core": true,
+          "refs": []
+        },
+        {
+          "title": "从变化关系求未知函数",
+          "core": true,
+          "refs": []
+        }
+      ]
+    }
+  ],
+  "schools": [],
+  "syllabi": [
+    {
+      "id": "final",
+      "title": "期末通用",
+      "refs": []
+    },
+    {
+      "id": "focus",
+      "title": "核心优先",
+      "refs": [
+        "linalg-matrix#sec-1-1",
+        "linalg-matrix#sec-1-2",
+        "linalg-matrix#sec-1-3",
+        "linalg-matrix#sec-1-4",
+        "linalg-matrix#sec-1-5",
+        "linalg-matrix#sec-1-6",
+        "prob-ch01-events-probability#sec-1-1",
+        "prob-ch01-events-probability#sec-1-2",
+        "prob-ch01-events-probability#sec-1-3",
+        "prob-ch01-events-probability#sec-1-4",
+        "prob-ch01-events-probability#sec-1-5",
+        "prob-rv#sec-2-1",
+        "prob-rv#sec-2-2",
+        "prob-rv#sec-2-3",
+        "prob-rv#sec-2-4",
+        "prob-rv#sec-2-5",
+        "prob-rv#sec-2-6",
+        "calc-limits#sec-1-1",
+        "calc-limits#sec-1-2",
+        "calc-limits#sec-1-3",
+        "calc-limits#sec-1-4",
+        "calc-limits#sec-1-5"
+      ]
+    }
+  ]
+}

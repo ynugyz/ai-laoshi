@@ -25,7 +25,7 @@ test('自述原文随错误尝试回读，不改对错、次数、帮助位、�
   assert.deepEqual(nodeView(next.log,q.section),nodeView(learn.log,q.section))
   assert.deepEqual(next.log,[{...event,reflection:value}])
   const a=mistakeStats(pt,next).questions.find(r=>r.itemId===q.id).attempts
-  assert.deepEqual(a,[{correct:false,elapsedMs:null,trap:1,misconception:1,reflection:value}])
+  assert.deepEqual(a,[{correct:false,elapsedMs:null,trap:1,misconception:1}])
   assert.equal(attachReflection(next,pt,event.id,'再次提交'),next)
   assert.equal(attachReflection(learn,pt,'not-found',value),learn)
 })
@@ -53,7 +53,7 @@ test('按原事件号保存的本机记录能合并新自述，不会在刷新�
   }
 })
 
-test('非预设错误可以反思并导出，错因留空，答对和外来题不追问',()=>{
+test('非预设错误可反思，导出不含原话，错因留空，答对和外来题不追问',()=>{
   const unknown={...event,packTrap:undefined}
   const result=reflectionFor(pt,unknown)
   assert.equal(result.number,null)
@@ -63,5 +63,5 @@ test('非预设错误可以反思并导出，错因留空，答对和外来题�
     assert.equal(reflectionFor(pt,{...unknown,...extra}),undefined)
   const revised=attachReflection({v:1,log:[unknown]},pt,unknown.id,value)
   const [attempt]=mistakeStats(pt,revised).questions[0].attempts
-  assert.deepEqual(attempt,{correct:false,elapsedMs:null,trap:null,misconception:null,reflection:value})
+  assert.deepEqual(attempt,{correct:false,elapsedMs:null,trap:null,misconception:null})
 })

@@ -1,3 +1,4 @@
+import {usePreference} from '../lib/preferences';
 import {useContext, useId, useRef, useState, type ReactNode} from 'react';
 import type {ConceptLesson, FinalsQuestion, RecallTask, LexicalCard} from '../lib/conceptTypes';
 import {chooseFinal, gradeFinal, type PracticeRecord} from '../lib/finalsPractice';
@@ -164,9 +165,10 @@ export default function FinalsLesson({lesson,drillOnly,children,onPass,onMiss,in
   if(unit.tasks?.length)tabs.push({name:'recall',label:'闭卷自检'});
   const last=record('page');
   const [pane,setPane]=useState<Pane>(()=>drillOnly?'practice':tabs.find(t=>t.name===last?.pane)?.name??'read');
-  const [queue,setQueue]=useState<number[]>();
+  const scope=lesson.packId+'#'+lesson.nodeId;
+  const [queue,setQueue]=usePreference<number[]|undefined>('queue',scope,undefined);
   const [pos,setPos]=useState(last?.position??0);
-  const [showOnly,setOnly]=useState(false);
+  const [showOnly,setOnly]=usePreference('due',scope,false);
   const qs=unit.questions;
   const missed=qs.flatMap((q,i)=>record('Q'+q.code)?.solved===false?[i]:[]);
   const correct=qs.filter(q=>record('Q'+q.code)?.solved).length;

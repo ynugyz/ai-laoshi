@@ -1,3 +1,4 @@
+import {buildCatalog} from './catalog.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -20,9 +21,11 @@ for(const entry of fs.readdirSync('packs',{withFileTypes:true}).sort((a,b)=>a.na
     drills:book.route.filter(n=>n.lesson?.drill).length,lessons:book.route.filter(n=>n.lesson).length,
     chars:book.sources.reduce((n,s)=>n+s.text.length,0),bytes:Buffer.byteLength(raw),sha256:createHash('sha256').update(raw).digest('hex')})
 }
+const books=buildCatalog(outputs)
 const catalog={format:'ai-laoshi-pack-index',version:1,packs}
 if(!packs.length||readPackIndex(catalog).length!==packs.length)throw Error('静态目录无效')
 if(!process.argv.includes('--validate')){
+  fs.writeFileSync('public/catalog.json',JSON.stringify(books,null,2)+'\n')
   const out='public/packs'
   fs.mkdirSync(out,{recursive:true})
   if(fs.realpathSync(out)!==path.resolve(out))throw Error('禁止写入链接')

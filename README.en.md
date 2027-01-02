@@ -2,7 +2,7 @@
 
 **Understood the lecture, still got the problem wrong?**
 
-Turn a course into a tutor who practices with you (UI and course content are currently in Chinese). On wide desktops it uses a 3-pane layout (narrow screens collapse into drawers): lecture notes & personal notes on the left, guided practice in the middle, local lecture search or optional AI Q&A on the right.
+Turn a course into a tutor who practices with you. The UI and course content are currently in Chinese. On wide desktops it uses a 3-pane layout (narrow screens collapse into drawers): lecture notes & personal notes on the left, guided practice in the middle, local lecture search or optional AI Q&A on the right.
 
 ![Teacher Ai 15-second demo: it asks how you reasoned before showing the answer](docs/assets/demo-15s.gif)
 
@@ -22,14 +22,23 @@ Turn a course into a tutor who practices with you (UI and course content are cur
 
 This repository open-sources the classroom (the web app and course-pack toolchain under MIT) alongside 13 starter course packs (CC-BY-4.0). Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
 
+## Getting started
+
+Choose a subject and open an available chapter. The optional, prewritten lesson starts with one question and ends with a closed-book check and a review plan. You can replay it in Settings.
+
+The three mathematics outlines use original headings and textbook chapter numbers for orientation only. There is no publisher or university endorsement. Filters change the order of courses without removing them.
+
+Use Settings → Quizzes and backup to save all notebooks. Restoring replaces local history. Back up first and keep the file private. It includes notes, problem photos, answers, and reflections in plain text but excludes model keys.
+
 ## Honest Boundaries
 
-- **One core chapter per course (two chapters for Probability).** The repo ships 12 courses across 13 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1 & 2), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 71 sections and 426 items in total — not always Chapter 1, and far from complete courses.
+- **The packs cover selected topics.** The repo ships 12 courses across 13 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1 & 2), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 71 sections and 426 items in total — not always Chapter 1, and far from complete courses.
 - **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
 - **The misconceptions are not backed by real student data yet.** All 163 misconceptions (and 614 traps) across the 13 packs were drafted by AI in batches and are marked `pending`. They need real learner feedback to be revised or dropped.
 - **Limited device/browser testing.** So far the app has only been tested in desktop and mobile-emulated Chrome; physical phones and Safari have not been systematically tested.
 - **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant practice all run locally in the browser. Bringing an API key is optional and unlocks free-form AI Q&A on the right plus an optional "ask one more follow-up" button after reflection (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
-- **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection (the static host only receives standard page-load requests). Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics for the current course anytime in Settings -> Privacy (exports include your submitted reflections verbatim, but never raw answer inputs, notes, or keys).
+- This static site does not collect personal data. Suggestions and question reports open GitHub. Issues you submit are public. School and major are optional. Never include names, student IDs, contact details or keys.
+- **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection (the static host only receives standard page-load requests). Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics for the current course anytime in Settings -> Privacy (statistics exclude raw answers, notes, and keys. Reflections are off by default. Including them requires opting in, reviewing the full JSON and confirming the download. Keep full personal backups private because they contain reflections and learning history).
 
 ## Turn Your School's Course into a Pack (With Your Name on It)
 

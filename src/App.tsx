@@ -1,3 +1,5 @@
+import {FirstLesson} from './components/FirstLesson';
+import {usePreference} from './lib/preferences';
 import {CourseHome} from './components/CourseHome';
 import {OrganizeDialog} from './components/OrganizeDialog';
 import {SelectionBar} from './components/SelectionBar';
@@ -228,10 +230,26 @@ function Shell() {
   const panels = normalizePanels(ws.panels);
   const visiblePanels = effectivePanels(panels);
   const reading = leftView.mode !== 'list';
-  const [split, setSplit] = useState<{ book: string; tab: string; previous: string } | null>(null);
+  const [split, setSplit] = usePreference<{ book: string; tab: string; previous: string; reader?:string } | null>('split',activeNotebookId,null);
   const beside = split?.book === activeNotebookId && currentKind === 'qa' && mode === 'three'
     ? ws.tabs.find(tab => tab.id === split.tab) : undefined;
-  useEffect(() => { if (!beside && split) setSplit(null); }, [beside, split]);
+  useEffect(() => { if (ready && mode==='three' && !beside && split) setSplit(null); }, [ready, mode, beside, split, setSplit]);
+  // A reading pane has a different width budget from the file list. Restore
+  // its section with the split, without counting a fresh hint or trapping Back.
+  const activeSplit=useRef('')
+  useLayoutEffect(()=>{
+    if(!ready||!beside||!split){activeSplit.current='';return}
+    const key=activeNotebookId+'#'+beside.id
+    const doc=leftView.mode==='reader'?leftView.docId:undefined
+    if(activeSplit.current!==key){
+      activeSplit.current=key
+      if(split.reader&&!doc){
+        const node=ws.guide?.nodes.find(n=>n.spans[0]?.docId===split.reader)
+        if(node){ctx.followSection(node,true);return}
+      }
+    }
+    if(doc!==split.reader)setSplit({...split,reader:doc})
+  },[ready,activeNotebookId,beside,split,leftView,ws.guide,ctx.followSection,setSplit])
   const view = useSyncExternalStore(subscribeView, readView);
   const sideTab = beside;
   // 空本或导师态只改变当前布局，不持久化折叠偏好。切换工作台或导入后自动恢复原栏宽与面板状态。
@@ -244,7 +262,7 @@ function Shell() {
   const deskPrefs = useSyncExternalStore(subscribeCoachDesk, readCoachDeskPrefs);
   const [mediumSide, setMediumSide] = useState<CoachDeskSide | null>(null);
   const defaultLeftTab: CoachLeftTab = ws.notes.length ? 'notes' : 'source';
-  const [chosenLeftTab, setCoachLeftTab] = useState<CoachLeftTab>();
+  const [chosenLeftTab, setCoachLeftTab] = usePreference<CoachLeftTab|undefined>('left',activeNotebookId,undefined);
   const coachLeftTab = chosenLeftTab ?? defaultLeftTab;
   const [leftFromCitation, setLeftFromCitation] = useState(false);
   const [askHost, setAskHost] = useState<HTMLDivElement | null>(null);
@@ -252,9 +270,7 @@ function Shell() {
   const lastExplicitNonceRef = useRef<number>(leftView.nonce ?? 0);
   const deskLayout = computeCoachDeskLayout(viewport.width, deskPrefs, mediumSide);
   const coachDeskActive = coachStep && deskLayout.enabled;
-  // A deliberate tab choice lasts for the open lesson, never across books.
   useLayoutEffect(() => {
-    setCoachLeftTab(undefined);
     setLeftFromCitation(false);
   }, [activeNotebookId, coachDeskActive]);
   const coachDeskWide = coachDeskActive && deskLayout.band !== 'one';
@@ -332,12 +348,12 @@ function Shell() {
     } else {
       setDrawer('left');
     }
-  }, [coachDeskActive, deskLayout.band, setDrawer]);
+  }, [coachDeskActive, deskLayout.band, setDrawer, setCoachLeftTab]);
 
   const openMobileNotes = useCallback(() => {
     setCoachLeftTab('notes');
     setDrawer('left');
-  }, [setDrawer]);
+  }, [setDrawer, setCoachLeftTab]);
 
   const coachDeskController = useMemo<CoachDeskController>(() => ({
     active: coachDeskActive,
@@ -364,7 +380,7 @@ function Shell() {
   const plan = splitLayout(viewport.width, layout.left, ws.layout.sideRatio);
   const [resizing, setResizing] = useState(false);
   const openBeside = (tab: string) => {
-    setSplit({ book: activeNotebookId, tab, previous: split?.previous ?? ws.activeTabId });
+    setSplit({ book: activeNotebookId, tab, previous: split?.previous ?? ws.activeTabId, reader:leftView.mode==='reader'?leftView.docId:undefined });
     mutateWs(prev => openKindTabState(prev, 'qa'));
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.side-close')?.focus());
   };
@@ -544,7 +560,7 @@ function Shell() {
         }
         if (target === 'left') {
           if (drawerRef.current === 'left') setDrawer(null);
-          else { setCoachLeftTab(undefined); setDrawer('left'); }
+          else setDrawer('left');
         } else if (target === 'center') {
           setDrawer(null);
         }
@@ -944,6 +960,7 @@ function Shell() {
       {paletteOpen && <CommandPalette />}
       <OrganizeDialog key={'OrganizeDialog-'+activeNotebookId}/>
       <SettingsDialog />
+      <FirstLesson />
       <CoursePackDialog />
       <QaConsentDialog />
       <ImportRevisionDialog />

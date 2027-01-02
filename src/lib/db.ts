@@ -21,6 +21,7 @@ import type { InkDocV1, InkRow } from './inkCodec.ts';
 import { migrateStudyPrefs } from './studyPrefsStorage.ts';
 import { readLearn } from './learn.ts';
 import {readBrowserRev,writeBrowserRev,reconcileWorkspace,revKey,mergeLearn} from './tabSync.ts';
+import {mergeProfiles,emptyProfile} from './studyProfile.ts';
 import { profileFrom,writeProfile } from './learnerProfile.ts';
 import { createDefaultWorkspace } from './types.ts';
 import { normalizeQaMode } from './qaModes.ts';
@@ -754,6 +755,14 @@ export class NotebookStore {
     return !!stamp;
   }
 
+  // One site-wide view, derived from the same notebook transactions as progress.
+  async studyProfile(){
+    const db=await this.ensureReady()
+    const tx=db.transaction('nb_workspaces','readonly')
+    const rows=await reqDone(tx.objectStore('nb_workspaces').getAll() as IDBRequest<WorkspaceRecord[]>)
+    return rows.reduce((all,row)=>mergeProfiles(all,readLearn(row.workspace?.learn).profile),emptyProfile())
+  }
+
   async learnerProfile(){
     const db=await this.ensureReady();
     const tx=db.transaction('nb_workspaces','readonly');
@@ -835,11 +844,16 @@ export class NotebookStore {
   }
 
   /** 搬入按一次确认做成一个事务。占位本只允许替换刚为这次登录创建的空本。 */
-  async addCopies(copies: NotebookSnapshot[], placeholder?: string): Promise<void> {
+  async addCopies(copies: NotebookSnapshot[], placeholder?: string, replace?:{active:string;applySettings:()=>void}): Promise<void> {
     if (!copies.length) return;
     const db=await this.ensureReady();
-    await withTx(db,['notebooks','nb_docs','nb_chunks','nb_workspaces','nb_cache','kv'],'readwrite',async tx=>{
+    const stores=['notebooks','nb_docs','nb_chunks','nb_workspaces','nb_cache','kv']
+    if(replace)stores.push('nb_boundary_records','nb_boundary_jobs','nb_boundary_meta')
+    await withTx(db,stores,'readwrite',async tx=>{
       const books=tx.objectStore('notebooks');
+      if(replace){
+        for(const name of stores)if(name!=='kv')tx.objectStore(name).clear()
+      }
       if (placeholder) {
         if (placeholder!==this.first || copies[0].notebook.id!==placeholder) throw Error('目标学习本已变化');
         const rows=await reqDone(books.getAll()) as Notebook[];
@@ -856,7 +870,8 @@ export class NotebookStore {
         tx.objectStore('nb_workspaces').add({notebookId,workspace,updatedAt:Date.now()});
         writeAttachments(tx, copy);
       }
-      tx.objectStore('kv').put({key:ACTIVE_NOTEBOOK_KEY,value:copies[0].notebook.id});
+      tx.objectStore('kv').put({key:ACTIVE_NOTEBOOK_KEY,value:replace?.active??copies[0].notebook.id});
+      replace?.applySettings()
     });
   }
 
@@ -1370,6 +1385,13 @@ export class NotebookStore {
 }
 
 let defaultStore: NotebookStore | null = null;
+export let restoringSite=false
+export async function overwriteSite(books:NotebookSnapshot[],active:string,applySettings:()=>void){
+  if(restoringSite)throw Error('正在恢复')
+  restoringSite=true
+  try{await getDefaultStore().addCopies(books,undefined,{active,applySettings})}
+  catch(error){restoringSite=false;throw error}
+}
 
 function getDefaultStore(): NotebookStore {
   if (!defaultStore) defaultStore = new NotebookStore(accountStore());
@@ -1381,6 +1403,7 @@ export async function replaceNotebookSnapshot(snapshot:NotebookSnapshot, sync:un
 }
 
 let profileTicket=0;
+export const readStudyProfile=()=>getDefaultStore().studyProfile();
 export async function refreshProfile(){
   const ticket=++profileTicket;
   try {

@@ -17,7 +17,8 @@
     "test": "node --test tests/public/*.test.mjs",
     "check:contrast": "node tests/check-contrast.mjs",
     "test:browser": "node tests/public/browser.mjs && node tests/public/browser.mjs --sub && node tests/public/browser.mjs --equivalence",
-    "verify": "npm run build && npm test && npm run test:browser && npm run test:reflection && npm run test:firstrun",
+    "verify": "npm run build && npm test && npm run test:browser && npm run test:reflection && npm run test:firstrun && npm run test:vnext",
+    "test:vnext": "node tests/public/vnext.mjs",
     "test:firstrun": "node tests/public/firstrun.mjs",
     "test:reflection": "node tests/public/browser.mjs --reflect"
   },

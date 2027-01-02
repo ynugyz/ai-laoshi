@@ -1,5 +1,6 @@
 import {isSafeReflection} from './reflect.ts'
-import type {Learn} from './learn.ts'
+import {containsCredential} from './modelLocal.ts'
+import type {TryEvent,Learn} from './learn.ts'
 import {singleTrapValue,type PTPack,type Problem} from './ptpack.ts'
 import {matchesCloze} from './cloze.ts'
 import {gradeVariantNumber} from './numeric.ts'
@@ -30,17 +31,28 @@ export function matchedTrap(pt:PTPack|undefined,itemId:string|undefined,raw:stri
   const q=pt?.items.find(q=>q.id===itemId)
   return q?trapIndex(q,raw):-1
 }
-export function mistakeStats(pt:PTPack,learn?:Learn){
-  return {format:'ai-laoshi-stats',version:1,packId:publicId(pt.meta.id),packVersion:pt.meta.version,
+export function mistakeStats(pt:PTPack,learn?:Learn,includeThoughts=false){
+  const attempts=new Map((learn?.log??[]).filter((e):e is TryEvent=>e.k==='try').map((e,i)=>[e.id??'legacy-'+i,e]))
+  for(const fact of learn?.profile?.attempts??[]){
+    const q=pt.items.find(q=>q.id===fact.itemId&&fact.sectionRef===pt.meta.id+'#'+q.section)
+    if(!q||attempts.has(fact.id))continue
+    attempts.set(fact.id,{id:fact.id,k:'try',t:fact.timestamp,q:q.id,n:q.section,itemId:q.id,mode:'num',
+      lv:q.level,aidMask:0,ok:fact.correct?1:0,raw:fact.answer.join('|'),reflection:fact.reflection??undefined})
+  }
+  const ordered=[...attempts.values()].sort((a,b)=>a.t-b.t)
+  const result={format:'ai-laoshi-stats',version:1,packId:publicId(pt.meta.id),packVersion:pt.meta.version,
     questions:pt.items.map(q=>({
       itemId:publicId(q.id),sectionTitle:pt.lecture.sections.find(section=>section.id===q.section)?.title,
-      attempts:(learn?.log??[]).flatMap(e=>{
+      attempts:ordered.flatMap(e=>{
         if(e.k!=='try'||e.itemId!==q.id||e.n!==q.section||e.mode!=='num'||(e.ok!==0&&e.ok!==1))return []
         const index=e.ok===1?-1:e.packTrap??trapIndex(q,e.raw)
         const trap=q.traps[index]
         const misconception=trap?pt.coach[q.section].misconceptions.findIndex(m=>m.wrong_idea===trap.wrong_idea):-1
-        return [{correct:e.ok===1,...(e.ok===0&&isSafeReflection(e.reflection)?{reflection:e.reflection}:{}),elapsedMs:typeof e.ms==='number'&&Number.isSafeInteger(e.ms)&&e.ms>=0&&e.ms<=86400000?e.ms:null,
+        return [{correct:e.ok===1,...(includeThoughts===true&&e.ok===0&&isSafeReflection(e.reflection)?{reflection:e.reflection}:{}),
+          elapsedMs:typeof e.ms==='number'&&Number.isSafeInteger(e.ms)&&e.ms>=0&&e.ms<=86400000?e.ms:null,
           trap:trap?index+1:null,misconception:misconception>=0?misconception+1:null}]
       }),
     })).filter(row=>row.attempts.length>0)}
+  if(containsCredential(JSON.stringify(result)))throw Error('统计包含密钥')
+  return result
 }
