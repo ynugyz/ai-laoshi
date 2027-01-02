@@ -11,6 +11,17 @@
   padding: 20px 24px 36px;
 }
 
+/* 学习卡使用整条中栏，只有长段正文限制行宽。 */
+[data-coach="step"] .qa-wrap {
+  width: 100%;
+  max-width: none;
+}
+
+[data-coach="step"] :is([data-pack-coach], .coach-stem-body, .common-errors p, .lesson-card-say) {
+  max-inline-size: 48em;
+  margin-inline: auto;
+}
+
 [data-coach] .qa-overview {
   display: none;
 }

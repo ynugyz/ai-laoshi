@@ -1,3 +1,4 @@
+import {checkCoachWidth} from "./coach-width.mjs"
 import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -78,6 +79,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-coach-step-launch="sec-1-1"]')
     await loc('[data-pack-coach]').waitFor()
     const first=await state('lecture')
+    if(!mobile)await checkCoachWidth(p,out,"lecture")
     assert.ok(first.math>0)
     assert.doesNotMatch(first.text,/第 2 \/ 2 本|工作台|回到导师|AI 会带着/)
     assert.equal(await loc('.nb-trigger').count(),0)
@@ -135,6 +137,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-drill-open]')
     await loc('[data-slot-form] input').waitFor()
     await state('practice')
+    if(!mobile)await checkCoachWidth(p,out,"practice")
     assert.equal(await p.locator('[data-slot-form] input:visible[placeholder]').count(),2)
     await click('[data-drill-ink-toggle]')
     const paper=loc('[data-ink-wet]')
