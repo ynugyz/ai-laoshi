@@ -21,10 +21,34 @@
   width: min(100%, 960px);
   margin-inline: auto;
 }
-[data-coach="step"] .drill > :is(.coach-example, .drill-practice) {
+[data-coach="step"] .drill > .coach-example {
   min-width: 0;
   padding-inline: var(--lesson-inset);
 }
+[data-coach="step"] .drill > .drill-practice {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+[data-coach="step"] .drill-practice > .coach-screen-head {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+[data-coach="step"] .drill-practice > :is(.drill-stem, .drill-answers) {
+  min-width: 0;
+  padding: 18px var(--lesson-inset);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+[data-coach="step"] .drill-answers > .drill-ink:first-child { margin-top: 0; }
+[data-coach="step"] .drill-answers .drill-ink-head:has(.drill-hands-note) {
+  justify-content: flex-start;
+  gap: 6px 14px;
+}
+[data-coach="step"] .drill-answers .drill-hands-note { margin: 0; }
+[data-coach="step"] .drill-answers:empty { display: none; }
 [data-coach="step"] .drill > :is(.coach-screen-actions, .drill-ink, details.drill-example),
 [data-coach="step"] .qa-turn[data-teaching] :is(.guide-controls, .answer-footer),
 [data-coach="step"] .qa-turns > .coach-step-tools {
@@ -820,7 +844,24 @@
   position: static;
   top: auto;
   z-index: auto;
+  margin: 0 0 18px;
+  font-size: 18px;
+  line-height: 1.75;
 }
+.drill-stem .coach-stem-body { text-wrap: balance; }
+.drill-stem .stem-actions {
+  display: flex;
+  align-items: center;
+  margin: 2px 0 -12px;
+}
+.drill-stem .issue-link {
+  margin-inline-start: auto;
+  min-width: 44px;
+  justify-content: flex-end;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.drill-stem .issue-link:hover { color: var(--accent); }
 
 [data-coach] .coach-stem:not([data-expanded="true"]) .coach-stem-body {
   display: -webkit-box;
@@ -861,6 +902,18 @@
     top: 48px;
     padding: 8px 12px;
   }
+
+  /* Keep the full tap target on the example link, without an extra blank row. */
+  [data-coach="step"] .section-study:has(.topic-revisit) { gap: 0; }
+  [data-coach="step"] .section-study .topic-revisit > summary { padding-block: 10px; }
+  [data-coach="step"] .drill-practice > .coach-screen-head { margin-bottom: 8px; }
+  [data-coach="step"] .drill-practice > .drill-stem {
+    font-size: 17px;
+    padding-block: 16px;
+    margin-bottom: 16px;
+  }
+  [data-coach="step"] .drill-practice > .drill-answers { padding-block: 12px; }
+  [data-coach="step"] .drill-answers > .slot-form { gap: 8px; }
 
   [data-coach] .coach-stem-toggle {
     min-height: 44px;

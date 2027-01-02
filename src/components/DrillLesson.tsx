@@ -86,10 +86,12 @@ function StickyStem({
   text,
   origin,
   drillStem,
+  report,
 }: {
   text: string;
   origin: 'example' | 'drill';
   drillStem?: boolean;
+  report?: React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [overflow, setOverflow] = useState(false);
@@ -124,16 +126,19 @@ function StickyStem({
       <div className="coach-stem-body" ref={bodyRef}>
         <MathText text={text} />
       </div>
-      {(overflow || expanded) && (
-        <button
-          type="button"
-          className="btn-link coach-stem-toggle"
-          data-coach-stem-toggle
-          aria-expanded={expanded}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          {expanded ? '收起原题' : '展开原题'}
-        </button>
+      {(overflow || expanded || report) && (
+        <div className="stem-actions">
+          {(overflow || expanded) && <button
+            type="button"
+            className="btn-link coach-stem-toggle"
+            data-coach-stem-toggle
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? '收起原题' : '展开原题'}
+          </button>}
+          {report}
+        </div>
       )}
     </div>
   );
@@ -366,9 +371,12 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
     return firstPart && !firstPart.kind ? firstPart.text.trim() : '';
   },[turn.answer,drill.example]);
   const inkStem = showingPractice ? visibleStem : exampleLead;
+  const report=active&&showingPractice&&question&&pt&&<Feedback pack={pt} question={question} inline={coach}/>;
   const sheet=active && nodeId && <DrillInkDrawer key={activeNotebookId+':'+nodeId} nodeId={nodeId}
     open={inkOpen} toggle={()=>setInkOpen(v=>!v)} target={draftTarget} stem={inkStem || undefined}
-    action={showingPractice&&question&&pt&&<Feedback pack={pt} question={question}/>}/>;
+    action={coach
+      ? showingPractice&&!shown&&!inkOpen&&<p className="drill-hands-note" data-drill-hands-note>{practicePromptLabel(drill)}</p>
+      : report}/>;
   const needed=coach&&active&&ws.guide?directPre(slug?
     {...ws.guide,nodes:filterNodesByTier(ws.guide.nodes,packId,tier)}:ws.guide,course):undefined;
   const preNode=needed&&!ws.learn?.scope?.off.includes(needed.id)?needed:undefined;
@@ -585,7 +593,6 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
   const chapter=slug && docs.find(d=>d.id===node?.spans[0]?.docId)?.title.match(/^第[一二三四五六七八九十0-9]+章/)?.[0];
   const source=turn.guide?.fromPack||!drill.own?'讲义里的例题':'AI 编的例题';
   const lastButtonLabel=exampleLastButtonLabel(drill);
-  const practiceHint=practicePromptLabel(drill);
   const numericDrill=!!exercise||hasNumericAnswer(drill);
   const inputPlaceholder=drillInputPlaceholder(drill);
   const canSubmit=!pending&&!failed&&(exercise?!!graded:!numericDrill||gradeNumber(state.input??'',drill.answer)!==null);
@@ -695,157 +702,159 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
             item?LABELS[item.level]:turn.guide?.fromPack?'本节练习':'AI 编的题'}
         </span>
       </div> : <div className="drill-caption"><strong>换你做</strong><span>{turn.guide?.fromPack?'本节练习':'AI 编的题'}</span></div>}
-      {        coach ? <StickyStem text={visibleStem} origin="drill" drillStem /> : <p className="drill-stem" data-drill-stem><MathText text={drill.stem}/></p>}
-      {!shown && active && <>
-        {sheet}
-        {coach && !inkOpen && <p className="drill-hands-note" data-drill-hands-note>{practiceHint}</p>}
-        {failed?<p role="alert">本题判分资料暂时没读到，请刷新后重试。</p>:pending?<p role="status">正在准备练习…</p>:
-          grouped&&spec?<form className="slot-form" data-slot-form key={currentQ} onSubmit={e=>{e.preventDefault();judge()}}>
-            {question?.kind==='single'&&question.options?<div className="single-choice-group" role="group" aria-label="单选题选项">
-              {question.options.map((label,index)=>{
-                const choice=String.fromCharCode(65+index)
-                const activeChoice=state.input===choice
-                const choiceState=activeChoice&&gradeVisible&&graded?(graded.pass?'ok':'wrong'):undefined
-                return <button type="button" key={choice} className="single-choice-option" data-choice={choice}
-                  data-choice-state={choiceState}
-                  disabled={disabled} aria-pressed={activeChoice}
-                  onClick={()=>update(prev=>({...prev,input:choice}))}>
-                  <span className="single-choice-key mono" aria-hidden="true">{choiceState==='ok'?'✓':choice}</span>
-                  <span className="single-choice-label"><MathText text={label}/></span>
-                </button>
-              })}
-            </div>:<AnswerSlots spec={spec} values={values} disabled={disabled} result={gradeVisible?graded:undefined} hideTrapWhy={!shown}
-              onChange={rows=>{const value=singleText?(rows[0]??''):packSlots(rows);setAlternate(false);setConvention('');update(prev=>({...prev,input:value}))}}/>}
+      {coach ? <StickyStem text={visibleStem} origin="drill" drillStem report={report}/> :
+        <p className="drill-stem" data-drill-stem><MathText text={drill.stem}/></p>}
+      <div className="drill-answers">
+        {!shown && active && <>
+          {sheet}
+          {failed?<p role="alert">本题判分资料暂时没读到，请刷新后重试。</p>:pending?<p role="status">正在准备练习…</p>:
+            grouped&&spec?<form className="slot-form" data-slot-form key={currentQ} onSubmit={e=>{e.preventDefault();judge()}}>
+              {question?.kind==='single'&&question.options?<div className="single-choice-group" role="group" aria-label="单选题选项">
+                {question.options.map((label,index)=>{
+                  const choice=String.fromCharCode(65+index)
+                  const activeChoice=state.input===choice
+                  const choiceState=activeChoice&&gradeVisible&&graded?(graded.pass?'ok':'wrong'):undefined
+                  return <button type="button" key={choice} className="single-choice-option" data-choice={choice}
+                    data-choice-state={choiceState}
+                    disabled={disabled} aria-pressed={activeChoice}
+                    onClick={()=>update(prev=>({...prev,input:choice}))}>
+                    <span className="single-choice-key mono" aria-hidden="true">{choiceState==='ok'?'✓':choice}</span>
+                    <span className="single-choice-label"><MathText text={label}/></span>
+                  </button>
+                })}
+              </div>:<AnswerSlots spec={spec} values={values} disabled={disabled} result={gradeVisible?graded:undefined} hideTrapWhy={!shown}
+                onChange={rows=>{const value=singleText?(rows[0]??''):packSlots(rows);setAlternate(false);setConvention('');update(prev=>({...prev,input:value}))}}/>}
+              <button className="btn btn-primary" type="submit" disabled={disabled||!canSubmit} data-drill-judge>对答案</button>
+            </form>:<form className="drill-form" onSubmit={e=>{e.preventDefault();judge()}}>
+            <input className="input" ref={input} data-drill-input aria-label="同型题答案" autoComplete="off" maxLength={120}
+              value={state.input??''} onChange={e=>{const value=e.target.value;update(prev=>({...prev,input:value}))}}
+              placeholder={inputPlaceholder} disabled={disabled}/>
             <button className="btn btn-primary" type="submit" disabled={disabled||!canSubmit} data-drill-judge>对答案</button>
-          </form>:<form className="drill-form" onSubmit={e=>{e.preventDefault();judge()}}>
-          <input className="input" ref={input} data-drill-input aria-label="同型题答案" autoComplete="off" maxLength={120}
-            value={state.input??''} onChange={e=>{const value=e.target.value;update(prev=>({...prev,input:value}))}}
-            placeholder={inputPlaceholder} disabled={disabled}/>
-          <button className="btn btn-primary" type="submit" disabled={disabled||!canSubmit} data-drill-judge>对答案</button>
-        </form>}
-        {!grouped&&!pending&&!failed&&numericDrill && !advanced && <button className="btn-link mental-check" type="button" data-mental-check
-          disabled={disabled} onClick={()=>judge(true)}>没带纸笔·心算看步骤</button>}
-        {canRead && <DraftDrop draftTarget={draftTarget} disabled={disabled} working={working} numeric={numericDrill} onFile={photograph} />}
-        {!grouped&&!!convention&&<p className="model-question" role="status" data-kmp-convention><MathText text={convention}/></p>}
-        {question?.kind==='single'&&lastTry&&gradeVisible&&<p role="status" className="drill-ladder-status">这个选项不对，再看题干。</p>}
-        {question&&lastTry&&<p className="t-meta" data-attempts-left role="status">
-          已试 {tries.length} 次，还能试 {MAX_TRIES-tries.length} 次
-        </p>}
-        {reflection}
-        {!grouped&&lastTry&&!convention&&<TrapFeedback key={last?.id??lastTry} hit={hit} last={last} lead={wrongLead} hideWhy={Boolean(question&&!shown)}/>}
-        <div className="drill-help">
-          {!showFirst&&!hint&&(!modeled?<button className={stuckHint?'btn coach-stuck-hint':'btn-link'} type="button" disabled={disabled}
-            data-drill-hint data-hint-stage="model" data-coach-stuck-hint={stuckHint?'true':undefined}
-            onClick={()=>{aid(AID.hint);revealHelp('[data-model-hint]')}}>{stuckHint?'这题卡了一会儿，扶我起手':'没思路，扶我起手'}</button>
-            : !advanced&&hasLadder?<button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="1" disabled={disabled}
-              onClick={()=>{aid(AID.step);update(prev=>({...prev,hint:true}));revealHelp('[data-drill-ladder="1"]')}}>看公式提示</button>:null)}
-          {canShowFirstStep&&!showFirst&&(hint||(!hasLadder&&modeled))&&
-            <button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="2" disabled={disabled}
-              onClick={()=>{aid(AID.step);update(prev=>({...prev,first:true}));revealHelp('[data-drill-first]')}}>看第 1 步怎么列</button>}
-          {coach && (showFirst || hint || lastTry) && <button className="btn-link" type="button" data-coach-review-example
-            onClick={openReviewExample}>回看例题</button>}
-        </div>
-        {switcher}
-        {modeled&&!hint&&!showFirst&&!convention&&<p className="model-question" data-model-hint><MathText text={modelHint}/></p>}
-        {hint&&!card&&!showFirst&&!advanced&&<div className="drill-step" data-drill-ladder="1" data-drill-frame>
-          <MathText text={modelHint}/>
-        </div>}
-        {review && <div ref={feedback} data-draft-feedback className="drill-step" role="status">
-          <div className="drill-caption">AI 核对 · 仅供参考，不改本节记录</div>
-          <div className="drill-review"><MathText text={review}/></div>
-        </div>}
-        {hasLadder && card && hint && !showFirst && <div className="drill-step drill-ladder" data-drill-ladder="1">
-          <div className="drill-ladder-section">
-            <div className="drill-ladder-label">已知什么</div>
-            <ul className="drill-ladder-known" data-drill-known>
-              {card.hint.known.map((item, idx) => (
-                <li key={idx}>
-                  <span className="drill-known-quote"><MathText text={item.quote}/></span>
-                  <span className="drill-known-meaning">
-                    <span className="drill-known-sep" aria-hidden="true">→</span>
-                    <span className="drill-known-as"><MathText text={item.as}/></span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+          </form>}
+          {!grouped&&!pending&&!failed&&numericDrill && !advanced && <button className="btn-link mental-check" type="button" data-mental-check
+            disabled={disabled} onClick={()=>judge(true)}>没带纸笔·心算看步骤</button>}
+          {canRead && <DraftDrop draftTarget={draftTarget} disabled={disabled} working={working} numeric={numericDrill} onFile={photograph} />}
+          {!grouped&&!!convention&&<p className="model-question" role="status" data-kmp-convention><MathText text={convention}/></p>}
+          {question?.kind==='single'&&lastTry&&gradeVisible&&<p role="status" className="drill-ladder-status">这个选项不对，再看题干。</p>}
+          {question&&lastTry&&<p className="t-meta" data-attempts-left role="status">
+            已试 {tries.length} 次，还能试 {MAX_TRIES-tries.length} 次
+          </p>}
+          {reflection}
+          {!grouped&&lastTry&&!convention&&<TrapFeedback key={last?.id??lastTry} hit={hit} last={last} lead={wrongLead} hideWhy={Boolean(question&&!shown)}/>}
+          <div className="drill-help">
+            {!showFirst&&!hint&&(!modeled?<button className={stuckHint?'btn coach-stuck-hint':'btn-link'} type="button" disabled={disabled}
+              data-drill-hint data-hint-stage="model" data-coach-stuck-hint={stuckHint?'true':undefined}
+              onClick={()=>{aid(AID.hint);revealHelp('[data-model-hint]')}}>{stuckHint?'这题卡了一会儿，扶我起手':'没思路，扶我起手'}</button>
+              : !advanced&&hasLadder?<button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="1" disabled={disabled}
+                onClick={()=>{aid(AID.step);update(prev=>({...prev,hint:true}));revealHelp('[data-drill-ladder="1"]')}}>看公式提示</button>:null)}
+            {canShowFirstStep&&!showFirst&&(hint||(!hasLadder&&modeled))&&
+              <button className="btn-link" type="button" data-drill-hint data-drill-ladder-btn="2" disabled={disabled}
+                onClick={()=>{aid(AID.step);update(prev=>({...prev,first:true}));revealHelp('[data-drill-first]')}}>看第 1 步怎么列</button>}
+            {coach && (showFirst || hint || lastTry) && <button className="btn-link" type="button" data-coach-review-example
+              onClick={openReviewExample}>回看例题</button>}
           </div>
-          <div className="drill-ladder-section">
-            <div className="drill-ladder-label">代入哪个公式</div>
-            <div className="drill-ladder-frame" data-drill-frame><MathText text={formatHintFrame(card.hint.frame)}/></div>
-          </div>
-          <p className="drill-ladder-nudge" data-drill-nudge><MathText text={card.hint.nudge}/></p>
-        </div>}
-        {showFirst && <div className="drill-step" data-drill-first data-drill-ladder={hasLadder?'2':undefined}>
-          <PracticeText text={maskSpoilerAnswer(firstStep(drill.solution),drill.answer,drill.stem,true,spec).text} turn={turn}/>
-          {hasLadder && <p className="drill-ladder-next" data-drill-ladder-next>{LADDER_NEXT_HINT}</p>}
-        </div>}
-      </>}
-      {question?.kind==='open'&&<details className="drill-example" onToggle={e=>{if(e.currentTarget.open)aid(AID.hint)}}>
-        <summary>作答后核对要点</summary>
-        <p>{question.rubric.join('　')}</p><p>本题需要复核，不按文字自动计分。</p>
-      </details>}
-      {active&&pt&&items.length>0&&<details className="drill-example" data-pack-practice>
-        <summary>本节更多练习</summary>
-        <div className="drill-help">{items.map(v=>{
-          const meta=pt.items.find(q=>q.id===v.id);
-          return <button key={v.id} type="button" className="btn" data-pack-question={v.id}
-            aria-current={item?.id===v.id?'true':undefined}
-            onClick={()=>startItem(v)} disabled={disabled||item?.id===v.id}>
-            {meta?.kind==='single'?'单选':meta?.kind==='cloze'?'填空':meta?.kind==='open'?'简答':LABELS[v.level]}
-          </button>
-        })}</div>
-      </details>}
-      {shown && <div data-drill-full data-learning-word={mastery}>
-        {result ? <p className="drill-result" data-result={result} role="status">
-          {result==='passed'
-            ?(mastery?(/做对|答对/.test(mastery)?mastery:`答对了 · ${mastery}`):'做对了 · 已过')
-            :(mastery??(coach?'这类还不稳，明天先回来':'有出入 · 不稳'))}
-        </p> : <p className="t-meta">对照解法，看看自己哪一步有出入。</p>}
-        {result==='passed' && question?.kind==='single' && question.options && (() => {
-          const picked = lastTry ? singleTrapValue(question, lastTry) : singleTrapValue(question, question.answers[0]);
-          return <div className="single-choice-group is-settled" role="list" aria-label="单选题已答结果" data-single-settled>
-            {question.options.map((label, index) => {
-              const choice = String.fromCharCode(65 + index);
-              const ok = picked === choice;
-              return <div key={choice} role="listitem" className="single-choice-option" data-choice={choice}
-                data-choice-state={ok ? 'ok' : undefined}>
-                <span className="single-choice-key mono" aria-hidden="true">{ok ? '✓' : choice}</span>
-                <span className="single-choice-label"><MathText text={label}/></span>
-              </div>;
-            })}
-          </div>;
-        })()}
-        {result==='passed' && spec && <SubmittedSteps spec={spec} input={lastTry} result={previous}/>}
-        {active&&result==='passed'&&nextItem&&<button type="button" className="btn practice-swap" data-next-variant={nextItem.level}
-          disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'换个数再练':'再来一道 · '+LABELS[nextItem.level]}</button>}
-        {revealedTraps.length>0&&<div className="drill-step" data-revealed-traps>
-          <div className="drill-caption">刚才踩中的错因</div>
-          {revealedTraps.map((why,i)=><p key={i}><MathText text={why}/></p>)}
-        </div>}
-        {sheet}
-        {question&&result==='shaky'&&<p data-attempts-left className="t-meta">{tries.length} 次都试过了，先对照解法看看卡在哪，再换一道练练。</p>}
-        {question&&result==='shaky'&&active&&retryItem&&<button type="button" className="btn practice-swap" data-retry-variant
-          disabled={disabled} onClick={()=>startItem(retryItem)}>再来一道 · {LABELS[retryItem.level]}</button>}
-        {reflection}
-        <PracticeText text={drill.solution} turn={turn}/>
-        {!result&&active && <div className="drill-help">
-          <button type="button" className="btn" data-self-pass disabled={disabled} onClick={()=>rate('passed')}>我做对了</button>
-          <button type="button" className="btn" data-self-miss disabled={disabled} onClick={()=>rate('shaky')}>有出入</button>
-        </div>}
-        {result&&switcher}
-        {coach && active && result==='shaky' && !item && <div className="coach-shaky-branch" data-coach-shaky-branch>
-          {shakyChoice ? (
-            <p className="coach-shaky-note" role="status" data-coach-pre-inserted={shakyChoice.kind==='pre'?'true':undefined} data-coach-calc-noted={shakyChoice.kind==='calc'?'true':undefined}>
-              {shakyChoice.kind==='pre' ? `先补《${shakyChoice.title}》，再往下走` : '记下了，明天先回来再做一遍。'}
-            </p>
-          ) : (
-            <div className="drill-help">
-              {preNode && <button type="button" className="btn" data-coach-need-pre disabled={disabled} onClick={pickPre}>思路没想到</button>}
-              <button type="button" className="btn-link" data-coach-calc-slip disabled={disabled} onClick={()=>{if(last)mutateWs(prev=>explainAttempt(prev,last.id,'slip'));setShakyChoice({kind:'calc'})}}>只是算错</button>
+          {switcher}
+          {modeled&&!hint&&!showFirst&&!convention&&<p className="model-question" data-model-hint><MathText text={modelHint}/></p>}
+          {hint&&!card&&!showFirst&&!advanced&&<div className="drill-step" data-drill-ladder="1" data-drill-frame>
+            <MathText text={modelHint}/>
+          </div>}
+          {review && <div ref={feedback} data-draft-feedback className="drill-step" role="status">
+            <div className="drill-caption">AI 核对 · 仅供参考，不改本节记录</div>
+            <div className="drill-review"><MathText text={review}/></div>
+          </div>}
+          {hasLadder && card && hint && !showFirst && <div className="drill-step drill-ladder" data-drill-ladder="1">
+            <div className="drill-ladder-section">
+              <div className="drill-ladder-label">已知什么</div>
+              <ul className="drill-ladder-known" data-drill-known>
+                {card.hint.known.map((item, idx) => (
+                  <li key={idx}>
+                    <span className="drill-known-quote"><MathText text={item.quote}/></span>
+                    <span className="drill-known-meaning">
+                      <span className="drill-known-sep" aria-hidden="true">→</span>
+                      <span className="drill-known-as"><MathText text={item.as}/></span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          )}
+            <div className="drill-ladder-section">
+              <div className="drill-ladder-label">代入哪个公式</div>
+              <div className="drill-ladder-frame" data-drill-frame><MathText text={formatHintFrame(card.hint.frame)}/></div>
+            </div>
+            <p className="drill-ladder-nudge" data-drill-nudge><MathText text={card.hint.nudge}/></p>
+          </div>}
+          {showFirst && <div className="drill-step" data-drill-first data-drill-ladder={hasLadder?'2':undefined}>
+            <PracticeText text={maskSpoilerAnswer(firstStep(drill.solution),drill.answer,drill.stem,true,spec).text} turn={turn}/>
+            {hasLadder && <p className="drill-ladder-next" data-drill-ladder-next>{LADDER_NEXT_HINT}</p>}
+          </div>}
+        </>}
+        {question?.kind==='open'&&<details className="drill-example" onToggle={e=>{if(e.currentTarget.open)aid(AID.hint)}}>
+          <summary>作答后核对要点</summary>
+          <p>{question.rubric.join('　')}</p><p>本题需要复核，不按文字自动计分。</p>
+        </details>}
+        {active&&pt&&items.length>0&&<details className="drill-example" data-pack-practice>
+          <summary>本节更多练习</summary>
+          <div className="drill-help">{items.map(v=>{
+            const meta=pt.items.find(q=>q.id===v.id);
+            return <button key={v.id} type="button" className="btn" data-pack-question={v.id}
+              aria-current={item?.id===v.id?'true':undefined}
+              onClick={()=>startItem(v)} disabled={disabled||item?.id===v.id}>
+              {meta?.kind==='single'?'单选':meta?.kind==='cloze'?'填空':meta?.kind==='open'?'简答':LABELS[v.level]}
+            </button>
+          })}</div>
+        </details>}
+        {shown && <div data-drill-full data-learning-word={mastery}>
+          {result ? <p className="drill-result" data-result={result} role="status">
+            {result==='passed'
+              ?(mastery?(/做对|答对/.test(mastery)?mastery:`答对了 · ${mastery}`):'做对了 · 已过')
+              :(mastery??(coach?'这类还不稳，明天先回来':'有出入 · 不稳'))}
+          </p> : <p className="t-meta">对照解法，看看自己哪一步有出入。</p>}
+          {result==='passed' && question?.kind==='single' && question.options && (() => {
+            const picked = lastTry ? singleTrapValue(question, lastTry) : singleTrapValue(question, question.answers[0]);
+            return <div className="single-choice-group is-settled" role="list" aria-label="单选题已答结果" data-single-settled>
+              {question.options.map((label, index) => {
+                const choice = String.fromCharCode(65 + index);
+                const ok = picked === choice;
+                return <div key={choice} role="listitem" className="single-choice-option" data-choice={choice}
+                  data-choice-state={ok ? 'ok' : undefined}>
+                  <span className="single-choice-key mono" aria-hidden="true">{ok ? '✓' : choice}</span>
+                  <span className="single-choice-label"><MathText text={label}/></span>
+                </div>;
+              })}
+            </div>;
+          })()}
+          {result==='passed' && spec && <SubmittedSteps spec={spec} input={lastTry} result={previous}/>}
+          {active&&result==='passed'&&nextItem&&<button type="button" className="btn practice-swap" data-next-variant={nextItem.level}
+            disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'换个数再练':'再来一道 · '+LABELS[nextItem.level]}</button>}
+          {revealedTraps.length>0&&<div className="drill-step" data-revealed-traps>
+            <div className="drill-caption">刚才踩中的错因</div>
+            {revealedTraps.map((why,i)=><p key={i}><MathText text={why}/></p>)}
+          </div>}
+          {sheet}
+          {question&&result==='shaky'&&<p data-attempts-left className="t-meta">{tries.length} 次都试过了，先对照解法看看卡在哪，再换一道练练。</p>}
+          {question&&result==='shaky'&&active&&retryItem&&<button type="button" className="btn practice-swap" data-retry-variant
+            disabled={disabled} onClick={()=>startItem(retryItem)}>再来一道 · {LABELS[retryItem.level]}</button>}
+          {reflection}
+          <PracticeText text={drill.solution} turn={turn}/>
+          {!result&&active && <div className="drill-help">
+            <button type="button" className="btn" data-self-pass disabled={disabled} onClick={()=>rate('passed')}>我做对了</button>
+            <button type="button" className="btn" data-self-miss disabled={disabled} onClick={()=>rate('shaky')}>有出入</button>
+          </div>}
+          {result&&switcher}
+          {coach && active && result==='shaky' && !item && <div className="coach-shaky-branch" data-coach-shaky-branch>
+            {shakyChoice ? (
+              <p className="coach-shaky-note" role="status" data-coach-pre-inserted={shakyChoice.kind==='pre'?'true':undefined} data-coach-calc-noted={shakyChoice.kind==='calc'?'true':undefined}>
+                {shakyChoice.kind==='pre' ? `先补《${shakyChoice.title}》，再往下走` : '记下了，明天先回来再做一遍。'}
+              </p>
+            ) : (
+              <div className="drill-help">
+                {preNode && <button type="button" className="btn" data-coach-need-pre disabled={disabled} onClick={pickPre}>思路没想到</button>}
+                <button type="button" className="btn-link" data-coach-calc-slip disabled={disabled} onClick={()=>{if(last)mutateWs(prev=>explainAttempt(prev,last.id,'slip'));setShakyChoice({kind:'calc'})}}>只是算错</button>
+              </div>
+            )}
+          </div>}
         </div>}
-      </div>}
+      </div>
     </section>}
     {active&&open&&slug&&nodeId&&publishedLevel!==undefined&&<CopyCourseLink label="复制本题挑战链接" link={{mode:'challenge',pack:slug,step:nodeId}}/>}
   </section></HighlightOverlay>;

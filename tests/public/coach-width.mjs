@@ -23,9 +23,31 @@ export async function checkCoachWidth(page,out,phase){
         const starts=phase==='lecture'?
           [edge('[data-knowledge-toggle]'),edge('.topic-key'),edge('.topic-brief h3'),edge('.topic-equations')]:
           phase==='example'?[edge('.coach-screen-title'),edge('[data-example-problem]'),edge('textarea'),edge('[data-example-submit]')]:
-          [edge('.coach-screen-title'),edge('[data-drill-stem]'),edge('input'),edge('[data-drill-judge]')]
+          [edge('.coach-stem-body'),edge('[data-drill-ink-toggle]'),edge('input'),edge('[data-drill-judge]')]
         const inputs=Array.from(card.querySelectorAll('input,textarea'),el=>rect(el).width)
         const box=rect(card)
+        // The unframed title lines up with both outer edges. Text and controls
+        // share the inset used by the formula and example cards.
+        let practice
+        if(phase==='practice'){
+          const header=card.querySelector(':scope > .coach-screen-head')
+          const stem=card.querySelector(':scope > [data-drill-stem]')
+          const answers=card.querySelector(':scope > .drill-answers')
+          const report=stem.querySelector('[data-issue=question]')
+          const type=getComputedStyle(stem.querySelector('.coach-stem-body'))
+          const plain=el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(getComputedStyle(el).borderTopWidth)===0
+          const surface=getComputedStyle(content.querySelector('.topic-review')).backgroundColor
+          practice={
+            edges:[edge('.coach-screen-title'),rect(stem).left,rect(answers).left],
+            unframed:plain(card)&&plain(header)&&rect(header).bottom<=rect(stem).top,
+            separate:[stem,answers].every(el=>getComputedStyle(el).backgroundColor===surface&&rect(el).width===box.width),
+            font:parseFloat(type.fontSize),leading:parseFloat(type.lineHeight)/parseFloat(type.fontSize),
+            gap:rect(answers).top-rect(stem).bottom,
+            reportInside:rect(report).right<=rect(stem).right&&rect(report).bottom<=rect(stem).bottom,
+            toolsInside:['[data-drill-ink-toggle]','[data-drill-hands-note]','[data-slot-form]','[data-drill-judge]',
+              '[data-drill-hint]','[data-pack-practice]'].every(sel=>answers.querySelector(sel))
+          }
+        }
         // Grid cells can be equal even when the flex button labels hug the left edge.
         const tools=Array.from(document.querySelectorAll('[data-coach] > [data-coach-step-tools] button'),button=>{
           const range=document.createRange()
@@ -37,7 +59,7 @@ export async function checkCoachWidth(page,out,phase){
         const wide=Array.from(card.querySelectorAll('.math-display,.xy-table-wrap')).some(el=>rect(el).right>box.right+1)
         return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
           panel:rect(document.querySelector('.center-panel')).width,room:content.parentElement.clientWidth,
-          wrapper:rect(content).width,card:box.width,cardX:box.left,starts,inputs,wide,tools,
+          wrapper:rect(content).width,card:box.width,cardX:box.left,starts,inputs,wide,tools,practice,
           offset:box.left+box.width/2-rect(content).left-rect(content).width/2,
           padding:parseFloat(style.paddingLeft)+parseFloat(style.paddingRight),
           left:!!document.querySelector('[data-coach-rail=left]'),right:!!document.querySelector('[data-coach-rail=right]')}
@@ -62,6 +84,13 @@ export async function checkCoachWidth(page,out,phase){
       assert.ok(Math.abs(row.card-Math.min(960,row.room-row.padding))<=1,detail)
       assert.ok(Math.abs(row.offset)<=1&&!row.wide,detail)
       assert.ok(Math.max(...row.starts)-Math.min(...row.starts)<=2,detail)
+      if(phase==='practice'){
+        const layout=row.practice
+        assert.ok(layout.unframed&&layout.separate&&layout.reportInside&&layout.toolsInside,detail)
+        assert.ok(layout.edges.every(x=>x===row.cardX),detail)
+        assert.ok(layout.gap>=16&&layout.gap<=20,detail)
+        assert.ok(layout.font>=17&&layout.font<=18&&layout.leading>=1.7&&layout.leading<=1.8,detail)
+      }
       if(phase!=='lecture'){
         assert.equal(row.inputs.length,phase==='practice'?2:1)
         assert.ok(row.inputs.every(w=>w>0&&w<=480),detail)

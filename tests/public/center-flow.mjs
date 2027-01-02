@@ -91,11 +91,17 @@ export async function exerciseCenter({p,width,out,metrics,raw,loc,click,state}){
   await loc('[data-slot-form] input').waitFor()
   assert.equal(await review.getAttribute('aria-expanded'),'false')
   await read('practice')
+  if(!desktop){
+    const judge=await loc('[data-drill-judge]').boundingBox()
+    const bar=await loc('[data-coach-step-tools]').boundingBox()
+    assert.ok(judge.y+judge.height<=bar.y,JSON.stringify({judge,bar}))
+  }
   await submit(['0.12','0.01'])
   await loc('[data-reflect-input]').waitFor()
   await loc('[data-reflect-input]').scrollIntoViewIfNeeded()
   const miss=await read('feedback')
   assert.match(miss.text,/你刚才是怎么想的/)
+  assert.equal(await p.locator('.drill-answers [data-coach-reflect]:visible').count(),1)
   const field=await loc('[data-reflect-input]').boundingBox()
   const button=await loc('[data-reflect-submit]').boundingBox()
   const gap=button.x-(field.x+field.width)
