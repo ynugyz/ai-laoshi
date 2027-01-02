@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <title>艾老师 · 把一门课蒸馏成一位老师</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23FFFFFF'/%3E%3Cpath d='M6 5h8l4 4v10H6z' fill='none' stroke='%232B62D0' stroke-width='1.6'/%3E%3Cpath d='M14 5v4h4' fill='none' stroke='%232B62D0' stroke-width='1.6'/%3E%3C/svg%3E"
+    />
+    <script>
+      // 初次跟随系统，手动切换后按本地记忆还原；在首帧前落定主题，避免闪烁
+      (function () {
+        try {
+          var saved = localStorage.getItem('xunye-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BHtMKmOQ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-DGJI70T3.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-V3eqxrnG.css">
+  </head>
+  <body>
+    <div id="inapp-tip" role="note" hidden>
+      <span>微信里容易丢进度。点右上角，选“在浏览器打开”；或复制网址，粘贴到浏览器。</span>
+      <button type="button" data-copy>复制网址</button>
+      <button type="button" data-close aria-label="关闭提醒">×</button>
+    </div>
+    <script>
+      // 主程序还没加载完也要能看到。不能只搜 QQ，会误伤 QQ 浏览器。
+      (function () {
+        var tip = document.getElementById('inapp-tip');
+        var current = new URL(location.href);
+        for (const field of ['code','key','api_key','token']) current.searchParams.delete(field);
+        if (current.href !== location.href) history.replaceState(history.state, '', current.href);
+        var chat = /MicroMessenger|(?:^|\s)QQ\//i.test(navigator.userAgent);
+        if (!chat && !/DingTalk|Weibo|Lark|Feishu/i.test(navigator.userAgent)) return tip.remove();
+        document.documentElement.dataset.inapp = '1';
+        if (!/MicroMessenger/i.test(navigator.userAgent)) {
+          var label = tip.querySelector('span');
+          label.textContent = label.textContent.replace('微信', chat ? 'QQ' : '应用');
+        }
+        try {
+          if (sessionStorage.getItem('xunye:inapp')) return tip.remove();
+        } catch (e) { /* 存储不可用时照样提醒 */ }
+        var root = document.documentElement.style;
+        var size = function () { root.setProperty('--strip-h', tip.offsetHeight + 'px'); };
+        var close = function () { removeEventListener('resize', size); removeEventListener('load', size); observer && observer.disconnect(); root.removeProperty('--strip-h'); tip.remove(); };
+        tip.hidden = false;
+        var observer = window.ResizeObserver && new ResizeObserver(size);
+        if (observer) observer.observe(tip);
+        size();
+        addEventListener('resize', size);
+        addEventListener('load', size);
+        tip.onclick = function (event) {
+          var button = event.target.closest('button');
+          if (!button) return;
+          if (button.hasAttribute('data-close')) {
+            try { sessionStorage.setItem('xunye:inapp', '1'); } catch (e) { /* 只在本次关闭 */ }
+            return close();
+          }
+          var url = location.origin + location.pathname;
+          var done = function () { button.textContent = '已复制'; };
+          var manual = function () { window.prompt('长按复制网址', url); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, manual);
+          else manual();
+        };
+      })();
+    </script>
+    <div id="root"></div>
+  </body>
+</html>
