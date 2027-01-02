@@ -1,3 +1,4 @@
+import {visitBrowse} from './browse-books.mjs'
 import {visitPacks} from './added-packs.mjs'
 import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
@@ -10,7 +11,8 @@ const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.
 const root=path.resolve('dist')
 const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
 const added=process.argv.includes('--added')
-const out=path.resolve(added?'.tmp/added':'.tmp/vnext')
+const browse=process.argv.includes('--browse')
+const out=path.resolve(browse?'.tmp/browse':added?'.tmp/added':'.tmp/vnext')
 fs.mkdirSync(out,{recursive:true})
 const base='/ai-laoshi/'
 const host=createServer((req,res)=>{
@@ -81,6 +83,10 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('[data-welcome-start]')
     await loc(probability).waitFor()
     assert.equal(await p.locator('[data-book]').count(),16)
+    if(browse){
+      await visitBrowse({p,loc,click,state,mobile})
+      continue
+    }
     if(added){
       await visitPacks({p,loc,click,state,metrics})
       continue

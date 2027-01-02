@@ -15,7 +15,7 @@ export function CourseHome({opened}:{opened?:()=>void}){
       <p className="course-promise">合上讲义自己做一遍，答错了不急着看答案，先聊聊你是怎么想的。</p>
       <h2>{HOME_TITLE}</h2>
     </div>
-    <PackList home grid opened={opened}/>
+    <PackList opened={opened}/>
     <footer className="t-meta">学习记录保存在本机。<PrivacyLink/> <Feedback/></footer>
   </>
 }

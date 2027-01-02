@@ -1670,7 +1670,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
                     选择资料
                   </button>
                 )}
-                {exampleOnly && !cleanHome && <PackList home/>}
+                {exampleOnly && !cleanHome && <PackList/>}
               </div>
             </>
           ) : (

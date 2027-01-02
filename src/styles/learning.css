@@ -10,6 +10,9 @@
 .issue-link.btn:hover {color:var(--accent)}
 .book-page,.tutor-dialog {width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 36px);line-height:1.65;overscroll-behavior:contain;padding:28px;overflow-wrap:anywhere;text-align:left}
 .book-page .vn-row h2 {margin:0;font-size:24px}
+.book-basis {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:12px 0 4px;font-size:15px}
+.book-basis a {color:var(--accent);font-size:14px;text-underline-offset:3px}
+.book-basis + p {margin:0}
 .book-options {display:grid;grid-template-columns:minmax(0,1.8fr) repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 10px}
 .book-options label {color:var(--ink-2);font-size:13px;min-width:0}
 .book-options select.input {display:block;border-radius:var(--r-full);height:42px;width:100%;padding:0 10px;margin-top:4px;font-size:14px;text-overflow:ellipsis}

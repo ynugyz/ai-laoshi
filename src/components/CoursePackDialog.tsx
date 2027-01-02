@@ -16,16 +16,18 @@ const rightsLabels:Record<Rights,string>={original:'本人原创',open:'公开�
 const errorText=(error:unknown)=>error instanceof Error?error.message:'无法处理课程包';
 const toggle=(ids:string[],id:string)=>ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];
 
-function Frame({title,close,children,lock}:{title:string;close:()=>void;children:ReactNode;lock?:boolean}){
+function Frame({title,close,children,lock,browse}:{browse?:boolean;title:string;close:()=>void;children:ReactNode;lock?:boolean}){
   const ref=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     const el=ref.current!;
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog ref={ref} className="course-dialog" aria-label={title}
+  return <dialog ref={ref} className={browse?'course-dialog browse-dialog':'course-dialog'} aria-label={title}
     onCancel={e=>{e.preventDefault();if(!lock)close()}}>
-    <h2 className="t-section">{title}</h2>{children}
+    {browse?<header className="vn-row"><h2 className="t-section">{title}</h2>
+      <button type="button" className="btn" onClick={close}>关闭</button></header>:<h2 className="t-section">{title}</h2>}
+    {children}
   </dialog>;
 }
 
@@ -255,8 +257,8 @@ export function CoursePackDialog(){
   return <>
     <input type="file" hidden data-course-file ref={input} accept=".ai-laoshi.json,.xunye.json,.json,application/json"
       onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void receive(file)}}/>
-    {screen==='export'?<CourseExport close={()=>set(undefined)}/>:screen==='browse'?<Frame title="现成课程" close={()=>set(undefined)}>
-      <div className="course-scroll"><PackList opened={()=>set(undefined)}/></div>
-      <footer><button className="btn" onClick={()=>set(undefined)}>关闭</button></footer></Frame>:screen?<Preview preview={screen} close={()=>set(undefined)}/>:null}
+    {screen==='export'?<CourseExport close={()=>set(undefined)}/>:screen==='browse'?<Frame browse title="现成课程" close={()=>set(undefined)}>
+      <div className="course-scroll"><PackList embedded opened={()=>set(undefined)}/></div>
+    </Frame>:screen?<Preview preview={screen} close={()=>set(undefined)}/>:null}
   </>;
 }

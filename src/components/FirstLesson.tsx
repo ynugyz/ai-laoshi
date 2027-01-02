@@ -49,7 +49,7 @@ export function Solution({q}:{q:Problem}){
     <p>参考答案　<MathText text={q.answers.join('，')}/></p></div>
 }
 
-type CourseRequest={id:string;section:string;direct?:boolean;replay?:boolean}
+type CourseRequest={id:string;section:string;direct?:boolean;replay?:boolean;fromBrowse?:boolean}
 export function FirstLesson(){
   const {ws,mutateWs,teach,followSection,notebookSwitching,ready,activeNotebookId}=useXunye()
   const [request,set]=useState<CourseRequest>()
@@ -75,9 +75,11 @@ export function FirstLesson(){
     else if(node)followSection(node)
   }
   const available=!!pt&&ready&&!notebookSwitching&&!!guide
-  const lesson=pt&&firstLesson(pt,current?.section)
+  // An explicit chapter choice from the in-course picker goes straight to the lesson.
+  const lesson=pt&&!current?.fromBrowse&&firstLesson(pt,current?.section)
   useEffect(()=>{
     if(!available||!current||(!seen&&lesson)||current.replay&&lesson)return
+    if(current.fromBrowse&&!seen)mark(true)
     set(undefined)
     if(current.direct)enter(current.section)
   },[available,current,seen,pt])
