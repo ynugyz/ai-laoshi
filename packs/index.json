@@ -9,10 +9,10 @@
       "file": "acct-journal.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（经管/会计类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 6
@@ -22,8 +22,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7779,
-      "bytes": 154049,
-      "sha256": "953a8f3010bef93d4071b0c6ef83d17637deaa2279261a523161d274a6420875"
+      "bytes": 154025,
+      "sha256": "019e6549b1b5163c41feaae137f1260efaa9d6e56aa798de69142c78a116e4a7"
     },
     {
       "id": "calc-limits",
@@ -32,10 +32,10 @@
       "file": "calc-limits.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（理工/经管类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "calculator_banned",
         "target_score": "85-95",
         "hours": 8
@@ -45,8 +45,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6317,
-      "bytes": 118376,
-      "sha256": "d68f6e898ecdfe0f639a4874c92ee9fdf6464151e27e0b256dd772a25cbc52ee"
+      "bytes": 118352,
+      "sha256": "d4cf70b847894606577abe5a0a74c0bf1f0677742888d171d992cdb322231865"
     },
     {
       "id": "disc-logic",
@@ -55,10 +55,10 @@
       "file": "disc-logic.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（计算机/数学类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 6
@@ -68,8 +68,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6688,
-      "bytes": 128821,
-      "sha256": "d05ab2db28a3b04818415b69dc1280ca8f7332bbe8312d177c802f43c34f6d73"
+      "bytes": 128797,
+      "sha256": "00b1b071415f45bb74d91a5b29fdcffef204b3910c3b97614a8a8cbc56069b4d"
     },
     {
       "id": "ds-trees",
@@ -78,10 +78,10 @@
       "file": "ds-trees.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（计算机/软件类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 8
@@ -91,8 +91,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 8825,
-      "bytes": 158945,
-      "sha256": "60a978cbc7b04d3599d7f5e9b97b28ab3f2baf94c00bb403f15645752f19da45"
+      "bytes": 158921,
+      "sha256": "ec23c9cd0a987ade7d09cac8cbe2cfef80f5b3075abb570deb542426c7a2a231"
     },
     {
       "id": "fin-tvm",
@@ -101,10 +101,10 @@
       "file": "fin-tvm.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（经管/金融类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 6
@@ -114,8 +114,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 7154,
-      "bytes": 131070,
-      "sha256": "e18213e4f613983a1cf42d8203c7c7319bfbcb2721309b1be03f1865c6c43a62"
+      "bytes": 131046,
+      "sha256": "f04e448d564e710a2076535c49c785dde037b023b66d9a0a94271359c037dc42"
     },
     {
       "id": "linalg-matrix",
@@ -124,10 +124,10 @@
       "file": "linalg-matrix.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（理工/经管类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "calculator_banned",
         "target_score": "85-95",
         "hours": 8
@@ -137,8 +137,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7538,
-      "bytes": 146153,
-      "sha256": "875dbf366cd8a8f91748d121d15ac369c3e8663cf4dde403ef5a28eba902ac04"
+      "bytes": 146129,
+      "sha256": "edfe02d86e55971139f28ca86838a32a5371aff9a5a2ad23d446b02f69651362"
     },
     {
       "id": "micro-supply",
@@ -147,10 +147,10 @@
       "file": "micro-supply.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（经管类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 6
@@ -160,8 +160,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 8307,
-      "bytes": 153186,
-      "sha256": "9f3cbeb468535ea4c0b7fa00d78ea3d0efcef303fd503f93d1e1a389f36dda88"
+      "bytes": 153162,
+      "sha256": "7805be5cb2cb790b59dccdf5cc32026f966fbdda6ff7bbb5d37b707da05b44d1"
     },
     {
       "id": "ml-linreg",
@@ -170,10 +170,10 @@
       "file": "ml-linreg.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（计算机/数据科学/理工类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "calculator_banned",
         "target_score": "85-95",
         "hours": 6
@@ -183,8 +183,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7870,
-      "bytes": 155210,
-      "sha256": "ec9886c2aa3198104fd4791171d2680b2bf531eaabfd37af3a3205341e1a0b63"
+      "bytes": 155186,
+      "sha256": "773c6c215a3709befe8173bd9bda9fa576965f1d0f8cebffd501420f1bad319c"
     },
     {
       "id": "net-transport",
@@ -193,10 +193,10 @@
       "file": "net-transport.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（计算机/软件类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 5
@@ -206,8 +206,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 8932,
-      "bytes": 132582,
-      "sha256": "af5928e46db9933a73851ead424313fdc2838f195f790e063b3bfec9ebfed866"
+      "bytes": 132558,
+      "sha256": "57bbe4e4ad3ee9fd04ec815a0aa905ab218c649fed1fdd32058ee817361d493c"
     },
     {
       "id": "os-process",
@@ -216,10 +216,10 @@
       "file": "os-process.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（计算机类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 6
@@ -229,8 +229,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6879,
-      "bytes": 128349,
-      "sha256": "c3e39d27a54ce16fca19ae13a8ab376f7838773dc31c1f82481102339ee48a6f"
+      "bytes": 128325,
+      "sha256": "7f7aa3c4e59bcf10cfa2f26a68c3048f42221b0a645b7ef46e45345c2d712812"
     },
     {
       "id": "phys-kinematics",
@@ -239,10 +239,10 @@
       "file": "phys-kinematics.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（理工类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "closed",
         "target_score": "85-95",
         "hours": 8
@@ -252,8 +252,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6290,
-      "bytes": 128029,
-      "sha256": "4c7b0cad6fb5e83728ed3aeee79028fbc0cf2ca3b9c67de5a86bb77bdafd536c"
+      "bytes": 128005,
+      "sha256": "11091370b77331bbccd9f95d7cb60106d6410bdeb83a711a9dca7d4c808d464f"
     },
     {
       "id": "prob-ch01-events-probability",
@@ -262,10 +262,10 @@
       "file": "prob-ch01-events-probability.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（理工/经管类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "calculator_banned",
         "target_score": "85-95",
         "hours": 6
@@ -275,8 +275,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 4219,
-      "bytes": 121270,
-      "sha256": "6c79b1efbffc4df38248d39c249c59105a5c1763962f129a2cb14258fc229716"
+      "bytes": 121246,
+      "sha256": "4084bc84873b059bd98a7c19376b243c0a67ff9a27e2f3e5dfdbe22022d4acdf"
     },
     {
       "id": "prob-rv",
@@ -285,10 +285,10 @@
       "file": "prob-rv.ai-laoshi.json",
       "license": "CC-BY-4.0",
       "rights": "original",
-      "author": "艾老师教研整理",
+      "author": "艾老师自编初版",
       "profile": {
         "school": "通用高校（理工/经管类）",
-        "textbook": "开放课程大纲自编讲义（不绑定闭源教材）",
+        "textbook": "按学科通行考点自编讲义",
         "assessment": "calculator_banned",
         "target_score": "85-95",
         "hours": 7
@@ -298,8 +298,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 6832,
-      "bytes": 141189,
-      "sha256": "f24a2cd564e7e259069aeca248a940a9b45367df72d1004f3d066a2c157bb120"
+      "bytes": 141165,
+      "sha256": "d5c70a1cec85f83ba4ee30f2c3eeb5117b3b20af39d92d4d9a5b1d8c7dea7994"
     }
   ]
 }
