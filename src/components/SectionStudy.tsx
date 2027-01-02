@@ -1,6 +1,8 @@
 import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {MathText} from './MathText'
-import type {PTPack} from '../lib/ptpack'
+import {hasHomeroomPilot,type PTPack,type StepCheckpoint} from '../lib/ptpack'
+import {Probe,Recall,SafariNote} from './HomeroomInline'
+import {DraftCamera} from './StepBranchAssist'
 import {revealLesson} from '../lib/lessonPosition'
 
 type Section=PTPack['lecture']['sections'][number]
@@ -69,10 +71,13 @@ export function TopicReview({section,initiallyOpen=false,onConsult}:{section:Sec
   </section>
 }
 
-export function SectionStudy({pt,section,practice,question,disabled,start,consult,review,reviewRef,onPhase}:{
+export function SectionStudy({pt,section,practice,question,disabled,start,consult,review,reviewRef,onPhase,variant}:{
   pt:PTPack;section:Section;practice:boolean;question:string;disabled:boolean;start:()=>void
-  consult:()=>void;review:()=>void;reviewRef:RefObject<HTMLDetailsElement>;onPhase?:(s:string)=>void
+  variant:(cp:StepCheckpoint)=>void;consult:()=>void;review:()=>void;reviewRef:RefObject<HTMLDetailsElement>;onPhase?:(s:string)=>void
 }){
+  const [guided,guide]=useState(false)
+  const pilot=hasHomeroomPilot(pt)
+  const mother=pilot&&pt.items.find(q=>q.section===section.id&&q.level===0)
   const [draft,write]=useState('')
   const [submitted,submit]=useState(false)
   const root=useRef<HTMLDivElement>(null)
@@ -88,9 +93,9 @@ export function SectionStudy({pt,section,practice,question,disabled,start,consul
     <h2 className="coach-screen-title"><MathText text={sample.title||'试做例题'}/></h2>
     <p data-example-problem><MathText text={sample.problem}/></p>
     {submitted?<div data-example-solution>
-      <p className="topic-note">你的作答　{draft}</p>
+      {!guided&&<p className="topic-note">你的作答　{draft}</p>}
       <h3>对照解析</h3>
-      <ol>{sample.steps.map((step:Step,i:number)=><li key={i}>
+      <ol>{sample.steps.map((step:Step,i:number)=><li key={i} className={guided&&i===0?"hr-hit":undefined}>
         <b><MathText text={step.action}/></b>
         {step.math_latex&&math(step.math_latex)}
         <p><MathText text={step.reason}/></p>
@@ -119,9 +124,20 @@ export function SectionStudy({pt,section,practice,question,disabled,start,consul
     {!practice&&submitted&&<button type="button" className="btn btn-primary" data-drill-open disabled={disabled} onClick={start}>换我做一道</button>}
   </section>
   return <div className="section-study" ref={root} data-phase={phase}>
+    {pilot&&<Recall/>}
     <TopicReview key={practice?question:'example'} section={section} initiallyOpen={!practice}
       onConsult={practice?consult:undefined}/>
+    {!practice&&mother&&<Probe pt={pt} section={section.id} start={start} variant={variant}
+      camera={choose=><DraftCamera probe q={mother} locate={choose}/>}
+      blank={()=>{
+        guide(true);submit(true)
+        requestAnimationFrame(()=>{
+          const el=root.current?.querySelector<HTMLElement>('[data-example]')
+          if(el)revealLesson(el)
+        })
+      }}/>}
     {practice?<details className="drill-example topic-revisit" ref={reviewRef} onToggle={e=>{if(e.currentTarget.open)review()}}>
       <summary>回看例题</summary>{example}</details>:example}
+    {pilot&&<SafariNote/>}
   </div>
 }

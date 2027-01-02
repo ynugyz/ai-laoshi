@@ -134,3 +134,51 @@ test('整站存档保留有效病历，不带派生缓存和模型密钥',()=>{
   assert.ok(!raw.includes(key)&&!raw.includes(CACHE_KEY)&&!raw.includes('local-model'))
   assert.deepEqual(parseSite(raw).books[0].workspace.learn.homeroom,workspace.learn.homeroom)
 })
+
+test('仅白名单视觉接口接收一张 JPEG，文字与跨帧密钥回显均拦截',async t=>{
+  const {saveConnection,clearConnection,modelSelection,sendToModel}=await import('../../src/lib/modelLocal.ts')
+  const {fetchServerStatus}=await import('../../src/lib/api.ts')
+  const old=Object.fromEntries(['localStorage','fetch','window'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]))
+  t.after(()=>{for(const [k,d] of Object.entries(old))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]})
+  const values=new Map(),calls=[],key=crypto.randomUUID()
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}})
+  globalThis.window={isSecureContext:true,dispatchEvent(){}}
+  globalThis.fetch=async(url,options)=>{
+    calls.push({url,options})
+    const frame=text=>'data: '+JSON.stringify({type:'delta',text})+'\n\n'
+    return new Response(new ReadableStream({start(c){
+      for(const block of [key.slice(0,6),key.slice(6)])c.enqueue(new TextEncoder().encode(frame(block)))
+      c.close()
+    }}),{headers:{'content-type':'text/event-stream'}})
+  }
+  const pic={type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/2Q=='}}
+  const seen=[]
+  const send=(...parts)=>sendToModel([{role:'user',content:parts}],modelSelection()?.recipient,new AbortController(),t=>seen.push(t))
+  saveConnection('deepseek','sample',key)
+  assert.equal((await fetchServerStatus()).text.images,false)
+  await assert.rejects(send(pic))
+  saveConnection('openai','sample',key)
+  assert.equal((await fetchServerStatus()).text.images,true)
+  await assert.rejects(send(pic,pic))
+  await assert.rejects(send({...pic,image_url:{url:'https://example.org'}}))
+  await assert.rejects(send({type:'text',text:key},pic))
+  assert.equal((await send({type:'text',text:'抄写'},pic)).status,502)
+  assert.deepEqual(seen,[])
+  const [{url,options}]=calls
+  assert.equal(url,'https://api.openai.com/v1/chat/completions')
+  assert.equal(options.headers.Authorization,'Bearer '+key)
+  assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit')
+  assert.ok(!options.body.includes(key))
+  clearConnection();await assert.rejects(send(pic));assert.equal(calls.length,1)
+})
+test('盲抄核字只收白名单结构，断层必须对应课包原有行、标签和分流',async()=>{
+  const {readLines,fragments,locateStep}=await import('../../src/lib/draftVerify.ts')
+  const data={lines:[{no:1,text:'a-b',uncertain:[{token:'-',choices:['-','+']}]}]}
+  const rows=readLines(JSON.stringify(data))
+  assert.deepEqual(fragments(rows[0]).map(p=>p.text),['a','-','b'])
+  assert.throws(()=>readLines(JSON.stringify({...data,token:'bad'})))
+  assert.throws(()=>readLines('{"lines":[{"no":1,"text":"<script>"}]}'))
+  const hit={line:1,tag:'row-op-sign',cause_type:'slip',stepId:'s2'}
+  assert.equal(locateStep(JSON.stringify(hit),first.items[0],['a+b']).step.id,'s2')
+  assert.throws(()=>locateStep(JSON.stringify({...hit,tag:'forged'}),first.items[0],['a+b']))
+})

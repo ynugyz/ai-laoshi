@@ -47,7 +47,10 @@ import {clearLessonPage,readLessonPage,setLessonPage} from '../lib/studyPrefs';
 import {useScoreTier} from './ScoreTierSwitch';
 import {HighlightOverlay} from './HighlightOverlay';
 import {AnswerSlots,SubmittedSteps} from './AnswerSlots';
-import {singleTrapValue} from '../lib/ptpack';
+import {singleTrapValue,hasHomeroomPilot,type StepCheckpoint} from '../lib/ptpack';
+import {StepBranchAssist} from './StepBranchAssist';
+import {DrillWarning,fact} from './HomeroomInline';
+import {mergeHomeroom} from '../lib/homeroom';
 import type {Drill} from '../lib/drill';
 
 const FinanceFigure=lazy(()=>import('./FinanceFigure'));
@@ -296,7 +299,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
   const [shakyChoice,setShakyChoice]=useState<{kind:'pre';title:string}|{kind:'calc'}|null>(null);
   const [stuckHint,setStuckHint]=useState(false);
   const userSwitchedPage=useRef(false);
-  const canRead=server.connected && server.text?.images===true;
+  const canRead=server.connected && server.text?.images===true && !server.text.cropOnly;
   const packId=ws.study?.pack?.id;
   const pt=ws.study?.pack?.ptpack;
   const ready=bankLoaded();
@@ -360,7 +363,17 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
   const mastery=nodeId?practiceLabel(ws,nodeId,state):undefined;
   const showingPractice=Boolean(open && !redoDue);
   const section=coach&&active&&pt?.lecture.sections.find(s=>s.id===nodeId);
-  const centerLesson=section&&pt&&<SectionStudy key={turn.id} section={section} pt={pt}
+  const pilot=!!section&&hasHomeroomPilot(pt)
+  const branching=pilot&&question?.checkpoints&&question.breakthrough
+  const [cameraHost,setCameraHost]=useState<HTMLSpanElement|null>(null)
+  function variantFor(cp:StepCheckpoint){
+    const variants=items.filter(i=>i.id!==question?.id)
+    const next=variants.find(v=>pt?.items.some(q=>q.id===v.id&&q.checkpoints?.some(c=>c.tag===cp.tag)))??
+      variants.find(v=>v.level===1)??variants[0]
+    if(next)startItem(next)
+    else openPractice()
+  }
+  const centerLesson=section&&pt&&<SectionStudy variant={variantFor} key={turn.id} section={section} pt={pt}
     question={questionKey(section.id,drill.stem)} practice={showingPractice}
     disabled={disabled||!!(redoDue&&(pending||failed))}
     start={redoDue?startRedo:openPractice} consult={()=>{if(showingPractice&&!shown)aid(AID.source)}}
@@ -371,7 +384,10 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
     return firstPart && !firstPart.kind ? firstPart.text.trim() : '';
   },[turn.answer,drill.example]);
   const inkStem = showingPractice ? visibleStem : exampleLead;
-  const report=active&&showingPractice&&question&&pt&&<Feedback pack={pt} question={question} inline={coach}/>;
+  const report=active&&showingPractice&&question&&pt&&<>
+    {branching&&!shown&&server.text?.images&&<span className="hr-camera-host" ref={setCameraHost}/>}
+    <Feedback pack={pt} question={question} inline={coach}/>
+  </>;
   const sheet=active && nodeId && <DrillInkDrawer key={activeNotebookId+':'+nodeId} nodeId={nodeId}
     open={inkOpen} toggle={()=>setInkOpen(v=>!v)} target={draftTarget} stem={inkStem || undefined}
     action={coach
@@ -522,13 +538,22 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
       input.current?.select();return;
     }
     setConvention('');
-    mutateWs(prev=>gradeAttempt(prev,turn.id,{
+    mutateWs(prev=>{const next=gradeAttempt(prev,turn.id,{
       mode,raw,ms,lectureOpen:readingLecture(),lv:level,itemId:item?.id??exercise?.id,exercise:mental?undefined:exercise,
       trap:graded?.trap??(miss?.why.length===1?miss.kind:undefined),
       tests:[...new Set([...availableTraps.flatMap(t=>t.kinds??[t.kind]),...(spec?.slots.flatMap(s=>s.traps?.map(t=>t.kind)??[])??[])])],
       advance:(state,value)=>gradeNumber(value,state.drill.answer)===false?
         supportAfterMiss(state,value,hasLadder&&!advanced):submitDrill(state,value,hasLadder),
-    }));
+    })
+      if(!pilot||!pt||!question||next===prev||!next.learn)return next
+      const event=next.learn.log.at(-1)
+      if(event?.k!=='try'||event.packTrap===undefined||event.ok!==0)return next
+      const trap=question.traps[event.packTrap]
+      const m=pt.coach[question.section].misconceptions.find(v=>v.wrong_idea===trap?.wrong_idea)
+      if(!m?.tag||!m.cause_type)return next
+      const record=fact(pt.meta.id+'#'+question.section,question.id,{tag:m.tag,cause_type:m.cause_type})
+      return {...next,learn:{...next.learn,homeroom:mergeHomeroom(next.learn.homeroom,{records:[record]})}}
+    })
     if(mode==='num'&&(graded?.pass??(gradeNumber(raw,drill.answer)===true)))onboarding.record('lesson');
     else requestAnimationFrame(()=>{
       if(grouped)area.current?.querySelectorAll<HTMLInputElement>('[data-slot-form] input')[spec?.kind==='seq'?0:(graded?.firstBad??0)]?.focus({preventScroll:true});
@@ -704,6 +729,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
       </div> : <div className="drill-caption"><strong>换你做</strong><span>{turn.guide?.fromPack?'本节练习':'AI 编的题'}</span></div>}
       {coach ? <StickyStem text={visibleStem} origin="drill" drillStem report={report}/> :
         <p className="drill-stem" data-drill-stem><MathText text={drill.stem}/></p>}
+      {pilot&&section&&pt&&<DrillWarning pt={pt} section={section.id}/>}
       <div className="drill-answers">
         {!shown && active && <>
           {sheet}
@@ -741,7 +767,7 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
           </p>}
           {reflection}
           {!grouped&&lastTry&&!convention&&<TrapFeedback key={last?.id??lastTry} hit={hit} last={last} lead={wrongLead} hideWhy={Boolean(question&&!shown)}/>}
-          <div className="drill-help">
+          {branching&&pt&&question?<StepBranchAssist key={currentQ} pt={pt} q={question} host={cameraHost} variant={variantFor}/>:<div className="drill-help">
             {!showFirst&&!hint&&(!modeled?<button className={stuckHint?'btn coach-stuck-hint':'btn-link'} type="button" disabled={disabled}
               data-drill-hint data-hint-stage="model" data-coach-stuck-hint={stuckHint?'true':undefined}
               onClick={()=>{aid(AID.hint);revealHelp('[data-model-hint]')}}>{stuckHint?'这题卡了一会儿，扶我起手':'没思路，扶我起手'}</button>
@@ -752,9 +778,9 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
                 onClick={()=>{aid(AID.step);update(prev=>({...prev,first:true}));revealHelp('[data-drill-first]')}}>看第 1 步怎么列</button>}
             {coach && (showFirst || hint || lastTry) && <button className="btn-link" type="button" data-coach-review-example
               onClick={openReviewExample}>回看例题</button>}
-          </div>
+          </div>}
           {switcher}
-          {modeled&&!hint&&!showFirst&&!convention&&<p className="model-question" data-model-hint><MathText text={modelHint}/></p>}
+          {!branching&&modeled&&!hint&&!showFirst&&!convention&&<p className="model-question" data-model-hint><MathText text={modelHint}/></p>}
           {hint&&!card&&!showFirst&&!advanced&&<div className="drill-step" data-drill-ladder="1" data-drill-frame>
             <MathText text={modelHint}/>
           </div>}
