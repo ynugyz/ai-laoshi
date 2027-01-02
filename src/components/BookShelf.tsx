@@ -3,6 +3,7 @@ import {readCatalog,preferences,packsFor,shelves,type Catalog,type Book,type Cho
 import type {PackEntry} from '../lib/packs'
 import {type Filters} from '../lib/catalogFilters'
 import {usePreference} from '../lib/preferences'
+import {ExamTriageSheet} from './ExamTriageSheet'
 import {Feedback} from './Feedback'
 import {CatalogFilters} from './CatalogFilters'
 
@@ -23,7 +24,7 @@ function Directory({catalog:c,book:b,packs,close,open,busy}:{
     b.chapters.map((ch,i)=>({...ch,no:i+1}))
   if(options.syllabus==='focus')rows.sort((x,y)=>Number(y.core)-Number(x.core))
   return <dialog className="public-dialog book-page" data-directory={b.id} ref={dialog} onCancel={close} aria-label={b.title}>
-    <header className="vn-row"><h2>{b.title}</h2><button type="button" className="btn" data-back-books onClick={close}>返回选课</button></header>
+    <header className="vn-row"><h2>{b.title}</h2>{b.id==='linear'&&<ExamTriageSheet/>}<button type="button" className="btn" data-back-books onClick={close}>返回选课</button></header>
     <div className="book-options" data-choices>
       <label>课本<select className="input" data-textbook value={options.book} onChange={e=>set({...choice,book:e.target.value})}>
         {b.textbook&&<option value={b.id}>{b.textbook}</option>}<option value="pack">按课包顺序</option>

@@ -1,3 +1,6 @@
+import {LedgerTools} from './ExamTriageSheet'
+import {hasHomeroomPilot} from '../lib/ptpack'
+import {useXunye} from '../state/XunyeContext'
 import {useState} from 'react'
 import {getNotebookSnapshot,listNotebooks,getActiveNotebook,overwriteSite} from '../lib/db'
 import {exportSite,parseSite,maxArchiveBytes,settingsSnapshot,replaceSettings} from '../lib/siteArchive'
@@ -7,6 +10,7 @@ import {revKey} from '../lib/tabSync'
 import {tabGuard} from './TabGate'
 
 export function SiteArchive(){
+  const {ws}=useXunye()
   const [busy,lock]=useState(false)
   const [message,tell]=useState('')
   const [preview,show]=useState<ReturnType<typeof parseSite>>()
@@ -75,5 +79,6 @@ export function SiteArchive(){
       </div>
     </div>}
     {message&&<p role="status">{message}</p>}
+    {hasHomeroomPilot(ws.study?.pack?.ptpack)&&<LedgerTools/>}
   </div>
 }

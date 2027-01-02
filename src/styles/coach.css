@@ -2189,3 +2189,49 @@
   .hr-help[data-hr-phase=working] {gap:2px 10px}
   .hr-help[data-hr-phase=working] button {font-size:13px}
 }
+
+/* Inline revision sheet. Only the open linear-algebra view changes layout. */
+[data-homeroom-triage-toggle] {margin-inline-start:auto;min-height:38px;white-space:nowrap}
+.coach-card-head:has([data-homeroom-triage-toggle]) {flex-wrap:wrap;align-items:center}
+.book-page:has([data-triage-active]) {width:min(940px,calc(100vw - 24px));padding:22px}
+.book-page:has([data-triage-active]) :is(.book-options,.chapter-future,.chapter-tree small,.book-options~.t-meta),
+.coach-card:has([data-triage-active])>:not(.coach-card-head) {display:none}
+.book-page:has([data-triage-active]) .chapter-tree {color:var(--ink-2)}
+.hr-triage {order:5;flex:1 0 100%;max-width:100%;min-width:0;text-align:left;font-size:14px;font-weight:400;line-height:1.55;overflow-wrap:anywhere}
+.hr-triage p,.hr-transfer p {margin:5px 0 9px}
+.hr-triage input[type=number] {width:68px;padding:6px 8px;min-height:36px}
+.hr-sheet {margin:16px 0;padding:20px;border:1px solid var(--ink);border-radius:var(--r-md);background:var(--surface);color:var(--ink)}
+.hr-sheet>h2 {font-size:23px;line-height:1.5;margin:0;letter-spacing:.02em}
+.hr-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);border-block:1px solid currentColor;padding:12px 0;margin:10px 0}
+.hr-columns>section {min-width:0;padding-right:18px}
+.hr-columns>section+section {border-inline-start:1px solid currentColor;padding:0 0 0 20px}
+.hr-columns h3 {font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:600}
+.hr-columns [data-drop] {border-top:1px solid var(--line-strong);padding:8px 0}
+.hr-columns [data-drop] p {margin:4px 0;font-size:13px;color:var(--ink-2)}
+.hr-columns ol {list-style:decimal;padding-left:20px;margin:6px 0}
+.hr-columns li {margin:1px 0}
+.hr-columns [data-plan-task]+[data-plan-task] {margin-top:14px;border-top:1px solid var(--line-strong);padding-top:10px}
+.hr-sheet button.btn,.hr-sheet .btn-link {color:var(--ink);border-color:var(--ink);background:var(--surface);white-space:normal;text-align:left}
+.hr-sheet .btn-link {display:block;text-decoration:underline;min-height:30px;padding:4px 0}
+.hr-sheet .btn:not(:disabled):hover {background:var(--surface-sunken)}
+.hr-transfer,.hr-classify {margin:14px 0 0;border-top:1px solid var(--line);padding:12px 0 0;font-size:14px;line-height:1.55}
+.hr-transfer .btn-link {min-height:36px}
+.hr-classify summary {cursor:pointer}
+.hr-classify textarea {width:100%;font-size:16px}
+.hr-print-only {display:none}
+@media(max-width:700px){
+  .book-page:has([data-triage-active]) {padding:14px}
+  .hr-triage input[type=number] {font-size:16px}
+  .hr-columns {display:block}
+  .hr-sheet {padding:12px}
+  .hr-columns>section {padding:0}
+  .hr-columns>section+section {border:0;border-top:1px solid currentColor;margin-top:16px;padding:12px 0 0}
+}
+@media print{
+  @page {size:A4;margin:12mm}
+  html:has(.hr-print-only),body:has(.hr-print-only) {max-width:100%;height:auto;min-height:0;overflow:visible;background:#fff;color:#000}
+  body:has(.hr-print-only)>:not(.hr-print-only),body:has(.hr-print-only) dialog[open] {display:none!important}
+  body:has(.hr-print-only) dialog::backdrop {display:none!important}
+  body>.hr-print-only {display:block;margin:0 auto;padding:0;max-width:100%;font-size:10pt}
+  .hr-paper :is(span,p,h1,h2,h3,b,li) {color:black!important}
+}

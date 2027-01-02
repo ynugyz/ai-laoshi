@@ -3,6 +3,8 @@ import {usePreference} from '../lib/preferences';
 import {finalsSubject} from '../lib/courseIds';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { StudyPrefsContext } from '../state/StudyPrefsContext';
+import {ExamTriageSheet} from './ExamTriageSheet';
+import {hasHomeroomPilot} from '../lib/ptpack';
 import { useXunye } from '../state/XunyeContext';
 import { loadRenderer } from './MathText';
 import {
@@ -215,6 +217,7 @@ export function CoachPlan({
       <section className="coach-card coach-done" data-coach-card="done" data-coach-slot="main" data-edition={edition} aria-label="今日收工">
         <div className="coach-card-head">
           <span className="coach-course-tag">{activeNotebook.name}</span>
+          {hasHomeroomPilot(ws.study?.pack?.ptpack)&&<ExamTriageSheet/>}
           <button
             type="button"
             className="btn-link coach-bench-link"
@@ -324,6 +327,7 @@ export function CoachPlan({
     <section className="coach-card coach-route" data-coach-card="route" data-coach-slot="main" data-edition={edition} aria-label="今日复习路线">
       <div className="coach-card-head">
         <h1 className="coach-title">{activeNotebook.name}</h1>
+        {hasHomeroomPilot(ws.study?.pack?.ptpack)&&<ExamTriageSheet/>}
         <button
           type="button"
           className="btn-link coach-bench-link"
